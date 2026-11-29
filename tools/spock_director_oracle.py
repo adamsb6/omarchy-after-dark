@@ -58,6 +58,10 @@ class SpockDirectorOracle:
         self.u.hook_add(UC_HOOK_INTR,lambda *_:(_ for _ in ()).throw(RuntimeError('Forbidden interrupt')))
 
     def trap(self,name):
+        # Imported far-pointer data uses words0/2 of a real data segment.
+        # A code-trap selector aliases those words with the return sentinel;
+        # constructor probes populate this explicit private SoundDatabase cell.
+        if name=='@PortableModule@0theirSoundDatabase':return 0,0x9a00
         if name not in self.services:
             offset=0x100+8*len(self.services);self.services[name]=offset;self.traps[0xf0000+offset]=name
         return self.services[name],0xf000

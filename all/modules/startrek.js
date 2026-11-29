@@ -1761,10 +1761,10 @@
       }
       ctx.putImageData(pixels,0,0);return canvas;
     }
-    spockPathCreate(start,end,waves=1) {
+    spockPathCreate(start,end,waves=1,step=this.data.spockSource.path.spacing) {
       // Original4:29d9/2ac2: integer cubic-free easing and table sine.
       // The caller supplies constructor endpoints; no guessed release direction.
-      const word=value=>value<<16>>16,{spacing,amplitude}=this.data.spockSource.path;
+      const word=value=>value<<16>>16,{amplitude}=this.data.spockSource.path,spacing=word(step);
       return {start:start.map(word),end:end.map(word),steps:Math.abs(Math.trunc(word(start[0]-end[0])/spacing))+1,amplitude,waves:word(waves)};
     }
     spockPathPoint(path,index,mode,out) {
@@ -1808,6 +1808,35 @@
       }
       throw new Error('Spock encounter selection exceeded bounded retry budget');
     }
+    spockLyreCreate(state,now,events=[]) {
+      // Original7:19a5. Mirroring and the prop constructor remain raster services.
+      const word=n=>n<<16>>16,random=()=>{state.seed=(Math.imul(state.seed,0x015a4e35)+1)>>>0;return(state.seed>>>16)&32767;};
+      if(state.direction===1){for(let bank=0;bank<7;bank++)events.push(['mirror-bank',bank]);state.direction=-1;}
+      state.propActive=1;if(!state.present){events.push(['clear']);this.spockPlace(state);}
+      state.phase=0;state.frame=0;state.sounds=[1506,1507,1508].map(cue=>{events.push(['load-sound',cue]);return state.soundAvailable?cue:0;});
+      state.lengths=[3010,1580,940];events.push(['construct-prop']);
+      const [left,,right]=state.viewport,from=[Math.trunc(word(right+left)/2)>state.x?word(right+50):word(left-50),state.y],to=[word(state.x-6),word(state.y+85)];
+      events.push(['prop-start',from,to,1+random()%3]);state.phraseIndex=0;state.phraseRow=random()%5;state.headTurn=random()%2;state.armSwung=state.headTurn;state.deadline=(now+1500)>>>0;
+    }
+    spockPlace(state) {
+      // Original5:2286 uses the torso bank's padded bounds for head placement.
+      const word=n=>n<<16>>16,random=()=>{state.seed=(Math.imul(state.seed,0x015a4e35)+1)>>>0;return(state.seed>>>16)&32767;},
+        [vl,vt,vr,vb]=state.viewport,left=word(vl+state.marginX),top=word(vt+10),right=word(vr-state.marginX),bottom=word(vb-state.marginY),
+        width=word(right-left),height=word(bottom-top);
+      if(!width||!height)throw new Error('Original Spock placement requires nonzero usable bounds');
+      state.x=word(left+random()%width);state.y=word(top+random()%height);
+    }
+    spockScanCreate(state,now,events=[]) {
+      // Original7:0000 with explicit subordinate Flower/Sound services.
+      const random=()=>{state.seed=(Math.imul(state.seed,0x015a4e35)+1)>>>0;return(state.seed>>>16)&32767;};
+      if(!state.present){this.spockPlace(state);events.push(['clear']);}
+      state.remaining=10+random()%10;state.propActive=+(random()%4===0&&state.current===2);
+      state.phase=0;state.frame=0;state.pose=0;state.pulse=0;state.scanDeadline=0;state.propDeadline=0;state.propReturning=0;
+      events.push(['load-sound',1907]);state.scanSound=state.soundAvailable?1907:0;
+      const quote=1500+(!(random()%2)&&state.current!==12?1:0);events.push(['load-sound',quote]);state.quoteSound=state.soundAvailable?quote:0;
+      if(state.propActive){events.push(['construct-flower']);state.propDeadline=(now+random()%3000+3000)>>>0;state.propReturning=1;}
+      state.quote=1;state.deadline=(now+1500)>>>0;
+    }
     spockDropStep(state,now,events=[]) {
       // Original7:2a11, with separate scan and Flower/Poof service boundaries.
       now>>>=0;const scan=state.scan,word=n=>n<<16>>16,
@@ -1841,6 +1870,166 @@
       else throw new Error('Invalid original Spock drop phase');
       if(column>=0)for(let part=0;part<7;part++)events.push(['table',column,part,1]);
       if(!state.present){events.push(['transport']);state.present=1;}if(depart){events.push(['transport-out']);state.present=0;}return 1;
+    }
+    spockNomadPathStart(state,start,end) {
+      // Original4:323e supplies spacing5, amplitude75 and one wave.
+      state.path=this.spockPathCreate(start,end,1,5);state.index=0;
+    }
+    spockNomadMotionStep(state,mode,events=[]) {
+      // Original4:3276 keeps the previous point and anchor when already done.
+      const point=[state.x,state.y];if(this.spockPathPoint(state.path,state.index,mode,point))return 1;
+      state.index=state.index+1<<16>>16;[state.x,state.y]=point;state.anchorX=state.x;state.anchorY=state.y;
+      this.spockNomadCenter(state,events);return 0;
+    }
+    spockNomadCenter(state,events=[]) {
+      const word=n=>n<<16>>16,w=word(state.rect[2]-state.rect[0]),h=word(state.rect[3]-state.rect[1]),left=word(state.x-Math.trunc(w/2)),top=word(state.y-Math.trunc(h/2));
+      state.rect=[left,top,word(left+w),word(top+h)];events.push(['move',state.rect.slice()]);
+    }
+    spockNomadSpin(state,events=[]) {
+      // Original4:3343 is anchor-relative jitter, with two RNG draws per call.
+      const word=n=>n<<16>>16,random=()=>{state.seed=(Math.imul(state.seed,0x015a4e35)+1)>>>0;return(state.seed>>>16)&32767;};
+      state.dx=1-random()%3;state.dy=1-random()%3;state.offsetX=word(state.offsetX+state.dx);state.offsetY=word(state.offsetY+state.dy);
+      state.x=word(state.anchorX+state.dx);state.y=word(state.anchorY+state.dy);this.spockNomadCenter(state,events);
+    }
+    spockNomadDrawStep(state,now,events=[]) {
+      // Original4:344c. Keep this on actual dirty draws: its color RNG is a
+      // drawing side effect, and must not be advanced independently per frame.
+      now>>>=0;events.push(['copy-body']);const data=this.data.spockSource.nomad,word=n=>n<<16>>16,
+        random=()=>{state.seed=(Math.imul(state.seed,0x015a4e35)+1)>>>0;return(state.seed>>>16)&32767;};
+      if(now>state.colorDeadline){
+        state.colorDeadline=(now+300)>>>0;
+        for(let i=0;i<5;i++){
+          state.colors[i]=random()%2?data.lampColors[random()%4].slice():data.black.slice();
+          if(state.depth<4)state.colors[i]=(random()%2?data.black:data.white).slice();
+        }
+      }
+      for(let i=0;i<5;i++){
+        const [x,y]=data.lampPositions[i],[w,h]=data.lampSizes[i],left=word(state.rect[0]+x),top=word(state.rect[1]+y);
+        events.push(['fill',[left,top,word(left+w),word(top+h)],state.colors[i].slice()]);
+      }
+      events.push(['pen-mode',0]);
+    }
+    spockFlowerStep(state,now,events=[]) {
+      // Original4:1801: the prop grows/shrinks from a baseline rectangle.
+      // Two frame increments per normal update are intentional source behavior.
+      const word=n=>n<<16>>16;if(state.frame>15)return 1;now>>>=0;if(now<state.deadline)return 0;
+      state.deadline=(now+200)>>>0;
+      if(state.growing&&state.frame===0)state.deadline=(now+3000)>>>0;
+      else{
+        const index=state.growing?state.frame:15-state.frame,w=word(state.bounds[2]-state.bounds[0]),h=word(state.bounds[3]-state.bounds[1]),center=Math.trunc(word(state.bounds[2]+state.bounds[0])/2),
+          width=Math.trunc(word(w*index)/30),height=Math.trunc(word(h*index)/15);
+        state.frame=word(state.frame+1);state.rect=[word(center-width),word(state.bounds[3]-height),word(center+width),state.bounds[3]];events.push(['move',state.rect.slice()]);
+      }
+      state.frame=word(state.frame+1);return 0;
+    }
+    spockGreetingCreate(state,now,events=[]) {
+      // Original8:0e05. The pose helper and transport remain drawing requests.
+      state.phase=0;state.frame=0;if(state.facing===1)events.push(['scan']);
+      state.sound=1001;events.push(['load-sound',1001]);state.deadline=(now+1500)>>>0;
+    }
+    spockGreetingStep(state,now,events=[]) {
+      // Original8:0f18/1121; seven arm positions, not a generic pose cycle.
+      now>>>=0;if(now<state.deadline||state.blocked||state.drawingBlocked)return 0;
+      const pose=()=>{
+        const i=state.frame>3?6-state.frame:state.frame;
+        state.deadline=(now+[250,250,250,500][i])>>>0;
+        if(state.frame===0){
+          events.push(['clear']);state.banks.splice(0,3,6,3,0);state.images.splice(0,3,0,4,4);
+          events.push(['part-center',0,12,73],['part-center',1,8,29],['part-center',2,0,0]);
+        }
+        state.banks[3]=5;state.images[3]=[5,8,6,7][i];events.push(['part-center',3,...[[20,32],[2,32],[2,20],[-6,21]][i]]);
+      };
+      if(state.phase===0){events.push(['point']);pose();events.push(['transport']);state.present=1;state.phase++;}
+      else if(state.phase===1){
+        if(state.frame===1){state.finishDeadline=(now+3930)>>>0;if(state.asyncCapable&&state.sound)events.push(['play',state.sound]);}
+        if(state.frame===4&&!state.asyncCapable&&state.sound)events.push(['get-rect'],['move-spock'],['validate'],['play',state.sound]);
+        pose();state.frame++;if(state.frame>=7){state.phase++;state.frame=0;state.deadline=(state.finishDeadline+400)>>>0;}
+      }else if(state.phase===2){events.push(['transport-out']);state.present=0;state.current=13;}
+      return 1;
+    }
+    spockSaluteCreate(state,now,events=[]) {
+      // Original8:12a1. Cue1503 is separate from the greeting's1001.
+      state.phase=0;state.frame=0;if(state.facing===1)events.push(['scan']);
+      state.sound=1503;events.push(['load-sound',1503]);if(!state.present)events.push(['point'],['clear']);
+      state.deadline=(now+1500)>>>0;
+    }
+    spockSaluteStep(state,now,events=[]) {
+      // Original8:13e6. The lifted hand is bank5/frame1, not a head frame.
+      now>>>=0;if(now<state.deadline||state.blocked||state.drawingBlocked)return 0;
+      const random=()=>{state.seed=(Math.imul(state.seed,0x015a4e35)+1)>>>0;return(state.seed>>>16)&32767;};
+      state.deadline=(now+150)>>>0;let depart=false;
+      if(state.phase===0){
+        events.push(['pose',0,0]);
+        if(state.frame===1||state.frame===3){state.images[3]=18;events.push(['part-center',3,14,29]);}
+        if(state.frame===2){
+          if(state.sound&&state.asyncCapable)events.push(['play',state.sound]);
+          state.images[3]=1;events.push(['part-center',3,14,13]);state.deadline=(state.deadline+1240+random()%100)>>>0;
+          if(!state.asyncCapable&&state.sound)events.push(['get-rect'],['move-spock'],['validate'],['play',state.sound]);
+        }
+        state.frame++;if(state.frame===5){state.phase++;state.frame=0;}
+      }else if(state.phase===1){depart=random()%6===0;state.current=13;}
+      if(!state.present){events.push(['transport']);state.present=1;}
+      if(depart){events.push(['transport-out']);state.present=0;}return 1;
+    }
+    spockNomadCreate(state,now,events=[],actors={}) {
+      // Original7:2f44. Nested actor constructors are explicit requests; their
+      // own initialization must be performed by the unified caller in order.
+      const word=n=>n<<16>>16,random=()=>{state.seed=(Math.imul(state.seed,0x015a4e35)+1)>>>0;return(state.seed>>>16)&32767;};
+      state.arrive=+!state.present;if(state.arrive){events.push(['point'],['clear']);state.present=1;}
+      events.push(['construct-scan']);actors.createScan?.(state,now,events);
+      events.push(['construct-nomad']);actors.createNomad?.(state,now,events);
+      const from=[Math.trunc(state.width/2)>state.x?word(state.width+50):word(state.left-50),random()%state.height],to=[word(state.x+state.facing*60),word(state.y+30)];
+      events.push(['nomad-path',from,to]);actors.path?.(state,from,to,events);
+      events.push(['load-sound',1912]);state.nomadSound=1912;state.phase=0;state.spinDeadline=0;state.plays=state.asyncCapable?0:2;state.deadline=(now+1000)>>>0;
+    }
+    spockNomadStep(state,now,events=[],actors={}) {
+      // Original7:32f5. Motion/scan completion and points are supplied actor
+      // contracts; no invented duration replaces either readiness predicate.
+      now>>>=0;const word=n=>n<<16>>16,random=()=>{state.seed=(Math.imul(state.seed,0x015a4e35)+1)>>>0;return(state.seed>>>16)&32767;};
+      if(state.arrive){events.push(['pose',0,0]);state.present=0;state.arrive=0;events.push(['transport']);state.present=1;return 1;}
+      let result=1,depart=false;
+      if(state.phase===0){
+        if(now<state.deadline||state.blocked||state.drawingBlocked)return 0;
+        state.deadline=(now+50)>>>0;events.push(['nomad-step',1]);if(actors.move?actors.move(state,1,events):state.propDone)state.phase++;
+        events.push(['look',state.propPoint[0],word(state.propPoint[1]-45)]);
+      }else if(state.phase===1){
+        if(now>state.spinDeadline){state.spinDeadline=(now+180)>>>0;events.push(['nomad-spin']);actors.spin?.(state,events);}
+        events.push(['nested-scan']);
+        if(actors.scan)result=actors.scan(state,now,events);
+        else{state.current=state.scanCurrent;state.deadline=state.scanDeadline;result=state.scanResult;}
+        if(state.current===13){
+          state.current=12;const to=[random()%2?word(state.width+50):word(state.left-50),random()%state.height];
+          const from=state.propPoint.slice();events.push(['nomad-path',from,to]);actors.path?.(state,from,to,events);state.phase++;
+        }
+      }else if(state.phase===2){
+        if(now<state.deadline||state.blocked||state.drawingBlocked)return 0;
+        if(now>state.quoteDeadline&&state.plays<3&&state.nomadSound){state.plays++;state.quoteDeadline=(now+state.soundLength+random()%500+500)>>>0;events.push(['play',state.nomadSound]);}
+        state.deadline=(now+50)>>>0;events.push(['nomad-step',-1]);
+        if(actors.move?actors.move(state,-1,events):state.propDone){state.current=13;depart=random()%6===0;}
+        events.push(['look',...state.propPoint]);
+      }
+      if(depart){events.push(['transport-out']);state.present=0;}return result;
+    }
+    spockNomadGraphStep(state,now,events=[]) {
+      // Original7/4 graph. All nested helpers share the caller's RNG, including
+      // the two jitter draws before scan and the optional subsequent draw.
+      const prop=state.prop,scan=state.scan;
+      const point=()=>state.propPoint=[prop.x,prop.y];point();
+      prop.path=this.spockPathCreate(prop.start,prop.end,1,5);
+      const result=this.spockNomadStep(state,now,events,{
+        move:(_,mode,out)=>{const done=this.spockNomadMotionStep(prop,mode,out);point();return done;},
+        spin:(_,out)=>{prop.seed=state.seed;this.spockNomadSpin(prop,out);state.seed=prop.seed;delete prop.seed;point();},
+        scan:(_,time,out)=>{
+          const shared=['seed','deadline','current','present','blocked','drawingBlocked','asyncCapable','scanSound','quoteSound'];
+          for(const key of shared)scan[key]=state[key];scan.soundLength=state.scanSoundLength;
+          const done=this.spockScanStep(scan,time,out);
+          for(const key of ['seed','deadline','current','present'])state[key]=scan[key];
+          for(const key of [...shared,'soundLength'])delete scan[key];return done;
+        },
+        path:(_,start,end)=>{prop.start=start.slice();prop.end=end.slice();this.spockNomadPathStart(prop,start,end);}
+      });
+      if(state.draw){prop.seed=state.seed;prop.depth=state.depth;this.spockNomadDrawStep(prop,now,events);state.seed=prop.seed;delete prop.seed;delete prop.depth;}
+      delete prop.path;delete state.propPoint;return result;
     }
     spockLyreStep(state,now,events=[]) {
       // Original7:1f11. Look/flight and sprite requests are declared contracts.
@@ -1948,7 +2137,7 @@
         }else if(now>state.motionDeadline){state.moving=1;state.motionDeadline=(now+random()%2000+4000)>>>0;}
       }
       state.frame=word(state.frame+1);if(state.frame===3)state.frame=0;
-      const image=this.data.spockSource.horta.frames[state.frame],w=image.w,h=image.h,rect=[0,0,w,h],left=word(state.x-Math.trunc(w/2));
+      const image=this.data.spockSource.horta.bankFrames[state.frame],w=image.w,h=image.h,rect=[0,0,w,h],left=word(state.x-Math.trunc(w/2));
       events.push(['frame',state.frame],['image',rect],['mask',rect]);
       state.rect=[left,state.y,word(left+w),word(state.y+h)];events.push(['destination',state.rect]);
     }

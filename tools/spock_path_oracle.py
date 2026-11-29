@@ -13,8 +13,8 @@ from pathlib import Path
 from spock_director_oracle import SpockDirectorOracle,HASHES
 from ne16 import NE,relocated_bytes
 class SpockPathOracle(SpockDirectorOracle):
- def __init__(self,source):
-  super().__init__(source,(1,4,5,13,15));self.execute_segments=[1,4];a=NE(Path(source)/'AD_MOD.DLL');self.math=a;self.ab={43:0x60000,63:0x70000}
+ def __init__(self,source,segments=(1,4,5,13,15)):
+  super().__init__(source,segments);self.execute_segments=[1,4];a=NE(Path(source)/'AD_MOD.DLL');self.math=a;self.ab={43:0x60000,63:0x70000}
   for s,b in self.ab.items():self.u.mem_write(b,a.segs[s-1]['data'])
   for s,b in self.ab.items():
    data=a.segs[s-1];p=data['offset']+data['size']
@@ -34,9 +34,9 @@ class SpockPathOracle(SpockDirectorOracle):
   if self.traps.get(address)=='@FSINI$QS':
    self.u.reg_write(self.reg.UC_X86_REG_CS,self.ab[43]//16);self.u.reg_write(self.reg.UC_X86_REG_IP,166);return
   super().hook(u,address,size,extra)
- def call(self,offset,args):
-  for r,v in [(self.reg.UC_X86_REG_DS,self.bases[15]//16),(self.reg.UC_X86_REG_SS,0xe000),(self.reg.UC_X86_REG_SP,0xff00),(self.reg.UC_X86_REG_BP,0),(self.reg.UC_X86_REG_SI,0x4321),(self.reg.UC_X86_REG_DI,0x5678),(self.reg.UC_X86_REG_CS,self.bases[4]//16),(self.reg.UC_X86_REG_IP,offset)]:self.u.reg_write(r,v)
-  self.u.mem_write(0xeff00,struct.pack('<'+'H'*(2+len(args)),0,0xf000,*[v&65535 for v in args]));self.u.emu_start(self.bases[4]+offset,0xfffff,count=500000,timeout=1000000)
+ def call(self,offset,args,segment=4):
+  for r,v in [(self.reg.UC_X86_REG_DS,self.bases[15]//16),(self.reg.UC_X86_REG_SS,0xe000),(self.reg.UC_X86_REG_SP,0xff00),(self.reg.UC_X86_REG_BP,0),(self.reg.UC_X86_REG_SI,0x4321),(self.reg.UC_X86_REG_DI,0x5678),(self.reg.UC_X86_REG_CS,self.bases[segment]//16),(self.reg.UC_X86_REG_IP,offset)]:self.u.reg_write(r,v)
+  self.u.mem_write(0xeff00,struct.pack('<'+'H'*(2+len(args)),0,0xf000,*[v&65535 for v in args]));self.u.emu_start(self.bases[segment]+offset,0xfffff,count=500000,timeout=1000000)
   if self.u.reg_read(self.reg.UC_X86_REG_CS)!=0xf000 or self.u.reg_read(self.reg.UC_X86_REG_SP)!=0xff04 or self.u.reg_read(self.reg.UC_X86_REG_SI)!=0x4321 or self.u.reg_read(self.reg.UC_X86_REG_DI)!=0x5678:raise RuntimeError('Execution limit/ABI')
   return self.u.reg_read(self.reg.UC_X86_REG_AX)
  def profile(self,start,end,step=10,amplitude=75,waves=1):

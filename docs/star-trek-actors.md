@@ -735,9 +735,12 @@ Spock Horta and mind-meld components
 all five movement modes and five complete10-second controlled traces. Horta
 moves nine pixels per200ms tick in walking mode, freezes in mode2, animates
 at25ms in mode3, and alternates movement/rest using its original two random
-wait ranges in mode4. Frame bounds are the three original50/46/48×24 images;
-rectangles, signed coordinates, strict motion deadlines and the frame update
-order are preserved under this unscaled sprite contract.
+wait ranges in mode4. The three original50/46/48×24 images pass through constructor
+`4:038b` and `3:0372`: negative insets `[-25,-12]` expand their drawing banks
+to100/96/98×48. The controller oracle now uses those expanded frame bounds;
+the raw resource dimensions remain separately recorded. Rectangles, signed
+coordinates, strict motion deadlines and frame order are preserved under this
+constructed-bank contract. Native sampling/compositing is a separate proof.
 
 `spockMeldStep` translates `7:1336` while its oracle also executes the original
 Horta and nested scan controllers. The1,497 callbacks include all five phases,
@@ -793,3 +796,25 @@ the independent prop's native raster and its constructor lifetime are not
 claimed here. Nested scanning executes the original `7:0454` in the oracle.
 Original module-wide scheduling, constructor setup and full sprite composition
 still need integration before replacing the current presentation.
+
+Spock constructor integration
+-----------------------------
+
+`spockScanCreate`, `spockLyreCreate` and `spockPlace` translate original
+`7:0000`, `7:19a5` and `5:2286`. The212 executed constructor cases cover absent
+and present figures, both sound-loading outcomes, direction changes, four
+calling actions, multiple seed/bounds combinations and nonzero viewport origins.
+Actual source table copies and random placement run in the bounded oracle.
+The torso bank's83×103 maximum bounds acquire source padding5/20, producing
+placement margins88/123 and a ten-pixel top margin. Scan cue1907 and random
+quote1500/1501, the Nomad caller's quote exclusion, lyre cues1506/1507/1508,
+phrase selection and initial head/arm coins retain their source ordering.
+
+Imported `theirSoundDatabase` is an explicit private data cell, retaining its
+far pointer's offset/selector words0/2; it does not alias a code trap. Catch
+services preserve the source Pascal cleanup and every call checks SP/SI/DI.
+The input object storage is deliberately cleared. Unwritten fields in that
+storage do not establish native allocator behavior; the corresponding phase
+controllers initialize them before use. Subordinate Flower/prop constructors,
+bitmap mirroring and sound loading remain declared services. Their own random
+and raster effects must be integrated before a complete actor is claimed.

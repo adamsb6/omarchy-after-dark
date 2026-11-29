@@ -2,7 +2,7 @@
 """Execute original Spock4:0a8b Horta arithmetic with declared frame bounds.
 
 The original controller runs in bounded private memory. Sprite rectangles use
-explicit unscaled frame dimensions; no Windows API or host API executes.
+explicit constructor-expanded frame dimensions; no Windows API or host API executes.
 """
 import argparse
 import json
@@ -21,8 +21,8 @@ class SpockHortaOracle(SpockDirectorOracle):
     def hook(self,u,address,size,extra):
         name=self.traps.get(address)
         if name=='internal:3:0a96':
-            args=self.args(5);frame=args[4];width=[50,46,48][frame]
-            self.set_rectangle(self.point(args[2],args[3]),[0,0,width,24]);self.events.append(['frame',frame]);self.ret()
+            args=self.args(5);frame=args[4];width=[100,96,98][frame]
+            self.set_rectangle(self.point(args[2],args[3]),[0,0,width,48]);self.events.append(['frame',frame]);self.ret()
         elif name and ('SetImageRect' in name or 'SetMaskRect' in name):
             args=self.args(4);rect=self.rectangle(self.point(args[2],args[3]));self.events.append(['image' if 'SetImageRect' in name else 'mask',rect]);self.ret()
         elif name=='_ZeroBaseXRect':
@@ -52,7 +52,7 @@ class SpockHortaOracle(SpockDirectorOracle):
 
 def fixture(source):
     oracle=SpockHortaOracle(source);rows=[]
-    base=dict(seed=1992,now=10000,deadline=0,motionDeadline=0,x=320,y=140,direction=1,mode=0,frame=0,moving=1,rect=[0,0,50,24])
+    base=dict(seed=1992,now=10000,deadline=0,motionDeadline=0,x=320,y=140,direction=1,mode=0,frame=0,moving=1,rect=[270,140,370,188])
     for seed in [0,1,42,1992,65535]:
         for mode in range(5):
             for direction in [-1,1]:
@@ -71,7 +71,7 @@ def fixture(source):
             output=oracle.run(state);trajectory.append(dict(input=state.copy(),output=output))
             state=state|{key:value for key,value in output.items()if key!='events'}|dict(now=state['now']+25)
         trajectories.append(trajectory)
-    return dict(sourceHashes=HASHES,routine='SPOCK4:0a8b; declared original50/46/48 by24 frame bounds',rows=rows,trajectories=trajectories)
+    return dict(sourceHashes=HASHES,routine='SPOCK4:0a8b; declared constructor-expanded100/96/98 by48 frame bounds',rows=rows,trajectories=trajectories)
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('source',type=Path);parser.add_argument('--output',type=Path,required=True)

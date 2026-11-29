@@ -2,7 +2,7 @@
 """Execute original Spock mind-meld, Horta and nested scan controller graphs.
 
 Only original1/4/7 arithmetic executes in bounded private memory. Post-constructor
-objects, unscaled Horta frame bounds, transport and sound duration are declared
+objects, constructor-expanded Horta frame bounds, transport and sound duration are declared
 contracts. No guest/host APIs execute. This does not qualify native raster timing.
 """
 import argparse
@@ -55,7 +55,7 @@ class SpockMeldOracle(SpockHortaOracle,SpockScanOracle):
 def fixture(source):
     oracle=SpockMeldOracle(source);rows=[]
     base=dict(seed=1992,now=10000,deadline=0,blocked=False,drawingBlocked=False,current=3,present=1,asyncCapable=1,scanSound=1000,quoteSound=2000,meldSound=3000,soundLength=1500,propDone=True,x=320,phase=0,frame=0,departing=0,remaining=2,scanActive=0,scanDeadline=0,
-        horta=dict(x=320,y=140,direction=1,mode=1,frame=0,moving=1,deadline=0,motionDeadline=0,rect=[295,140,345,164]),scan=dict(pose=0,phase=0,frame=0,pulse=0,remaining=2,scanDeadline=0,quote=0,propReturning=0,propActive=0,propDeadline=0))
+        horta=dict(x=320,y=140,direction=1,mode=1,frame=0,moving=1,deadline=0,motionDeadline=0,rect=[270,140,370,188]),scan=dict(pose=0,phase=0,frame=0,pulse=0,remaining=2,scanDeadline=0,quote=0,propReturning=0,propActive=0,propDeadline=0))
     import copy
     for seed in [0,1,42,1992,65535]:
         for phase,frames in [(0,[0]),(1,range(5)),(2,[0,4,5]),(3,range(4)),(4,range(6))]:
@@ -70,7 +70,7 @@ def fixture(source):
     for phase in [0,4]:
         for hortaX in [-100,120,270,315,320,325,370,520,710]:
             for direction in [-1,1]:
-                state=copy.deepcopy(base)|dict(phase=phase,scanActive=1,current=2 if phase==0 else 3);state['horta'].update(x=hortaX,direction=direction,rect=[hortaX-25,140,hortaX+25,164]);rows.append(dict(input=state,output=oracle.run(state)))
+                state=copy.deepcopy(base)|dict(phase=phase,scanActive=1,current=2 if phase==0 else 3);state['horta'].update(x=hortaX,direction=direction,rect=[hortaX-50,140,hortaX+50,188]);rows.append(dict(input=state,output=oracle.run(state)))
     trajectories=[]
     for direction in [-1,1]:
         state=copy.deepcopy(base)|dict(current=2,scanActive=1);state['horta'].update(x=-100 if direction==1 else 740,direction=direction,mode=0);trajectory=[]
