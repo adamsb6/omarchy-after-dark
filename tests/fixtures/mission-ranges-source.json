@@ -1,0 +1,168 @@
+{
+  "sourceSha256": "12cdbcc9f6142095be64f4859a1c4d6eb969464e4540be49e2609c17b6622e04",
+  "controller": "27:0014",
+  "values": [
+    {
+      "seed": 1992,
+      "bound": -1,
+      "value": 0,
+      "seedAfter": 1992
+    },
+    {
+      "seed": 1992,
+      "bound": 0,
+      "value": 0,
+      "seedAfter": 1992
+    },
+    {
+      "seed": 1992,
+      "bound": 1,
+      "value": 0,
+      "seedAfter": 2259717225
+    },
+    {
+      "seed": 1992,
+      "bound": 123,
+      "value": 107,
+      "seedAfter": 2259717225
+    },
+    {
+      "seed": 1992,
+      "bound": 10000,
+      "value": 7632,
+      "seedAfter": 2259717225
+    },
+    {
+      "seed": 1992,
+      "bound": 15000,
+      "value": 12632,
+      "seedAfter": 2259717225
+    },
+    {
+      "seed": 1992,
+      "bound": 32768,
+      "value": 0,
+      "seedAfter": 2259717225
+    },
+    {
+      "seed": 1992,
+      "bound": 45000,
+      "value": 12632,
+      "seedAfter": 2259717225
+    },
+    {
+      "seed": 1992,
+      "bound": 65536,
+      "value": 0,
+      "seedAfter": 2259717225
+    },
+    {
+      "seed": 42,
+      "bound": -1,
+      "value": 0,
+      "seedAfter": 42
+    },
+    {
+      "seed": 42,
+      "bound": 0,
+      "value": 0,
+      "seedAfter": 42
+    },
+    {
+      "seed": 42,
+      "bound": 1,
+      "value": 0,
+      "seedAfter": 953210035
+    },
+    {
+      "seed": 42,
+      "bound": 123,
+      "value": 48,
+      "seedAfter": 953210035
+    },
+    {
+      "seed": 42,
+      "bound": 10000,
+      "value": 5584,
+      "seedAfter": 953210035
+    },
+    {
+      "seed": 42,
+      "bound": 15000,
+      "value": 10584,
+      "seedAfter": 953210035
+    },
+    {
+      "seed": 42,
+      "bound": 32768,
+      "value": 0,
+      "seedAfter": 953210035
+    },
+    {
+      "seed": 42,
+      "bound": 45000,
+      "value": 10584,
+      "seedAfter": 953210035
+    },
+    {
+      "seed": 42,
+      "bound": 65536,
+      "value": 0,
+      "seedAfter": 953210035
+    },
+    {
+      "seed": 12345,
+      "bound": -1,
+      "value": 0,
+      "seedAfter": 12345
+    },
+    {
+      "seed": 12345,
+      "bound": 0,
+      "value": 0,
+      "seedAfter": 12345
+    },
+    {
+      "seed": 12345,
+      "bound": 1,
+      "value": 0,
+      "seedAfter": 1002789326
+    },
+    {
+      "seed": 12345,
+      "bound": 123,
+      "value": 103,
+      "seedAfter": 1002789326
+    },
+    {
+      "seed": 12345,
+      "bound": 10000,
+      "value": 6336,
+      "seedAfter": 1002789326
+    },
+    {
+      "seed": 12345,
+      "bound": 15000,
+      "value": 1336,
+      "seedAfter": 1002789326
+    },
+    {
+      "seed": 12345,
+      "bound": 32768,
+      "value": 0,
+      "seedAfter": 1002789326
+    },
+    {
+      "seed": 12345,
+      "bound": 45000,
+      "value": 31336,
+      "seedAfter": 1002789326
+    },
+    {
+      "seed": 12345,
+      "bound": 65536,
+      "value": 0,
+      "seedAfter": 1002789326
+    }
+  ]
+}

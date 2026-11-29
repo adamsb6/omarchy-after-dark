@@ -154,8 +154,9 @@
         "Redshirts traverse platform/tube levels. Multiple persistent tube levels accumulate over time. Not a full brown cave with random diagonal holes."
       ],
       "implementation_and_uncertainty": [
-        "Reconstructed persistent horizontal tubes/platforms using original local textures and tube-mouth bitmap; actors move on levels; bounded trace storage.",
-        "Precise tunnel-generation, collisions, egg interactions and rock-mask mechanics remain approximations. Original 1992 art palette differs from later AD4.03 video."
+        "Original Windows HORTA7 opening rock/egg commands, variable integer walking paths, collision predicates, retry limits and progressive bitmap-strip copies replace inferred lane geometry; unchanged original palette/art is retained.",
+        "Independent bounded original-code fixtures cover80 opening plans,64 path candidates,48 collision cases,80 strip updates and240 emergence/exit states. See star-trek-horta-source.json for offsets, native evidence and proof limits.",
+        "Path chooser/redshirt clearance, redshirt encounters, fertility/hatching and exact native Sprite rasterization are still unqualified. The later Macintosh video is visual context, not Windows pixel/timing authority."
       ]
     },
     {
@@ -309,17 +310,14 @@
         "Lyrette visible view is2875/2876/2877; thin2878..2880 are different views. Klingon top is2946/2947/2948;2949..2951 are a different view. Communicator visible side/front uses2860..2862 and2869..2871."
       ],
       "implemented": [
-        "Removed invented global header and generic right text column.",
-        "Uses original bitmap fonts, white sprites and magenta callouts.",
-        "Rebuilt fourteen reference page families with separate component placements.",
-        "Pixel matched original sprites to exact video frames; includes per-piece scale/centre, avoiding floating interiors.",
-        "HandPhaser front/side drawn as an explicitly attributed vector trace of280s frame, since source disks have no2910..2924 bitmap payload. No downloaded video images bundled.",
-        "Measured source heading positions and22px original technical bold font; active page diagram scale follows640x360 stage baseline."
+        "Fourteen original Windows constructor/layout programs,61 bitmap layers and345 annotation drawing commands.",
+        "Original per-line FONT102/101/100 selection and baseline coordinates, including expanded dot columns.",
+        "Uses original module-local2200..2205 phaser bitmaps; removed the traced substitute and corrected the false missing-art claim.",
+        "Shuffled weighted subject deck with original three bridge and two Klingon views; one bounded completed-card cache."
       ],
       "inferred": [
-        "Small callout coordinates/leader destinations and text draw timing reconstructed by observation, not original code.",
-        "Page dwell/randomization reconstructed; page sequence follows observed first cycle.",
-        "Phaser outlines are a vector reconstruction, not recovered original drawing instructions."
+        "Original palette/wipe state transitions, beep gating and full callback scheduling remain reconstructed.",
+        "Canonical640x480 uses uniform modern display fitting; adaptive large-screen extra views remain unported."
       ],
       "unknowns": [
         "Not every original alternate view is reproduced: additional Klingon/lyrette/communicator/translators assets exist outside the watched page cycle.",

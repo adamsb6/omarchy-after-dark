@@ -18,7 +18,7 @@ from threading import Thread
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def snapshot(module, output, seconds=15, width=640, height=360, seed=1992, options=None, actions=None):
+def snapshot(module, output, seconds=15, width=640, height=360, seed=1992, options=None, actions=None, brain_pose=None):
     from PIL import Image
     chromium = shutil.which('chromium') or shutil.which('chromium-browser')
     if not chromium:
@@ -32,6 +32,10 @@ def snapshot(module, output, seconds=15, width=640, height=360, seed=1992, optio
            for action in actions):
         raise ValueError('Actions must contain a numeric at time and a key string')
     actions.sort(key=lambda action: action['at'])
+    if brain_pose is not None and (module != 'brain-cells' or len(brain_pose) != 4
+            or not all(isinstance(value, int) for value in brain_pose)
+            or not 0 <= brain_pose[0] < 22 or not 0 <= brain_pose[3] <= 10):
+        raise ValueError('Brain pose requires brain-cells and integer STATE X Y WHITE (state0–21, white0–10)')
     script = '''<!doctype html><meta charset="utf-8"><style>
 html,body{margin:0;background:black;overflow:hidden}canvas{display:block}
 </style><canvas id="frame" width="WIDTH" height="HEIGHT"></canvas>
@@ -60,8 +64,11 @@ AfterDark.setting=(_,name)=>setting[name]??null;
    isPlaying:id=>(playing.get(String(id))||0)>(sim?.t||0)};
   sim=new AfterDarkStarTrek({});sim.loaded(data,images);sim.resize(WIDTH,HEIGHT);
   const ctx=document.getElementById('frame').getContext('2d');
-  const actions=ACTIONS;let action=0;
-  for(let frame=0;frame<Math.max(1,Math.round(SECONDS*30));frame++){
+  const actions=ACTIONS,brainPose=BRAIN_POSE;let action=0;
+  if(brainPose){
+   const [state,x,y,white]=brainPose;ctx.imageSmoothingEnabled=false;
+   sim.drawBrainCell(ctx,{x,y,whiten:white,brainVariant:0},state);
+  }else for(let frame=0;frame<Math.max(1,Math.round(SECONDS*30));frame++){
    while(action<actions.length && actions[action].at<=sim.t){sim.key({key:actions[action++].key,preventDefault(){}});}
    sim.step(1/30,ctx,WIDTH,HEIGHT);
   }
@@ -69,7 +76,7 @@ AfterDark.setting=(_,name)=>setting[name]??null;
  } catch(error) {document.title='trek-snapshot-error';document.body.append(String(error));}
 })();</script>'''
     for key, value in {'WIDTH': width, 'HEIGHT': height, 'SEED': seed,
-                       'SECONDS': seconds, 'SETTINGS': settings, 'ACTIONS': actions}.items():
+                       'SECONDS': seconds, 'SETTINGS': settings, 'ACTIONS': actions, 'BRAIN_POSE': brain_pose}.items():
         script = script.replace(key, json.dumps(value).replace('<', '\\u003c').replace('&', '\\u0026'))
 
     class QuietHandler(SimpleHTTPRequestHandler):
@@ -134,6 +141,8 @@ if __name__ == '__main__':
     parser.add_argument('--seed', type=int, default=1992)
     parser.add_argument('--option', action='append', default=[], metavar='NAME=VALUE')
     parser.add_argument('--actions', type=Path, help='JSON array of timed {at: seconds, key: name} inputs')
+    parser.add_argument('--brain-pose', type=int, nargs=4, metavar=('STATE', 'X', 'Y', 'WHITE'),
+                        help='Draw one original Brain Cells pose directly for native pixel comparisons')
     args = parser.parse_args()
     if not 0 <= args.seconds <= 600 or not 160 <= args.width <= 4096 or not 120 <= args.height <= 4096:
         parser.error('Time must be 0–600 seconds and dimensions 160–4096 by 120–4096')
@@ -141,4 +150,4 @@ if __name__ == '__main__':
         parser.error('Options must use NAME=VALUE')
     print(snapshot(args.module, args.output, args.seconds, args.width, args.height,
                    args.seed, dict(option.split('=', 1) for option in args.option),
-                   json.loads(args.actions.read_text()) if args.actions else None))
+                   json.loads(args.actions.read_text()) if args.actions else None, args.brain_pose))

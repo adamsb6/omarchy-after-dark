@@ -4,7 +4,7 @@ Version 0.4 adds all **16 modules** from the user's two 1992 Windows Star Trek
 Edition floppies. Search for **Star Trek** in the native panel or tray picker.
 They participate in the normal preview, idle, shuffle, lock and privacy controls.
 Playback does not load Windows programs. Artwork, bitmap fonts, text, questions,
-planet records, palettes and sounds are recovered resources. Version 0.4.2 checks
+planet records, palettes and sounds are recovered resources. Version 0.4.3 checks
 the staging against [recordings of all sixteen originals](star-trek-references.md)
 and recovers additional drawing behavior from the original code. Browser animation
 and scene layout remain JavaScript translations.
@@ -21,12 +21,12 @@ show Macintosh After Dark 4.03, a different release from these Windows floppies.
 | Communications | Original messages and six bitmap fonts; distinct transmission mastheads, footer, Horta/redshirt drawing and beam effects. |
 | Final Exam | Original 224 questions and interactive scoring, native Windows console artwork and original FONT105 glyphs. |
 | Final Frontier | Original randomized scenes, flyby and discrete CIRC planet projection; red and blue planet projections verified against native Windows pixels. |
-| Horta | Original actors and textures on persistent horizontal green tubes/platforms, replacing the invented brown cavern. |
+| Horta | Original opening rock tiles, collision-checked paths and textured digging strips, with source emergence/exit and walking clocks. |
 | Ion Storm | Original signed fixed-point complex-orbit math, scan order, bounded point history and color-speed steps; palette generation remains approximate. |
 | The Mission | Separate Kirk, main viewscreen and Jefferies-tube camera scenes using original components. |
 | Ship Panels | Standalone instruments on black, matching the recording's clock, coolant gauges, intercom, scanner and other displays. |
 | Planetary Atlas | All 73 records, 69 original descriptions, original procedural texture maps and three original photographic maps; alternating title bands and typed text. |
-| Scotty's Files | White original schematics with amber headings, magenta annotations and separate views; original technical bitmap fonts. |
+| Scotty's Files | Fourteen source drawing programs,61 original bitmap layers, original fonts/callout lines and actual local phaser art. |
 | Sickbay | Six original vertical scales, pulse/respiration lamps and 22 recovered diagnostic records, replacing the invented ECG panel. |
 | Sounder | Original JIM.WAV, the shared Star Trek sound library, or WAV files from a user-selected local folder; order, shuffle, random and delay controls. |
 | Space | Stationary original star sprites and composed colored nebulae; original ships cross the sky. |
@@ -36,10 +36,8 @@ show Macintosh After Dark 4.03, a different release from these Windows floppies.
 
 These translations are reference-checked, not verified frame-for-frame replicas.
 Fine composition, physics, camera/gag selection and audio cue timing still contain
-reconstructions. Ship Panels' Shuttle layout remains unverified. Scotty's Files
-does not reproduce the original drawing instruction stream. The supplied binaries
-contain no bitmaps for its 2910 hand-phaser group, so that page uses a documented
-vector trace of the original recording. The Mission and Spock do not yet reproduce
+reconstructions. Ship Panels' Shuttle layout remains unverified. Scotty's Files now uses original constructor/layout/annotation programs; its complete
+transition and beep scheduling remain unqualified. The Mission and Spock do not yet reproduce
 every original sequence. Atlas uses the original projection tables, with a remaining
 source border/last-row ambiguity. See the
 [per-module evidence and remaining gaps](star-trek-references.md).
@@ -136,3 +134,9 @@ quiz records, timed review/reveal, planet records, font bounds, Sounder sequenci
 local audio containment and real Qt WebEngine audio
 decoding. The GUI test drives the production player with a remapped key, answers
 a Final Exam question and verifies the original answer cue decodes at zero volume.
+
+Scotty geometry/font evidence and the corrected phaser asset lookup are in
+[the original schematic record](star-trek-scotty-source.json). Horta and Sickbay
+source/native comparisons are recorded separately in
+[Horta](star-trek-horta-source.json) and
+[Sickbay](star-trek-sickbay-windows.json).

@@ -4,11 +4,11 @@ from pathlib import Path
 import sys
 import unittest
 
-from PIL import Image
+from PIL import Image, ImageOps
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
-from adstartrek import brain_composition_data, brain_resample, brain_sample_axis, brain_flash_rgb
+from adstartrek import brain_composition_data, brain_resample, brain_sample_axis, brain_flash_rgb, brain_stretch
 
 
 class BrainCompositionTests(unittest.TestCase):
@@ -96,6 +96,30 @@ class BrainCompositionTests(unittest.TestCase):
             logical = brain_flash_rgb(source, 4)
             dac = tuple((v >> 2 << 2) | (3 if v & 4 else 0) for v in logical)
             self.assertEqual(dac, native)
+
+    def test_runtime_stretch_uses_axis_specific_gdi_reduction(self):
+        # Native edge poses distinguish runtime StretchBlt from the earlier
+        # precomputed body-bank sampler, including its horizontal tie rule.
+        source = Image.new('RGBA', (102, 17))
+        source.putdata([(x, y, 0, 255) for y in range(17) for x in range(102)])
+        reduced = brain_stretch(source, (92, 14))
+        xx = [reduced.getpixel((x, 0))[0] for x in range(92)]
+        yy = [reduced.getpixel((0, y))[1] for y in range(14)]
+        self.assertEqual(sorted(set(range(102)) - set(xx)), [4, 14, 24, 35, 45, 55, 65, 75, 86, 96])
+        self.assertEqual(sorted(set(range(17)) - set(yy)), [2, 8, 13])
+        narrow = brain_stretch(source.crop((0, 0, 39, 1)), (20, 1))
+        self.assertEqual([narrow.getpixel((x, 0))[0] for x in range(20)],
+                         [1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 20, 22, 24, 26, 28, 30, 32, 34, 36, 38])
+
+    def test_runtime_exports_flip_before_stretch_and_preserve_original_art(self):
+        self.assertEqual(len(self.manifest['cellStretches']), 16)
+        for key, name in self.manifest['cellStretches'].items():
+            rid, size, flip = key.split(':'); w, h = map(int, size.split('x')); flip = int(flip)
+            with Image.open(self.root / f'{rid}.png') as raw, Image.open(self.root / f'{name}.png') as exported:
+                original = raw.convert('RGBA')
+                if flip & 1: original = ImageOps.mirror(original)
+                if flip & 2: original = ImageOps.flip(original)
+                self.assertEqual(brain_stretch(original, (w, h)).tobytes(), exported.tobytes())
 
 
 if __name__ == '__main__':

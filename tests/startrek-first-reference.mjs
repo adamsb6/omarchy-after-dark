@@ -36,12 +36,13 @@ assert.ok(brain.people.every(cell=>cell.phase===0),'Original cell objects reset 
 const horta=make('horta',{horta:'3',fertility:'Never','red-shirts':'0'});
 for(let i=0;i<1200;i++){horta.t+=.25;horta.horta(ctx,.25);}
 assert.equal(horta.people.length,3);assert.equal(horta.marks.length,0);
+assert.equal(horta.hortaPaths.filter(path=>path.opening).length,2,'Original opening cave count is independent of Horta population');
 for(const path of horta.hortaPaths){
-  assert.ok(path.points.length<=Math.ceil(640/3)+1,'Persistent tube history must stay bounded');
-  assert.ok(path.points.every(p=>Math.abs(p.y-path.y)<=7),'Tunnels stay on horizontal levels');
+  assert.ok(path.points.length<=740,'Original per-pixel paths include50pixels beyond the viewport');
+  if(path.opening)assert.ok(path.points.every(p=>p.y===path.y),'Opening walking paths retain original flat floors');
 }
 const old=horta.hortaPaths;horta.resize(640,480);horta.horta(ctx,.1);
-assert.notEqual(horta.hortaPaths,old,'Same-size resize creates fresh tube artwork');
+assert.notEqual(horta.hortaPaths,old,'Same-size resize creates fresh original cave artwork');
 
 const frontier=make('final-frontier',{'show-title':'yes'}),draws=[],texts=[];
 frontier.draw=(_g,id,x,y,o)=>draws.push({id,x,y,o});frontier.text=(_g,text)=>texts.push(text);

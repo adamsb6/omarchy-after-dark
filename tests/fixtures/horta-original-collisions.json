@@ -1,0 +1,428 @@
+[
+  {
+    "horizontal": {
+      "x": 100,
+      "y": 0,
+      "length": 150
+    },
+    "otherHorizontal": {
+      "x": 100,
+      "y": 100,
+      "length": 150
+    },
+    "openingRects": [],
+    "invalid": true
+  },
+  {
+    "horizontal": {
+      "x": 100,
+      "y": 23,
+      "length": 150
+    },
+    "otherHorizontal": {
+      "x": 100,
+      "y": 100,
+      "length": 150
+    },
+    "openingRects": [],
+    "invalid": true
+  },
+  {
+    "horizontal": {
+      "x": 100,
+      "y": 24,
+      "length": 150
+    },
+    "otherHorizontal": {
+      "x": 100,
+      "y": 100,
+      "length": 150
+    },
+    "openingRects": [],
+    "invalid": false
+  },
+  {
+    "horizontal": {
+      "x": 100,
+      "y": 25,
+      "length": 150
+    },
+    "otherHorizontal": {
+      "x": 100,
+      "y": 100,
+      "length": 150
+    },
+    "openingRects": [],
+    "invalid": false
+  },
+  {
+    "horizontal": {
+      "x": 100,
+      "y": 100,
+      "length": 150
+    },
+    "otherHorizontal": {
+      "x": 100,
+      "y": 100,
+      "length": 150
+    },
+    "openingRects": [],
+    "invalid": true
+  },
+  {
+    "horizontal": {
+      "x": 100,
+      "y": 131,
+      "length": 150
+    },
+    "otherHorizontal": {
+      "x": 100,
+      "y": 100,
+      "length": 150
+    },
+    "openingRects": [],
+    "invalid": true
+  },
+  {
+    "horizontal": {
+      "x": 100,
+      "y": 132,
+      "length": 150
+    },
+    "otherHorizontal": {
+      "x": 100,
+      "y": 100,
+      "length": 150
+    },
+    "openingRects": [],
+    "invalid": false
+  },
+  {
+    "horizontal": {
+      "x": 100,
+      "y": 133,
+      "length": 150
+    },
+    "otherHorizontal": {
+      "x": 100,
+      "y": 100,
+      "length": 150
+    },
+    "openingRects": [],
+    "invalid": false
+  },
+  {
+    "horizontal": {
+      "x": 100,
+      "y": 480,
+      "length": 150
+    },
+    "otherHorizontal": {
+      "x": 100,
+      "y": 100,
+      "length": 150
+    },
+    "openingRects": [],
+    "invalid": false
+  },
+  {
+    "horizontal": {
+      "x": 100,
+      "y": 481,
+      "length": 150
+    },
+    "otherHorizontal": {
+      "x": 100,
+      "y": 100,
+      "length": 150
+    },
+    "openingRects": [],
+    "invalid": true
+  },
+  {
+    "seed": 1,
+    "otherSeed": 51,
+    "invalid": false
+  },
+  {
+    "seed": 2,
+    "otherSeed": 52,
+    "invalid": false
+  },
+  {
+    "seed": 3,
+    "otherSeed": 53,
+    "invalid": false
+  },
+  {
+    "seed": 4,
+    "otherSeed": 54,
+    "invalid": false
+  },
+  {
+    "seed": 5,
+    "otherSeed": 55,
+    "invalid": false
+  },
+  {
+    "seed": 6,
+    "otherSeed": 56,
+    "invalid": false
+  },
+  {
+    "seed": 7,
+    "otherSeed": 57,
+    "invalid": false
+  },
+  {
+    "seed": 8,
+    "otherSeed": 58,
+    "invalid": false
+  },
+  {
+    "seed": 9,
+    "otherSeed": 59,
+    "invalid": false
+  },
+  {
+    "seed": 10,
+    "otherSeed": 60,
+    "invalid": false
+  },
+  {
+    "seed": 11,
+    "otherSeed": 61,
+    "invalid": false
+  },
+  {
+    "seed": 12,
+    "otherSeed": 62,
+    "invalid": false
+  },
+  {
+    "seed": 13,
+    "otherSeed": 63,
+    "invalid": false
+  },
+  {
+    "seed": 14,
+    "otherSeed": 64,
+    "invalid": true
+  },
+  {
+    "seed": 15,
+    "otherSeed": 65,
+    "invalid": false
+  },
+  {
+    "seed": 16,
+    "otherSeed": 66,
+    "invalid": false
+  },
+  {
+    "seed": 17,
+    "otherSeed": 67,
+    "invalid": false
+  },
+  {
+    "seed": 18,
+    "otherSeed": 68,
+    "invalid": false
+  },
+  {
+    "seed": 19,
+    "otherSeed": 69,
+    "invalid": false
+  },
+  {
+    "seed": 20,
+    "otherSeed": 70,
+    "invalid": false
+  },
+  {
+    "seed": 21,
+    "otherSeed": 71,
+    "invalid": false
+  },
+  {
+    "seed": 22,
+    "otherSeed": 72,
+    "invalid": false
+  },
+  {
+    "seed": 23,
+    "otherSeed": 73,
+    "invalid": false
+  },
+  {
+    "seed": 24,
+    "otherSeed": 74,
+    "invalid": false
+  },
+  {
+    "seed": 25,
+    "otherSeed": 75,
+    "invalid": false
+  },
+  {
+    "seed": 26,
+    "otherSeed": 76,
+    "invalid": false
+  },
+  {
+    "seed": 27,
+    "otherSeed": 77,
+    "invalid": false
+  },
+  {
+    "seed": 28,
+    "otherSeed": 78,
+    "invalid": false
+  },
+  {
+    "seed": 29,
+    "otherSeed": 79,
+    "invalid": true
+  },
+  {
+    "seed": 30,
+    "otherSeed": 80,
+    "invalid": false
+  },
+  {
+    "seed": 31,
+    "otherSeed": 81,
+    "invalid": true
+  },
+  {
+    "seed": 32,
+    "otherSeed": 82,
+    "invalid": false
+  },
+  {
+    "horizontal": {
+      "x": 100,
+      "y": 200,
+      "length": 150
+    },
+    "otherHorizontal": {
+      "x": 0,
+      "y": 250,
+      "length": 300
+    },
+    "openingRects": [
+      [
+        0,
+        185,
+        300,
+        250
+      ]
+    ],
+    "invalid": true
+  },
+  {
+    "horizontal": {
+      "x": 100,
+      "y": 250,
+      "length": 150
+    },
+    "otherHorizontal": {
+      "x": 0,
+      "y": 250,
+      "length": 300
+    },
+    "openingRects": [
+      [
+        0,
+        185,
+        300,
+        250
+      ]
+    ],
+    "invalid": true
+  },
+  {
+    "horizontal": {
+      "x": 100,
+      "y": 283,
+      "length": 150
+    },
+    "otherHorizontal": {
+      "x": 0,
+      "y": 250,
+      "length": 300
+    },
+    "openingRects": [
+      [
+        0,
+        185,
+        300,
+        250
+      ]
+    ],
+    "invalid": false
+  },
+  {
+    "horizontal": {
+      "x": 100,
+      "y": 284,
+      "length": 150
+    },
+    "otherHorizontal": {
+      "x": 0,
+      "y": 250,
+      "length": 300
+    },
+    "openingRects": [
+      [
+        0,
+        185,
+        300,
+        250
+      ]
+    ],
+    "invalid": false
+  },
+  {
+    "horizontal": {
+      "x": 100,
+      "y": 285,
+      "length": 150
+    },
+    "otherHorizontal": {
+      "x": 0,
+      "y": 250,
+      "length": 300
+    },
+    "openingRects": [
+      [
+        0,
+        185,
+        300,
+        250
+      ]
+    ],
+    "invalid": false
+  },
+  {
+    "horizontal": {
+      "x": 100,
+      "y": 290,
+      "length": 150
+    },
+    "otherHorizontal": {
+      "x": 0,
+      "y": 250,
+      "length": 300
+    },
+    "openingRects": [
+      [
+        0,
+        185,
+        300,
+        250
+      ]
+    ],
+    "invalid": false
+  }
+]

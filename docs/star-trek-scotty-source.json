@@ -1,0 +1,58 @@
+{
+  "scope": "Original Windows static schematic programs; animated palette/wipe/audio callbacks remain reconstructed",
+  "sourceHashes": {
+    "SCOTTYS.AD": "782536566d3a8e8a93342a12d413321c1a95d476c1c321769f86105524f9ae6b",
+    "AD_MOD.DLL": "dbed8f20d028f94420dba25b34fea97785901f5517911f2a70a8639a0b3f3306",
+    "ST_RESDB.DLL": "6d877ba1d72b901e1f97ad1d3c95bfb42a4edb7653f0b26539fa4b20a5907656"
+  },
+  "originalPrograms": 14,
+  "bitmapLayers": 61,
+  "annotationCommands": 345,
+  "phaserFix": "The module-local2200..2205 contain actual phaser front/side artwork. Shared2910 has no payload and is not used by the original phaser class. The old traced substitute was based on a mistaken asset search.",
+  "source": {
+    "factory": "SCOTTYS9:080e-09fc,14 weighted subject entries and11 constructors",
+    "fontLoads": "9:025e..02e7 loads2/0/1; AD_MOD34:026b adds100 to the requested font",
+    "layout": "Execute original subject constructors4,12,17,14,15,16,5,20,13,18,19 and their layout virtual method",
+    "annotations": "Original drawing callback at child virtual slot0x20; WindowsCanvas vtable27:1374",
+    "text": "Original line selector and7:039f..050c Cue coordinates/expanded ellipses. Base XTextThread41:007f default10ms; second slow-thread time parameter is cursor blink, not interline pause."
+  },
+  "nativeHeading": {
+    "frame": "scottys-files/vga16/default/take-001/frames/000149.png",
+    "sha256": "f4fcaa4a7d015dafd281ecca75062efdf12f382309ba30ec8206b882bdf15b38",
+    "word": "MEDICA",
+    "font": 102,
+    "origin": [
+      38,
+      65
+    ],
+    "advance": 120,
+    "comparedOpaquePixels": 1218,
+    "matchingYellowPixels": 1218,
+    "productionScreenshotSha256": "b10f43bfee7e725ecfbd6682a34504011b5ff4b3a0a1346faee9b32e32b14af1",
+    "productionRegionPixelDifferences": 0,
+    "productionComparisonRegion": [
+      38,
+      65,
+      158,
+      85
+    ],
+    "comparisonScope": "First120x20 heading pixels, excluding the later subtitle below the native partial heading; all1218 opaque glyph pixels are included."
+  },
+  "renderer": {
+    "canonicalSize": [
+      640,
+      480
+    ],
+    "wideScreens": "Uniform fit/center preserves technical drawing proportions",
+    "completedCache": "One canonical completed card; replaced on next card",
+    "typewriter": "20Hz modern compatibility callback rate, independent of monitor refresh"
+  },
+  "reproduce": "PYTHONPATH=/path/to/research-unicorn python tools/trace_scotty_layout.py ORIGINAL --output /tmp/scotty-layouts.json",
+  "limitations": [
+    "Original text threads complete instantly in the geometry probe; typography callbacks and native yellow pixels independently establish completed text styles.",
+    "The original host is CPU-driven. Modern callback normalization, fade/wipe rasterization and frame scheduling are not native performance claims.",
+    "Original computer beep gating is not yet reproduced; valid source cue identity does not qualify cue timing.",
+    "GDI line ties/endpoints and complete original graphics-state/palette choreography remain to compare.",
+    "Reference profile is640x480. The original can expose additional views on larger monitors; those adaptive layouts are not yet reproduced."
+  ]
+}

@@ -1,0 +1,330 @@
+#!/usr/bin/env python3
+"""Probe The Mission's original voice and encounter controllers in private memory.
+
+The default probes original arithmetic, shuffle and scheduler segments1/26/27/47.
+--nomad instead runs the original28/24 encounter, sound and clip controllers.
+Windows, rendering and audio calls are trapped. Unknown calls, interrupts and
+instruction/time exhaustion fail. This probes initialization, not the actors'
+subsequent pose/speech waits or the complete Windows module. No audio is played.
+Requires optional Unicorn and the user's hash-qualified original1992 media.
+"""
+import argparse
+import hashlib
+import io
+import json
+from pathlib import Path
+import struct
+import wave
+from adstartrek_actors import SOURCE_HASHES
+from adextract import extract
+
+parser=argparse.ArgumentParser(description=__doc__)
+parser.add_argument('source',type=Path)
+parser.add_argument('--seed',type=int,default=1992)
+parser.add_argument('--camera',choices=['kirk','tube'],default='kirk')
+parser.add_argument('--forced-return',action='store_true')
+parser.add_argument('--no-sound-device',action='store_true')
+parser.add_argument('--range-input',type=Path,help='JSON list of {seed,bound} inputs for original27:0014')
+parser.add_argument('--curve-input',type=Path,help='JSON list of {controls,count} inputs for original4:0000')
+parser.add_argument('--encounter',choices=['nomad','botany-bay','planet-killer','romulan','klingon','balok'])
+parser.add_argument('--botany',action='store_true',help='Probe original5:018c Botany Bay drift controller')
+parser.add_argument('--nomad',action='store_true',help='Run original28:019e Nomad movement/sound/clip controller')
+parser.add_argument('--bounds',nargs=4,type=int,metavar=('LEFT','TOP','RIGHT','BOTTOM'),help='Explicit caller rectangle for an encounter probe')
+parser.add_argument('--clock-step-ms',type=int,default=20)
+parser.add_argument('--output',type=Path,required=True)
+options=parser.parse_args()
+if sum([bool(options.encounter),options.botany,options.nomad])>1:parser.error('Choose one encounter')
+options.planet_killer=options.encounter=='planet-killer'
+options.nomad=options.nomad or options.encounter=='nomad'
+options.botany=options.botany or options.encounter=='botany-bay'
+options.ship=options.encounter in ['romulan','klingon']
+options.balok=options.encounter=='balok'
+encounter=options.nomad or options.botany or options.planet_killer or options.ship or options.balok
+if options.bounds and not encounter:parser.error('Caller bounds belong to an encounter probe')
+if options.range_input and (encounter or options.curve_input or options.forced_return or options.no_sound_device):parser.error('Range probe runs separately')
+if options.curve_input and (encounter or options.forced_return or options.no_sound_device):parser.error('Curve probe runs separately')
+if options.forced_return and options.camera!='kirk':parser.error('Forced return belongs to Kirk')
+if not 1<=options.clock_step_ms<=100:parser.error('Clock step must be1..100ms')
+if encounter and (options.forced_return or options.no_sound_device):parser.error('Nomad probe has its own sound timeline')
+
+class NE:
+ def u16(self,p):return struct.unpack_from('<H',self.b,p)[0]
+ def __init__(self,p):
+  self.path=p;self.b=p.read_bytes();n=struct.unpack_from('<I',self.b,0x3c)[0];self.n=n
+  self.names={}
+  for p in [n+self.u16(n+0x26),struct.unpack_from('<I',self.b,n+0x2c)[0]]:
+   while self.b[p]:
+    z=self.b[p];name=self.b[p+1:p+1+z].decode('cp1252');o=self.u16(p+1+z);self.names[o]=name;p+=z+3
+  self.entries={};p=n+self.u16(n+4);end=p+self.u16(n+6);o=1
+  while p<end:
+   count,kind=self.b[p:p+2];p+=2
+   if not count:break
+   if not kind:o+=count;continue
+   for i in range(count):
+    if kind==255:flags,_,seg,off=struct.unpack_from('<BH BH'.replace(' ',''),self.b,p);p+=6
+    else:flags,off=struct.unpack_from('<BH',self.b,p);seg=kind;p+=3
+    self.entries[o]=(seg,off);o+=1
+  self.segs=[]
+  for i in range(self.u16(n+0x1c)):
+   off,size,flags,alloc=struct.unpack_from('<4H',self.b,n+self.u16(n+0x22)+8*i);off<<=self.u16(n+0x32);size=size or 65536
+   self.segs.append(dict(offset=off,size=size,flags=flags,data=self.b[off:off+size]))
+  it=n+self.u16(n+0x2a);self.imports=[]
+  for i in range(self.u16(n+0x1e)):
+   p=it+self.u16(n+self.u16(n+0x28)+2*i);self.imports.append(self.b[p+1:p+1+self.b[p]].decode('ascii'))
+  self.relocs=[]
+  for si,s in enumerate(self.segs,1):
+   rs={}
+   if s['flags']&0x100:
+    p=s['offset']+s['size'];cnt=self.u16(p);p+=2
+    for j in range(cnt):
+     src,flags,off,a,b=struct.unpack_from('<BB3H',self.b,p+8*j);kind=flags&3
+     if kind==0:target=('entry',b) if a&255==255 else ('internal',a&255,b)
+     elif kind==1:target=('ordinal',self.imports[a-1],b)
+     elif kind==2:
+      q=it+b;target=('name',self.imports[a-1],self.b[q+1:q+1+self.b[q]].decode('ascii'))
+     else:target=('osfixup',a,b)
+     rs[off]=target
+     if not flags&4:
+      seen={off}
+      while off+2<=s['size']:
+       off=self.u16(s['offset']+off)
+       if off==65535 or off in seen:break
+       seen.add(off);rs[off]=target
+   self.relocs.append(rs)
+
+
+from unicorn import *
+from unicorn.x86_const import *
+from adextract import extract
+ROOT=options.source
+for filename,expected in [('MISSION.AD',SOURCE_HASHES['MISSION.AD']),('AD_MOD.DLL','dbed8f20d028f94420dba25b34fea97785901f5517911f2a70a8639a0b3f3306'),('ST_SND.DLL','127044f4e7c86ed7b6a024061f80bbd7b153235ded34465ba6b46b095908cd17')]:
+ if hashlib.sha256((ROOT/filename).read_bytes()).hexdigest()!=expected:raise ValueError('Unqualified1992 '+filename)
+m=NE(ROOT/'MISSION.AD');a=NE(ROOT/'AD_MOD.DLL')
+u=Uc(UC_ARCH_X86,UC_MODE_16);u.mem_map(0,0x100000);bases=[];p=0x10000
+for s in m.segs:bases.append(p);p+=(len(s['data'])+31)//16*16
+base=lambda s:bases[s-1];sel=lambda s:base(s)//16
+for i,s in enumerate(m.segs,1):u.mem_write(base(i),s['data'])
+ptr=lambda p:(p&15,p>>4)
+w=lambda p,n:u.mem_write(p,struct.pack('<H',n&65535));r=lambda p:struct.unpack('<H',u.mem_read(p,2))[0]
+traps={};ext={};vars={};newptr=0x80000
+
+def alloc(n=1024):
+ global newptr
+ if n<0 or newptr+(n+15)//16*16>=0x8f000:raise RuntimeError('Private scratch memory budget exhausted')
+ p=newptr;newptr+=(n+15)//16*16;return ptr(p)
+def trap(name):
+ if name not in ext:ext[name]=0x100+len(ext)*8;traps[0xf0000+ext[name]]=name
+ return ext[name],0xf000
+for i,s in enumerate(m.segs,1):
+ if not s['flags']&0x100:continue
+ p=s['offset']+s['size'];cnt=m.u16(p);p+=2
+ for k in range(cnt):
+  width,kind,off,x,y=struct.unpack_from('<BB3H',m.b,p+8*k);t=m.relocs[i-1][off]
+  if t[0]=='internal':target=(t[2],sel(t[1]))
+  elif t[0]=='ordinal':
+   name=a.names.get(t[2],str(t)) if t[1]=='AD_MOD' else str(t)
+   if name.startswith('@') and any(q in name for q in ['their','theCachedCanvas']):
+    if name not in vars:vars[name]=0x60000+len(vars)*32
+    target=ptr(vars[name])
+   else:target=trap(name)
+  elif t[0]=='entry':target=(m.entries[t[1]][1],sel(m.entries[t[1]][0]))
+  elif t[0]=='osfixup':continue
+  else:raise ValueError(t)
+  chain=[];at=off
+  while at!=65535:
+   chain.append(at)
+   if kind&4:break
+   at=struct.unpack_from('<H',s['data'],at)[0]
+  for at in chain:
+   if width==2:u.mem_write(base(i)+at,struct.pack('<H',target[1]))
+   elif width==3:u.mem_write(base(i)+at,struct.pack('<HH',*target))
+   elif width==5:w(base(i)+at,target[0])
+   else:raise ValueError(width)
+# Mission's rand is1:041d and uses DS:0798/079a. Keep its original
+# instructions running; initialize its real state rather than a foreign stub.
+lengths={}
+for cue in extract(ROOT/'ST_SND.DLL')[1]:
+ with wave.open(io.BytesIO(cue.data)) as f:lengths[cue.id]=f.getnframes()*1000//f.getframerate()
+objects={};handles={};curve_requests=[];raster_requests=[];seed=1992;clock=0;events=[]
+def args(n=14):
+ sp=u.reg_read(UC_X86_REG_SP);ss=u.reg_read(UC_X86_REG_SS)*16;return list(struct.unpack('<'+'H'*n,u.mem_read(ss+sp+4,n*2)))
+def ret(v=0):
+ sp=u.reg_read(UC_X86_REG_SP);ss=u.reg_read(UC_X86_REG_SS)*16;o,s=struct.unpack('<HH',u.mem_read(ss+sp,4));u.reg_write(UC_X86_REG_SP,sp+4);u.reg_write(UC_X86_REG_AX,v&65535);u.reg_write(UC_X86_REG_DX,v>>16);u.reg_write(UC_X86_REG_CS,s);u.reg_write(UC_X86_REG_IP,o)
+def hook(_,addr,size,__):
+ global seed
+ if addr==0xf0000:u.emu_stop();return
+ name=traps.get(addr)
+ if options.ship and addr==base(4):
+  ar=args();controls=[list(struct.unpack('<2h',u.mem_read(ar[i]+ar[i+1]*16,4))) for i in [3,5,7,9]]
+  curve_requests.append(dict(count=ar[2],controls=controls))
+ if name is None:
+  if not any(base(s)<=addr<base(s)+len(m.segs[s-1]['data']) for s in ([1,4,11] if options.curve_input else [1,4,5,9,11,23,24,27,28,38,40,47] if encounter else [1,26,27,47])):raise RuntimeError(('forbidden',hex(addr),u.reg_read(UC_X86_REG_CS),u.reg_read(UC_X86_REG_IP)))
+  return
+ ar=args()
+ if 'GetMilliseconds' in name:ret(clock)
+ elif 'XSound@0$bctr' in name:
+  off,seg=alloc();objects[off+seg*16]=None;ret(off+seg*65536)
+ elif 'XSound@0LoadSound' in name:objects[ar[0]+ar[1]*16]=ar[2]+ar[3];events.append(dict(kind='load',cue=ar[2]+ar[3]));ret()
+ elif 'XSound@0GetSoundLength' in name:ret(lengths[objects[ar[0]+ar[1]*16]])
+ elif 'XHandle@0$bctr' in name:
+  off,seg=alloc(64);p=off+seg*16;w(p,0);w(p+2,0x7000);handles[p]={};ret(off+seg*65536)
+ elif name.startswith('handle-method-'):
+  p=ar[0]+ar[1]*16;method=int(name.rsplit('-',1)[1])
+  #Inspected AD_MOD20:0a24 vtable: Allocate/Dispose/Access/Permanent/
+  #Release/Lock/LockPermanent/Unlock. These are private scratch buffers.
+  if method==4:
+   n=ar[2]+ar[3]*65536;o,t=alloc(n);handles[p]=dict(size=n,pointer=o+t*65536);ret()
+  elif method in [12,16,24,28]:ret(handles[p]['pointer'])
+  elif method in [0,8,20,32]:ret()
+  else:raise RuntimeError((name,ar[:9]))
+ elif name=='exception' or 'FARCATCH' in name:ret()
+ elif encounter:
+  def address(i=0):return ar[i]+ar[i+1]*16
+  def rect(p):return list(struct.unpack('<4h',u.mem_read(p,8)))
+  def write_rect(p,v):u.mem_write(p,struct.pack('<4h',*v))
+  if name=='sound-state' or 'Background@0RemoveSprite' in name or name=='canvas-lock':ret()
+  elif name=='frame-bounds':write_rect(address(2),[0,0,177,209]);ret()
+  elif 'XCanvas@0CopyPixelsMask' in name:
+   raster_requests.append(dict(time=clock,sourceRect=rect(address(6)),maskRect=rect(address(8)),destinationRect=rect(address(10))));ret()
+  elif name=='_ZeroBaseXRect':
+   v=rect(address());write_rect(address(),[0,0,v[2]-v[0],v[3]-v[1]]);ret()
+  elif name=='sprite-flip':
+   w(address()+0x6e,ar[2]);w(address()+0x70,ar[3]);ret()
+  elif 'SetMoveByMiddle' in name:
+   p=address();v=rect(p+0x28);w(p+0x50,(v[2]-v[0])//2);w(p+0x52,(v[3]-v[1])//2);ret()
+  elif 'Sprite@0GetSpriteRect' in name or 'Sprite@0GetImageRect' in name:
+   write_rect(address(2),rect(address()+(0x14 if 'ImageRect' in name else 0x28)));ret()
+  elif 'Sprite@0GetPosition' in name:
+   p=address();v=rect(p+0x28);u.mem_write(0x94000,struct.pack('<2h',v[0]+r(p+0x50),v[1]+r(p+0x52)));o,s=ptr(0x94000);ret(o+s*65536)
+  elif 'Sprite@0MoveSpriteAbs' in name:
+   p=address();x,y=struct.unpack('<2h',u.mem_read(address(2),4));v=rect(p+0x28)
+   x-=r(p+0x50);y-=r(p+0x52);write_rect(p+0x28,[x,y,x+v[2]-v[0],y+v[3]-v[1]]);ret()
+  elif 'Background@0AddSprite' in name:write_rect(address(2)+0x28,rect(address(6)));ret()
+  elif name=='_OffsetXRect':
+   v=rect(address());x=ar[2]-(65536 if ar[2]>=32768 else 0);y=ar[3]-(65536 if ar[3]>=32768 else 0)
+   write_rect(address(),[v[0]+x,v[1]+y,v[2]+x,v[3]+y]);ret()
+  elif 'Play$' in name:events.append(dict(kind='play',time=clock,cue=objects[address(2)]));ret()
+  else:raise RuntimeError((name,ar[:9],hex(addr)))
+ else:raise RuntimeError((name,ar[:9],hex(addr)))
+u.hook_add(UC_HOOK_CODE,hook);u.hook_add(UC_HOOK_INTR,lambda *a:(_ for _ in ()).throw(RuntimeError('interrupt')))
+def call(s,o,ar):
+ u.mem_write(0xeff00,struct.pack('<'+'H'*(len(ar)+2),0,0xf000,*ar));u.reg_write(UC_X86_REG_SS,0xe000);u.reg_write(UC_X86_REG_SP,0xff00);u.reg_write(UC_X86_REG_BP,0);u.reg_write(UC_X86_REG_CS,sel(s));u.reg_write(UC_X86_REG_IP,o)
+ u.emu_start(base(s)+o,0xfffff,count=1500000 if options.curve_input or options.ship else 300000,timeout=500000 if options.curve_input or options.ship else 100000)
+ if u.reg_read(UC_X86_REG_CS)!=0xf000:raise RuntimeError('limit')
+ return u.reg_read(UC_X86_REG_AX)+u.reg_read(UC_X86_REG_DX)*65536
+obj=0x90000;pool=0x92000
+seed=options.seed
+if not 0<=seed<=65535:raise ValueError("Original srand takes an unsigned16-bit seed")
+w(base(130)+0x798,seed);w(base(130)+0x79a,0)
+if options.range_input:
+ values=[]
+ for request in json.loads(options.range_input.read_text()):
+  before=request['seed'];bound=request['bound']
+  if not 0<=before<=65535 or not -2147483648<=bound<=2147483647:raise ValueError('Original srand/range input out of bounds')
+  w(base(130)+0x798,before);w(base(130)+0x79a,0)
+  value=call(27,0x14,[bound&65535,(bound>>16)&65535])
+  values.append(dict(seed=before,bound=bound,value=value,seedAfter=r(base(130)+0x798)+r(base(130)+0x79a)*65536))
+ result=dict(sourceSha256=SOURCE_HASHES['MISSION.AD'],controller='27:0014',values=values)
+elif options.curve_input:
+ for segment,offset in [(55,0),(55,0x40),(1,0xcdc)]:traps[base(segment)+offset]='exception'
+ for off in range(0,36,4):o,t=trap('handle-method-'+str(off));w(0x70000+off,o);w(0x70000+off+2,t)
+ curves=[]
+ for request in json.loads(options.curve_input.read_text()):
+  controls=request['controls'];count=request.get('count',255)
+  if len(controls)!=4 or any(len(point)!=2 for point in controls) or not 1<=count<=255:
+   raise ValueError('Curve probe requires four points and count1..255')
+  for i,point in enumerate(controls):u.mem_write(0x95000+i*4,struct.pack('<2h',*point))
+  call(4,0,[*ptr(0x96000),count,*ptr(0x95000),*ptr(0x95004),*ptr(0x95008),*ptr(0x9500c)])
+  #Original40:0320-033c writes this final endpoint after the shared helper.
+  u.mem_write(0x96000+count*4,struct.pack('<2h',*controls[3]))
+  curves.append(dict(count=count,controls=controls,points=list(map(list,struct.iter_unpack('<2h',u.mem_read(0x96000,(count+1)*4))))))
+ result=dict(sourceSha256=SOURCE_HASHES['MISSION.AD'],generator='4:0000',curves=curves,
+     qualifications=['Only original cubic-curve/arithmetic code executes in private memory.',
+      'Scratch XHandle methods are trapped using inspected AD_MOD20:0a24 vtable.',
+      'Final endpoint is copied exactly as the original caller40:0320-033c does.'])
+elif encounter:
+ # Reconstruct only the fields written by28:009a/33:014a and Sprite's
+ # SetMoveByMiddle. Original28/24 code still determines every subsequent
+ # position, phase, cue order, clip predicate and completion condition.
+ # Sprite adapters implement the inspected AD_MOD51:0427/05c1/0665 protocol.
+ width,height=(112,95) if options.encounter=='romulan' else (238,50) if options.encounter=='klingon' else (177,209) if options.balok else (213,53) if options.planet_killer else (194,59) if options.botany else (54,208)
+ u.mem_write(obj+0x14,struct.pack('<4h',0,0,width,height))
+ u.mem_write(obj+0x28,struct.pack('<4h',0,0,width,height))
+ bounds=options.bounds or ([0,0,640,480] if options.nomad else [106,75,536,318])
+ # Factory22:1974 passes the full fitted frame to Nomad/plant. Other
+ # encounters use93:000c; using that inner rect for Nomad is incorrect.
+ u.mem_write(obj+0x13c,struct.pack('<4h',*bounds))
+ for offset,value in [(0xc,1),(0x50,width//2),(0x52,height//2),(0xc8,1),(0x114,2),
+     (0x144,1 if options.nomad else 0),(0x148,15 if options.nomad else 150)]:w(obj+offset,value)
+ w(base(130)+0x86a,1)
+ if options.ship:
+  u.mem_write(obj+0x556,struct.pack('<4h',0,0,width,height));w(obj+0x148,100);w(obj+0x50,0);w(obj+0x52,0)
+  for segment,offset in [(55,0),(55,0x40),(1,0xcdc)]:traps[base(segment)+offset]='exception'
+  for off in range(0,36,4):o,t=trap('handle-method-'+str(off));w(0x70000+off,o);w(0x70000+off+2,t)
+  traps[base(33)+0x3cb]='sprite-flip'
+ if options.planet_killer:w(obj+0x158,65535);w(obj+0x15c,0)
+ if options.balok:
+  #38:0121-01eb stores the image/mask canvas pointers and the2000ms tail.
+  #Canvas lock/unlock have no arithmetic/state effects.32:049f is the
+  #IFrame bounds accessor; bitmap4243 is177x209 in the original resource.
+  w(obj+0x148,2000);w(obj+0x154,0);w(obj+0x156,0x7100)
+  for off in [0x44,0x48]:
+   o,t=trap('canvas-lock');w(0x70000+off,o);w(0x70000+off+2,t)
+  w(0x71000,0);w(0x71002,0x7000)
+  traps[base(32)+0x49f]='frame-bounds'
+ traps[base(27)+0x544]='sound-state'
+ pool_offset,pool_weights,pool_count=(0x50,0x58,4) if options.ship else (0x38,0x44,6)
+ call(47,0x99,[*ptr(pool),pool_offset,sel(93),pool_weights,sel(93),pool_count])
+ u.mem_write(base(93)+0x14,struct.pack('<HH',*ptr(pool)))
+ if options.planet_killer:
+  #9:0161-019b picks a target within this image-relative rectangle.
+  #27:009b consumes both source random draws, including its zero-height Y.
+  u.mem_write(0x95000,struct.pack('<4h',width//3,height//2,width-width//8,height//2))
+  call(27,0x9b,[*ptr(obj+0x14c),*ptr(0x95000)])
+ samples=[];beam_requests=[];previous_effect=False
+ segment,offset=(40,0x18b) if options.encounter=='romulan' else (23,0x18b) if options.encounter=='klingon' else (38,0x1f2) if options.balok else (9,0x1dd) if options.planet_killer else (5,0x18c) if options.botany else (28,0x19e)
+ for clock in range(0,120001 if options.planet_killer or options.ship or options.balok else 30001,options.clock_step_ms):
+  call(segment,offset,[*ptr(obj)])
+  samples.append(dict(time=clock,phase=r(obj+0x152),
+      rect=list(struct.unpack('<4h',u.mem_read(obj+0x28,8))),done=bool(r(obj+0x146))))
+  if options.planet_killer:
+   active=bool(r(obj+0x14a))
+   if active!=previous_effect:
+    position=struct.unpack('<4h',u.mem_read(obj+0x28,8));target=struct.unpack('<2h',u.mem_read(obj+0x14c,4))
+    beam_requests.append(dict(time=clock,active=active,target=[position[0]+target[0],position[1]+target[1]]))
+    previous_effect=active
+  if r(obj+0x146):break
+ else:raise RuntimeError('Encounter controller did not finish within its bounded clock budget')
+ result=dict(sourceSha256=SOURCE_HASHES['MISSION.AD'],controller=f'{segment}:{offset:04x}',soundController='24:055b/0859',
+     seed=options.seed,bounds=bounds,boundsSource='caller-supplied' if options.bounds else '22:1974' if options.nomad else '22:1ac4',asynchronousSoundDevice=True,
+     clockStepMilliseconds=options.clock_step_ms,durationMilliseconds=clock,
+     events=events,samples=samples,qualifications=[
+     'Constructor object fields are copied from inspected source; original controller/arithmetic/shuffle/timeline code executes.',
+     'Sprite rectangle and middle-coordinate adapters reproduce inspected AD_MOD51 methods; no original Windows APIs execute.',
+     'Rendering, master-module beam effects, blinking lights and shared-module random consumption between updates are outside this phase probe.',
+     'Sound identity/order and controller timestamps are not guest audiovisual synchronization.'])
+ if options.ship:
+  result['curveRequests']=curve_requests
+  result['trajectory']=list(map(list,struct.iter_unpack('<2h',u.mem_read(obj+0x156,256*4))))
+  result['flipped']=[bool(r(obj+0x6e)),bool(r(obj+0x70))]
+ if options.balok:result['rasterRequests']=raster_requests
+ if options.planet_killer:
+  result['beamTargetRelative']=list(struct.unpack('<2h',u.mem_read(obj+0x14c,4)));result['beamRequests']=beam_requests
+else:
+ if not options.no_sound_device:w(obj+0x3e,1)
+ offset,count=(0x28,4) if options.camera=='kirk' else (0x60,5)
+ call(47,0x99,[*ptr(pool),offset,sel(93),offset+count*2,sel(93),count])
+ events=[];call(26,0x81b,[*ptr(obj),*ptr(pool),int(options.forced_return)])
+ def d(p):return r(p)+r(p+2)*65536
+ count=r(obj+0x36)
+ result=dict(sourceSha256=SOURCE_HASHES['MISSION.AD'],controller='26:081b',poolController='47:0099/0129',
+  seed=options.seed,camera=options.camera,forcedReturn=options.forced_return,soundDevice=not options.no_sound_device,
+  cues=[event['cue'] for event in events],initialCueTimesMilliseconds=[d(obj+0x1c+i*4) for i in range(count)],
+  initialDurationMilliseconds=d(obj+8),
+  qualifications=['Only original scheduler initialization/arithmetic/shuffling execute.',
+  'Timer, sound allocation/loading and length queries are trapped; no host audio plays.',
+  'Injected lengths are floor(original PCM sample count*1000/sample rate), as XSound.GetSoundLength computes.',
+  'Pose/speech waits can subsequently shift cue times and extend the duration.',
+  'Seed applies at pool initialization, not whole-module startup; it does not promise a particular native random scene.'])
+options.output.parent.mkdir(parents=True,exist_ok=True)
+options.output.write_text(json.dumps(result,indent=2)+'\n');print(options.output)

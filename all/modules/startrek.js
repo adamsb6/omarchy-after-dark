@@ -75,8 +75,8 @@
       const id=this.mode==='final-exam'&&bold?'105':bold?'102':size<=12?'100':'101';
       return this.data?.fonts?.[id];
     }
-    technicalMeasure(text,size=14,bold=false) {
-      const font=this.technicalFont(size,bold),image=font&&this.images[font.bitmap];
+    technicalMeasure(text,size=14,bold=false,fontId=null) {
+      const font=fontId===null?this.technicalFont(size,bold):this.data?.fonts?.[fontId],image=font&&this.images[font.bitmap];
       if(!image)return String(text).length*size*.6;
       let width=0;
       for(const char of String(text)) {
@@ -85,8 +85,8 @@
       }
       return width*size/image.height;
     }
-    technicalText(g,text,x,y,size=14,colour='#e9b56d',align='left',bold=false) {
-      const font=this.technicalFont(size,bold),image=font&&this.images[font.bitmap];
+    technicalText(g,text,x,y,size=14,colour='#e9b56d',align='left',bold=false,fontId=null) {
+      const font=fontId===null?this.technicalFont(size,bold):this.data?.fonts?.[fontId],image=font&&this.images[font.bitmap];
       if(!image){this.text(g,text,x,y,size,colour,align);return this.technicalMeasure(text,size,bold);}
       const key='technical:'+font.bitmap+colour;
       if(!this.tints[key]) {
@@ -96,7 +96,7 @@
       }
       const scale=size/image.height,lines=String(text).split('\n');let maximum=0;
       for(let line=0;line<lines.length;line++) {
-        const width=this.technicalMeasure(lines[line],size,bold);maximum=Math.max(maximum,width);
+        const width=this.technicalMeasure(lines[line],size,bold,fontId);maximum=Math.max(maximum,width);
         g.save();g.translate(x-(align==='center'?width/2:align==='right'?width:0),y+line*(size+3));g.scale(scale,scale);
         let px=0;
         for(const char of lines[line]) {
@@ -328,8 +328,8 @@
       const pose=state??cell.poseState??7;
       return composition.poses[sequence[pose]]||[];
     }
-    brainCellImage(id,white=0,w=0,h=0) {
-      id=this.data.cellBanks?.[id+':'+w+'x'+h]??String(id);
+    brainCellImage(id,white=0,w=0,h=0,flip=0) {
+      id=this.data.cellStretches?.[id+':'+w+'x'+h+':'+flip]??this.data.cellBanks?.[id+':'+w+'x'+h]??String(id);
       const image=this.images[id];if(!image||!white)return image;
       this.brainFlashImages??={};const key=id+':'+white;
       if(!this.brainFlashImages[key]){
@@ -351,9 +351,10 @@
     drawBrainCell(g,cell,state) {
       g.save();g.translate(cell.x,cell.y);
       for(const [id,sx,sy,sw,sh,x,y,w,h,flip] of this.brainCellParts(cell,state)){
-        const image=this.brainCellImage(id,cell.whiten,w,h);if(!image)continue;
-        const bank=this.data.cellBanks?.[id+':'+w+'x'+h];
-        g.save();g.translate(x+(flip&1?w:0),y+(flip&2?h:0));g.scale(flip&1?-1:1,flip&2?-1:1);
+        const image=this.brainCellImage(id,cell.whiten,w,h,flip);if(!image)continue;
+        const stretch=this.data.cellStretches?.[id+':'+w+'x'+h+':'+flip];
+        const bank=stretch??this.data.cellBanks?.[id+':'+w+'x'+h],transform=stretch?0:flip;
+        g.save();g.translate(x+(transform&1?w:0),y+(transform&2?h:0));g.scale(transform&1?-1:1,transform&2?-1:1);
         g.drawImage(image,bank?0:sx,bank?0:sy,bank?w:sw,bank?h:sh,0,0,w,h);g.restore();
       }
       g.restore();
@@ -397,36 +398,290 @@
     horta(g,dt) {
       const count=clamp(Number(this.setting('horta','2'))||2,1,3),layer=this.layer.getContext('2d');
       if(!this.hortaPaths || this.hortaPaths.layer!==this.layer){
+        this.firstHortaSeed=Math.floor(Math.random()*65536);
+        this.hortaPaths=[];this.hortaPaths.layer=this.layer;this.hortaSlots=[];
+        this.hortaSound={pending:true,after:0};
         layer.clearRect(0,0,this.w,this.h);
-        this.hortaPaths=Array.from({length:6},(_,i)=>({left:i===0?0:rand(0,this.w*.4),right:i===5?this.w:rand(this.w*.6,this.w),y:24+i*(this.h-48)/5,phase:rand(0,6),points:[],columns:new Set()}));
-        this.hortaPaths.layer=this.layer;
+        const openingCount=Math.min(2,Math.floor(this.h/100)),clear=this.flag('clear-screen-first');
+        // HORTA7:1a23 scatters the unchanged original1676 mineral artwork.
+        const deposits=Math.max(1,Math.floor(Math.floor(this.w/194)*Math.floor(this.h/150)/2));
+        for(let n=0;n<(clear?deposits:0);n++){
+          const y=this.firstHortaRandom()%(Math.abs(Math.floor(this.h)-150)+1);
+          const x=this.firstHortaRandom()%(Math.abs(Math.floor(this.w)-194)+1);
+          this.draw(layer,1676,x+97,y+75);
+        }
+        //7:026a/0ac0 creates up to two opening caves, independently of the
+        // Horta population. Each retains its original per-pixel walking path.
+        for(let index=0;index<(clear?openingCount:0);index++){
+          const opening=this.firstHortaOpening(index);
+          const points=opening.path.map(([x,y])=>({x,y}));
+          this.hortaSlots.push(this.hortaPaths.length);
+          this.hortaPaths.push({points,path:opening.path,bounds:opening.bounds,opening:true,built:true,active:0,y:points[0].y,left:points[0].x,right:points.at(-1).x});
+          for(const command of opening.commands){
+            const [x,y,right,bottom]=command.rect;
+            this.draw(layer,command.id,(x+right)/2,(y+bottom)/2,{flip:command.flip});
+          }
+        }
+        const capacity=clamp(Math.floor(this.w*this.h/32000),1,20)+(clear?0:openingCount);
+        for(let slot=0;slot<capacity;slot++){
+          const path=this.firstHortaGeneratePath();
+          if(!path){this.hortaSlots.push(null);continue;}
+          const points=path.map(([x,y])=>({x,y}));
+          this.hortaSlots.push(this.hortaPaths.length);
+          this.hortaPaths.push({points,path,opening:false,built:false,active:0,left:points[0].x,right:points.at(-1).x});
+        }
+        this.hortaRetryAt=0;
       }
-      while(this.people.length<count){const i=this.people.length,path=(i*3+2)%6,p=this.hortaPaths[path];this.people.push({path,x:i%2?p.right:p.left,direction:i%2?-1:1,frame:0});}
-      const pathY=(path,x)=>path.y+Math.sin(x/95+path.phase)*7;
-      for(const horta of this.people){let path=this.hortaPaths[horta.path];horta.frame+=dt*6;
-        horta.x+=horta.direction*dt*19;
-        if(horta.x<path.left || horta.x>path.right){horta.direction*=-1;horta.path=(horta.path+1)%6;path=this.hortaPaths[horta.path];horta.x=horta.direction>0?path.left:path.right;}
-        const column=Math.round(horta.x/3);if(!path.columns.has(column)){path.columns.add(column);path.points.push({x:horta.x,y:pathY(path,horta.x)});path.sorted=null;}
+      //2:1201-1278 retries one unavailable slot after50ms, with two
+      // candidate attempts. Previously painted caves remain intact.
+      if(this.t>this.hortaRetryAt){
+        this.hortaRetryAt=this.t+.05;
+        const slot=this.hortaSlots.findIndex((path,index)=>index>=2 && path===null);
+        if(slot>=0){
+          const path=this.firstHortaGeneratePath(2);
+          if(path){const points=path.map(([x,y])=>({x,y}));this.hortaSlots[slot]=this.hortaPaths.length;this.hortaPaths.push({points,path,opening:false,built:false,active:0,left:points[0].x,right:points.at(-1).x});}
+        }
       }
-      layer.clearRect(0,0,this.w,this.h);
-      // Original rock platforms and the thinner, round-ended green tubes
-      // occupy distinct horizontal levels. Keep the rest of the screen clear.
-      for(const i of [0,4]){const p=this.hortaPaths[i];for(let x=p.left;x<p.right;x+=64)this.draw(layer,1671,x+32,p.y,{alpha:.65});}
-      for(const path of this.hortaPaths){if(!path.points.length)continue;
-        // One path stroke per border avoids accumulating opaque round caps on
-        // top of the tube's dark center as each new segment is added.
-        const points=path.sorted||(path.sorted=path.points.slice().sort((a,b)=>a.x-b.x));
-        for(const [width,colour] of [[34,'#376c5a'],[26,'#43846c'],[18,'#2e6652']]){layer.strokeStyle=colour;layer.lineWidth=width;layer.lineCap='round';layer.beginPath();points.forEach((p,i)=>i?layer.lineTo(p.x,p.y):layer.moveTo(p.x,p.y));layer.stroke();}
-        for(const point of [points[0],points.at(-1)])this.draw(layer,1611,point.x,point.y);
+      if(!this.hortaPaths.length)return;
+      while(this.people.length>count){const old=this.people.pop();if(!old.waiting)this.hortaPaths[old.path].active--;}
+      while(this.people.length<count){const actor=this.firstHortaJoinPath();if(!actor)break;this.people.push(actor);}
+      for(const horta of this.people){
+        if(horta.waiting){if(this.t<horta.nextTick)continue;const next=this.firstHortaJoinPath(horta.path);if(!next)continue;Object.assign(horta,next);horta.waiting=false;}
+        for(let steps=0;steps<4 && !horta.waiting && this.t>=horta.nextTick;steps++)this.firstHortaAdvance(horta,layer);
+        if(horta.nextTick<this.t-.25)horta.nextTick=this.t+horta.interval;
       }
       g.drawImage(this.layer,0,0);
-      for(const horta of this.people){const path=this.hortaPaths[horta.path];this.draw(g,1640+Math.floor(horta.frame)%3,horta.x,pathY(path,horta.x)-8,{flip:horta.direction<0});}
+      for(const horta of this.people)if(!horta.waiting)this.firstHortaDrawActor(g,horta);
       const redshirts=clamp(Number(this.setting('red-shirts','5'))||0,0,10);
-      for(let i=0;i<redshirts;i++){const path=this.hortaPaths[(i*2)%6],x=path.left+(i*79+this.t*18)%Math.max(1,path.right-path.left);this.draw(g,1615+Math.floor(this.t*6+i)%4,x,pathY(path,x)-17);}
+      const openPaths=this.hortaPaths.filter(path=>path.opening || path.built);
+      if(openPaths.length)for(let i=0;i<redshirts;i++){const path=openPaths[i%openPaths.length],point=path.points[Math.floor((i*79+this.t*18)%path.points.length)];this.draw(g,1615+Math.floor(this.t*6+i)%4,point.x,point.y-17);}
       const fertility=['Never','Rarely','Seldom','Average','Often','Frequent','Explosive'].indexOf(this.setting('fertility','Average'));
-      if(fertility>0 && this.t>this.next){const horta=pick(this.people),path=this.hortaPaths[horta.path];this.marks.push({x:horta.x,y:pathY(path,horta.x)});this.next=this.t+30/fertility;this.cue(1700,{cooldown:4});}
+      if(fertility>0 && this.people.length && this.t>this.next){const point=this.firstHortaPoint(pick(this.people));this.marks.push({x:point.x,y:point.y});this.next=this.t+30/fertility;}
       if(this.marks.length>45)this.marks.shift();for(const egg of this.marks)this.group(g,1660,0,egg.x,egg.y);
+      this.firstHortaSound();
     }
+    firstHortaSound() {
+      //2:00c3 starts pending;3:0874..08cd requests another after a first-use
+      // hole update.2:1294..1303 coalesces requests until sound length+3s.
+      const state=this.hortaSound;if(!state?.pending || this.t<state.after)return;
+      state.pending=false;state.after=this.t+3+(window.AfterDarkAudio?.catalog?.().find(cue=>String(cue.id)==='1700')?.duration||.6273);
+      this.cue(1700);
+    }
+    firstHortaAdvance(actor,layer) {
+      const path=this.hortaPaths[actor.path],at=actor.nextTick;
+      if(actor.phase==='walking'){
+        if(actor.nextCursor>=path.path.length){actor.phase='exit';actor.transitionIndex=0;actor.pose=null;return;}
+        actor.cursor=actor.nextCursor;actor.nextCursor+=4;actor.frame=(actor.frame+1)%3;actor.nextTick=at+actor.interval;
+        if(actor.digging)this.firstHortaDrawStrips(layer,path.path,actor.nextCursor,actor.direction<0);
+        return;
+      }
+      const exiting=actor.phase==='exit',pose=actor.transitions[exiting?1:0][actor.transitionIndex++];actor.pose=pose;
+      //3:0988 paints a first-use hole into persistent backing;3:0874 requests
+      // sound from each changed first-use cap. Later traversals reuse the hole.
+      if(!path.visits){
+        if(pose.flags[0])this.firstHortaDrawRect(layer,1611,pose.hole,exiting?actor.direction<0:actor.direction>0);
+        if(pose.flags[1])this.hortaSound.pending=true;
+      }
+      if(pose.phase===2){
+        actor.phase='walking';actor.pose=null;actor.cursor=8;actor.nextCursor=12;actor.frame=0;actor.nextTick=at+actor.interval;
+        if(actor.digging)this.firstHortaDrawStrips(layer,path.path,12,actor.direction<0);
+      } else if(pose.phase===3){
+        path.active--;path.visits=(path.visits||0)+1;path.built=true;
+        actor.waiting=true;actor.pose=null;actor.nextTick=at+1;
+      } else actor.nextTick=at+.15;
+    }
+    firstHortaDrawRect(g,id,rect,flip=false) {
+      const image=this.image(id),[left,top,right,bottom]=rect;if(!image || right<=left || bottom<=top)return;
+      g.save();g.imageSmoothingEnabled=false;g.translate(flip?right:left,top);if(flip)g.scale(-1,1);
+      g.drawImage(image,0,0,right-left,bottom-top);g.restore();
+    }
+    firstHortaDrawActor(g,actor) {
+      const path=this.hortaPaths[actor.path],pose=actor.pose,reverse=actor.direction<0;
+      if(pose){
+        if(!path.visits && pose.flags[1])this.firstHortaDrawRect(g,1610,pose.cap,!reverse);
+        if(pose.flags[2])this.firstHortaDrawRect(g,1640,pose.body,reverse);
+      } else if(actor.phase==='walking'){
+        const point=this.firstHortaPoint(actor);this.draw(g,1640+actor.frame,point.x,point.y-12,{flip:reverse});
+      }
+    }
+    firstHortaRandom() {
+      // HORTA1:03db preserves the original Borland draw sequence.
+      this.firstHortaSeed=(Math.imul(this.firstHortaSeed??Math.floor(Math.random()*65536),0x15a4e35)+1)>>>0;
+      return this.firstHortaSeed>>>16&32767;
+    }
+    firstHortaPoint(actor) {
+      const points=this.hortaPaths[actor.path].points;
+      return points[actor.direction<0?points.length-actor.cursor-1:actor.cursor];
+    }
+    firstHortaTransition(path,phase,reverse=false,digging=false) {
+      //3:14d9/0fa6: six150ms emergence/disappearance states. Rect arithmetic
+      // is independently checked against original machine-code execution.
+      const point=i=>path[reverse?path.length-i-1:i],states=[];
+      let cap=[0,0,0,0],hole=[0,0,0,0],body=[0,0,0,0];
+      const centered=(x,y,w,h)=>[x-Math.trunc(w/2),y-h,x-Math.trunc(w/2)+w,y];
+      const inset=(r,x,y)=>[r[0]+x,r[1]+y,r[2]-x,r[3]-y];
+      const offset=(r,x,y)=>[r[0]+x,r[1]+y,r[2]+x,r[3]+y];
+      const walking=i=>{const [x,y]=point(i),r=centered(x,y,50,24),end=point(path.length-1)[0];if(reverse)r[0]=Math.max(end-4,r[0]);else r[2]=Math.min(end+4,r[2]);return r;};
+      const [x,y]=point(phase===0?0:path.length-1),cursor=phase===0?0:Math.floor((path.length-1)/4)*4+4;
+      if(phase===1)body=walking(cursor-4);
+      for(let tick=0;tick<6;tick++){
+        let flags=[0,0,0],state=phase,frame=tick+1,next=cursor;
+        if(phase===0){
+          if(tick<3){const size=18+4*tick;cap=centered(x,y,size,size);flags[1]=1;}
+          if(tick===3){cap=centered(x,y,30,30);body=[reverse?x-16:x,y-24-(digging?4:0),reverse?x:x+16,y-(digging?4:0)];flags=[0,1,1];}
+          if(tick===4){hole=centered(x,y,43,34);if(reverse)body[0]-=16;else body[2]+=16;flags=[1,0,1];}
+          if(tick===5){state=2;frame=1;next=12;body=walking(8);}
+        } else {
+          if(tick===0){cap=centered(x,y,30,30);hole=centered(x,y-1,43,34);body=offset(body,0,digging?-4:0);flags=[1,1,1];}
+          if(tick<=1){if(reverse){body[2]-=4;body[0]--;}else {body[0]+=4;body[2]++;}}
+          if(tick===1)cap=offset(inset(cap,2,2),0,2);
+          if(tick===2){if(reverse)body[2]-=4;else body[0]+=4;cap=offset(cap,0,2);}
+          if(tick>=2&&tick<=4)cap=inset(cap,2,2);
+          if(tick>0&&tick<5)flags=[0,1,tick<3?1:0];
+          if(flags[2]&&body[2]-body[0]<25){body[1]++;if(body[2]-body[0]<5)flags[2]=0;}
+          if(tick===5){state=3;frame=5;}
+        }
+        states.push({phase:state,frame,cursor:next,cap:[...cap],hole:[...hole],body:[...body],flags});
+      }
+      return states;
+    }
+    firstHortaJoinPath(previous=-1) {
+      //3:0437-04f5: random direction and up to30 rejected slot choices.
+      const direction=this.firstHortaRandom()%2?-1:1;
+      for(let attempt=0;attempt<30;attempt++){
+        const index=this.hortaSlots[this.firstHortaRandom()%this.hortaSlots.length];
+        if(index===null || index===previous && this.hortaSlots.length>1)continue;
+        const path=this.hortaPaths[index];if(path.active)continue;
+        const digging=!path.opening && !path.built && this.flag('clear-screen-first');
+        if(digging){path.started=true;path.firstReverse=direction<0;}
+        path.active++;
+        const interval=(75+this.firstHortaRandom()%75)/1000;
+        return {path:index,direction,cursor:0,frame:0,digging,interval,nextTick:this.t,phase:'entry',transitionIndex:0,pose:null,
+          transitions:[0,1].map(phase=>this.firstHortaTransition(path.path,phase,direction<0,digging))};
+      }
+      return null;
+    }
+    firstHortaTiles(x,y,direction,draw=()=>this.firstHortaRandom()) {
+      const w=Math.floor(this.w);
+      const size={1670:[24,64],1671:[64,65],1672:[19,65],1673:[17,64],1674:[48,43]},calls=[];
+      const random=draw;
+      const image=(id,left)=>{const [iw,ih]=size[id],rect=[left,y-ih,left+iw,y];calls.push({id,rect});return rect;};
+      let tall=true,tallCount=0,shortCount=0,rect;
+      if(direction===1){rect=image(1673,x-17);x=rect[0];}
+      else{rect=image(1670,x);x=rect[2];}
+      for(let guard=0;guard<Math.ceil(w/5)+4 && (direction===1?x>0:x<w);guard++){
+        const left=direction===1;
+        if(tall){
+          if((random()%2 && tallCount<2) || !tallCount){
+            tallCount++;const id=random()%2?1671:1672;
+            rect=image(id,left?x-size[id][0]:x);
+          }else{
+            shortCount=0;tall=false;const id=left?1670:1673;
+            rect=image(id,left?x-size[id][0]:x);
+            const offset=Math.floor(size[id][0]/2)+2-random()%5;
+            if(left)rect=[rect[0]+offset,...rect.slice(1)];else rect=[rect[0],rect[1],rect[2]-offset,rect[3]];
+          }
+        }else{
+          if((random()%2 && shortCount<=3) || !shortCount){
+            shortCount++;rect=image(1674,left?x-48:x);
+            if(shortCount>1)image(1674,x-12-random()%24);
+          }else{
+            tallCount=0;tall=true;const id=left?1673:1670;
+            rect=image(id,left?x-size[id][0]:x);
+            if(left)image(1674,x-8+2-random()%5);
+            else image(1674,x-48+8+random()%4);
+          }
+        }
+        x=rect[left?0:2];
+      }
+      return calls;
+    }
+
+    firstHortaOpening(index=0,draw=()=>this.firstHortaRandom()) {
+      const w=Math.floor(this.w),h=Math.floor(this.h);
+      const random=draw;
+      let top=54,bottom=h;
+      if(Math.min(2,Math.floor(h/100))===2){if(index===0)top=Math.floor((top+bottom)/2)+65;else bottom=Math.floor((top+bottom)/2);}
+      const anchorX=Math.floor(w/4)+random()%(w-2*Math.floor(w/4));
+      const y=top+random()%(bottom-top),direction=anchorX>Math.floor(w/2)?1:-1;
+      const commands=this.firstHortaTiles(anchorX,y,direction,random);
+      let x=anchorX-direction*32;
+      while(x>0 && x<w){x-=direction;if(random()%10===0){const flip=!!(random()%2),frame=random()%2,iw=frame?12:16,ih=frame?8:10;commands.push({id:1660+frame,flip,rect:[x-iw/2,y-ih,x+iw/2,y]});}}
+      for(let n=0;n<3;n++)random();
+      x=anchorX-direction*(48+random()%48);
+      const start=direction===1?-50:x,end=direction===1?x:w+50;
+      return {commands,path:Array.from({length:Math.max(1,end-start)},(_,i)=>[start+i,y]),randomState:this.firstHortaSeed,
+        bounds:[direction===1?0:anchorX-50,y-65,direction===1?anchorX+50:w,y]};
+    }
+
+    firstHortaCandidate(draw=()=>this.firstHortaRandom()) {
+      //7:0d03-0e98: integer slope walk, with flat15pixel ends. Candidate
+      // generation preserves the otherwise discarded original direction draw.
+      const random=draw,w=Math.floor(this.w),h=Math.floor(this.h);random();
+      const y=24+random()%(h-24),x=random()%2?random()%Math.floor(w/2):-25;
+      const minimum=Math.max(40,Math.min(150,Math.floor(w/4)));
+      let length=minimum+random()%(w+40);
+      if(length+x>w+40)length=w+40-x;
+      length=Math.max(minimum,length);
+      let sum=0,slope=6-random()%13;const path=[];
+      for(let i=0;i<length;i++){
+        const probe=slope+30-random()%61;
+        if(probe< -24)slope++;if(probe>24)slope--;
+        sum+=slope;path.push([x+i,y+Math.trunc(sum/12)]);
+      }
+      for(let i=0;i<15;i++)path[i][1]=path[15][1];
+      for(let i=length-15;i<length;i++)path[i][1]=path[length-16][1];
+      return path;
+    }
+    firstHortaCollision(path,others=[],rects=[]) {
+      //7:1b05-21d2: opening-rock rectangles,32pixel tube separation and
+      //50x24 endpoint exclusion. Exact-boundary contacts remain allowed.
+      if(path.at(-1)[1]>Math.floor(this.h) || path.at(-1)[1]<24)return true;
+      for(const r of rects){
+        const left=Math.max(path[0][0],r[0]),right=Math.min(path.at(-1)[0],r[2]);
+        for(let x=left;x<right;x++){
+          const y=path[x-path[0][0]][1];if(y>r[1]-8 && y<r[3]+32)return true;
+        }
+      }
+      for(let i=rects.length;i<others.length;i++){
+        const other=others[i],left=Math.max(path[0][0],other[0][0]),right=Math.min(path.at(-1)[0],other.at(-1)[0]);
+        for(let x=left;x<right;x++)if(Math.abs(path[x-path[0][0]][1]-other[x-other[0][0]][1])<32)return true;
+      }
+      for(const other of others)for(const a of [path[0],path.at(-1)])for(const b of [other[0],other.at(-1)]){
+        if(Math.abs(a[0]-b[0])<50 && Math.abs(a[1]-b[1])<24)return true;
+      }
+      return false;
+    }
+    firstHortaGeneratePath(attempts=6) {
+      //7:0e98 retries through attempt6; exhausted slots are unavailable.
+      const others=this.hortaPaths.map(p=>p.path),rects=this.hortaPaths.filter(p=>p.opening).map(p=>p.bounds);
+      for(let attempt=0;attempt<attempts;attempt++){
+        const path=this.firstHortaCandidate();if(!this.firstHortaCollision(path,others,rects))return path;
+      }
+      return null;
+    }
+    firstHortaStripCommands(path,cursor,reverse=false) {
+      //3:0a89-0c3b gradually exposes the original4x34 strip, retaining
+      // the four top/bottom passes and their staggered path coordinates.
+      const commands=[],point=index=>path[reverse?path.length-index-1:index];
+      for(let pass=0;pass<4;pass++){
+        const index=cursor-16+pass*4;
+        if(index>0){const [x,y]=point(index);commands.push({source:[0,pass*3,4,30],destination:[x-2,y-34+pass*3,x+2,y-4]});}
+        if(index-12>0){const [x,y]=point(index-12);commands.push({source:[0,29+pass,4,34],destination:[x-2,y-5,x+2,y-pass]});}
+      }
+      return commands;
+    }
+    firstHortaDrawStrips(g,path,cursor,reverse) {
+      if(!this.firstHortaStrip){
+        const image=this.images['1675'];if(!image)return;
+        const strip=document.createElement('canvas');strip.width=4;strip.height=34;
+        const ctx=strip.getContext('2d');ctx.drawImage(image,0,0);ctx.drawImage(image,2,0);this.firstHortaStrip=strip;
+      }
+      for(const {source:s,destination:d} of this.firstHortaStripCommands(path,cursor,reverse)){
+        g.drawImage(this.firstHortaStrip,s[0],s[1],s[2]-s[0],s[3]-s[1],d[0],d[1],d[2]-d[0],d[3]-d[1]);
+      }
+    }
+
     ionOrbit(real,imaginary,limit) {
       // IONSTORM.AD, NE segment 3:106a–13ea. Signed Q16 arithmetic,
       // truncated before each multiply, z starts at c (not zero).
@@ -1193,105 +1448,183 @@
       this.text(g,label.toUpperCase(),x+13,y+5,15,'#080c13');
     }
     sickbay(g,dt) {
-      // Six calibrated vertical scales are the original biofunction monitor.
-      // Its coloured zones, legends and lamps are recovered artwork, not ECGs.
-      const scale=this.h*.61/234,cy=this.h*.645;
-      const positions=[.13,.26,.38,.64,.76,.87],labels=[1009,1003,1002,1001,1000,1018];
+      if(!this.data.monitorLayout)return;
+      const key=this.w+':'+this.h;
+      if(this.sickbayScene?.key!==key){
+        const bottom=Number(this.sickbayRandom(2)>0),compact=this.h<390;
+        this.sickbayScene={key,bottom,jitter:this.sickbayRandom(bottom&&!compact?10:6),history:Array(10).fill(0),caseIndex:-1};
+      }
+      const scene=this.sickbayScene,layout=this.sickbayLayout(scene.bottom,scene.jitter);
+      const cycle=Math.floor(this.stateTime/30);
+      if(scene.caseIndex!==cycle){scene.caseIndex=cycle;scene.profile=this.sickbayChooseProfile(scene.history);}
+      const profile=this.data.medicalProfiles[String(scene.profile)]||this.data.medicalProfiles['100'];
+      const phase=Math.min(4,1+Math.floor(this.stateTime%30/6));
+      for(const [id,x,y] of layout.images){const meta=this.data.bitmaps[id];this.draw(g,id,x+meta.w/2,y+meta.h/2);}
+      // Original4:0518 advances damped integer pointer motion every100ms.
+      // The whole clinical-phase/text-clock schedule remains reconstructed;
+      // it must not be mistaken for the separately qualified pointer routine.
+      scene.gauges??=layout.images.filter(([id])=>id>=1011&&id<=1016).sort((a,b)=>a[0]-b[0]).map(([id,x,y],i)=>({
+        x:x+this.data.bitmaps[id].w+(layout.compact?2:10),min:y+10,max:y+this.data.bitmaps[id].h-15,
+        pos:Math.trunc((y+10+y+this.data.bitmaps[id].h-15)/2),velocity:0,temperature:i===0,next:this.t,top:y}));
+      const divisors=[[3,2],[8,3],[15,10],[3,2],[6,4],[7,6]];
       for(let i=0;i<6;i++){
-        const x=this.w*positions[i];this.draw(g,1011+i,x,cy,{scale});
-        this.draw(g,labels[i],x,this.h*.965,{scale});
-        const marker=cy+Math.sin(this.t*(.55+i*.08)+i*1.4)*this.h*.085;
-        this.draw(g,1005,x+28*scale,marker,{scale});
+        const gauge=scene.gauges[i];gauge.target=gauge.top+profile.gauges[i][phase];[gauge.spring,gauge.damping]=divisors[i];
+        for(let n=0;this.t>gauge.next&&n<1000;n++){this.sickbayGaugeStep(gauge);gauge.next+=.1;}
+        this.draw(g,1005,gauge.x+9,gauge.pos+9.5);
       }
-      const cx=this.w*.525;
-      this.draw(g,Math.sin(this.t*1.4)>0?1007:1006,cx,this.h*.36,{scale});
-      this.draw(g,1008,cx,this.h*.44,{scale});
-      this.draw(g,Math.sin(this.t*5.8)>0?1007:1006,cx,this.h*.57,{scale});
-      this.draw(g,1017,cx,this.h*.64,{scale});
-      this.draw(g,1004,cx,this.h*.77,{scale});this.draw(g,1019,cx,this.h*.91,{scale});
-      if(this.flag('diagnostic-text',true)){
-        const cases=Object.values(this.data.diagnosticCases||{});
-        if(cases.length){
-          const first=Math.max(0,cases.findIndex(item=>/Elasian/i.test(item.name))),period=30;
-          const item=cases[(first+Math.floor(this.stateTime/period))%cases.length],phase=this.stateTime%period;
-          const rows=[['DIAGNOSIS:',item.name],['SYMPTOMS:',item.symptoms],['CURE:',item.treatment],['NOTE:',item.notes]].filter(([,value])=>value);
-          let chars=Math.floor(phase*36),y=this.h*.025;
-          for(const [label,value] of rows){
-            const content=String(value),shown=content.slice(0,Math.max(0,chars));
-            if(chars>=0)this.technicalText(g,label,this.w*.12,y,11,'#bf996a');
-            const height=this.lastTechnicalWrap(g,shown,this.w*.275,y,this.w*.62,11,'#bf996a',content);
-            y+=height+4;chars-=content.length+label.length;
-          }
-        }
+      const pulse=[0,1500,1200,1090,1000,923,857,800,775],respiration=[0,6000,4000,3000,2000,1500];
+      for(let i=0;i<2;i++){
+        const selector=profile.selectors[(i?5:0)+phase],interval=(i?respiration[selector]??3000:pulse[selector]??1000)/1000;
+        const [x,y]=layout.lamps[i],on=interval>0&&this.t%interval<.1;
+        this.draw(g,on?1007:1006,x+21,y+21);
       }
+      if(this.flag('diagnostic-text',true))this.sickbayDiagnostics(g,profile,layout,this.stateTime%30);
       if(this.flag('mccoy-s-quotes',true) && this.t>this.speech){this.cue(1200+this.soundIndex++%7);this.speech=this.t+rand(12,24);}
     }
+    sickbayLayout(bottom=0,jitter=0) {
+      // Constructor3:0454..0679 clamps/centers the monitor;3:146e..23ef
+      // lays out original-sized art. Compact mode changes spacing and font.
+      const width=clamp(Math.round(this.w),512,640),height=clamp(Math.round(this.h),342,480);
+      const compact=height<390||width<600,style=this.data.monitorLayout[height<390?'compact':'regular'];
+      const free=Math.max(0,height-263-(compact?70:96)-15),pad=Math.trunc(free*2/5);
+      const ox=Math.trunc((this.w-width)/2),oy=Math.trunc((this.h-height)/2),left=ox+Math.trunc((width-style.panelWidth)/2);
+      const top=oy+(bottom?height-263-(height<390?6:7)-pad+jitter:pad+jitter);
+      const images=style.images.map(([id,x,y])=>[id,left+x,top+y]),lamps=style.lamps.map(([x,y])=>[left+x,top+y]);
+      const textTop=bottom?oy+pad+(compact?0:10):top+265+Math.trunc(free/5);
+      return {compact,font:compact?'100':'101',images,lamps,left,textTop,textRight:left+(height<390?462:512),
+        textBottom:bottom?top+(compact?-2:-15):oy+height};
+    }
+    sickbayChooseProfile(history) {
+      // Source3:6d12 rejects the ten previous zero-based profile choices,
+      // tries at most ten times, and falls back to choice zero.
+      for(let attempt=0;attempt<10;attempt++){
+        // Original inclusive32767 scaling can produce22 for the maximum
+        // raw word. Guard the absent128 profile rather than load missing art.
+        const choice=Math.min(21,this.sickbayRandom(22));
+        if(!history.includes(choice)){history.shift();history.push(choice);return choice+106;}
+      }
+      return 106;
+    }
+    sickbayRandom(count,draw=Math.random) {
+      // SICKBAY3:0013..006e: scaled Borland rand, not modulo selection.
+      return Math.trunc(Math.floor(draw()*32768)*count/32767);
+    }
+    sickbayGaugeStep(gauge) {
+      let change=Math.trunc((gauge.target-gauge.pos)/gauge.spring)-Math.trunc(gauge.velocity/gauge.damping);
+      if(gauge.temperature&&change>=-1&&change<=1)change=0;
+      else if(!gauge.temperature&&change===0)change=1;
+      gauge.velocity+=change;gauge.pos=clamp(gauge.pos+gauge.velocity,gauge.min,gauge.max);
+    }
+    sickbayMeasure(text,id) {
+      const font=this.data.fonts[id],image=this.images[font.bitmap];let width=0;
+      for(const char of String(text)){const i=char.charCodeAt(0)-font.first,off=font.offsets[i];width+=off===undefined?font.space:(font.offsets[i+1]??image.width)-off;}
+      return width;
+    }
+    sickbayText(g,text,x,baseline,id) {
+      this.bitmapText(g,text,x,baseline-this.data.fonts[id].ascent,10000,Number(id),'#ffff00');
+    }
+    sickbayDiagnostics(g,profile,layout,elapsed) {
+      const item=this.data.diagnosticCases[profile.diagnosticId];if(!item)return;
+      const note=String(item.notes),colon=note.indexOf(':'),heading=colon<0?'NOTE:':note.slice(0,colon+1).toUpperCase();
+      const rows=[['DIAGNOSIS:',item.name],['SYMPTOMS:',item.symptoms],['CURE:',item.treatment],[heading,colon<0?note:note.slice(colon+1).trimStart()]].filter(([,text])=>text);
+      const id=layout.font,font=this.data.fonts[id],height=this.images[font.bitmap].height;
+      const x=layout.left+20,bodyX=x+this.sickbayMeasure('DIAGNOSIS: ',id)+font.space;
+      let baseline=layout.textTop+(layout.compact?10:20);
+      for(const [label,raw] of rows){
+        if(elapsed<0||baseline>layout.textBottom)break;
+        const text=layout.compact?raw.toUpperCase():raw,lines=[];let line='';
+        for(const word of text.split(/\s+/)){
+          const candidate=line?line+' '+word:word;
+          if(line&&this.sickbayMeasure(candidate,id)>layout.textRight-bodyX){lines.push(line);line=word;}else line=candidate;
+        }
+        lines.push(line);this.sickbayText(g,label,x,baseline,id);
+        let remaining=Math.floor(elapsed/.05);
+        for(let row=0;row<lines.length;row++){
+          if(remaining>=0)this.sickbayText(g,lines[row].slice(0,remaining),bodyX,baseline+row*height,id);
+          remaining-=lines[row].length+1;
+        }
+        // IXSlowTextThread uses50ms characters;500ms is its cursor blink,
+        // not an added pause between rows. Full cursor/clinical clocks remain
+        // separately unqualified, including wrapper line-break timing.
+        elapsed-=text.length*.05;baseline+=(lines.length-1)*height+(layout.compact?10:15);
+      }
+    }
     scottys_files(g,dt) {
-      const pages=this.lastScottyPages(),order=[0,1,2,3,4,5,12,7,8,6,9,10,11,13],period=5+this.duration('pause',15);
-      if(this.stateTime>period){this.stateTime=0;this.index++;}
-      if(this.lastScottySound!==this.index){this.lastScottySound=this.index;this.cue(1100);}
-      const page=pages[order[this.index%order.length]],sx=this.w/640,sy=this.h/480,scale=Math.min(sx,this.h/360);
-      const x=value=>value*sx,y=value=>value*sy;
-      const title=page.title.slice(0,Math.floor(this.stateTime*30));
-      const headings=[[187,35],[31,4],[104,4],[111,4],[75,4],[44,4],[58,4],[212,23],[75,4],[210,36],[120,5],[116,3],[104,4],[104,5]],heading=headings[order[this.index%order.length]],hx=x(heading[0]*640/636),hy=y(heading[1]*480/360);
-      this.technicalText(g,title,hx,hy,22,'#eac06b','left',true);
-      if(page.subtitle && this.stateTime>.5)this.technicalText(g,page.subtitle,hx,hy+22,10,'#c0a66f');
-      const reveal=clamp((this.stateTime-.5)/2,0,1);
-      g.save();g.beginPath();g.rect(0,y(86),this.w,(this.h-y(86))*reveal);g.clip();
-      for(const [id,px,py,multiplier=1] of page.parts)this.draw(g,id,x(px),y(py),{scale:scale*multiplier,tint:'#ffffff'});
-      if(page.phaser)this.lastScottyPhaser(g,x,y,scale);
-      g.restore();
-      if(this.stateTime<1)return;
-      const strings=this.data.strings['128']||[];
-      for(const [label,px,py,tx,ty] of page.labels||[]){
-        if(this.stateTime<1.5)break;
-        const text=typeof label==='number'?strings[label]:label;
-        this.technicalText(g,text||'',x(px),y(py),8,'#8f2546');
-        if(tx!==undefined){g.strokeStyle='#74213a';g.lineWidth=.6;g.beginPath();g.moveTo(x(px+Math.min(90,(text||'').length*3)),y(py+6));g.lineTo(x(tx),y(ty));g.stroke();}
+      const cards=this.data.scottySource?.cards;if(!cards?.length)return;
+      if(this.scottyState?.layer!==this.layer){
+        this.scottyState={layer:this.layer,deck:[],views:Array(11).fill(0)};this.scottyNextSource();
       }
-      for(const [start,end,px,py,width=230] of page.paragraphs||[]){
-        const text=strings.slice(start,end).join('\n'),shown=text.slice(0,Math.floor(Math.max(0,this.stateTime-2)*65));
-        this.lastTechnicalWrap(g,shown,x(px),y(py),x(width),8,'#8f2546',text);
+      let card=cards[this.scottyState.card],age=this.t-this.scottyState.at;
+      if(age>this.scottySourceDuration(card)+this.duration('pause',15)){
+        this.scottyNextSource();card=cards[this.scottyState.card];age=0;
+      }
+      this.drawScottySource(g,card,age);
+    }
+    scottyNextSource() {
+      const state=this.scottyState;
+      // SCOTTYS9:080e contains14 weighted cards: three bridge views and two
+      // Klingon views, with one of each other subject. Each constructor owns
+      // its view counter; a film's observed first cycle is not a fixed order.
+      if(!state.deck.length)state.deck=shuffled([0,1,2,3,4,5,6,7,7,7,8,8,9,10]);
+      const family=state.deck.pop(),programs=[[0],[1],[2],[3],[4],[5],[6],[7,8,9],[10,11],[12],[13]][family];
+      state.card=programs[state.views[family]++%programs.length];state.at=this.t;this.cue(1100);
+    }
+    scottySourceDuration(card) {
+      return card.nodes.reduce((total,node)=>total+(node.kind==='text'?node.lines.reduce((n,line)=>n+line.text.length*.05,0):node.parts.length*.3+.06),0);
+    }
+    drawScottySource(g,card,age=Infinity) {
+      const fit=Math.min(this.w/640,this.h/480);
+      g.save();g.translate((this.w-640*fit)/2,(this.h-480*fit)/2);g.scale(fit,fit);
+      if(age>=this.scottySourceDuration(card)){
+        if(this.scottyCardCache?.card!==card){
+          const canvas=document.createElement('canvas');canvas.width=640;canvas.height=480;
+          const ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;this.paintScottySource(ctx,card,Infinity);
+          this.scottyCardCache={card,canvas};
+        }
+        g.drawImage(this.scottyCardCache.canvas,0,0);
+      } else this.paintScottySource(g,card,age);
+      g.restore();
+    }
+    paintScottySource(g,card,age=Infinity) {
+      const colour=rgb=>'rgb('+rgb.join(',')+')';let at=0;
+      // Normalize character callbacks to20Hz on modern displays. The original
+      //10ms text-thread target was capped by its CPU-driven host callback.
+
+      for(const node of card.nodes){
+        const [ox,oy]=node.xy;
+        if(node.kind==='text'){
+          for(const line of node.lines){
+            const font=this.data.fonts[line.font],height=this.images[font.bitmap].height;
+            const shown=line.text.slice(0,Math.max(0,Math.floor((age-at)/.05)));
+            if(shown)this.technicalText(g,shown,ox+line.xy[0],oy+line.xy[1]-font.ascent,height,colour(line.colour),'left',false,line.font);
+            at+=line.text.length*.05;
+          }
+        } else {
+          // Retain the three original additive bitmap layers, including the
+          // module-local2200 phaser bank. The shared empty2910 group is unused.
+          for(const part of node.parts){
+            const image=this.image(part.bitmap,'#ffffff'),progress=clamp(Math.floor((age-at)/.03)/10,0,1);
+            if(image&&progress){g.save();g.globalAlpha=progress;g.drawImage(image,ox+part.rect[0],oy+part.rect[1]);g.restore();}
+            at+=.3;
+          }
+          if(age>=at)for(const command of node.annotations){
+            if(command.kind==='text'){
+              const font=this.data.fonts[command.font],height=this.images[font.bitmap].height;
+              this.technicalText(g,command.text,ox+command.xy[0],oy+command.xy[1]-font.ascent,height,colour(command.colour),'left',false,command.font);
+            } else if(command.kind==='line'){
+              g.fillStyle=colour(command.colour);this.scottySourceLine(g,ox+command.a[0],oy+command.a[1],ox+command.b[0],oy+command.b[1]);
+            }
+          }
+          at+=.06;
+        }
       }
     }
-    lastScottyPages() {
-      // Views within a resource group are not all animation frames. In
-      // particular the three bridge sections and the scanner's dial/front
-      // elevation must not be superimposed into one unintelligible diagram.
-      return this.lastScottyPageDefs ||= [
-        {title:'MAIN BRIDGE',subtitle:'CROSS SECTION-LOOKING TO PORT',parts:[[2933,323.02,325.33,0.97],[2934,322.52,326.67,0.97],[2935,272.7,343.33,0.97]],labels:[['DOME TRANSPARENT TO ALL FORMS OF\nELECTROMAGNETIC RADIATION',80,185,235,267],['COMMAND INTELLIGENCE PRM.\nVISUAL DISPLAY',390,185,421,291],['TURBO ELEV.',80,236,134,307],['DECK1:',80,309,144,336],['PHYSICS\nLAB AREA',80,421,160,371],['T/E SHAFT',164,421,178,345],['TURBO\nELEVATOR',215,421,223,338],['DECK\nSTRUCTURE',285,421,307,352],['COMMAND\nMODULE',354,421,359,350],['GANGWAY',414,421,420,367],['HIGH ENERGY\nLAB AREA',475,421,499,366]]},
-        {title:'CONSTITUTION CLASS STARSHIP',parts:[[2800,172.58,178.0,0.97],[2801,172.58,178.0,0.97],[2802,173.58,178.0,0.97],[2810,222.89,431.33,0.97],[2811,222.89,432.67,0.97],[2812,222.89,431.33,0.97],[2820,497.11,424.0,0.97],[2821,497.11,424.0,0.97],[2822,497.11,424.0,0.97]],paragraphs:[[2,19,375,107,245]],labels:[['PHASER BANK P/S',93,90,116,155],['IMPULSE POWER',180,109,224,163],['SPACE/WARP\nPROPULSION\n2 UNITS',267,183,274,145],['PRIMARY HULL',160,284,174,241],['BRIDGE',80,364,118,386],['SENSOR ARRAY T/B',55,451,117,419],['SHUTTLECRAFT\nHANGAR',265,433,258,424],['PHOTON TORPEDOES P/S',484,339,502,370],['PHASER P/S',514,452,536,407]]},
-        {title:'SCIENCES TRICORDER',parts:[[2900,290.31,314.0,0.97],[2901,291.82,317.33,0.97],[2902,290.31,228.67,0.97]],labels:[['DISC SELECTOR',142,133,283,204],['MATCHED COMPARISON\nLIGHT (BLUE)',266,115,350,211],['VIDEO DISPLAY',115,160,276,238],['SENSOR ARRAY',363,164,367,211],['SUB-NORMAL LIGHT (AMBER)',414,183,365,231],['DANGER/ALARM LIGHT (RED)',414,207,364,247],['RECORD/PLAY W/VOL. & LIGHT',414,234,367,262],['FRAME MEMBER',104,265,250,278],['REMOVABLE PLAY/\nRECORD DISCS (8)',104,311,275,322],['COMPRESSION PLATE',104,362,288,348],['DISC HOLDER FRAME',104,398,291,369],['SPEAKER/MIC.',413,362,335,350],['FACEPLATE',413,392,337,387],['THIS SECTION TO BE OPENED\nONLY BY CLASS A SPECIALIST',404,445,379,417]]},
-        {title:'KLINGON BATTLE CRUISER',parts:[[2940,297.86,188.0,0.97],[2941,298.36,152.0,0.97],[2942,298.36,178.67,0.97],[2943,309.43,394.67,0.97],[2944,308.43,413.33,0.97],[2945,312.45,397.33,0.97]],labels:[['UPPER BRIDGE',196,113,280,164],['LOWER BRIDGE',386,113,355,181],['SHLD GENERATOR',102,163,248,185],['PHOTON TORPEDO TUBE',420,151,328,193],['HEAT TRANSFER VENT',425,199,405,198],['FWD VIEW',288,245],['INTERCOOLER\nSYSTEM',155,302,250,371],['IMPULSE\nENGINE',282,297,313,364],['MAIN HULL',427,369,407,394],['AFT VIEW',288,446]]},
-        {title:'EAR RECEIVER',subtitle:'FOR NON-PUBLIC RECEPTION',titleX:65,parts:[[2830,266.16,380.0,0.97],[2831,266.16,381.33,0.97],[2840,493.58,380.0,0.97],[2841,492.58,380.0,0.97],[2850,92.08,405.33,0.97]],paragraphs:[[35,47,65,114,245],[47,54,390,114,225]],labels:[['HEAD',91,288,109,332],['LOBE',148,339,126,360],['EARPIECE',139,382,125,389],['RETENTION\nPLATE',327,251,323,289],['ANTENNA\nGRID',360,431,321,418],['EARPHONE HOUSING',463,252,507,283],['EARPIECE',441,296,505,299],['RECEIVER\nHOUSING',543,371,511,391]]},
-        {title:'MEDICAL SCANNER',subtitle:'STARFLEET COLLEGE OF MEDICINE STANDARD',titleX:45,parts:[[2888,513.71,326.0,0.97],[2889,514.21,323.33,0.97],[2890,504.15,378.0,0.97],[2891,322.52,387.33,0.97],[2892,322.01,386.67,0.97],[2893,322.01,397.33,0.97]],paragraphs:[[92,101,45,132,245],[164,173,45,322,235]],labels:[['A',430,237,463,241],['B',418,317,463,327],['C',579,320,547,318],['D',591,447,522,406],['E',256,280,285,341],['F',396,342,361,381]]},
-        {title:'VULCAN LYRETTE',parts:[[2875,441.26,292.67,0.97],[2876,440.75,293.33,0.97],[2877,441.26,342.67,0.97]],paragraphs:[[75,90,45,124,260]],labels:[['FRET BAR',520,135,454,193],['NECK',530,181,445,221],['STRINGS',526,230,431,285],['BRIDGE',526,330,447,333],['VOICE BOX',526,382,437,365],['FOOT',511,450,439,438]]},
-        {title:'MAIN BRIDGE',subtitle:'DECK 1 PLAN PRIMARY HULL',parts:[[2936,311.95,290.67,0.97],[2937,311.45,308.67,0.97],[2938,311.45,298.0,0.97]],labels:[['COMMAND INTELLIGENCE\nPRIMARY VISUAL DISPLAY',68,165,275,223],['OUTER SHELL\nSTRUCTURE',67,228,215,267],['ENVIRONMENTAL\nSTATION',67,286,218,303],['BRIDGE\nSTATIONS',67,348,226,351],['ENGINEERING\nSTATION',68,405,248,380],['TOILET',392,130,355,205],['DEFENSE SUB-SYSTEMS\nMONITOR',449,177,383,241],['NAVIGATION STATION',446,292,374,310],['CHAIR',447,328,327,313],['COMMAND MODULE',450,361,331,330],['COMMUNICATIONS STATION',442,442,357,385]]},
-        {title:'UNIVERSAL TRANSLATOR',subtitle:'CROSS SECTIONS - U.F.P. STANDARD',titleX:65,parts:[[2963,269.69,345.33,0.97],[2964,383.4,346.0,0.97],[2965,409.56,346.67,0.97],[2966,339.62,338.67,0.97],[2967,327.55,328.67,0.97],[2968,449.31,332.67,0.97],[2969,268.68,145.33,0.97],[2970,384.4,147.33,0.97],[2971,410.06,144.67,0.97]],paragraphs:[[410,419,45,451,270]],labels:[['A',587,105,560,177],['B',443,116,427,182],['C',237,117,230,181],['D',137,117,129,180]]},
-        {title:'MAIN BRIDGE',subtitle:'CROSS SECTION LOOKING FWD',parts:[[2930,324.03,337.33,0.97],[2931,324.03,337.33,0.97],[2932,306.92,357.33,0.97]],labels:[['DECK 0: UPPER SPACE\nSENSOR PLATFORM',78,181,227,270],['LIGHTING DOME',252,183,299,250],['BRIDGE DOME',353,183,342,264],['OUTER HULL\nSTRUCTURE',456,182,473,299],['ISOLATION DOOR',72,251,153,309],['SERVICE\nCORRIDOR',522,238,510,324],['BIOLOGY\nLAB AREA',72,416,146,365],['SHIP',229,416,242,360],['GANGWAY\nTO BRIDGE',282,416,281,354],['BRIDGE\nSTATIONS',354,417,355,353],['GEOLOGY\nLAB AREA',441,417,457,365]]},
-        {title:'KLINGON BATTLE CRUISER',parts:[[2946,373.84,304.67,0.97],[2947,340.63,306.0,0.97],[2948,340.63,304.67,0.97]],labels:[['WARP DRIVE ENGINE',101,130,197,189],['FLUX CAP',378,143,369,177],['RADIATION SHIELD',430,163,412,221],['UPPER FORE\nDECK',473,211,416,276],['MAIN HULL',430,268,375,308],['BOOM',494,307,436,314],['SHLD GENERATOR',495,391,452,333],['IMPULSE ENGINE',90,292,244,299],['HEAT EXCHANGER',92,235,219,273],['INTERCOOLER\nSYSTEM',92,352,229,334],['ACCESS COVER',92,410,216,382],['SENSOR ANTENNAE',398,441,377,399]]},
-        {title:'TRANSPORTER',subtitle:'STANDARD 6 PERSON - PRIMARY HULL',parts:[[2955,313.96,281.33,0.97],[2956,321.51,292.67,0.97],[2957,312.96,282.67,0.97]],labels:[['MEDICAL SECTION',75,119,230,224],['LOBBY',80,205,227,285],['MAIN CORRIDOR',445,119,414,225],['TRANSPORTER NO. 1',451,240,416,275],['CONTROLS CONSOLE',445,351,382,346],['TRANSPORT MACHINERY ROOM',72,437,235,388]]},
-        {title:'COMMUNICATOR',subtitle:'STANDARD FIELD EQUIPMENT ITEM',parts:[[2860,290.82,416.0,0.97],[2861,306.42,378.67,0.97],[2862,290.82,396.0,0.97],[2869,436.73,162.67,0.97],[2870,435.22,132.67,0.97],[2871,436.73,140.67,0.97]],paragraphs:[[68,74,60,369,270]],labels:[['ANTENNA OPEN',70,163,222,223],['SPEAKER/MICROPHONE',416,159,402,235],['REMOVABLE BOTTOM',403,337,410,296]]},
-        {title:'HAND PHASER-TYPE 1',phaser:true,parts:[],paragraphs:[[103,109,105,95,190]],labels:[['FACE PLATE',374,95,443,150],['FRONT',444,239],['DEFLECTOR SHLD',126,321,223,391],['TRIGGER',320,321,341,357],['BODY SHELL',110,382,195,393],['ACCESS PLATE',149,468,259,439],['1.02 MEV PHOTON\nEMITTER',431,468,457,409],['SIDE',305,468]]}
-      ];
-    }
-    lastScottyPhaser(g,x,y,scale) {
-      // Group 2910 has no bitmap payload in the original disks. These two
-      // outlines trace the visible front/side diagrams in the original
-      // recording at 280s (Padawanmage71, pyul9mBysFY), not unrelated sprites.
-      const path=(points,close=false)=>{g.beginPath();points.forEach(([px,py],i)=>i?g.lineTo(px,py):g.moveTo(px,py));if(close)g.closePath();g.stroke();};
-      g.save();g.translate(x(468),y(179));g.scale(scale,scale);g.strokeStyle='#dddddd';g.fillStyle='#777777';g.lineWidth=.8;
-      g.beginPath();g.moveTo(-61,-28);g.quadraticCurveTo(-65,-20,-65,-12);g.lineTo(-65,23);g.quadraticCurveTo(-63,35,-49,35);g.lineTo(49,35);g.quadraticCurveTo(65,33,65,22);g.lineTo(65,-12);g.quadraticCurveTo(64,-29,52,-33);g.lineTo(-49,-33);g.closePath();g.stroke();
-      path([[-35,-35],[35,-35],[35,-24],[-35,-24]],true);g.fillRect(-33,-33,66,7);g.strokeRect(21,-43,16,5);
-      path([[-65,-12],[-30,-8],[-30,18],[-59,31]]);path([[65,-12],[30,-8],[30,18],[59,31]]);path([[-65,-6],[-28,-6]]);path([[65,-6],[28,-6]]);
-      g.strokeRect(-27,-17,54,38);g.strokeRect(-24,-14,48,32);
-      for(const radius of [14,11,8]){g.beginPath();g.arc(0,3,radius,0,Math.PI*2);g.stroke();}
-      g.restore();
-      g.save();g.translate(x(326),y(406));g.scale(scale,scale);g.strokeStyle='#dddddd';g.lineWidth=.8;
-      path([[-134,-24],[-120,-27],[-80,-28],[-73,-30],[-35,-33],[50,-32],[95,-26],[117,-18],[130,-6],[130,21],[112,31],[65,37],[-25,38],[-85,32],[-135,22],[-135,-12]],true);
-      g.fillStyle='#777777';g.beginPath();g.ellipse(-52,-31,24,11,0,Math.PI,Math.PI*2);g.fill();g.stroke();g.fillRect(-120,-8,247,8);g.strokeRect(-120,-8,247,8);
-      path([[-133,17],[45,17],[49,22],[49,37]]);g.strokeRect(130,-7,5,25);g.strokeRect(135,-16,4,12);path([[-5,-33],[5,-35],[22,-35]]);
-      g.restore();
+    scottySourceLine(g,x,y,x1,y1) {
+      // Integer canvas pixels avoid antialiasing technical leader lines. GDI's
+      // exact tie/endpoint rasterization remains a separate qualification.
+      x=Math.round(x);y=Math.round(y);x1=Math.round(x1);y1=Math.round(y1);
+      const dx=Math.abs(x1-x),dy=-Math.abs(y1-y),sx=x<x1?1:-1,sy=y<y1?1:-1;let error=dx+dy;
+      while(x!==x1||y!==y1){g.fillRect(x,y,1,1);const twice=2*error;if(twice>=dy){error+=dy;x+=sx;}if(twice<=dx){error+=dx;y+=sy;}}
     }
     planetary_atlas(g,dt) {
       if(this.flag('stars',true))this.starfield(g);
@@ -1388,7 +1721,6 @@
     mission(g,dt) {
       const W=this.w,H=this.h,cycle=this.stateTime%180;
       const camera=cycle<28 || cycle>=40&&cycle<58 || cycle>=98&&cycle<112 || cycle>=150?'kirk':cycle>=112&&cycle<130?'tube':'viewscreen';
-      const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h);};
       // The original cuts between three cameras. Kirk, Scotty, and the main
       // viewscreen never occupy a fabricated composite bridge simultaneously.
       if(camera==='kirk'){
@@ -1396,20 +1728,120 @@
       } else if(camera==='tube'){
         this.firstMissionTube(g);
       } else {
+        const view=this.firstMissionViewGeometry();
+        const [left,top,right,bottom]=view.contentRect;
+        g.fillStyle='#000';g.fillRect(0,0,W,H);
+        g.save();g.beginPath();g.rect(left,top,right-left,bottom-top);g.clip();
         this.starfield(g);
-        const left=W*.16,top=H*.05,right=W*.84,bottom=H*.79;
-        // Beveled gray frame, blue inner edge and the two red console rails.
-        rect(0,0,left-31,H,'#302c28');rect(right+31,0,W-right,H,'#302c28');rect(0,0,W,top,'#302c28');
-        rect(left-30,top,28,bottom-top+28,'#514a44');rect(right+3,top,28,bottom-top+28,'#514a44');
-        rect(0,bottom+30,W,H-bottom-30,'#413b36');rect(left-30,bottom,W*.68+60,30,'#514a44');
-        g.strokeStyle='#001577';g.lineWidth=2;g.strokeRect(left,top,right-left,bottom-top);
-        rect(0,H-40,W*.3,17,'#891c3b');rect(W*.7,H-40,W*.3,17,'#891c3b');rect(0,H-40,W*.3,4,'#b0334d');rect(W*.7,H-40,W*.3,4,'#b0334d');
         const episode=Math.floor(this.t/180)%8;
-        if(cycle<40)this.draw(g,3006,W*.42,H*.72,{scale:.8});
-        else if(cycle<98)this.draw(g,1810,left+((cycle-58)/40)*(right-left),H*.61,{flip:true,scale:.75});
-        else this.draw(g,[4232,4230,4239,4243,4249,3002,3004,3000][episode],W*.5,H*.47,{scale:1.1});
+        // Foreground Nomad is drawn after the frame, below.
+        if(cycle>=40 && cycle<98)this.draw(g,1810,left+((cycle-58)/40)*(right-left),H*.61,{flip:true,scale:.75});
+        else if(cycle>=98)this.draw(g,[4232,4230,4239,4243,4249,3002,3004,3000][episode],W*.5,H*.47,{scale:1.1});
+        g.restore();
+        if(cycle<40){
+          const state=this.firstMissionNomadState(cycle-28);
+          this.firstMissionViewFrame(g,view,!state.behindConsoles);
+          g.save();g.beginPath();g.rect(view.x,view.y,view.fittedRect[2]-view.x,view.fittedRect[3]-view.y);g.clip();
+          this.firstMissionNomad(g,cycle-28,view);g.restore();
+          if(state.behindConsoles)this.firstMissionConsoles(g,view);
+        }else this.firstMissionViewFrame(g,view);
       }
       this.firstMissionAmbient();
+    }
+    firstMissionViewGeometry() {
+      const source=this.data.missionSource,scale=Math.min(this.w/source.referenceSize[0],this.h/source.referenceSize[1]);
+      const x=(this.w-source.referenceSize[0]*scale)/2,y=(this.h-source.referenceSize[1]*scale)/2;
+      return {x,y,scale,fittedRect:[x,y,x+source.referenceSize[0]*scale,y+source.referenceSize[1]*scale],
+        contentRect:source.contentRect.map((n,i)=>(i%2?y:x)+n*scale)};
+    }
+    firstMissionViewFrame(g,view=this.firstMissionViewGeometry(),consoles=true) {
+      // MISSION22:32da paints four source polygons. There is no invented
+      // blue outline or brown bevel;22:3193 fits a centered4:3 frame.
+      g.save();g.translate(view.x,view.y);g.scale(view.scale,view.scale);
+      for(const polygon of this.data.missionSource.frame.polygons){
+        g.fillStyle='rgb('+polygon.colors[2].join(',')+')';g.beginPath();
+        polygon.points.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill();
+      }
+      g.restore();if(consoles)this.firstMissionConsoles(g,view);
+    }
+    firstMissionConsoles(g,view=this.firstMissionViewGeometry()) {
+      g.save();g.translate(view.x,view.y);g.scale(view.scale,view.scale);
+      // The source builds left rail/stand sprites, flips their image and
+      // mask, and places the copies against the opposite frame edge.
+      for(const mirror of [false,true]){
+        g.save();if(mirror){g.translate(this.data.missionSource.console.mirrorX,0);g.scale(-1,1);}
+        for(const polygon of this.data.missionSource.console.polygons){
+          g.fillStyle='rgb('+polygon.rgb.join(',')+')';g.beginPath();
+          polygon.points.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill();
+        }
+        g.restore();
+      }
+      g.restore();
+    }
+    firstMissionNomadState(elapsed,draw=Math.random) {
+      const source=this.data.missionSource.nomadMotion,[left,top,right,bottom]=this.firstMissionViewGeometry().fittedRect;
+      const image=this.images[source.bitmap],width=image?.width||54,height=image?.height||208;
+      const now=Math.max(0,Math.floor(elapsed*1000)),scene=Math.floor(this.stateTime/180);
+      let state=this.nomadSourceState;
+      if(!state || state.layer!==this.layer || state.scene!==scene || now<state.last){
+        const behindConsoles=Math.floor(draw()*2)===0,direction=Math.floor(draw()*2)===0?1:-1;
+        state=this.nomadSourceState={layer:this.layer,scene,last:now,phase:1,behindConsoles,
+          x:direction>0?left-width:right+width,y:bottom-Math.trunc(height/8)-height,
+          step:direction*source.horizontalStep,nextMove:now,nextLamp:now,
+          lamps:source.lights.positions.map(()=>source.lights.offColor)};
+      } else if(state.phase<3){
+        // Original28:0478 tests now>deadline, then takes one step and sets
+        // deadline=now+25. It does not integrate speed or catch up missed ticks.
+        if(now>state.nextMove){
+          state.x+=state.step;
+          const middle=state.x+Math.trunc(width/2);
+          const wave=source.wave[Math.abs(Math.trunc(middle/source.wavePitch))%source.wave.length];
+          state.y=bottom-Math.trunc(height/8)-height+wave;
+          state.nextMove=now+source.stepMilliseconds;
+        }
+        // Original24:0469 requires the whole rectangle strictly inside;
+        //24:04e2 rejects contact at the boundary when testing final exit.
+        if(state.phase===1 && state.x>left && state.x<right-width && state.y>top && state.y<bottom-height)state.phase=2;
+        else if(state.phase===2 && !(state.x>left-width && state.x<right && state.y>top-height && state.y<bottom))state.phase=3;
+      }
+      if(now>state.nextLamp){
+        state.nextLamp=now+source.lights.milliseconds;
+        state.lamps=state.lamps.map(()=>Math.floor(draw()*2)?source.lights.colors[Math.floor(draw()*source.lights.colors.length)]:source.lights.offColor);
+      }
+      state.last=now;return state;
+    }
+    firstMissionNomad(g,elapsed,view) {
+      const source=this.data.missionSource.nomadMotion,state=this.firstMissionNomadState(elapsed);
+      const image=this.images[source.bitmap];if(!image)return;
+      // Source factory0/1 passes the full fitted frame, and the bitmap
+      // remains native size. Nomad walks in front of the viewscreen wall.
+      g.save();g.drawImage(image,state.x,state.y);
+      for(let i=0;i<source.lights.positions.length;i++){
+        const [x,y]=source.lights.positions[i],[width,height]=source.lights.sizes[i];
+        g.fillStyle='rgb('+state.lamps[i].join(',')+')';g.fillRect(state.x+x,state.y+y,width,height);
+      }
+      g.restore();
+    }
+    firstMissionRandom() {
+      this.firstMissionSeed=(Math.imul(this.firstMissionSeed??Math.floor(Math.random()*65536),0x15a4e35)+1)>>>0;
+      return this.firstMissionSeed>>>16&32767;
+    }
+    firstMissionRange(bound) {
+      //27:0014 forms the high word from rand(), then takes unsigned modulo.
+      //Nonpositive ranges return zero without advancing the source generator.
+      return bound>0?(this.firstMissionRandom()*65536)%bound:0;
+    }
+    firstMissionCurve(controls) {
+      const {a,b,count}=this.data.missionSource.curveGenerator.weights;
+      // Original4 converts negative source integers with a one-unit decrement,
+      // builds truncated Q16 weights, reverses those tables, then adds0x8000.
+      const points=controls.map(point=>point.map(value=>(value-(value<0?1:0))<<16>>16));
+      const out=[points[0]];
+      for(let i=1;i<count;i++)out.push([0,1].map(axis=>{
+        const value=points[0][axis]*a[i]+points[1][axis]*b[i]+points[2][axis]*b[count-i]+points[3][axis]*a[count-i];
+        return ((value+32768)|0)>>16;
+      }));
+      out.push(controls[3].slice());return out;
     }
     firstMissionAmbient(draw=Math.random) {
       const data=this.data.actorData.bridgeSounds;

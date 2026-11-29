@@ -1,0 +1,185 @@
+#!/usr/bin/env python3
+"""Recover The Mission's viewscreen framing and episode factory from the 1992 source.
+
+Reads the hash-qualified NE binary. No original instructions or Windows APIs run.
+This standalone exporter intentionally does not change the active port manifest.
+"""
+import argparse
+import json
+from pathlib import Path
+import struct
+
+from adstartrek_actors import SOURCE_HASHES, segments, words, pairs
+
+
+def random_step(seed):
+    seed=(seed*0x15a4e35+1)&0xffffffff
+    return seed,(seed>>16)&32767
+
+
+def random_range(seed,bound):
+    """27:0014 uses the original draw as the HIGH word of unsigned modulo."""
+    if bound<=0:return seed,0
+    seed,draw=random_step(seed)
+    return seed,(draw<<16)%bound
+
+
+def bezier_weights(count=255):
+    """Original4:0277-03a2 builds Q16 Bernstein weights using11:00fd.
+
+    The inverse step is truncated first; reversing these rounded tables for
+    the second half matters. Computing floating-point Bézier weights directly
+    gives different integer pixels. Both endpoint slots are unused by4's loop.
+    """
+    if not 1<=count<=1024:raise ValueError('Bounded curve count must be1..1024')
+    a=[0]*(count+1);b=a.copy();step=65536//count
+    multiply=lambda x,y:(-1 if (x<0)!=(y<0) else 1)*(abs(x*y)//65536)
+    for i in range(1,count):
+        t=step*i;other=65536-t
+        square=multiply(other,other)
+        a[i]=multiply(square,other);b[i]=multiply(square,t)*3
+    return dict(count=count,scale=65536,a=a,b=b)
+
+
+def bezier_points(controls,count=255):
+    """Original4:00f0-0269 /03ba-0578, plus the caller's final endpoint."""
+    if len(controls)!=4 or any(len(point)!=2 for point in controls):
+        raise ValueError('A cubic curve needs four2D control points')
+    def integer(value):
+        if not isinstance(value,int) or not -32768<=value<=32767:
+            raise ValueError('Original control coordinates are signed16-bit integers')
+        return ((value-(value<0)+32768)%65536)-32768
+    points=[[integer(value) for value in point] for point in controls]
+    weights=bezier_weights(count);a,b=weights['a'],weights['b']
+    result=[points[0]]
+    for i in range(1,count):
+        point=[]
+        for axis in [0,1]:
+            value=sum(points[j][axis]*weight for j,weight in enumerate([a[i],b[i],b[count-i],a[count-i]]))
+            value=(value+32768)&0xffffffff
+            if value>=0x80000000:value-=0x100000000
+            point.append(value>>16)
+        result.append(point)
+    #4 writes the first endpoint;40:0320-033c explicitly writes the last.
+    result.append(list(controls[3]));return result
+
+
+def mission_view(path):
+    source=segments(path);data=source[129][0];code,relocations=source[21]
+    def rgb(offset):return [(n&65535)>>8 for n in words(data,offset,3)]
+    def polygon(offset,count,color_offset):
+        return dict(points=pairs(words(data,offset,count*2)),
+                    colors=[rgb(color_offset+i*6) for i in range(3)],
+                    pointSource=f'130:{offset:04x}',colorSource=f'130:{color_offset:04x}')
+    #22:3342..3497: top,left,right,bottom; the last point repeats the first.
+    frame=[polygon(0x214,5,0x228),polygon(0x23a,5,0x24e),
+           polygon(0x286,5,0x24e),polygon(0x260,5,0x274)]
+    #The strips/stand are separate background sprites made in22:1f3e.
+    console=[]
+    for offset,count,color in [(0x166,6,0x17e),(0x184,5,0x198),(0x19e,5,0x1b2),
+                               (0x1b8,5,0x1cc),(0x1d2,13,0x206)]:
+        console.append(dict(points=pairs(words(data,offset,count*2)),rgb=rgb(color),
+                            pointSource=f'130:{offset:04x}',colorSource=f'130:{color:04x}'))
+    #Each15-way target calls one original episode constructor. Read the NE
+    #relocations rather than infer episode identity from a nearby bitmap ID.
+    factory=[]
+    for index,target in enumerate(struct.unpack_from('<15H',code,0x1b25)):
+        end=min([value for value in struct.unpack_from('<15H',code,0x1b25) if value>target]+[0x1ad2])
+        calls=[]
+        for off,value in sorted(relocations.items()):
+            if target<=off<end and value[0]==0 and value[1] not in (1,22,93,94,130):
+                calls.append(dict(segment=value[1],offset=f'{value[2]:04x}',instruction=f'22:{off-1:04x}'))
+        constructor = [28,12,2,40,39,13,3,7,10,5,50,9,38,23,14][index]
+        if not any(call['segment']==constructor and call['offset']=='0000' for call in calls):
+            raise ValueError('Mission episode constructor no longer matches factory table')
+        # Primary encounter art is selected by each class's original initializer.
+        # These records are identity/composition evidence, not a motion script.
+        loads=[[(3000,[6],'28:0114')],[(4230,[19],'12:0156')],
+            [(4230,[1],'2:0397')],[(3000,[0],'40:0114')],
+            [(3000,[1],'39:03da')],[(4230,[8],'13:03c6'),(4230,[9],'13:061f')],
+            [(4230,[2],'3:0314')],[(3000,[8,9,10],'7:02ec')],
+            [(4230,[10,11,12],'10:01b8')],[(3000,[7],'5:0114')],
+            [(3000,[4],'50:02ce')],[(3000,[5],'9:0114')],
+            [(4230,[13],'38:01c5')],[(3000,[3],'23:0114')],[(3000,[2],'14:046b')]][index]
+        assets=[]
+        for group,frames,at in loads:
+            segment,offset=at.split(':');offset=int(offset,16)
+            if source[int(segment)-1][0][offset]!=0x9a:
+                raise ValueError('Original Mission resource call no longer matches '+at)
+            assets.append(dict(group=group,frames=frames,bitmaps=[group+frame for frame in frames],source=at))
+        factory.append(dict(index=index,target=f'22:{target:04x}',constructor=f'{constructor}:0000',
+            primaryAssets=assets,calls=calls,bounds='fitted-frame' if index<2 else 'viewscreen',
+            bottomInset=50 if index==5 else 0,boundsSource='22:1974' if index<2 else '22:19fb-1a12' if index==5 else '22:1ac4'))
+    return dict(sourceSha256=SOURCE_HASHES[path.name],referenceSize=[640,480],
+        frame=dict(depths=[1,4,8],polygons=frame,source='22:32da-3497'),
+        contentRect=words(data,0x20c,4),contentRectSource='130:020c;22:32aa-32cf transforms both corners',
+        aspectFitSource='22:3193-32a7 preserves4:3 inside available bounds, then centers',
+        coordinateTransformSource='22:34d8-35eb: destOrigin+(point-sourceOrigin)*destSize/sourceSize',
+        filledPolygonSource='22:35ec-3809: XPolygon.Open/AddPoints/Close; canvas.SetPenMode(0)/SetPenColor/PaintPoly',
+        console=dict(polygons=console,source='22:1f3e-2dd1;22:2eca-2fe2',
+            mirrorSource='22:2639/271f horizontal FlipCanvas;22:2f03-2f4a right rail;22:2f8b-2fe2 right stand',
+            mirrorX=640,rasterQualification='Canvas polygon edges approximate the original Windows GDI raster/mask boundaries'),
+        episodeFactory=dict(count=15,table='22:1b25',select='22:189a-18ba floor(random*15)',entries=factory),
+        nomadMotion=dict(controller='28:019e-0585',bitmap=3006,
+            bounds='fitted-frame',boundsSource='22:1974-198b',
+            layeringSource='22:1923-1974;AD_MOD47:0373/DList InsertFirst or InsertAfter',
+            layers=['behind-consoles','in-front-of-consoles'],
+            wave=words(data,0x2fc,16),waveSource='130:02fc',
+            horizontalStep=4,stepMilliseconds=25,wavePitch=8,
+            lights=dict(sizes=pairs(words(data,0x31c,10)),positions=pairs(words(data,0x330,10)),
+                colors=[rgb(0x344+i*6) for i in range(4)],offColor=rgb(0x530),milliseconds=300,
+                source='28:058f-0737;130:031c/0330/0344/0530'),
+            source='28:0248-029d;28:048f-0507',
+            qualification='Motion and blinking follow source; complete camera/episode choice and cue scheduler remain separate work'),
+        botanyMotion=dict(controller='5:018c-0536',bitmap=3007,bounds='viewscreen',
+            boundsSource='22:1a38-1a41/1ac4',wave=words(data,0x60,32),waveSource='130:0060',
+            horizontalStep=4,stepMilliseconds=25,wavePitch=8,
+            heading='left-to-right',headingSource='5:0269 XOR AX,AX overrides the preceding random draw',
+            altitudeInset=20,voiceTailMilliseconds=1000,
+            qualification='Original controller executable in the bounded probe; runtime episode integration remains pending'),
+        planetKillerController=dict(controller='9:01dd-0726',bitmap=3005,bounds='viewscreen',
+            wave=words(data,0xb6,32),waveSource='130:00b6',
+            relativeTargetRect=[71,26,187,26],targetSource='9:0161-019b;27:009b',
+            masterEffectWhileCueSlot=16,masterEffectCue=sum(words(data,0x432+16*4,2)),
+            scriptExpansion=dict(slot=4,followingSlots=[31]*4,
+                followingCue=sum(words(data,0x432+31*4,2)),source='24:05bf-0678'),
+            source='9:0219-0232;22:1757-1784',
+            qualification='Controller/timeline/beam-request probe; master beam rendering and runtime episode integration remain pending'),
+        cueSlots=[dict(base=words(data,0x432+i*4,2)[0],variant=words(data,0x432+i*4,2)[1],
+            cue=sum(words(data,0x432+i*4,2))) for i in range(34)],
+        curveGenerator=dict(source='4:0000-05ac;11:0000/00fd',
+            weights=bezier_weights(),negativeCoordinateAdjustment=-1,rounding=32768,
+            finalEndpointSource='40:0320-033c writes the final control point'),
+        shipControllers={name:dict(controller=f'{segment}:018b',bitmap=bitmap,
+            bounds='viewscreen',pathPoints=256,curveSource=f'{segment}:02a8-031d',
+            durationTailMilliseconds=2000,cueOffsetRange=45000,poolSlots=words(source[92][0],0x50,4),
+            optionalSlots=words(data,extra,3),
+            direction='random-with-horizontal-flip' if name=='romulan' else 'right-to-left',
+            qualification='Original motion/timeline probe available; runtime director integration pending')
+            for name,segment,bitmap,extra in [('romulan',40,3000,0x3a6),('klingon',23,3003,0x2c6)]},
+        randomHelpers=dict(source='1:041d;27:0014',multiplier=0x15a4e35,increment=1,
+            outputShift=16,outputMask=32767,rangeFormula='(draw <<16) % positiveBound',
+            nonpositiveBoundConsumesDraw=False),
+        cameraSelection=dict(initial='kirk',source='22:089b-08bd;22:1071-13d5',
+            choices=['viewscreen']*5+['kirk']*3+['tube']*2,rejectPrevious=True,
+            kirkForcedReturnDivisor=3,
+            completion='Actor controller virtual Done(), not a fixed-duration camera movie'),
+        closeupAudio=dict(source='22:0708-07e5;26:081b-0c1d',
+            pools={label:dict(slots=words(source[92][0],offset,count),
+                cues=[sum(words(data,0x432+slot*4,2)) for slot in words(source[92][0],offset,count)],
+                weights=words(source[92][0],offset+count*2,count),source=f'93:{offset:04x}')
+                for label,offset,count in [('kirk',0x28,4),('tube',0x60,5)]},
+            forcedKirkReturnSlot=32,forcedKirkReturnCue=sum(words(data,0x432+32*4,2)),
+            count=[1,2],initialTimeLimitMilliseconds=15000,separationMilliseconds=750,
+            tailMilliseconds=[1000,6000],minimumMilliseconds=5000,
+            qualifications=['Source timer can be extended by the actor pose/speech controller.',
+                'No sound-device branch instead chooses 5000+random(10000) milliseconds.']))
+
+
+if __name__=='__main__':
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('source',type=Path);parser.add_argument('--output',type=Path,required=True)
+    args=parser.parse_args();data=mission_view(args.source/'MISSION.AD')
+    args.output.parent.mkdir(parents=True,exist_ok=True)
+    args.output.write_text(json.dumps(data,indent=2)+'\n')
+    print(args.output)

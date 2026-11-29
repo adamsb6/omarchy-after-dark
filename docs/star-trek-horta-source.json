@@ -1,0 +1,122 @@
+{
+  "source": "Original1992 Windows HORTA.AD from supplied floppy edition.",
+  "sha256": "f30e779b6eec06c14dbadfcb73e7d0dbc9b220ab6280de5fa6de54af111abbeb",
+  "status": "Original cave planner/collision/strip geometry and six-phase actor transition rectangles ported and independently checked. Complete redshirt/fertility/chooser state machines are not yet qualified.",
+  "openingCaves": {
+    "evidence": "7:026a..0295,0f54..18b9",
+    "count": "min(2,floor(height/100)); not the Horta population.",
+    "slots": "openingCount+clamp(floor(width*height/32000),1,20).",
+    "geometry": "Original tall/low rock tile choices, mirrored caps, egg-mask copies and integer per-pixel paths; original Borland PRNG draws retained.",
+    "oracleLimit": "The six post-cave egg Sprite positions use fixed16x10 bounds in the oracle; their actual positions are not qualified. Their RNG consumption and later walking paths are checked."
+  },
+  "newCaves": {
+    "evidence": "7:0d03..0ea4,1b05..21d2;2:1201..1278",
+    "centerline": "One pixel per x; integer evolving slope with cumulative y/12; first and last15 pixels flattened.",
+    "collision": "Opening cave exclusion rectangles,32-pixel body clearance and50x24 endpoint clearance retain strict original boundaries.",
+    "retry": "Initial attempts:6. After50ms retry one unavailable slot beginning at slot2, with2 attempts."
+  },
+  "digging": {
+    "evidence": "3:0a89..0c3b,205a..217f",
+    "texture": "Unchanged original1675 two-pixel-wide cross-section, repeated into4x34 buffer.",
+    "copies": "Four source strips at cursor-16+4*pass, with older bottom finishing strips; reversed paths use original index order.",
+    "movement": "Source3:05fa/1b39/1d25 advances4 pixels at a randomized75..149ms per-actor clock; current browser catch-up is bounded."
+  },
+  "clearScreenFirst": {
+    "evidence": "2:026a,14a7..14be;7:02f6",
+    "enabled": "Original1676 mineral deposits and up to2 opening caves; new tubes persist.",
+    "disabled": "No black mineral-deposit rectangles or opening caves are painted over the desktop. Actors still use generated paths.",
+    "palette": "Original256-palette resources retained. GuestVGA16 realizes a brighter blue palette; the later Mac video is not a reason to recolor original Windows art."
+  },
+  "validation": {
+    "oracle": "tools/horta_controller_oracle.py executes hash-pinned original integer code in bounded private1MiB memory, exposing only drawing/rectangle callbacks. It is research-only and never runs in the app/importer.",
+    "fixtures": {
+      "openingPlans": 80,
+      "candidatePaths": 64,
+      "collisionPredicates": 48,
+      "progressiveStripUpdates": 80,
+      "actorTransitionStates": 240
+    },
+    "tests": [
+      "tests/test_horta_caves.py (optional original media+Unicorn)",
+      "tests/startrek-horta-caves.mjs",
+      "tests/startrek-first-reference.mjs",
+      "tests/startrek.mjs"
+    ]
+  },
+  "nativeReference": {
+    "externalDirectory": "captures/star-trek-1992/horta/vga16/source-caves/take-001",
+    "frames": 900,
+    "fps": 10,
+    "controls": "awake.png (2Horta,5Redshirts,Seldom,ClearScreenFirst enabled). controls.png is stale FinalExam pane and must not be used.",
+    "scope": "Independent qualitative Windows scene evidence; random seeds are not synchronized and no whole-scene pixel/timing equivalence is claimed.",
+    "files": {
+      "awake.png": "43440ce5e8190de2c886ad47d57bf2c65b419a68b223fa74e2946cf8a884e52e",
+      "frames/000120.png": "d0fe15338f6a21587f88c95227e103d7a998d3e3564e1200874dc341b70230ec",
+      "frames/000500.png": "2044a7de2b17e15ca02a0debd575df3f5259df18e0c7daae18ca9470c3d01136",
+      "frames/000899.png": "dddc27210ecfb35433d082391751de2fedebb53cf52d28ff6df12deb1c0ba01c"
+    }
+  },
+  "audio": {
+    "evidence": "2:00c3 initializes pending;3:0874..08cd sets pending from first-use hole draw flag;2:1294..1303 plays/clears and waits length+3000ms.",
+    "implementation": "Startup and first-use cap-state changes request1700; invented fertility-triggered sound removed. Requests coalesce until clip duration+3000ms.",
+    "native1700Comparison": {
+      "analysisSampleRate": 22050,
+      "sourceSamples": 13832,
+      "captureSamples": 93713,
+      "searchBoundPpm": 20000,
+      "unityRateCorrelation": 0.23026573418938973,
+      "unityRateLagSamples": 18466,
+      "clockCorrectedCorrelation": 0.8834639778264698,
+      "capturedDurationPerSourceDuration": 0.992192018507808,
+      "inferredPlaybackRateMultiplier": 1.0078694258233751,
+      "inferredPlaybackRateErrorPpm": 7869.425823375132,
+      "fittedGain": 0.6590284135667229,
+      "fittedResidualSnrDb": 5.50960184369367,
+      "onsetSeconds": 0.8401814058956916,
+      "trailingSeconds": 2.787437641723356,
+      "searchBoundaryReached": false,
+      "scope": "Complete-sample PCM identity after bounded constant-clock correction; not module cue selection, compressed decoding, or audiovisual synchronization.",
+      "source": {
+        "sampleRate": 11025,
+        "samples": 6916,
+        "channels": 1,
+        "sampleType": "uint8",
+        "sha256": "30800c716263189b2c8d191981e3576f34b3b4e679de013ce00c2611b4f0081f"
+      },
+      "capture": {
+        "sampleRate": 44100,
+        "samples": 187426,
+        "channels": 2,
+        "sampleType": "int16",
+        "sha256": "17a3de5a274ef561e3684f9cc9570e6f86c78b3052fc6460ca3119b3651767de",
+        "maximumChannelDifference": 0.0
+      },
+      "captureWindowStartSeconds": 0.0,
+      "audioStreamOnsetSeconds": 0.8401814058956916,
+      "audioStreamOffsetsAreWallTimestamps": false,
+      "soundBlasterTimeConstantPrediction": {
+        "assumption": "Device rate equals source rate; a mixer may resample before playback",
+        "periodMicroseconds": 91,
+        "playbackRate": 10989.010989010989,
+        "capturedDurationPerSourceDuration": 1.003275
+      }
+    },
+    "qualificationLimit": "Full-source correlation0.88346 and residualSNR5.51dB support the code-referenced identity, but retain appreciable residual mismatch. Do not treat this as full playback/timing qualification. WAV positions omit idle gaps and are not wall/frame timestamps."
+  },
+  "remainingGaps": [
+    "Exact backing-store Sprite clipping/rasterization during emergence/disappearance has not been compared pixel-for-pixel with the guest; state rectangles and flags are qualified.",
+    "Original two-level path chooser retry/previous-selection behavior and redshirt clearance; occupied paths remain excluded, as in the original.",
+    "Redshirt state/reaction/eating/burning, hatch/birth placement and timing remain approximations.",
+    "Opening egg Sprite overlay positions after tile construction are not yet reproduced.",
+    "Ten-minute reset/clear behavior and resource-memory failure fallbacks are not ported."
+  ],
+  "actorTransitions": {
+    "evidence": "3:14d9..1ae9 entry;3:0fa6..14d9 exit;3:1ae9 walking",
+    "steps": 6,
+    "intervalMilliseconds": 150,
+    "entry": "Original1610 cap grows18,22,26,30pixels;1640 body appears in16/32-pixel rectangles;1611 hole persists. At final step walking starts at path index8 and advances to12.",
+    "exit": "Original cap/body rectangles collapse, increments visit count, releases active path, then waits1000ms before selecting another.",
+    "independentFixtureStates": 240,
+    "oracleLimit": "A supplied path is treated as already selected. Chooser/base Sprite visibility side effects are not executed. Fixtures qualify rect/flag arithmetic, not whole-scene GDI raster equivalence."
+  }
+}

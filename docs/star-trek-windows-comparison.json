@@ -1,5 +1,5 @@
 {
-  "formatVersion": 3,
+  "formatVersion": 4,
   "scope": "Brain Cells source-recovered controller, original art-bank rasterization and individually verified native Windows frames. Exact per-pose/palette/trajectory comparisons are distinguished from unqualified guest clock synchronization and edge-fragment behavior.",
   "originalProgram": {
     "title": "Star Trek: The Screen Saver",
@@ -298,7 +298,7 @@
   },
   "unresolved": {
     "nativeClock": "The capture launch offset, guest timer vs host-wall-clock rate, and original random seed are not recorded. Exact source timer constants and individual trajectories do not claim replay of the entire65-second random run.",
-    "edgeFragments": "The persisted native controls are truly raw[0,14,1,1], confirming One/ClearScreenFirst. Later frames retain multiple separated flat fragments. Some clipped transition frames are not yet pixel-matched; original dirty-background/clip behavior or non-atomic capture requires further qualification. Six complete poses and one flashing pose are individually exact as recorded above.",
+    "edgeFragments": "The persisted native controls are truly raw[0,14,1,1], confirming One/ClearScreenFirst. Six clipped edge poses are now individually pixel-matched as documented under runtimeEdgeRasterization. Later frames still retain multiple separated bottom fragments; original dirty-background behavior or non-atomic capture requires further qualification. Exact per-pose proof does not claim a synchronized full65-second replay.",
     "displayPalette": "Native exactRGB comparisons explicitly apply the observed VGA DAC transform. Browser rawRGB uses original logical palette values, suitable for modern full-color display; no undocumented hardware palette equivalence is implied.",
     "audio": "Original playback identification is independent in docs/star-trek-audio-references.json; source cue/cadence policy is ported but guest-WAV/frame timestamps are not synchronized."
   },
@@ -2293,5 +2293,342 @@
         "positionDisagreementPixels": 0
       }
     ]
+  },
+  "runtimeEdgeRasterization": {
+    "source": "BRAINCEL4 Draw4:2140..2376 \u2192 AD_MOD31:082a CopyPixelsMask \u2192 AD_MOD21:0514..06cf WinPixels \u2192 GDI StretchBlt ordinal35",
+    "distinction": "Loader body-bank reduction (states5/6/8) and runtime StretchBlt reduction are separate observed samplers. Raw bitmap PNGs remain unchanged. Runtime bank flips precede stretch; browser does not flip these derivatives again.",
+    "sampling": {
+      "enlargement": "floor((2*i+1)*source/(2*destination))",
+      "reduction": "Discard floor(((2*i+1)*source-missing-horizontal)/(2*missing)), i=0..missing-1; horizontal=1 for columns,0 for rows. Keep remaining source pixels.",
+      "examples": {
+        "39to20Keep": [
+          1,
+          3,
+          5,
+          7,
+          9,
+          11,
+          13,
+          15,
+          17,
+          19,
+          20,
+          22,
+          24,
+          26,
+          28,
+          30,
+          32,
+          34,
+          36,
+          38
+        ],
+        "102to92DropColumns": [
+          4,
+          14,
+          24,
+          35,
+          45,
+          55,
+          65,
+          75,
+          86,
+          96
+        ],
+        "17to14DropRows": [
+          2,
+          8,
+          13
+        ]
+      }
+    },
+    "clipping": "Scale the complete source piece, then clip to the canvas viewport. Preclipping source pieces to physical-screen edges does not match the native recording.",
+    "nativeComparisons": [
+      {
+        "moduleSha256": "010ed3eab534fc10b05190e163fd4aad88acd5aa3c9bdfb3b288958e851501d8",
+        "frameSha256": "ba5a9575cbb6a7c87273cb42375a65d331f3cff1b078ca155b0a2c98a9f75bb8",
+        "resourceType": 32517,
+        "state": 18,
+        "halves": "0:0",
+        "center": [
+          7,
+          212
+        ],
+        "whiteStep": 0,
+        "vgaDac": true,
+        "bounds": [
+          0,
+          176,
+          27,
+          253
+        ],
+        "comparedOpaquePixels": 1620,
+        "bijectivePaletteClasses": true,
+        "paletteClassMatchedPixels": 1620,
+        "exactRgbPixels": 1620,
+        "rgbWithinThreePixels": 1620,
+        "maxRgbDifference": 0,
+        "resources": [
+          {
+            "id": 1400,
+            "type": 32517,
+            "sha256": "e777c491c578d43a48e2103c748a4ca3ac65f90dc24c8083ed927ba7e93e4379"
+          },
+          {
+            "id": 1400,
+            "type": 32514,
+            "sha256": "27b1e70e15539a453e5ce6fb3cd572b280f62e5f7d85fe8093bd8a44dbb3e370"
+          },
+          {
+            "id": 1402,
+            "type": 32517,
+            "sha256": "353f3b3513834e4ebdbb18841a19a527e4cfe0710aa3d2e54db10827b11b4b18"
+          },
+          {
+            "id": 1402,
+            "type": 32514,
+            "sha256": "be62fb818960b5b0780437d9fd46f46f299c094838800f327b710c34fa295c3e"
+          }
+        ],
+        "file": "000246.png"
+      },
+      {
+        "moduleSha256": "010ed3eab534fc10b05190e163fd4aad88acd5aa3c9bdfb3b288958e851501d8",
+        "frameSha256": "47493ae38d2f9b2ae2d25e30ec9cd0a602ecb25053e5ffab776210ea31a5567a",
+        "resourceType": 32517,
+        "state": 12,
+        "halves": "0:0",
+        "center": [
+          7,
+          212
+        ],
+        "whiteStep": 0,
+        "vgaDac": true,
+        "bounds": [
+          0,
+          161,
+          17,
+          263
+        ],
+        "comparedOpaquePixels": 1055,
+        "bijectivePaletteClasses": true,
+        "paletteClassMatchedPixels": 1055,
+        "exactRgbPixels": 1055,
+        "rgbWithinThreePixels": 1055,
+        "maxRgbDifference": 0,
+        "resources": [
+          {
+            "id": 1416,
+            "type": 32517,
+            "sha256": "660b152d46832abedba6e06d7109910e42735b1ae01272346170feb3019e3b64"
+          },
+          {
+            "id": 1416,
+            "type": 32514,
+            "sha256": "3a10596f08b6dc1e30101c28670b13db69e7741940a3e011eb71afa90ca0b2ce"
+          }
+        ],
+        "file": "000240.png"
+      },
+      {
+        "moduleSha256": "010ed3eab534fc10b05190e163fd4aad88acd5aa3c9bdfb3b288958e851501d8",
+        "frameSha256": "6d51a6c409d7529f74bd9c0b641369b4922e4f2c87722eb9e7b1a619be69c131",
+        "resourceType": 32517,
+        "state": 15,
+        "halves": "0:0",
+        "center": [
+          633,
+          290
+        ],
+        "whiteStep": 0,
+        "vgaDac": true,
+        "bounds": [
+          623,
+          239,
+          640,
+          341
+        ],
+        "comparedOpaquePixels": 1055,
+        "bijectivePaletteClasses": true,
+        "paletteClassMatchedPixels": 1055,
+        "exactRgbPixels": 1055,
+        "rgbWithinThreePixels": 1055,
+        "maxRgbDifference": 0,
+        "resources": [
+          {
+            "id": 1416,
+            "type": 32517,
+            "sha256": "660b152d46832abedba6e06d7109910e42735b1ae01272346170feb3019e3b64"
+          },
+          {
+            "id": 1416,
+            "type": 32514,
+            "sha256": "3a10596f08b6dc1e30101c28670b13db69e7741940a3e011eb71afa90ca0b2ce"
+          }
+        ],
+        "file": "000015.png"
+      },
+      {
+        "moduleSha256": "010ed3eab534fc10b05190e163fd4aad88acd5aa3c9bdfb3b288958e851501d8",
+        "frameSha256": "f1db21dec6c95df33b7bde193b117f5f61ca5526284f9b2c6bb8193d9e5e7b16",
+        "resourceType": 32517,
+        "state": 16,
+        "halves": "0:0",
+        "center": [
+          633,
+          290
+        ],
+        "whiteStep": 0,
+        "vgaDac": true,
+        "bounds": [
+          626,
+          234,
+          640,
+          346
+        ],
+        "comparedOpaquePixels": 945,
+        "bijectivePaletteClasses": true,
+        "paletteClassMatchedPixels": 945,
+        "exactRgbPixels": 945,
+        "rgbWithinThreePixels": 945,
+        "maxRgbDifference": 0,
+        "resources": [
+          {
+            "id": 1416,
+            "type": 32517,
+            "sha256": "660b152d46832abedba6e06d7109910e42735b1ae01272346170feb3019e3b64"
+          },
+          {
+            "id": 1416,
+            "type": 32514,
+            "sha256": "3a10596f08b6dc1e30101c28670b13db69e7741940a3e011eb71afa90ca0b2ce"
+          }
+        ],
+        "file": "000010.png"
+      },
+      {
+        "moduleSha256": "010ed3eab534fc10b05190e163fd4aad88acd5aa3c9bdfb3b288958e851501d8",
+        "frameSha256": "2a8a22959ea1cb9e6f562cf72680b8233890a16ccc44a041754e9f753eacd9da",
+        "resourceType": 32517,
+        "state": 10,
+        "halves": "0:0",
+        "center": [
+          486,
+          7
+        ],
+        "whiteStep": 10,
+        "vgaDac": true,
+        "bounds": [
+          430,
+          0,
+          542,
+          14
+        ],
+        "comparedOpaquePixels": 944,
+        "bijectivePaletteClasses": true,
+        "paletteClassMatchedPixels": 944,
+        "exactRgbPixels": 944,
+        "rgbWithinThreePixels": 944,
+        "maxRgbDifference": 0,
+        "resources": [
+          {
+            "id": 1415,
+            "type": 32517,
+            "sha256": "942047bdf848411913033c3ccdc2fad7ad5581d2abcc156e60ba100fc4695656"
+          },
+          {
+            "id": 1415,
+            "type": 32514,
+            "sha256": "f7f8f205585f6d6027090ed09ba6682f0ab6bf1c8c53ff65782a93fadee2513d"
+          }
+        ],
+        "file": "000257.png"
+      },
+      {
+        "moduleSha256": "010ed3eab534fc10b05190e163fd4aad88acd5aa3c9bdfb3b288958e851501d8",
+        "frameSha256": "d4336e389238351bab078627005e4b4542015064a4ed56f9fcb650d3358fb714",
+        "resourceType": 32517,
+        "state": 11,
+        "halves": "0:0",
+        "center": [
+          486,
+          7
+        ],
+        "whiteStep": 6,
+        "vgaDac": true,
+        "bounds": [
+          440,
+          0,
+          532,
+          20
+        ],
+        "comparedOpaquePixels": 1145,
+        "bijectivePaletteClasses": true,
+        "paletteClassMatchedPixels": 1145,
+        "exactRgbPixels": 1145,
+        "rgbWithinThreePixels": 1145,
+        "maxRgbDifference": 0,
+        "resources": [
+          {
+            "id": 1415,
+            "type": 32517,
+            "sha256": "942047bdf848411913033c3ccdc2fad7ad5581d2abcc156e60ba100fc4695656"
+          },
+          {
+            "id": 1415,
+            "type": 32514,
+            "sha256": "f7f8f205585f6d6027090ed09ba6682f0ab6bf1c8c53ff65782a93fadee2513d"
+          }
+        ],
+        "file": "000258.png"
+      }
+    ],
+    "productionChromiumComparisons": [
+      {
+        "state": 18,
+        "file": "000246.png",
+        "sha256": "ba5a9575cbb6a7c87273cb42375a65d331f3cff1b078ca155b0a2c98a9f75bb8",
+        "browserFile": "browser-edge18.png",
+        "browserSha256": "9872ba5ad5508693af964cb3065aed8d37208c2eadb81c0217d2c8d288b12b77",
+        "comparedUnionNonblackPixels": 1620,
+        "exactRgbPixels": 1620,
+        "unexpectedOrMissingPixels": 0
+      },
+      {
+        "state": 16,
+        "file": "000010.png",
+        "sha256": "f1db21dec6c95df33b7bde193b117f5f61ca5526284f9b2c6bb8193d9e5e7b16",
+        "browserFile": "browser-edge16.png",
+        "browserSha256": "93dd594a03ffde385129904fe2a24146edbb0df88dbda8ca0f0d006f95ea0d2f",
+        "comparedUnionNonblackPixels": 945,
+        "exactRgbPixels": 945,
+        "unexpectedOrMissingPixels": 0
+      },
+      {
+        "state": 10,
+        "file": "000257.png",
+        "sha256": "2a8a22959ea1cb9e6f562cf72680b8233890a16ccc44a041754e9f753eacd9da",
+        "browserFile": "browser-edge10.png",
+        "browserSha256": "4cb46bfa131dee32ae34b93521c3481484915ce4c623ba95ab2e6935b1fa0589",
+        "comparedUnionNonblackPixels": 944,
+        "exactRgbPixels": 944,
+        "unexpectedOrMissingPixels": 0
+      },
+      {
+        "state": 11,
+        "file": "000258.png",
+        "sha256": "d4336e389238351bab078627005e4b4542015064a4ed56f9fcb650d3358fb714",
+        "browserFile": "browser-edge11.png",
+        "browserSha256": "dc8f914f272720b840d5d463c2920497dddd28e6afa022014e21f6942e480151",
+        "comparedUnionNonblackPixels": 1145,
+        "exactRgbPixels": 1145,
+        "unexpectedOrMissingPixels": 0
+      }
+    ],
+    "reproduce": [
+      "python tools/trek_snapshot.py brain-cells /tmp/brain-edge18.png --width 640 --height 480 --brain-pose 18 7 212 0",
+      "python tools/compare_brain_guest.py /path/to/BRAINCEL.AD /path/to/one-cleared/take-001/000246.png --state 18 --center 7 212 --variant SICT --vga-dac"
+    ],
+    "qualification": "Six individually identified edge poses and four direct production Chromium draws; not an end-to-end synchronized replay of the original RNG/guest clock. Later persistent bottom fragments remain unresolved."
   }
 }

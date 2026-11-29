@@ -15,7 +15,7 @@ from pathlib import Path
 
 from PIL import Image, ImageOps
 from adextract import extract
-from adstartrek import bitmap_data, brain_resample, brain_flash_rgb
+from adstartrek import bitmap_data, brain_resample, brain_stretch, brain_flash_rgb
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -38,7 +38,7 @@ def compare(module, frame, variant, state, center, halves='0:0', white=0, dac=Fa
             image = ImageOps.mirror(image)
         if flip & 2:
             image = ImageOps.flip(image)
-        resized = brain_resample(image, (w, h))
+        resized = (brain_resample if state in (5, 6, 8) else brain_stretch)(image, (w, h))
         canvas.alpha_composite(resized, (center[0] + x, center[1] + y))
         for item in (resource, mask_resource):
             used[(item.id, item.type)] = dict(id=item.id, type=item.type, sha256=hashlib.sha256(item.data).hexdigest())
@@ -46,6 +46,7 @@ def compare(module, frame, variant, state, center, halves='0:0', white=0, dac=Fa
     compared = within_three = raw_exact = 0
     max_difference = 0
     source_pixels, guest_pixels = canvas.load(), guest.load()
+    guest_nonblack = sum(pixel != (0, 0, 0) for pixel in guest.getdata())
     pixels = ((source_pixels[x, y], guest_pixels[x, y]) for y in range(guest.height) for x in range(guest.width))
     for source, target in pixels:
         if not source[3]:
@@ -67,6 +68,7 @@ def compare(module, frame, variant, state, center, halves='0:0', white=0, dac=Fa
         frameSha256=hashlib.sha256(frame.read_bytes()).hexdigest(),
         resourceType=variant, state=state, halves=halves, center=center, whiteStep=white, vgaDac=dac,
         bounds=canvas.getchannel('A').getbbox(), comparedOpaquePixels=compared,
+        guestNonblackPixels=guest_nonblack,
         bijectivePaletteClasses=bijective,
         paletteClassMatchedPixels=sum(count for _, _, count in mapping),
         exactRgbPixels=raw_exact, rgbWithinThreePixels=within_three, maxRgbDifference=max_difference,

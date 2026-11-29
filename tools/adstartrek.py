@@ -12,9 +12,11 @@ from pathlib import Path
 import re
 import struct
 
-from PIL import Image
+from PIL import Image, ImageOps
 from adextract import extract, dib_to_bmp
 from adstartrek_actors import actor_data
+from admission import mission_view
+from adscotty import scotty_data
 from adfrontier import projection_data as frontier_projection_data
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -123,6 +125,27 @@ def brain_flash_rgb(rgb, step):
     return tuple(((value << 8) + (65535 - (value << 8)) * step // 11) >> 8 for value in rgb)
 
 
+def brain_stretch(image, size):
+    """CopyPixelsMask/WinPixels runtime stretch, distinct from loader banks.
+
+    Reduction discards source scanlines around evenly spaced centers. Horizontal
+    boundary ties choose the earlier source column; vertical ties choose the
+    later row. Native states10/11/16/18 distinguish these from generic nearest
+    sampling and from the loader's integer-period bank reduction.
+    """
+    image = image.convert('RGBA')
+    def axis(source, destination, horizontal):
+        if destination >= source:
+            return [((2 * i + 1) * source) // (2 * destination) for i in range(destination)]
+        missing = source - destination
+        dropped = {((2 * i + 1) * source - missing - int(horizontal)) // (2 * missing) for i in range(missing)}
+        return [i for i in range(source) if i not in dropped]
+    xx, yy = axis(image.width, size[0], True), axis(image.height, size[1], False)
+    pixels = image.load(); result = Image.new('RGBA', size)
+    result.putdata([pixels[x, y] for y in yy for x in xx])
+    return result
+
+
 def attach_brain_banks(out, manifest):
     """Reproduce the source loader's resized copies; preserve all raw PNGs."""
     recipe = manifest['cellComposition']
@@ -140,6 +163,25 @@ def attach_brain_banks(out, manifest):
                     brain_resample(image, (w, h)).save(out / (name + '.png'))
                 manifest['cellBanks'][key] = name
                 manifest['bitmaps'][name] = dict(file=name + '.png', w=w, h=h, monochrome=False, derivedFrom=str(rid))
+    manifest['cellStretches'] = {}
+    for sequence in recipe['variants'].values():
+        for state, pose in enumerate(sequence):
+            if state in (5, 6, 8):
+                continue
+            for rid, sx, sy, sw, sh, x, y, w, h, flip in recipe['poses'][pose]:
+                if (sw, sh) == (w, h):
+                    continue
+                key = f'{rid}:{w}x{h}:{flip}'
+                if key in manifest['cellStretches']:
+                    continue
+                name = f'brain-stretch-{rid}-{w}x{h}-flip{flip}'
+                with Image.open(out / manifest['bitmaps'][str(rid)]['file']) as raw:
+                    image = raw.convert('RGBA')
+                    if flip & 1: image = ImageOps.mirror(image)
+                    if flip & 2: image = ImageOps.flip(image)
+                    brain_stretch(image, (w, h)).save(out / (name + '.png'))
+                manifest['cellStretches'][key] = name
+                manifest['bitmaps'][name] = dict(file=name + '.png', w=w, h=h, monochrome=False, derivedFrom=str(rid), flip=flip)
 
 
 def brain_controller_data(resources):
@@ -184,10 +226,20 @@ def sickbay_data(resources, classes):
 
     SKDI contains four Pascal strings. SKSD contains selectors, six rows of
     five 16-bit values, a mode byte, a Pascal tag and six rows of five bytes.
-    Profile/disease associations and the physical meaning of the values require
-    code or runtime evidence; the resource IDs are deliberately kept separate.
+    BRAINCEL-style numeric assumptions do not apply: Sickbay loads diagnostic
+    text by the SKSD tag through its RT_NAMETABLE alias, not by profile ID.
     """
-    cases, profiles = {}, {}
+    cases, profiles, aliases = {}, {}, {}
+    for resource in resources:
+        if resource.type != 15: continue
+        pos, data = 0, resource.data
+        while pos + 6 <= len(data):
+            size, kind, rid = struct.unpack_from('<3H', data, pos)
+            if size < 6 or pos + size > len(data): break
+            names = data[pos + 6:pos + size].split(b'\0')
+            if len(names) > 1 and names[0] == b'SKDI' and names[1]:
+                aliases[names[1].decode('cp1252').upper()] = str(rid & 32767)
+            pos += size
     def pascal(data, pos):
         if pos >= len(data) or pos + 1 + data[pos] > len(data):
             raise ValueError('Truncated Sickbay Pascal string')
@@ -211,7 +263,24 @@ def sickbay_data(resources, classes):
                 mode=data[70], tag=tag,
                 pattern=[list(data[pos + i:pos + i + 5]) for i in range(0, 30, 5)])
             if any(data[pos + 30:]): raise ValueError('Unexpected trailing SKSD data')
-    return dict(diagnosticCases=cases, medicalProfiles=profiles)
+    for profile in profiles.values():
+        if profile['tag'].upper() in aliases:
+            profile['diagnosticId'] = aliases[profile['tag'].upper()]
+    layout = json.loads((ROOT / 'tools/startrek-sickbay-layout.json').read_text())
+    return dict(diagnosticCases=cases, medicalProfiles=profiles, diagnosticAliases=aliases,
+                monitorLayout=layout['styles'])
+
+
+def attach_sickbay_art(out, manifest, resources):
+    """Original opaque panel rectangles; tiny legends have yellow borders.
+
+    Generic border-color keying erases the main PULSE/LUNGS letter strokes.
+    Sickbay3 draws complete image rectangles/CopyPixels onto black, not keyed
+    sprites. Preserve every source pixel and the selected original SICT colors.
+    """
+    for rid, variants in bitmap_data(resources).items():
+        _, image, _ = max(variants, key=lambda item: (item[2], item[0].type))
+        image.convert('RGBA').save(out / manifest['bitmaps'][str(rid)]['file'])
 
 
 def animation_groups(resources, classes, bitmaps):
@@ -313,8 +382,12 @@ def export_metadata(source):
             range(100, 106) if original in ('COMMS', 'FINAL') else range(100, 103))
         if original == 'FINAL': attach_final_console(path.parent, manifest)
         if original in ('MISSION', 'SPOCK'): manifest['actorData'] = actor_data(source / (original+'.AD'))
+        if original == 'MISSION': manifest['missionSource'] = mission_view(source / 'MISSION.AD')
+        if original == 'SCOTTYS': manifest['scottySource'] = scotty_data(source / 'SCOTTYS.AD', manifest)
         if original == 'FRONTIER': manifest['frontierProjection'] = frontier_projection_data(resources, classes)
-        if original == 'SICKBAY': manifest.update(sickbay_data(resources, classes))
+        if original == 'SICKBAY':
+            manifest.update(sickbay_data(resources, classes))
+            attach_sickbay_art(path.parent, manifest, resources)
         if original == 'PLANETS':
             records = planet_metadata(resources, classes)
             for planet in manifest['planets']: planet.update(records[planet['id']])
@@ -345,8 +418,8 @@ def export(source):
             rgba = image.convert('RGBA')
             own_masks = [item[1] for item in variants if item[2] == 1 and item[1].size == image.size] if depth > 1 else []
             mask = own_masks[0] if own_masks else masks.get(rid, [(None, None, None)])[0][1] if rid in shared and rid not in local else None
-            if original == 'PLANETS' and rid in (2000, 2001, 2002):
-                pass  # Opaque geographic map, not a keyed sprite.
+            if original == 'SICKBAY' and rid in local or original == 'PLANETS' and rid in (2000, 2001, 2002):
+                pass  # Opaque Sickbay panel or geographic map, not a keyed sprite.
             elif mask and mask.size == rgba.size:
                 rgba.putalpha(mask.convert('L').point(lambda value: 255 - value))
             elif depth > 1:
@@ -376,6 +449,8 @@ def export(source):
             range(100, 106) if original in ('COMMS', 'FINAL') else range(100, 103))
         if original == 'FINAL': attach_final_console(out, manifest)
         if original in ('MISSION', 'SPOCK'): manifest['actorData'] = actor_data(source / (original+'.AD'))
+        if original == 'MISSION': manifest['missionSource'] = mission_view(source / 'MISSION.AD')
+        if original == 'SCOTTYS': manifest['scottySource'] = scotty_data(source / 'SCOTTYS.AD', manifest)
         if original == 'FRONTIER': manifest['frontierProjection'] = frontier_projection_data(resources, classes)
         if original == 'PLANETS':
             records = planet_metadata(resources, classes)

@@ -1,0 +1,405 @@
+{
+  "formatVersion": 1,
+  "module": "Sickbay",
+  "sourceModule": "SICKBAY.AD",
+  "sourceSha256": "9ce03ecd5ed003b89e9aec70636e45ac3ec2913edf3c72d5094f5d824697b454",
+  "nativeCapture": {
+    "path": "star-trek-1992/sickbay/vga16/default/take-002/frames/000050.png",
+    "runtime": "Original1992 Windows application running in the Windows for Workgroups3.11 QEMU guest",
+    "nominalFrameSeconds": 10,
+    "controls": {
+      "mccoysQuotes": true,
+      "diagnosticText": true
+    },
+    "distribution": "Original guest frames and executable payloads are kept outside this repository."
+  },
+  "nativeComparison": {
+    "sourceSha256": "9ce03ecd5ed003b89e9aec70636e45ac3ec2913edf3c72d5094f5d824697b454",
+    "frameSha256": "411db244e4f63221eb775623fc21d42ef6095087cff8e997bdc16d0513248fcf",
+    "variant": "QICT",
+    "viewport": [
+      640,
+      480
+    ],
+    "bottom": false,
+    "jitter": 4,
+    "rectangles": [
+      {
+        "bitmap": 1011,
+        "rect": [
+          52,
+          58,
+          101,
+          287
+        ],
+        "resourceSha256": "ee6c8895e988fc00fcb3191ac51d8b437f07c72f312661fe42d3fe9e4dd4d025",
+        "comparedPixels": 11221,
+        "paletteClassMatchedPixels": 11221
+      },
+      {
+        "bitmap": 1009,
+        "rect": [
+          60,
+          292,
+          92,
+          306
+        ],
+        "resourceSha256": "a1a624b86efa1c9f6fd5cc8b31be5e057ee3c99b1abb6a09c598875816d81281",
+        "comparedPixels": 448,
+        "paletteClassMatchedPixels": 448
+      },
+      {
+        "bitmap": 1012,
+        "rect": [
+          139,
+          55,
+          171,
+          287
+        ],
+        "resourceSha256": "787db2054d2417493d4cf25a30d6338002214cea73daa9e858d44f6aced12d62",
+        "comparedPixels": 7424,
+        "paletteClassMatchedPixels": 7424
+      },
+      {
+        "bitmap": 1003,
+        "rect": [
+          145,
+          292,
+          177,
+          306
+        ],
+        "resourceSha256": "2c6dc5015982bb2a45e1eede7cd9a6675833589949a78b0b848722554940c598",
+        "comparedPixels": 448,
+        "paletteClassMatchedPixels": 448
+      },
+      {
+        "bitmap": 1013,
+        "rect": [
+          209,
+          53,
+          258,
+          287
+        ],
+        "resourceSha256": "0fa0845cf67b550cfaea2b7df092e7a442a255c38da24b65427b57389a23529c",
+        "comparedPixels": 11466,
+        "paletteClassMatchedPixels": 11466
+      },
+      {
+        "bitmap": 1017,
+        "rect": [
+          219,
+          292,
+          257,
+          297
+        ],
+        "resourceSha256": "3a354af4176e29a960044e496cc7f7881fb568fa2c2916f8f481ee394e74c165",
+        "comparedPixels": 190,
+        "paletteClassMatchedPixels": 190
+      },
+      {
+        "bitmap": 1008,
+        "rect": [
+          302,
+          93,
+          372,
+          98
+        ],
+        "resourceSha256": "3c156442588c6d880dd1e1b7d05ee28920c5680f1abdcb80fcbb107a26fb7fb7",
+        "comparedPixels": 350,
+        "paletteClassMatchedPixels": 350
+      },
+      {
+        "bitmap": 1002,
+        "rect": [
+          316,
+          168,
+          350,
+          173
+        ],
+        "resourceSha256": "96996c212abbeacdc2e8a6b64926498a70532e43e0d1f724bd26abcfc4e1645d",
+        "comparedPixels": 170,
+        "paletteClassMatchedPixels": 170
+      },
+      {
+        "bitmap": 1004,
+        "rect": [
+          296,
+          183,
+          368,
+          248
+        ],
+        "resourceSha256": "efd1cafa9fa160df84f71406bca0ed1c7b92d651ee424700df8f1330fa9d27d3",
+        "comparedPixels": 4680,
+        "paletteClassMatchedPixels": 4680
+      },
+      {
+        "bitmap": 1019,
+        "rect": [
+          314,
+          258,
+          351,
+          279
+        ],
+        "resourceSha256": "69f5931c96aeda422e4d127f4160f66064c2ff77e1035c195316f32e1879c1fa",
+        "comparedPixels": 777,
+        "paletteClassMatchedPixels": 777
+      },
+      {
+        "bitmap": 1000,
+        "rect": [
+          463,
+          292,
+          500,
+          306
+        ],
+        "resourceSha256": "fab04103ce2a192bf045ad4cdcc8e3c87af48ed53db6fb1a25baf690258f5400",
+        "comparedPixels": 518,
+        "paletteClassMatchedPixels": 518
+      },
+      {
+        "bitmap": 1018,
+        "rect": [
+          531,
+          292,
+          568,
+          306
+        ],
+        "resourceSha256": "ee74e825d706cf63c21cc2f7dacc32d35cd86fc5c20638b80f4fbe4ca30a4960",
+        "comparedPixels": 518,
+        "paletteClassMatchedPixels": 518
+      },
+      {
+        "bitmap": 1014,
+        "rect": [
+          376,
+          53,
+          417,
+          287
+        ],
+        "resourceSha256": "971e241bf2d51fe01c95e09b5ccd08f93838e55c2647c05b05520a0959b71b0f",
+        "comparedPixels": 9594,
+        "paletteClassMatchedPixels": 9594
+      },
+      {
+        "bitmap": 1001,
+        "rect": [
+          389,
+          292,
+          418,
+          306
+        ],
+        "resourceSha256": "84a58b8248069ab7454ac1070f4d415c121c0addc12b20e8ad63a69d11472ac1",
+        "comparedPixels": 406,
+        "paletteClassMatchedPixels": 406
+      },
+      {
+        "bitmap": 1015,
+        "rect": [
+          455,
+          51,
+          489,
+          287
+        ],
+        "resourceSha256": "04b5a710ed3063894e9276618f0ef586fbbc06251a193ca10036fef8fdb22949",
+        "comparedPixels": 8024,
+        "paletteClassMatchedPixels": 8024
+      },
+      {
+        "bitmap": 1016,
+        "rect": [
+          527,
+          51,
+          564,
+          287
+        ],
+        "resourceSha256": "049e55d5e3c4964b96f30754727e4d1e8dd7f7b9adafbce1ecfb0fc405cd52bf",
+        "comparedPixels": 8732,
+        "paletteClassMatchedPixels": 8732
+      }
+    ],
+    "paletteMapping": [
+      {
+        "sourceRGB": [
+          0,
+          0,
+          0
+        ],
+        "nativeRGB": [
+          0,
+          0,
+          0
+        ],
+        "support": 43886,
+        "compared": 43886
+      },
+      {
+        "sourceRGB": [
+          0,
+          127,
+          0
+        ],
+        "nativeRGB": [
+          0,
+          168,
+          87
+        ],
+        "support": 1321,
+        "compared": 1321
+      },
+      {
+        "sourceRGB": [
+          0,
+          255,
+          0
+        ],
+        "nativeRGB": [
+          0,
+          255,
+          0
+        ],
+        "support": 736,
+        "compared": 736
+      },
+      {
+        "sourceRGB": [
+          84,
+          84,
+          84
+        ],
+        "nativeRGB": [
+          135,
+          136,
+          143
+        ],
+        "support": 649,
+        "compared": 649
+      },
+      {
+        "sourceRGB": [
+          127,
+          0,
+          0
+        ],
+        "nativeRGB": [
+          168,
+          0,
+          87
+        ],
+        "support": 6791,
+        "compared": 6791
+      },
+      {
+        "sourceRGB": [
+          127,
+          127,
+          0
+        ],
+        "nativeRGB": [
+          168,
+          168,
+          87
+        ],
+        "support": 4131,
+        "compared": 4131
+      },
+      {
+        "sourceRGB": [
+          255,
+          0,
+          0
+        ],
+        "nativeRGB": [
+          255,
+          0,
+          0
+        ],
+        "support": 4775,
+        "compared": 4775
+      },
+      {
+        "sourceRGB": [
+          255,
+          255,
+          0
+        ],
+        "nativeRGB": [
+          255,
+          255,
+          0
+        ],
+        "support": 2677,
+        "compared": 2677
+      }
+    ],
+    "bijectivePaletteClasses": true,
+    "font": "STFT101",
+    "glyphs": [
+      {
+        "text": "DIAGNOSIS: ",
+        "x": 72,
+        "y": 344,
+        "comparedOpaquePixels": 210,
+        "exactYellowPixels": 210
+      },
+      {
+        "text": "Zienite Poisoning",
+        "x": 172,
+        "y": 344,
+        "comparedOpaquePixels": 263,
+        "exactYellowPixels": 263
+      },
+      {
+        "text": "SYMPTOMS: ",
+        "x": 72,
+        "y": 359,
+        "comparedOpaquePixels": 203,
+        "exactYellowPixels": 203
+      },
+      {
+        "text": "CURE: ",
+        "x": 72,
+        "y": 385,
+        "comparedOpaquePixels": 103,
+        "exactYellowPixels": 103
+      },
+      {
+        "text": "NOTE:",
+        "x": 72,
+        "y": 400,
+        "comparedOpaquePixels": 99,
+        "exactYellowPixels": 99
+      }
+    ]
+  },
+  "sourceQualification": {
+    "constructorAndLayout": "SICKBAY3:006f..0b93 and3:146e..23ef; complete geometry run in bounded private Unicorn memory. Original sound memory sizing skipped; drawing and font calls trapped with original decoded dimensions/STFT metrics.32 layout fixtures compare productionJavaScript to original coordinate outputs.",
+    "pointerDynamics": "SICKBAY4:0518..06ee original100ms damped integer updates.12 input cases/240 outputs cover temperature deadband, other scales constant acceleration, signed division and both bounds. ProductionJS matches all outputs.",
+    "diagnosticAssociation": "RT_NAMETABLE SKDI aliases, resolved case-insensitively from SKSD tag; source3:5256 loads SKDI by name.106/RigFever maps15,112/Zenite maps22; numeric profile offset is not a diagnostic ID. All22 tag associations retained.",
+    "caseSelection": "SICKBAY3:6d12..6d92: random22 choice, reject last10, at most10 attempts, fallback zero. Choice arithmetic3:0013..006e is floor(rawRand*count/32767), validated against32 source-executed inputs; production guards the original maximum-word endpoint from selecting nonexistent SKSD128.",
+    "text": "Source3:23ef..24ec initializes50ms character delay/500ms cursor blink (AD_MOD39:00d2 and39:03d1); no inserted inter-row pause; regularFONT101, compactFONT100. Original note prefix before colon becomes the uppercase heading. Native proof matches878/878 exact yellow glyph pixels.",
+    "opaqueArtwork": "Sickbay draws complete rectangles/CopyPixels on black. Border-keying erroneously made yellow transparent in PULSE1002 and LUNGS1017. All20 local PNGs now preserve every original SICT RGB pixel and opaque background.",
+    "paletteDistinction": "Native640x480 VGA16 QICT comparison qualifies64,966 pixels through one global bijective palette mapping. Production retains original SICT colors and antialiasing for the higher-depth renderer; QICT and SICT are separate original raster variants. The guest VGA mapping is not baked into production colors."
+  },
+  "productionScreenshots": [
+    {
+      "file": "sickbay-windows-corrected-opaque.png",
+      "sha256": "09638105f0c8aa841c166ba20dd851316db0b9ca570cb1b571e34f0cfd75d816"
+    },
+    {
+      "file": "sickbay-compact-corrected.png",
+      "sha256": "d5592eba8d5cbaaf7d373c25a6c812944c0a2568c780f72c339a42bbf124459e"
+    }
+  ],
+  "reproduce": [
+    "python tools/sickbay_layout_oracle.py ORIGINAL_DIRECTORY 640 480 0 4",
+    "python tools/sickbay_gauge_oracle.py ORIGINAL_DIRECTORY /tmp/sickbay-gauges.json",
+    "python tools/compare_sickbay_guest.py ORIGINAL_DIRECTORY/SICKBAY.AD NATIVE_CAPTURE/frames/000050.png --jitter 4",
+    "node tests/startrek-sickbay-source.mjs",
+    "python tools/trek_snapshot.py sickbay /tmp/sickbay.png --seconds 15 --width 640 --height 480"
+  ],
+  "unresolved": [
+    "The full clinical-phase state machine and dwell/case clock remain reconstructed. Existing30-second case periods and six-second profile-column progression are not a synchronized replay of the complete original controller.",
+    "Per-stage pointer damping changes, profile sound-pattern tables, quote association, pulse flash durations and cursor blinking/line-break scheduling require further controller recovery.",
+    "Native256-color/higher-depth SICT playback has not yet been captured independently; VGA16 QICT geometry/palette-class proof must not be described as identical production RGB."
+  ]
+}

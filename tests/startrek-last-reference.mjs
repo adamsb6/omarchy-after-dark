@@ -27,26 +27,27 @@ function fixture(slug,settings={}) {
 }
 {
   const {sim,draws,texts,g}=fixture('sickbay');
+  sim.sickbayText=(_g,text)=>texts.push(String(text));
+  sim.sickbayChooseProfile=()=>112;
   sim.t=sim.stateTime=15;sim.sickbay(g,0);
   for(let id=1011;id<=1016;id++)assert.ok(draws.some(draw=>draw.id===id),`Sickbay scale ${id}`);
   assert.ok(draws.some(draw=>draw.id===1006||draw.id===1007),'Original red lamps');
-  assert.ok(texts.includes('DIAGNOSIS:')&&texts.some(text=>text.includes('Elasian Tear Effect')),'Recovered diagnosis');
+  assert.ok(texts.includes('DIAGNOSIS:')&&texts.some(text=>text.includes('ZIENITE POISONING')),'Original profile tag selects its named diagnostic resource');
   assert.ok(!texts.some(text=>/VITAL SIGNS NOMINAL|BIOFUNCTION MONITOR/.test(text)),'No invented panel title/status');
 }
 {
-  const {sim,draws,g}=fixture('scottys-files');
-  sim.t=sim.stateTime=15;sim.scottys_files(g,0);
-  const base=draws.find(draw=>draw.id===2933),interior=draws.find(draw=>draw.id===2935);
-  assert.ok(base&&interior);assert.equal(base.options.tint,'#ffffff');
-  assert.ok(interior.x<base.x-45,'Port interior uses measured left offset');
-  assert.ok(interior.y>base.y+10,'Port interior uses measured lower offset');
-  const pages=sim.lastScottyPages();
-  for(const page of pages)for(const [id] of page.parts)assert.ok(sim.images[id],`${page.title}: absent bitmap ${id}`);
-  const top=pages.find(page=>page.parts.some(([id])=>id===2946));
-  assert.deepEqual(Array.from(top.parts,part=>part[0]),[2946,2947,2948],'Alternative Klingon views stay separate');
-  const lyre=pages.find(page=>page.title==='VULCAN LYRETTE');
-  assert.deepEqual(Array.from(lyre.parts,part=>part[0]),[2875,2876,2877]);
-  assert.ok(pages.some(page=>page.phaser&&page.parts.length===0),'Missing bitmap uses an explicit reference trace');
+  const {sim,data,g}=fixture('scottys-files');sim.resize(640,480);
+  const images=new Map(Object.entries(sim.images).map(([id,image])=>[image,Number(id)])),draws=[];
+  sim.image=id=>sim.images[String(id)];g.drawImage=(image,...xy)=>draws.push({id:images.get(image),xy});
+  const cards=data.scottySource.cards;assert.equal(cards.length,14);
+  sim.paintScottySource(g,cards[7],Infinity);
+  assert.deepEqual(draws.find(draw=>draw.id===2933).xy,[107,250]);
+  assert.deepEqual(draws.find(draw=>draw.id===2935).xy,[149,283]);
+  const parts=card=>card.nodes.flatMap(node=>(node.parts||[]).map(part=>part.bitmap));
+  assert.deepEqual(parts(cards[11]),[2946,2947,2948],'Klingon views remain separate original programs');
+  assert.deepEqual(parts(cards[3]),[2875,2876,2877]);
+  assert.deepEqual(parts(cards[6]),[2200,2201,2202,2203,2204,2205],'Original local phaser art replaces the false missing-art trace');
+  for(const card of cards)for(const id of parts(card))assert.ok(sim.images[id],'Every source program has original art');
 }
 {
   const {sim,draws,g}=fixture('space',{ships:'none',nebulae:'3'});

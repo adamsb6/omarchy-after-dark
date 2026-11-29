@@ -19,6 +19,11 @@ assert.ok(calls.some(call=>call[0]==='translate'&&call[1]===0&&call[2]===-31));
 calls.length=0;sim.drawBrainCell(g,cell,8);
 draws=calls.filter(([name])=>name==='drawImage');
 assert.deepEqual(draws.map(call=>call.slice(2)),[[0,0,54,92,0,0,54,92],[0,0,43,80,0,0,43,80],[0,0,54,48,0,0,54,48]],'Precomputed Windows bank sampling reaches the browser without another resampling pass');
+calls.length=0;sim.drawBrainCell(g,cell,13);
+draws=calls.filter(([name])=>name==='drawImage');
+assert.ok(draws.every(([,image])=>image.id.startsWith('brain-stretch-')),'Edge pose selects precomputed runtime GDI stretch');
+assert.ok(draws.some(([,image])=>image.id.endsWith('-flip1')),'Original bank flip is included in the exported pixels');
+assert.ok(calls.filter(([name])=>name==='scale').every(([,x,y])=>x===1&&y===1),'Preflipped runtime banks are not flipped a second time');
 for(let variant=0;variant<4;variant++)for(let state=0;state<22;state++){
   calls.length=0;cell.brainVariant=variant;sim.drawBrainCell(g,cell,state);
   draws=calls.filter(([name])=>name==='drawImage');assert.ok(draws.length>=1&&draws.length<=4);
