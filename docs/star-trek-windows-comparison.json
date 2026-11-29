@@ -1,0 +1,292 @@
+{
+  "formatVersion": 1,
+  "scope": "Brain Cells multipart geometry compared with the original Windows program running in a real Windows 3.11 guest. This is not a full timing, audio, palette or emulation-fidelity claim.",
+  "originalProgram": {
+    "title": "Star Trek: The Screen Saver",
+    "module": "BRAINCEL.AD",
+    "moduleSha256": "010ed3eab534fc10b05190e163fd4aad88acd5aa3c9bdfb3b288958e851501d8",
+    "runtime": "QEMU guest running the original Windows 3.11 application",
+    "display": "640x480 VGA16",
+    "resourceVariant": "QICT (type 32516),4 bpp BI_RGB; matching MICT(type 32514),1 bpp mask",
+    "resources": [
+      {
+        "id": 1404,
+        "type": 32516,
+        "resourceClass": "QICT",
+        "sha256": "dab8b90ba4edeaaf5bb5b820a8fe3136bb53319f74489932a7d0fdaa8efa5ac5"
+      },
+      {
+        "id": 1404,
+        "type": 32514,
+        "resourceClass": "MICT",
+        "sha256": "7891d1c092877fa03f6919936cd70c1579c185ef214b6dba355f5bf0bd94f90c"
+      },
+      {
+        "id": 1406,
+        "type": 32516,
+        "resourceClass": "QICT",
+        "sha256": "c39258d8085c6aa3a3b125f9ce66a34c746a56b3566d12bf48d25c8fdd5d110b"
+      },
+      {
+        "id": 1406,
+        "type": 32514,
+        "resourceClass": "MICT",
+        "sha256": "99a089724e410068c526291b5ccda4636d99824f762a5db79418fbf296897cfa"
+      }
+    ]
+  },
+  "capture": {
+    "file": "brain-cells/vga16/default/take-001/000000.png",
+    "sha256": "ae9861779d012b5fa7f863701163697504390f28a99df94e8643ce4c4765b0e0",
+    "frames": 150,
+    "nominalFramesPerSecond": 5,
+    "durationSeconds": 30,
+    "settings": {
+      "maxCells": "Many",
+      "clearEvery": "1 min",
+      "clearScreenFirst": false
+    },
+    "distribution": "Guest frames and original resource duplicates are not included in this repository."
+  },
+  "geometry": {
+    "originalState": 7,
+    "halfVariant": "0:0",
+    "center": [
+      257,
+      253
+    ],
+    "bounds": [
+      201,
+      205,
+      302,
+      301
+    ],
+    "boundsConvention": "left,top,right,bottom; right/bottom exclusive",
+    "parts": [
+      {
+        "bitmap": 1404,
+        "sourceRect": [
+          0,
+          0,
+          56,
+          96
+        ],
+        "destinationRectFromCenter": [
+          -56,
+          -48,
+          56,
+          96
+        ],
+        "flipBits": 0
+      },
+      {
+        "bitmap": 1406,
+        "sourceRect": [
+          0,
+          0,
+          45,
+          84
+        ],
+        "destinationRectFromCenter": [
+          0,
+          -36,
+          45,
+          84
+        ],
+        "flipBits": 0
+      }
+    ],
+    "rectangleConvention": "sourceRect and destinationRectFromCenter are x,y,width,height",
+    "partDescription": "Resource 1404 is the 56x96 left half at (-56,-48);1406 is the 45x84 right half at (0,-36). No scaling, inferred missing pixels, reflected substitute half or AINF cropping is used."
+  },
+  "comparison": {
+    "comparedOpaquePixels": 7388,
+    "matchedOpaquePixels": 7388,
+    "disagreeingOpaquePixels": 0,
+    "paletteClasses": 11,
+    "paletteMapping": [
+      {
+        "sourceRGB": [
+          0,
+          0,
+          0
+        ],
+        "guestRGB": [
+          0,
+          0,
+          0
+        ],
+        "support": 22
+      },
+      {
+        "sourceRGB": [
+          0,
+          127,
+          0
+        ],
+        "guestRGB": [
+          0,
+          168,
+          87
+        ],
+        "support": 2
+      },
+      {
+        "sourceRGB": [
+          84,
+          84,
+          84
+        ],
+        "guestRGB": [
+          135,
+          136,
+          143
+        ],
+        "support": 98
+      },
+      {
+        "sourceRGB": [
+          127,
+          0,
+          0
+        ],
+        "guestRGB": [
+          168,
+          0,
+          87
+        ],
+        "support": 451
+      },
+      {
+        "sourceRGB": [
+          127,
+          0,
+          127
+        ],
+        "guestRGB": [
+          168,
+          87,
+          168
+        ],
+        "support": 60
+      },
+      {
+        "sourceRGB": [
+          127,
+          127,
+          0
+        ],
+        "guestRGB": [
+          168,
+          168,
+          87
+        ],
+        "support": 796
+      },
+      {
+        "sourceRGB": [
+          168,
+          168,
+          168
+        ],
+        "guestRGB": [
+          192,
+          199,
+          200
+        ],
+        "support": 3371
+      },
+      {
+        "sourceRGB": [
+          255,
+          0,
+          0
+        ],
+        "guestRGB": [
+          255,
+          0,
+          0
+        ],
+        "support": 1339
+      },
+      {
+        "sourceRGB": [
+          255,
+          0,
+          255
+        ],
+        "guestRGB": [
+          255,
+          0,
+          255
+        ],
+        "support": 4
+      },
+      {
+        "sourceRGB": [
+          255,
+          255,
+          0
+        ],
+        "guestRGB": [
+          255,
+          255,
+          0
+        ],
+        "support": 1244
+      },
+      {
+        "sourceRGB": [
+          255,
+          255,
+          255
+        ],
+        "guestRGB": [
+          255,
+          255,
+          255
+        ],
+        "support": 1
+      }
+    ],
+    "paletteMappingConstraint": "One-to-one correspondence: every opaque source color maps to exactly one guest color, and each guest color maps to exactly one source color. The mapping is observed from this frame, not an asserted original RGB palette.",
+    "method": [
+      "Decode raw QICT 1404/1406 and their matching MICT masks from the original module.",
+      "Set alpha to 255 minus the monochrome mask value.",
+      "Place the two unchanged source pictures using the original compositor rectangles centered at (257,253).",
+      "For every nontransparent source pixel, compare its source color class and the guest pixel at the corresponding unscaled coordinate.",
+      "Require a bijective source-to-guest palette-class mapping and count every opaque pixel; all 7388 agree.",
+      "Apply that fixed palette lookup to the same location in the remaining capture frames.109 of 150 frames retain an exact match; other frames contain overlapping/new cell activity. This does not establish motion timing."
+    ],
+    "samePositionExactFrames": 109,
+    "captureFramesExamined": 150
+  },
+  "rootCause": {
+    "confirmed": "The exported PNGs are individual art pieces. The former renderer treated each as a complete animation frame, visibly truncating cells. Original CellSprite::Draw composes up to four pieces.",
+    "decodeCheck": "All 17 existing Brain PNGs have zero RGBA disagreement with their original SICT color bitmap plus matching inverted MICT mask. The clipping was not introduced by DIB decoding or PNG export.",
+    "sourceCodeEvidence": [
+      "BRAINCEL 4:2377..3ade builds the per-part source/destination rectangles.",
+      "BRAINCEL 4:2140..2376 draws up to four parts with CopyPixelsMask.",
+      "BRAINCEL 4:06d1..151c constructs the source art banks and flipped variants.",
+      "AD_MOD 22:03a6 XImage::GetBounds reads loaded HBITMAP dimensions; AINF rectangles are not reliable actual pixel dimensions."
+    ]
+  },
+  "implementation": {
+    "compositionData": "tools/startrek-brain-composition.json",
+    "compositionDataSha256": "29945c9ae967204f2ee7a1b3f833e80c5d80a08a600e0a4dbbc5bca3087a7d18",
+    "exporter": "tools/adstartrek.py:brain_composition_data",
+    "renderer": "all/modules/startrek.js:brainCellParts/drawBrainCell",
+    "tests": [
+      "tests/test_brain_composition.py",
+      "tests/startrek-brain-composition.mjs"
+    ],
+    "geometryCoverage": "43 unique poses covering22 states and4 left/right variants; original forced-zero flip-bank configuration and zero auxiliary offsets."
+  },
+  "unresolved": {
+    "motion": "The uncontrolled Demo recording can retain previous cell footprints on the desktop. A controlled ClearScreenFirst + MaxCellsOne recording is required before changing movement or hold cadence.",
+    "clearCycle": "This 30-second take does not validate the complete one-minute clear/flash/drop cycle.",
+    "palette": "The browser exports the SICT custom-color artwork; this guest baseline uses QICT VGA16 dithering. The bijective class comparison validates geometry/pattern only. It does not establish exact browser RGB or dynamic-palette behavior.",
+    "audio": "No audio claim is established by this visual comparison.",
+    "otherStates": "This exact real-guest match establishes state 7, variant 0:0. Other compositor states have source-code and bounds tests, but are not all guest-frame validated."
+  }
+}

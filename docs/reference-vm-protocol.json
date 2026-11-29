@@ -14,19 +14,48 @@
       "path": "captures/windows-desktop.png",
       "sha256": "f11a7cfd251a90261dbef43489000046d3130ad564a2913006050a671ad61df0"
     },
-    "after_dark_installer_launch": "verified: original installer reached personalization",
-    "after_dark_installation": "blocked: required serial number; blank rejected; awaiting user's registration material",
+    "after_dark_installer_launch": "verified: original installer completed with Setup Successful",
+    "after_dark_installation": "verified: user-supplied registration material accepted; original installer completed",
     "after_dark_installation_evidence": [
-      "captures/after-dark-install-start.png",
-      "captures/after-dark-personalize.png",
-      "captures/after-dark-personalize-result.png"
+      "captures/install-finish.png"
     ],
-    "original_module_playback": "pending",
-    "creative_driver_installation": "installed via Aux -> FM -> Wave; FM/MPU interface warnings observed",
-    "sb16_output": "failed initial PCM qualification: original Creative1993 shared Wave/MIDI driver requires MPU401 absent from QEMU SB16; DING.WAV could not open through MCI",
-    "audio_frame_alignment": "pending",
+    "original_module_playback": "verified: Brain Cells Demo and native full-screen Sleep; full module suite not yet qualified",
+    "creative_driver_installation": "active original 1992 SB20SND.DRV Wave/MIDI driver; setup and boot calibration passed under icount shift7 align=on sleep=on",
+    "sb16_output": "qualified ordinary DING.WAV PCM output using SB20SND.DRV on emulated SB16; original-module audio not yet qualified",
+    "audio_frame_alignment": "unqualified: HMP WAV elides idle voice gaps; stream offsets are not frame timestamps",
     "cirrus_256_color_probe": "failed qualification: incomplete text after driver restart; probe disk preserved and working guest restored to VGA",
-    "pcm_qualification_evidence": "captures/pcm-media-ready.png"
+    "pcm_qualification_evidence": "captures/sb20-ding-clock-qualification.json",
+    "original_module_evidence": [
+      "captures/original-brain-controls.png",
+      "captures/original-brain-demo.png",
+      "captures/brain-native-sleep.png"
+    ],
+    "native_sleep_shortcut": {
+      "keys": "Ctrl+Shift+S",
+      "status": "guest-verified",
+      "scope": "configured test shortcut, not an asserted untouched default"
+    },
+    "original_module_audio": "Cue identity qualified against original guest playback: Frontier1005; Brain1800..1803 and1902. See docs/star-trek-audio-qualification.md; other modules pending.",
+    "after_dark_sound_driver": "AD_MME.DRV selected in installed AD_PREFS.INI",
+    "pcm_qualification": {
+      "status": "qualified ordinary PCM waveform after bounded constant-clock correction",
+      "clock_corrected_correlation": 0.9989876731789267,
+      "uncorrected_correlation": 0.3745273401665957,
+      "inferred_playback_rate_multiplier": 1.007850662944871,
+      "captured_duration_per_source_duration": 0.9922104898736368,
+      "predicted_duration_ratio": 0.99225,
+      "time_constant_microseconds": 45,
+      "predicted_playback_rate_hz": 22222.222222222223,
+      "source_rate_hz": 22050,
+      "fitted_gain": 0.982643743499854,
+      "fitted_residual_snr_db": 26.929893992825434,
+      "capture_rate_hz": 44100,
+      "capture_channels": 2,
+      "maximum_channel_difference": 0.0,
+      "module_cue_selection_qualified": false,
+      "audio_frame_sync_qualified": false
+    },
+    "after_dark_installation_evidence_sha256": "a21936b854a2c85b08b81a61a790d1d3db79362575cb34aa50c28be8104f88ba"
   },
   "windows_source": {
     "url": "https://archive.org/details/windows-for-workgroups-3.11-vmdk",
@@ -38,12 +67,31 @@
   },
   "drivers": {
     "provenance_manifest": "driver-media/SOURCES.json",
-    "audio_oem_package": "driver-media/sb16-win31-1993/OEMSETUP.INF",
-    "guest_audio_source_directory": "C:\\SB16DRV",
+    "audio_oem_package": "driver-media/sb15-win31-creative1992/SB31/OEMSETUP.INF",
+    "guest_audio_source_directory": null,
     "optional_display_installer": "driver-media/cirrus-gd5446-win31-v131/INSTALL.EXE",
     "host_executable_execution": false,
     "active_fm_driver": false,
-    "software_codec_directory": "C:\\SB16\\ACV"
+    "software_codec_directory": "C:\\SB16\\ACV",
+    "active_wave_driver": "SB20SND.DRV",
+    "software_codecs_required_for_st_snd": false,
+    "compatibility_notes": "driver-media/PCM-COMPATIBILITY.md",
+    "active_wave_settings": {
+      "port": "220",
+      "int": 5,
+      "dmachannel": 1
+    },
+    "prior_attempts": [
+      {
+        "driver": "SB16SND.DRV v2.30",
+        "status": "failed: shared Wave/MIDI enable requires absent MPU401 handshake",
+        "source_directory": "C:\\SB16DRV"
+      },
+      {
+        "driver": "SB20SND.DRV under unlimited TCG",
+        "status": "failed initial setup: original timing calibration has unguarded DIV; resolved using icount shift7"
+      }
+    ]
   },
   "after_dark_source": {
     "release": "Star Trek for Windows, 1992 two-floppy edition",
@@ -61,7 +109,19 @@
     ],
     "separate_registration_document_found": false,
     "serial_number": null,
-    "installer_modified": false
+    "installer_modified": false,
+    "registration_status": "user supplied; accepted by original installer; value deliberately omitted",
+    "shared_sound_library": {
+      "file": "ST_SND.DLL",
+      "wave_resources": 71,
+      "all_fmt_chunks_verified": true,
+      "format_tag": 1,
+      "encoding": "uncompressed unsigned PCM",
+      "bits_per_sample": 8,
+      "channels": 1,
+      "sample_rate_hz": 11025,
+      "compressed_codec_qualification_applicable": false
+    }
   },
   "launch_basis": {
     "helper": "tools/reference_vm.py",
@@ -105,7 +165,15 @@
     "optional_floppy_read_only": true,
     "qemu_sandbox": "on,obsolete=deny,elevateprivileges=deny,spawn=deny,resourcecontrol=deny",
     "original_random_seed": null,
-    "deterministic_replay_verified": false
+    "deterministic_replay_verified": false,
+    "icount": {
+      "shift": 7,
+      "align": "on",
+      "sleep": "on",
+      "helper_option": "--icount-shift 7",
+      "cycle_accurate": false,
+      "setup_and_boot_calibration": "passed"
+    }
   },
   "artifact_conventions": {
     "take_directory": "captures/star-trek-1992/<module>/<mode>/<profile>/take-001",
@@ -162,7 +230,13 @@
       "wav_sha256": null,
       "channels": null,
       "sample_rate": null,
-      "sample_format": null
+      "sample_format": null,
+      "clock_correction": {
+        "applied": false,
+        "method": null,
+        "playback_rate_multiplier": null,
+        "predicted_hardware_rate_hz": null
+      }
     },
     "source_media": [],
     "installed_module_files": [],
@@ -197,10 +271,21 @@
       "windows_boot": null,
       "original_module_playback": null,
       "pcm_wave_playback": null,
-      "compressed_original_cue": null,
       "sounder_playback": null,
-      "audio_frame_sync": null
+      "audio_frame_sync": null,
+      "original_pcm_cue": null
     },
     "artifacts": []
+  },
+  "native_command_paths": {
+    "status": "recovered from original code; guest behavior not yet verified",
+    "source": "AD.EXE segment9:0cf3-0dac",
+    "arguments": [
+      "CONFIG",
+      "SLEEP",
+      "WAKE"
+    ],
+    "example": "C:\\AFTERDRK\\AD.EXE SLEEP",
+    "capture_trigger_preferred": "guest-verified configured Ctrl+Shift+S"
   }
 }

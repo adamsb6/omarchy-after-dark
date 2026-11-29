@@ -84,6 +84,8 @@ def main():
     start.add_argument('--disk', type=Path, required=True)
     start.add_argument('--floppy', type=Path)
     start.add_argument('--audio', type=Path, required=True)
+    start.add_argument('--icount-shift', type=int, choices=range(0, 11),
+                       help='Optional TCG instruction clock (2^N ns/instruction); not cycle accurate')
     shot = commands.add_parser('screenshot'); shot.add_argument('output', type=Path)
     keys = commands.add_parser('keys'); keys.add_argument('keys', nargs='+')
     text = commands.add_parser('type'); text.add_argument('text')
@@ -111,6 +113,8 @@ def main():
                    '-sandbox', 'on,obsolete=deny,elevateprivileges=deny,spawn=deny,resourcecontrol=deny']
         if args.floppy:
             command += ['-drive', f'file={args.floppy.resolve()},format=raw,if=floppy,index=0,readonly=on']
+        if args.icount_shift is not None:
+            command += ['-icount', f'shift={args.icount_shift},align=on,sleep=on']
         raise SystemExit(subprocess.call(command))
     qmp = Qmp(args.socket)
     try:
@@ -130,6 +134,8 @@ def main():
         elif args.command == 'capture':
             if not 0 < args.seconds <= 1800 or not 0 < args.fps <= 30:
                 parser.error('Capture supports 0–1800 seconds at up to 30 fps')
+            if args.output.exists() and any(args.output.iterdir()):
+                parser.error('Refusing to overwrite an existing reference take')
             args.output.mkdir(parents=True, exist_ok=True)
             start = time.monotonic(); deadline = start + args.seconds; frame = 0
             with (args.output / 'frames.jsonl').open('w') as log:
@@ -138,7 +144,8 @@ def main():
                     path = qmp.screenshot(args.output / f'{frame:06d}.png')
                     after = time.monotonic()
                     log.write(json.dumps(dict(frame=frame, file=path.name,
-                                             requested=before-start, completed=after-start))+'\n')
+                                             requested=before-start, completed=after-start,
+                                             wallTimeNs=time.time_ns()))+'\n')
                     frame += 1
                     time.sleep(max(0, start + frame / args.fps - time.monotonic()))
             print(json.dumps(dict(frames=frame, elapsed=time.monotonic()-start)))

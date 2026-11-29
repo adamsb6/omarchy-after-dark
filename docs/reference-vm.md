@@ -12,19 +12,22 @@ On 2026-11-28 the guest reached the Windows for Workgroups 3.11 Program Manager
 at **640×480, 16 colors**. The observed framebuffer is the local artifact
 `/home/adamsb6/Work/after-dark-reference-vm/captures/windows-desktop.png`.
 QEMU is version 11.1.2. This verifies Windows boot and framebuffer capture.
-The original After Dark installer also launched successfully and reached its
-personalization dialog. Installation is **blocked at the required serial-number
-prompt**; a blank serial was rejected. Local evidence includes
-`captures/after-dark-install-start.png`, `captures/after-dark-personalize.png`
-and `captures/after-dark-personalize-result.png`. No original module playback
-has been verified.
+The original After Dark installer accepted the user's registration material and
+completed: `captures/install-finish.png` shows **Setup Successful**. The serial
+number is not recorded in this repository. The original Brain Cells Demo and
+native full-screen Sleep have both been observed, with Ctrl+Shift+S verified
+as the configured guest shortcut. `captures/original-brain-controls.png` and
+`captures/brain-native-sleep.png` preserve the controls and full-screen evidence.
 
-The Creative OEM drivers were installed through the guest Drivers applet from
-`C:\SB16DRV`, in the required **Aux → FM → Wave** order. FM/MPU warnings were
-observed because those emulated interfaces are unavailable in the current
-configuration. PCM playback, original compressed-cue playback and audiovisual
-timing qualification remain **pending**; driver installation is a separate
-result from successful sound output.
+The working audio path is Creative's **SB20SND.DRV** Sound Blaster 2.0 Wave/MIDI
+driver at port `220`, IRQ `5`, DMA `1`, using QEMU's SB16 device. Its setup and
+boot calibration passed with `--icount-shift 7` (`align=on,sleep=on`). Media
+Player's `DING.WAV` output is qualified by a complete waveform comparison:
+correlation **0.9989877** after the expected Sound Blaster sample-clock
+correction. Original After Dark preferences select **AD_MME.DRV**. Subsequent
+[original module checks](star-trek-audio-qualification.md) identify Final Frontier
+1005 and all five Brain Cells cues in captured guest playback. Other modules'
+cue selection and audiovisual synchronization remain **pending**.
 
 QEMU presents a **Cirrus** adapter, but the working guest currently uses the
 generic **VGA** driver. These are separate settings. The boot configuration is:
@@ -66,6 +69,7 @@ framebuffers or original sound recordings.
 | `original-guest-config/` | Original guest configuration before adaptation |
 | `driver-media/SOURCES.json` | Driver archive URLs and archive/file SHA-256 hashes |
 | `driver-media/sb16-win31-1993/` | Creative OEM driver package with `OEMSETUP.INF` |
+| `driver-media/sb15-win31-creative1992/SB31/` | Active SB20 driver OEM package |
 | `driver-media/sb16-win31-1996/` | Update package requiring an existing driver |
 | `driver-media/cirrus-gd5446-win31-v131/` | Optional guest display-driver installer |
 | `runtime/` | Local QMP socket and runtime logs |
@@ -86,28 +90,32 @@ Control Panel → Drivers → Add → Unlisted or Updated Driver. The Cirrus pac
 instead uses its own `INSTALL.EXE` **inside the guest**, starting from generic
 VGA. Preserve a working VGA disk copy before changing display drivers.
 
-The working VGA disk also contains the Creative software codecs in
-`C:\\SB16\\ACV`, as its README requires. The unused FM driver was removed from
-the active `[drivers]` section after the missing-FM warning; Wave and Auxiliary
-remain installed. PCM playback still requires the qualification below.
-
-The first PCM qualification **failed**: Media Player could not open the
+The first PCM qualification with the **1993 SB16 driver failed**: Media Player could not open the
 Windows-supplied `DING.WAV` through MCI. This is a driver compatibility issue,
 not evidence of a silent original module. Creative's 1993 shared Wave/MIDI
 driver requires an MPU-401 handshake, which QEMU's SB16 does not implement;
 its startup MIDI-port warning disables Wave as well. Driver code at segment
 2:06f1–075d performs that handshake, and its enable path rejects the resulting
 error. Changing the port to zero is not a supported workaround: the getter
-normalizes values other than `300`/`330` to its default. A compatible PCM driver
-or more complete sound-card emulator is required before recording originals.
+normalizes values other than `300`/`330` to its default. That driver was replaced
+by the original **1992 SB20** package, whose Wave path has no MPU-401 handshake.
+The unused FM driver is not active. Creative software codecs retained from the
+earlier installation are not required for these Star Trek PCM resources.
+
+The first SB20 setup attempt under unlimited TCG hit its original unguarded
+timing-calibration division. Instruction-counted operation fixed that observed
+failure without modifying the driver. See the local
+`driver-media/PCM-COMPATIBILITY.md` for code offsets and
+`driver-media/SOURCES.json` for package/file hashes. This is an **8-bit PCM**
+driver path; it is not a qualified 16-bit SB16 driver configuration.
 
 Both supplied Star Trek floppy root directories were inspected read-only:
 disk 1 contains 38 files and disk 2 contains 24, with no subdirectories or
 separate registration-card scan, serial-number document or README. Their
 installer manifests enumerate executable/support data and the online help;
-they do not supply a personalized registration record. The required number
-must come from the user's original registration material. Do not invent a
-number or modify the installer to get past the prompt.
+they do not supply a personalized registration record. The user subsequently
+provided the required registration material, and the unmodified installer
+accepted it. Do not commit the number or personalized installed executable.
 
 The source floppy SHA-256 values are:
 
@@ -125,6 +133,9 @@ and a Sound Blaster 16 at port `0x220`, IRQ `5`, DMA `1`, high DMA `5`. The
 machine speaker and SB16 share the `refaudio` WAV backend. No host speakers are
 used. Networking, serial, parallel and the graphical host display are disabled;
 there are no configured host shares. QEMU's sandbox is enabled.
+The qualified SB20 configuration also passes `--icount-shift 7`, which adds
+`-icount shift=7,align=on,sleep=on`. This controls virtual instruction time; it
+does not provide cycle-accurate emulation of a physical Pentium.
 
 From the repository, start a prepared **writable research copy** in one terminal:
 
@@ -132,6 +143,7 @@ From the repository, start a prepared **writable research copy** in one terminal
 python tools/reference_vm.py \
   --socket /home/adamsb6/Work/after-dark-reference-vm/runtime/reference.qmp \
   start \
+  --icount-shift 7 \
   --disk /home/adamsb6/Work/after-dark-reference-vm/windows-3.11-after-dark.raw \
   --audio /home/adamsb6/Work/after-dark-reference-vm/captures/session-001.wav
 ```
@@ -157,15 +169,51 @@ captures do not read the host desktop. It also provides `keys`, `type`, `pause`,
 [`-audiodev wav` backend](https://www.qemu.org/docs/master/system/invocation.html).
 Stop QEMU before inspecting a final recording or copying its writable disk.
 
+Only one QMP client can own this monitor at a time. A running frame capture
+holds that connection; wait for it to finish before issuing another helper
+command. Use a new take directory: the capture helper refuses to overwrite an
+existing nonempty take. Frame logs include relative monotonic times and a wall
+clock timestamp, but these do not align HMP audio automatically. HMP WAV files
+omit inactive voice gaps; see the audio qualification's timing limitations.
+
+To enter the guest's configured native full-screen Sleep, send the **verified
+Ctrl+Shift+S** shortcut. Main-panel Alt+S opens Setup; within Setup, Alt+H opens
+Hot Key and Alt+S opens Sound. The Hot Key selector supports F1–F10 and letters
+A–Z with Ctrl/Shift options. `Hotkey=1` in the original preferences is only an
+enable flag, not an encoding of the selected combination.
+
+Original engine code also recognizes exact command arguments `CONFIG`, `SLEEP`
+and `WAKE`, for example `C:\AFTERDRK\AD.EXE SLEEP`. Segment 9:0cf3–0dac compares
+the command argument and dispatches the native requests. These command paths
+are **code-proven but not yet guest-verified**; use the observed Ctrl+Shift+S
+path for captures until their behavior is separately checked.
+
 ## Qualifying sound and original playback
 
-First verify an ordinary PCM WAV in the guest's Media Player. Then verify a
-compressed original Star Trek cue, followed by the original Sounder module.
+First verify an ordinary PCM WAV in the guest's Media Player. Then verify an
+original Star Trek cue, followed by the original Sounder module.
 Record the guest driver names, mixer state, sound setting and resulting WAV
 format and duration. A nonempty capture containing silence is not a successful
 sound check.
 
-The OEM installation order is functional: `SB16SND.DRV` imports `CSPMAN.DLL`,
+All **71** RIFF/WAVE resources in the original `ST_SND.DLL` have format tag 1:
+**uncompressed, unsigned 8-bit, mono PCM at 11,025 Hz**. This was checked against
+every original `fmt ` chunk. A compressed-codec qualification is not applicable
+to this shared library; its earlier description as compressed was incorrect.
+
+The completed ordinary-WAV check is recorded locally in
+`captures/sb20-ding-clock-qualification.json`. Source `DING.WAV` is unsigned
+8-bit mono at 22,050 Hz; QEMU's output is 44,100 Hz stereo signed 16-bit with
+identical channels. Whole-waveform correlation is 0.3745 without clock
+correction and 0.9989877 with it. The fitted playback rate is 1.0078507 times
+the nominal source rate, close to the SB time-constant prediction of
+22,222.22 Hz rather than 22,050 Hz (45 microseconds/sample). The resulting
+duration ratio is 0.9922105, versus the predicted 0.99225. Fitted gain is
+0.98264 and residual SNR is 26.93 dB. Record this ordinary-WAV qualification
+separately from original-module audio and audiovisual alignment.
+
+For the earlier **1993 SB16 package**, OEM installation order is functional:
+`SB16SND.DRV` imports `CSPMAN.DLL`,
 whose initialization reads `[sndblst.drv] port` from `SYSTEM.INI` and returns
 failure unless it is a three-character value such as `220`. Installing Aux
 first supplies that setting. Also ensure `CSPMAN.DLL` was copied to the Windows
@@ -173,9 +221,10 @@ first supplies that setting. Also ensure `CSPMAN.DLL` was copied to the Windows
 make it available to the normal DLL loader. The original Creative README and
 the driver's NE import/initialization code establish these requirements.
 
-For the 1992 Star Trek installation, the original installer source identifies
+For the installed 1992 Star Trek edition, the original installer source identifies
 `AD_MME.DRV` as the Windows multimedia sound path. Its preferences use
-`[Sound] Mute=NO` and `SoundDriver=AD_MME.DRV` in `AD_PREFS.INI`. The shipped
+`[Sound] Mute=NO` and `SoundDriver=AD_MME.DRV` in `AD_PREFS.INI`; the installed
+preferences have been checked to select that multimedia driver. The shipped
 `AD_MPT.DRV` path uses the PC speaker; capture and label it separately if tested.
 QEMU's PC-speaker emulation must not be assumed to reproduce the original
 driver's digital speech faithfully. `AD_SB.DRV` is the older direct Sound Blaster

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "source": "Original 1992 Windows Star Trek Edition files from user-supplied floppy images. No original code was executed during this static audit.",
-  "qualification": "Sound resource ownership and loader arithmetic are verified against original executable code. The reconstructed renderer event timing, scene dialogue selection and audio playback are NOT yet qualified against a Windows guest recording. A valid resource ID alone is not a fidelity test.",
+  "source": "Original1992 Windows Star Trek Edition files from user-supplied floppy images. Static resource/code audit followed by isolated original Windows guest playback checks.",
+  "qualification": "Sound resource ownership and loader arithmetic are verified against original executable code. Original Windows guest recordings independently qualify Brain Cells1800..1803/1902 and Final Frontier1005 cue identities. Other modules, reconstructed event timing/dialogue associations, scene sequencing and audiovisual alignment remain unqualified. A valid resource ID alone is not a fidelity test.",
   "rootCause": "The old importer assigned hundred-sized ranges according to module order. Actual programs share sounds and load base+index pairs; e.g. Frontier1000+5, Brain1800+0..3.",
   "loader": "AD_MOD.DLL WinXSoundDatabase::LoadSound (export119) at segment12:0286; instructions12:02a4 add arguments atbp+0a andbp+0c, then call ADWLoadSoundResource. GetSoundResource at12:01c6 performs the same addition.",
   "sources": {
@@ -873,5 +873,315 @@
       "method": "Bandpass100-850Hz, resample2kHz normalized waveform correlation with original source; scores0.768-0.792. Frames show the flower sprite3302 besideSpock. Source SPOCK7:26e6 independently loads1900/index9."
     },
     "frontier": "The available Frontier recording is effectively silent (-90.3dB mean). It does not qualify music playback; source code establishes1005, Windows guest playback remains pending."
+  },
+  "originalGuestPlayback": {
+    "observedOn": "2026-11-28",
+    "guest": "Windows for Workgroups3.11, original Windows1992 Star Trek modules, AD_MME.DRV, Creative SB20SND.DRV on QEMU SB16; icount shift7 align=on sleep=on.",
+    "scope": "Original module cue identities for Brain Cells and Final Frontier only. No claim that other modules, event timing, scene sequencing, or audiovisual alignment are qualified.",
+    "captureTimelineLimit": "QEMU wavcapture elides periods with no active voice. DING produced0.553seconds of WAV during roughly4seconds wall time. Audio-stream offsets MUST NOT be treated as frame or wall timestamps.",
+    "method": "Hash-identified original RIFF WAVE samples; resample both to common analysis rate; bounded constant-clock search; full-source Pearson correlation (never a favorable partial fragment), least-squares gain and residual SNR.",
+    "frontier": {
+      "captureFile": "captures/frontier-original.wav",
+      "resource1005": {
+        "analysisSampleRate": 22050,
+        "sourceSamples": 318902,
+        "captureSamples": 317015,
+        "searchBoundPpm": 20000,
+        "unityRateCorrelation": null,
+        "unityRateLagSamples": null,
+        "clockCorrectedCorrelation": 0.998092672999087,
+        "capturedDurationPerSourceDuration": 0.9922578096092216,
+        "inferredPlaybackRateMultiplier": 1.0078025996024436,
+        "inferredPlaybackRateErrorPpm": 7802.599602443561,
+        "fittedGain": 0.9765702356446068,
+        "fittedResidualSnrDb": 24.1730095076198,
+        "onsetSeconds": 9.070294784580499e-05,
+        "trailingSeconds": 0.026303854875283448,
+        "searchBoundaryReached": false,
+        "scope": "Complete-sample PCM identity after bounded constant-clock correction; not module cue selection, compressed decoding, or audiovisual synchronization.",
+        "source": {
+          "sampleRate": 11025,
+          "samples": 159451,
+          "channels": 1,
+          "sampleType": "uint8",
+          "sha256": "4ea861eee301c1df2d8385a102c806ed0b7fc3205f4b4a3317e3cad3d1dc54d1"
+        },
+        "capture": {
+          "sampleRate": 44100,
+          "samples": 634030,
+          "channels": 2,
+          "sampleType": "int16",
+          "sha256": "9c981f5992529695df5013f065081efb5e8382450cfb8403d5bd1705b5bebe43",
+          "maximumChannelDifference": 0.0
+        },
+        "soundBlasterTimeConstantPrediction": {
+          "periodMicroseconds": 91,
+          "playbackRate": 10989.010989010989,
+          "capturedDurationPerSourceDuration": 1.003275,
+          "assumption": "Device rate equals source rate; actual mixer output can be resampled before playback. Measured captures follow22050Hz/45microseconds, not the11025Hz-source prediction."
+        },
+        "captureWindowStartSeconds": 0.0,
+        "audioStreamOnsetSeconds": 9.070294784580499e-05,
+        "audioStreamOffsetsAreWallTimestamps": false
+      },
+      "negativeControlResource1800": {
+        "analysisSampleRate": 11025,
+        "sourceSamples": 6310,
+        "captureSamples": 158508,
+        "searchBoundPpm": 20000,
+        "unityRateCorrelation": 0.05599653816636346,
+        "unityRateLagSamples": 49827,
+        "clockCorrectedCorrelation": 0.0682660332709086,
+        "capturedDurationPerSourceDuration": 0.9814580031695721,
+        "inferredPlaybackRateMultiplier": 1.0188922977555304,
+        "inferredPlaybackRateErrorPpm": 18892.297755530362,
+        "fittedGain": 0.07115698775604712,
+        "fittedResidualSnrDb": -23.295620117441196,
+        "onsetSeconds": 4.81124716553288,
+        "trailingSeconds": 9.004172335600908,
+        "searchBoundaryReached": false,
+        "scope": "Complete-sample PCM identity after bounded constant-clock correction; not module cue selection, compressed decoding, or audiovisual synchronization.",
+        "source": {
+          "sampleRate": 11025,
+          "samples": 6310,
+          "channels": 1,
+          "sampleType": "uint8",
+          "sha256": "8857727189114bce1d23d2a114ed685aac51e2ab798065b40e8db1a77072772b"
+        },
+        "capture": {
+          "sampleRate": 44100,
+          "samples": 634030,
+          "channels": 2,
+          "sampleType": "int16",
+          "sha256": "9c981f5992529695df5013f065081efb5e8382450cfb8403d5bd1705b5bebe43",
+          "maximumChannelDifference": 0.0
+        },
+        "soundBlasterTimeConstantPrediction": {
+          "periodMicroseconds": 91,
+          "playbackRate": 10989.010989010989,
+          "capturedDurationPerSourceDuration": 1.003275,
+          "assumption": "Device rate equals source rate; actual mixer output can be resampled before playback. Measured captures follow22050Hz/45microseconds, not the11025Hz-source prediction."
+        },
+        "captureWindowStartSeconds": 0.0,
+        "audioStreamOnsetSeconds": 4.81124716553288,
+        "audioStreamOffsetsAreWallTimestamps": false
+      }
+    },
+    "brainCells": {
+      "captureFile": "captures/brain-one-original.wav",
+      "resourceMatches": {
+        "1800": {
+          "analysisSampleRate": 11025,
+          "sourceSamples": 6310,
+          "captureSamples": 6910,
+          "searchBoundPpm": 10000,
+          "unityRateCorrelation": 0.2799627915161143,
+          "unityRateLagSamples": 160,
+          "clockCorrectedCorrelation": 0.9964462385399585,
+          "capturedDurationPerSourceDuration": 0.9922345483359747,
+          "inferredPlaybackRateMultiplier": 1.007826225842517,
+          "inferredPlaybackRateErrorPpm": 7826.22584251702,
+          "fittedGain": 0.9167164356621222,
+          "fittedResidualSnrDb": 21.45961851233271,
+          "onsetSeconds": 0.018140589569160998,
+          "trailingSeconds": 0.04072562358276644,
+          "searchBoundaryReached": false,
+          "scope": "Complete-sample PCM identity after bounded constant-clock correction; not module cue selection, compressed decoding, or audiovisual synchronization.",
+          "source": {
+            "sampleRate": 11025,
+            "samples": 6310,
+            "channels": 1,
+            "sampleType": "uint8",
+            "sha256": "8857727189114bce1d23d2a114ed685aac51e2ab798065b40e8db1a77072772b"
+          },
+          "capture": {
+            "sampleRate": 44100,
+            "samples": 2254360,
+            "channels": 2,
+            "sampleType": "int16",
+            "sha256": "146016e59af874b92ac5062f6031d83f820c3e4cb01359558d9248bfddbaadb0",
+            "maximumChannelDifference": 0.0
+          },
+          "captureWindowStartSeconds": 12.675283446712019,
+          "audioStreamOnsetSeconds": 12.69342403628118,
+          "audioStreamOffsetsAreWallTimestamps": false,
+          "soundBlasterTimeConstantPrediction": {
+            "assumption": "Device rate equals source rate; a mixer may resample before playback",
+            "periodMicroseconds": 91,
+            "playbackRate": 10989.010989010989,
+            "capturedDurationPerSourceDuration": 1.003275
+          }
+        },
+        "1801": {
+          "analysisSampleRate": 11025,
+          "sourceSamples": 4882,
+          "captureSamples": 5482,
+          "searchBoundPpm": 10000,
+          "unityRateCorrelation": 0.385983791218836,
+          "unityRateLagSamples": 215,
+          "clockCorrectedCorrelation": 0.9928574915152907,
+          "capturedDurationPerSourceDuration": 0.9922163047931176,
+          "inferredPlaybackRateMultiplier": 1.0078447563996698,
+          "inferredPlaybackRateErrorPpm": 7844.75639966975,
+          "fittedGain": 0.8678127944984837,
+          "fittedResidualSnrDb": 18.404468256330503,
+          "onsetSeconds": 0.018140589569160998,
+          "trailingSeconds": 0.03972789115646259,
+          "searchBoundaryReached": false,
+          "scope": "Complete-sample PCM identity after bounded constant-clock correction; not module cue selection, compressed decoding, or audiovisual synchronization.",
+          "source": {
+            "sampleRate": 11025,
+            "samples": 4882,
+            "channels": 1,
+            "sampleType": "uint8",
+            "sha256": "938795264ae6cf2ca664dc5eaac2c886852cc408f9813899c11e5faa7fc6f1c8"
+          },
+          "capture": {
+            "sampleRate": 44100,
+            "samples": 2254360,
+            "channels": 2,
+            "sampleType": "int16",
+            "sha256": "146016e59af874b92ac5062f6031d83f820c3e4cb01359558d9248bfddbaadb0",
+            "maximumChannelDifference": 0.0
+          },
+          "captureWindowStartSeconds": 10.094784580498866,
+          "audioStreamOnsetSeconds": 10.112925170068026,
+          "audioStreamOffsetsAreWallTimestamps": false,
+          "soundBlasterTimeConstantPrediction": {
+            "assumption": "Device rate equals source rate; a mixer may resample before playback",
+            "periodMicroseconds": 91,
+            "playbackRate": 10989.010989010989,
+            "capturedDurationPerSourceDuration": 1.003275
+          }
+        },
+        "1802": {
+          "analysisSampleRate": 11025,
+          "sourceSamples": 7424,
+          "captureSamples": 8024,
+          "searchBoundPpm": 10000,
+          "unityRateCorrelation": 0.20609729061812584,
+          "unityRateLagSamples": 200,
+          "clockCorrectedCorrelation": 0.991085505149907,
+          "capturedDurationPerSourceDuration": 0.9921875,
+          "inferredPlaybackRateMultiplier": 1.0078740157480315,
+          "inferredPlaybackRateErrorPpm": 7874.015748031482,
+          "fittedGain": 0.907555490328752,
+          "fittedResidualSnrDb": 17.43035599870875,
+          "onsetSeconds": 0.018140589569160998,
+          "trailingSeconds": 0.04154195011337868,
+          "searchBoundaryReached": false,
+          "scope": "Complete-sample PCM identity after bounded constant-clock correction; not module cue selection, compressed decoding, or audiovisual synchronization.",
+          "source": {
+            "sampleRate": 11025,
+            "samples": 7424,
+            "channels": 1,
+            "sampleType": "uint8",
+            "sha256": "78b90782f1ffb8cf3b9aef650c35b100582d87fd45e225064b6a1376ca5fcc98"
+          },
+          "capture": {
+            "sampleRate": 44100,
+            "samples": 2254360,
+            "channels": 2,
+            "sampleType": "int16",
+            "sha256": "146016e59af874b92ac5062f6031d83f820c3e4cb01359558d9248bfddbaadb0",
+            "maximumChannelDifference": 0.0
+          },
+          "captureWindowStartSeconds": 48.52072562358277,
+          "audioStreamOnsetSeconds": 48.538866213151934,
+          "audioStreamOffsetsAreWallTimestamps": false,
+          "soundBlasterTimeConstantPrediction": {
+            "assumption": "Device rate equals source rate; a mixer may resample before playback",
+            "periodMicroseconds": 91,
+            "playbackRate": 10989.010989010989,
+            "capturedDurationPerSourceDuration": 1.003275
+          }
+        },
+        "1803": {
+          "analysisSampleRate": 11025,
+          "sourceSamples": 1965,
+          "captureSamples": 2565,
+          "searchBoundPpm": 10000,
+          "unityRateCorrelation": 0.18314003818876182,
+          "unityRateLagSamples": 187,
+          "clockCorrectedCorrelation": 0.9523937313340752,
+          "capturedDurationPerSourceDuration": 0.9923664122137404,
+          "inferredPlaybackRateMultiplier": 1.0076923076923077,
+          "inferredPlaybackRateErrorPpm": 7692.307692307665,
+          "fittedGain": 0.7185398698414859,
+          "fittedResidualSnrDb": 9.89401508630847,
+          "onsetSeconds": 0.018140589569160998,
+          "trailingSeconds": 0.03764172335600907,
+          "searchBoundaryReached": false,
+          "scope": "Complete-sample PCM identity after bounded constant-clock correction; not module cue selection, compressed decoding, or audiovisual synchronization.",
+          "source": {
+            "sampleRate": 11025,
+            "samples": 1965,
+            "channels": 1,
+            "sampleType": "uint8",
+            "sha256": "1162bc671b6c917107de41ce19fd1e5e2011e307f2a6812d268b30c8f65cf9ce"
+          },
+          "capture": {
+            "sampleRate": 44100,
+            "samples": 2254360,
+            "channels": 2,
+            "sampleType": "int16",
+            "sha256": "146016e59af874b92ac5062f6031d83f820c3e4cb01359558d9248bfddbaadb0",
+            "maximumChannelDifference": 0.0
+          },
+          "captureWindowStartSeconds": 46.493151927437644,
+          "audioStreamOnsetSeconds": 46.51129251700681,
+          "audioStreamOffsetsAreWallTimestamps": false,
+          "soundBlasterTimeConstantPrediction": {
+            "assumption": "Device rate equals source rate; a mixer may resample before playback",
+            "periodMicroseconds": 91,
+            "playbackRate": 10989.010989010989,
+            "capturedDurationPerSourceDuration": 1.003275
+          }
+        },
+        "1902": {
+          "analysisSampleRate": 11025,
+          "sourceSamples": 9792,
+          "captureSamples": 10392,
+          "searchBoundPpm": 10000,
+          "unityRateCorrelation": 0.06653426937606079,
+          "unityRateLagSamples": 214,
+          "clockCorrectedCorrelation": 0.9854800926332472,
+          "capturedDurationPerSourceDuration": 0.9922385620915033,
+          "inferredPlaybackRateMultiplier": 1.0078221490325237,
+          "inferredPlaybackRateErrorPpm": 7822.149032523651,
+          "fittedGain": 0.8255306044566382,
+          "fittedResidualSnrDb": 15.274663286561204,
+          "onsetSeconds": 0.018140589569160998,
+          "trailingSeconds": 0.04317460317460318,
+          "searchBoundaryReached": false,
+          "scope": "Complete-sample PCM identity after bounded constant-clock correction; not module cue selection, compressed decoding, or audiovisual synchronization.",
+          "source": {
+            "sampleRate": 11025,
+            "samples": 9792,
+            "channels": 1,
+            "sampleType": "uint8",
+            "sha256": "8c9b6629ab823a254eb75acfadda03273dd0880aa693a9f90bfcca396c003928"
+          },
+          "capture": {
+            "sampleRate": 44100,
+            "samples": 2254360,
+            "channels": 2,
+            "sampleType": "int16",
+            "sha256": "146016e59af874b92ac5062f6031d83f820c3e4cb01359558d9248bfddbaadb0",
+            "maximumChannelDifference": 0.0
+          },
+          "captureWindowStartSeconds": 33.87229024943311,
+          "audioStreamOnsetSeconds": 33.89043083900227,
+          "audioStreamOffsetsAreWallTimestamps": false,
+          "soundBlasterTimeConstantPrediction": {
+            "assumption": "Device rate equals source rate; a mixer may resample before playback",
+            "periodMicroseconds": 91,
+            "playbackRate": 10989.010989010989,
+            "capturedDurationPerSourceDuration": 1.003275
+          }
+        }
+      }
+    },
+    "measuredClock": "Source11025Hz clips fit duration ratio about0.99225, consistent with playback through22050Hz/45microsecond output. The raw source-rate SB time-constant prediction is not the measured output clock."
   }
 }

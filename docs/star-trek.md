@@ -9,6 +9,12 @@ the staging against [recordings of all sixteen originals](star-trek-references.m
 and recovers additional drawing behavior from the original code. Browser animation
 and scene layout remain JavaScript translations.
 
+The development branch now uses an installed original Windows 3.11 reference
+guest. [Capture status](reference-vm.md) and the
+[Brain Cells comparison](star-trek-windows-comparison.json) distinguish measured
+original behavior from the remaining reconstruction. The earlier recordings
+show Macintosh After Dark 4.03, a different release from these Windows floppies.
+
 | Module | Recovered material and current behavior |
 | --- | --- |
 | Brain Cells | Progressive edge arrivals and continuous motion using original creatures; population and clearing controls. |
@@ -49,9 +55,12 @@ Activity on any output still dismisses the whole session when interaction is off
 Locked playback stays in review mode and activity reveals Omarchy authentication.
 
 **72 unique clips** are available: 71 WAV resources from ST_SND.DLL and JIM.WAV.
-Eleven modules use these sounds; Ion Storm, Planetary Atlas, Scotty's Files,
-Space and Tholian Web have no embedded clips assigned in this release. This does
-not assert that every original generated sound has been reproduced. Audio obeys
+The development branch assigns original code-referenced sounds to fifteen
+modules; Ion Storm remains silent. Shared resource numbers are mapped by each
+module's actual loader calls, rather than guessed hundred-sized ranges. This
+fixes Final Frontier receiving a Brain Cells sound. See the
+[audio audit](star-trek-audio-references.json) for ownership and qualification
+limits. This does not assert that every original sound event has been reproduced. Audio obeys
 the normal mute, volume, per-module sound and single-output ownership settings.
 The thumbnail preview is silent. Sounder waits for a clip to finish before its
 configured delay, and accepts WAV files in an explicitly selected folder only.
