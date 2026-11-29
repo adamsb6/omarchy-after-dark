@@ -472,17 +472,17 @@
         "Small Enterprise views rotate; large shared ships retain their original bitmap appearance."
       ],
       "implemented": [
-        "Stationary background uses recovered star sprites40..45 and assembled nebula fragments50..59.",
+        "Original SPACE15 bitfields join/flip nebula fragments50..59, reject overlapping placements and add optional detached pieces;2048 executed source layouts and48 seed/count/viewport profiles qualify geometry and RNG.",
         "Includes all shared ship families instead of a seven-item subset and moves them in both horizontal directions.",
         "Rotates cube through original3008..3010 views.",
-        "Caches composited sky; expensive colouring/540 star placements happen only on setup/redraw/stage change."
+        "Original star sampler uses source area/1336,10/30/60percent sizes, cloud intersection variants and original palette rotations/RNG. Cached indexed-color rendering preserves source43 indices lost by PNG transparency. Five native640x480 fields qualify237/256/259/233/253 draws; runtime uses target+19 to approximate original CPU-dependent100ms overdraw."
       ],
       "inferred": [
-        "Nebula fragment assembly and tinting are approximate; original procedural cloud algorithm not recovered.",
         "Ship selection, paths, velocity and orientation scheduling inferred."
       ],
       "unknowns": [
-        "Exact original ship-per-setting semantics and perspective turn animation are not fully reconstructed."
+        "All13 original ship controllers execute privately but are not yet ported; exact ship-per-setting semantics and perspective turn animation remain pending.",
+        "SPACE sky initializer/progressive callback timing remains simplified. The original Cirrus palette renders one brightness offset differently; runtime keeps sourceRGB, with the observed hardware alias isolated to native comparisons in docs/star-trek-space.json."
       ]
     },
     {

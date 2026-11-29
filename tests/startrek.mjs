@@ -164,6 +164,9 @@ for (const module of catalog) {
     const before = sim.colourOffset || 0; sim.key({key: 'CapsLock'}); assert.equal(sim.colourOffset, before + 37);
   }
 }
+// Space1007 belongs to the occasional comet, not unconditional module startup.
+// Catalogue coverage must not rely on randomly selecting that ship.
+active=fixtures.get('space');active.sim.cue(1007);
 assert.equal(uniqueClips.size, 72); assert.equal(requested.size, 15);
 for (const module of catalog) assert.equal(requested.has(module.id), !!manifests[module.id]);
 

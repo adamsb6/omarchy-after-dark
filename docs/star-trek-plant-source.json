@@ -3,7 +3,7 @@
   "scope": "Isolated original bitmap4249 plus bounded original49 mask, black background; this is not a native whole-module frame",
   "sourceSha256": "12cdbcc9f6142095be64f4859a1c4d6eb969464e4540be49e2609c17b6622e04",
   "fixture": "tests/fixtures/mission-encounters-source.json",
-  "fixtureSha256": "e1ebdd759f7d6ced3bc60ffe5d4ad08612680edee84e03c4eb64375e0c9bf24c",
+  "fixtureSha256": "ca89ccda4c79830d6f1fab9875ffc956ab3f53dd7c3f2ddff006740df03ba65b",
   "sourceControllers": [
     "12:02ca",
     "35:03c6",

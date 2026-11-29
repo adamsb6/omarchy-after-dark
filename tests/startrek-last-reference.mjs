@@ -53,7 +53,7 @@ function fixture(slug,settings={}) {
 {
   const {sim,draws,g}=fixture('space',{ships:'none',nebulae:'3'});
   sim.space(g,0);const canvas=sim.lastSpaceSky.canvas;
-  assert.ok(draws.some(draw=>draw.id===43),'Recovered cross-shaped stars');
+  assert.ok(sim.lastSpaceSky.state.stars.some(star=>star.bitmap===43),'Original cross-shaped star sampler');
   draws.length=0;sim.space(g,.1);
   assert.equal(sim.lastSpaceSky.canvas,canvas);assert.equal(draws.length,0,'Stationary sky is cached');
   sim.resize(960,720);sim.space(g,0);assert.notEqual(sim.lastSpaceSky.canvas,canvas,'Sky changes with stage aspect');

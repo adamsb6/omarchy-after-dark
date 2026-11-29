@@ -1,0 +1,385 @@
+{
+  "status": "Source-backed sky; thirteen ship renderers remain under reconstruction",
+  "sourceHashes": {
+    "SPACE.AD": "2b46e905f5876b410209ec03d2e51487deaeb2eaa6bfec9b462e45189daa2ea0",
+    "AD_MOD.DLL": "dbed8f20d028f94420dba25b34fea97785901f5517911f2a70a8639a0b3f3306"
+  },
+  "sourceCoverage": {
+    "cloudLayouts": 2048,
+    "cloudProfiles": 48,
+    "cloudUpdates": 178,
+    "starUpdates": 260,
+    "oracle": "tools/trace_space_sky.py",
+    "fixture": "tests/fixtures/space-sky-source.json",
+    "source": [
+      "SPACE15:0364 initialization;0848 palette chooser",
+      "SPACE15:0f14 cloud placement, tile joins/flips and optional fragment",
+      "SPACE15:16b8 star weighting, intersections, palette brightness and target",
+      "SPACE1:0408/041b Borland srand/rand",
+      "SPACE14:0000/002c independent ship RNG (ship integration pending)",
+      "AD_MOD23:019b original palette rotation direction independently executed"
+    ]
+  },
+  "nativeProfile": "Original Windows3.11, Cirrus640x480/8bpp,fontcaching0/devicebitmapoff; CtrlShiftS native Sleep, not Demo",
+  "clouds": {
+    "frame": "star-trek-1992/space/cirrus256-bitmap/default/take-001/frames/000015.png",
+    "fileSha256": "1289eaabf0a2acd9ed12635315c578d0d2c3d5ac7284fccc3d94cf0f02be1ed7",
+    "nativePixelSha256": "9618b9328cdcad573272a72ec036c8b93b1172be5487297bfb5b8307c0da2d72",
+    "sourceRGBPixelSha256": "9a04defe97c2ea32d8c58346cb9cf476072228ce3a32a9442f90c05a1f168cfc",
+    "comparedPixels": 307200,
+    "exceptions": 0,
+    "state": {
+      "width": 640,
+      "height": 480,
+      "colour": 2,
+      "clouds": [
+        {
+          "bitmap": 50,
+          "source": [
+            0,
+            0,
+            70,
+            70
+          ],
+          "rect": [
+            259,
+            29,
+            329,
+            99
+          ],
+          "flip": [
+            0,
+            1
+          ]
+        },
+        {
+          "bitmap": 52,
+          "source": [
+            0,
+            0,
+            50,
+            70
+          ],
+          "rect": [
+            209,
+            29,
+            259,
+            99
+          ],
+          "flip": [
+            0,
+            1
+          ]
+        },
+        {
+          "bitmap": 54,
+          "source": [
+            0,
+            0,
+            70,
+            26
+          ],
+          "rect": [
+            259,
+            99,
+            329,
+            125
+          ],
+          "flip": [
+            0,
+            1
+          ]
+        },
+        {
+          "bitmap": 56,
+          "source": [
+            0,
+            0,
+            70,
+            10
+          ],
+          "rect": [
+            259,
+            125,
+            329,
+            135
+          ],
+          "flip": [
+            0,
+            1
+          ]
+        },
+        {
+          "bitmap": 58,
+          "source": [
+            0,
+            0,
+            10,
+            10
+          ],
+          "rect": [
+            249,
+            99,
+            259,
+            109
+          ],
+          "flip": [
+            0,
+            1
+          ]
+        },
+        {
+          "bitmap": 59,
+          "source": [
+            0,
+            0,
+            51,
+            43
+          ],
+          "rect": [
+            208,
+            -14,
+            259,
+            29
+          ],
+          "flip": [
+            1,
+            0
+          ]
+        },
+        {
+          "bitmap": 50,
+          "source": [
+            0,
+            0,
+            70,
+            70
+          ],
+          "rect": [
+            462,
+            251,
+            532,
+            321
+          ],
+          "flip": [
+            1,
+            1
+          ]
+        },
+        {
+          "bitmap": 52,
+          "source": [
+            0,
+            0,
+            50,
+            70
+          ],
+          "rect": [
+            532,
+            251,
+            582,
+            321
+          ],
+          "flip": [
+            1,
+            1
+          ]
+        },
+        {
+          "bitmap": 57,
+          "source": [
+            0,
+            0,
+            70,
+            51
+          ],
+          "rect": [
+            462,
+            321,
+            532,
+            372
+          ],
+          "flip": [
+            1,
+            1
+          ]
+        },
+        {
+          "bitmap": 58,
+          "source": [
+            0,
+            0,
+            10,
+            10
+          ],
+          "rect": [
+            532,
+            321,
+            542,
+            331
+          ],
+          "flip": [
+            1,
+            1
+          ]
+        },
+        {
+          "bitmap": 59,
+          "source": [
+            0,
+            0,
+            51,
+            43
+          ],
+          "rect": [
+            582,
+            321,
+            633,
+            364
+          ],
+          "flip": [
+            0,
+            1
+          ]
+        }
+      ],
+      "stars": []
+    }
+  },
+  "stars": [
+    {
+      "take": "take-001",
+      "frame": "star-trek-1992/space/cirrus256-bitmap/stars-only/take-001/frames/000090.png",
+      "fileSha256": "330cf083de826d255d9c38eafa8063645b60f46b7105a1fa213c388a836ad3ed",
+      "nativePixelSha256": "c796991345715f26eb4b7f807fac771bc3c722e664b1ce51b9a6ad5e7a86ee0c",
+      "draws": 237,
+      "exceptionsWithDeclaredPaletteAlias": 0,
+      "firstRelativeDraw": -154,
+      "lastRelativeDraw": 82,
+      "anchorAfterYState": 1890954709,
+      "anchor": {
+        "bitmap": 43,
+        "offset": -3,
+        "xy": [
+          501,
+          53
+        ]
+      }
+    },
+    {
+      "take": "take-002",
+      "frame": "star-trek-1992/space/cirrus256-bitmap/stars-only/take-002/frames/000090.png",
+      "fileSha256": "5fcad5e60d1a888720a3513f93e1ca1d469bb38866d227d64a8744349f72aa25",
+      "nativePixelSha256": "d5fe471e3c4a4e80c09409b60b4a0e40a4e7b408b91ad3392a134a9c4f6f5819",
+      "draws": 256,
+      "exceptionsWithDeclaredPaletteAlias": 0,
+      "firstRelativeDraw": -201,
+      "lastRelativeDraw": 54,
+      "anchorAfterYState": 2021650211,
+      "anchor": {
+        "bitmap": 43,
+        "offset": -3,
+        "xy": [
+          551,
+          127
+        ]
+      }
+    },
+    {
+      "take": "take-003",
+      "frame": "star-trek-1992/space/cirrus256-bitmap/stars-only/take-003/frames/000090.png",
+      "fileSha256": "a10d6e979351132666bbbf77f7216672fab0caa2f643d1c9bfd0f31f2a4bfcec",
+      "nativePixelSha256": "b5f902e0ee968016b262557eaf1e156c9ff1b6a81f979ea4ae4c2fc5bb2d42bc",
+      "draws": 259,
+      "exceptionsWithDeclaredPaletteAlias": 0,
+      "firstRelativeDraw": -85,
+      "lastRelativeDraw": 173,
+      "anchorAfterYState": 1129812468,
+      "anchor": {
+        "bitmap": 43,
+        "offset": -2,
+        "xy": [
+          481,
+          439
+        ]
+      }
+    },
+    {
+      "take": "take-004",
+      "frame": "star-trek-1992/space/cirrus256-bitmap/stars-only/take-004/frames/000090.png",
+      "fileSha256": "23a7660096a3e57961edf1dfaa68f9cc8f2748ca1da9fd2cfb335b8ccd6256d7",
+      "nativePixelSha256": "6a41081b14ab030cb091af34d1a4cfe082fcabf4f8173149956ae495d6f9aa25",
+      "draws": 233,
+      "exceptionsWithDeclaredPaletteAlias": 0,
+      "firstRelativeDraw": -84,
+      "lastRelativeDraw": 148,
+      "anchorAfterYState": 1796197335,
+      "anchor": {
+        "bitmap": 43,
+        "offset": -3,
+        "xy": [
+          118,
+          47
+        ]
+      }
+    },
+    {
+      "take": "take-005",
+      "frame": "star-trek-1992/space/cirrus256-bitmap/stars-only/take-005/frames/000090.png",
+      "fileSha256": "9094674a09c42b802176e0c630ad5a63d4987207315a007fac2f2e396d800eec",
+      "nativePixelSha256": "287363fa55db0964298064cb992fc4e731952b03f5626794d38e99d82e6ee78c",
+      "draws": 253,
+      "exceptionsWithDeclaredPaletteAlias": 0,
+      "firstRelativeDraw": -196,
+      "lastRelativeDraw": 56,
+      "anchorAfterYState": 796929843,
+      "anchor": {
+        "bitmap": 43,
+        "offset": -2,
+        "xy": [
+          473,
+          160
+        ]
+      }
+    }
+  ],
+  "calibration": {
+    "target": 229,
+    "original100msBatchOvershoot": [
+      8,
+      27,
+      30,
+      4,
+      24
+    ],
+    "meanOvershoot": 18.6,
+    "productionExtraDraws": 19,
+    "scope": "640x480 default reference guest only; fixed extra draw count, not a claim of originalCPU timing at other viewports"
+  },
+  "qualification": [
+    "Runtime retains original logical sourceRGB. The original Cirrus hardware palette realizes sampler offset-1 as offset-11; this observed alias is applied ONLY in the native comparison, not production. Its lower GDI/DrawColorizedImage cause remains unresolved.",
+    "Stars-only frame counts recovered by inverting the original32bitLCG from matching glyph positions, then fitting stream start/end against every nativepixel. No histogram-only density estimate.",
+    "The complete cloud frame and five star fields compare all307200pixels. SourceRGB-to-guestDAC mapping is declared below. No exactAV timing or fullmodule startup RNG identity is claimed.",
+    "Original sky builds across loader and100ms GDI callbacks. Runtime caches an assembled sky; startup message/progressive construction timing is not ported.",
+    "The big in-cloud star mask follows the shared WinPixels8\u219217\u21928 stretch rule; Space-specific native mask isolation remains pending.",
+    "Shared AINF records now merge from ST_RESDB before local overrides; originalArtDatabaseGetBounds usesAINF, separately from selectedDIB dimensions."
+  ],
+  "guestQuantization": {
+    "0": 0,
+    "17": 16,
+    "34": 32,
+    "51": 48,
+    "68": 71,
+    "85": 87,
+    "102": 103,
+    "119": 119,
+    "136": 136,
+    "153": 152,
+    "170": 168,
+    "187": 184,
+    "204": 207,
+    "221": 223,
+    "238": 239,
+    "255": 255
+  }
+}

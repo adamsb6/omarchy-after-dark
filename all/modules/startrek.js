@@ -873,29 +873,125 @@
       }
       this.layer.getContext('2d').putImageData(state.image,0,0);g.drawImage(this.layer,0,0);
     }
-    space(g,dt) {
-      if(!this.spaceSoundStarted){this.spaceSoundStarted=true;this.cue(1007);}
-      if(this.stateTime>this.duration('redraw-every',600)){this.people=[];this.lastSpaceSky=null;this.stateTime=0;}
-      const nebulas=clamp(Number(this.setting('nebulae','3'))||0,0,10),key=[this.w,this.h,nebulas].join(':');
-      if(this.lastSpaceSky?.key!==key){
-        this.lastSpaceSky={key,stars:Array.from({length:540},()=>{const brightness=Math.random();return {x:rand(0,this.w),y:rand(0,this.h),id:brightness<.025?43:brightness<.07?40:brightness<.18?41:brightness<.35?44:pick([42,45])};}),
-          nebulae:Array.from({length:nebulas},()=>({x:rand(0,this.w),y:rand(0,this.h),colour:pick([[115,12,59],[20,33,122],[76,19,113]])}))};
-        const canvas=document.createElement('canvas');canvas.width=Math.ceil(this.w);canvas.height=Math.ceil(this.h);
-        const sky=canvas.getContext('2d');sky.imageSmoothingEnabled=false;sky.fillStyle='#000';sky.fillRect(0,0,this.w,this.h);
-        // Assemble and colour the greyscale nebula fragments once. This is a
-        // stationary background; rebuilding its filters per frame is costly.
-        for(const nebula of this.lastSpaceSky.nebulae){
-          for(const [id,x,y] of [[50,0,0],[51,68,0],[52,140,0],[54,0,68],[55,68,68],[57,0,94],[59,68,118]]){
-            const sprite=this.lastSpaceCloud(id,nebula.colour);
-            sky.drawImage(sprite,nebula.x+x-70-sprite.width/2,nebula.y+y-65-sprite.height/2);
-          }
+    spaceRandom(state) {
+      state.seed=(Math.imul(state.seed,0x015a4e35)+1)>>>0;
+      return (state.seed>>>16)&32767;
+    }
+    spaceCloudLayout(bits) {
+      const right=bits&1,down=bits&2,side=bits&8?53:52,width=side===52?50:10;
+      const vertical=55+Math.min((bits>>5)&3,2),height={55:50,56:10,57:51}[vertical],extra=bits&16?26:0;
+      const copies=[],flip=[Number(!!right),Number(!!down)];
+      const put=(bitmap,x,y,w,h)=>copies.push({bitmap,source:[0,0,w,h],rect:[x,y,x+w,y+h],flip});
+      put(bits&4?51:50,0,0,70,70);put(side,right?70:-width,0,width,70);
+      if(extra)put(54,0,down?70:-26,70,26);
+      put(vertical,0,down?70+extra:-extra-height,70,height);put(58,right?70:-10,down?70:-10,10,10);
+      return {copies,regions:[[0,down?0:-extra-height,70,down?70+extra+height:70],
+        [right?0:-width,0,right?70+width:70,70]]};
+    }
+    spaceCloudTail(layout,bits) {
+      const r=layout.regions[bits&4?1:0],x=bits&1?r[2]:r[0]-51,y=bits&2?r[3]:r[1]-43;
+      return {bitmap:59,source:[0,0,51,43],rect:[x,y,x+51,y+43],flip:[bits&1?0:1,Number(!!(bits&2))]};
+    }
+    spaceSkyCreate(seed,width,height,nebulae) {
+      const state={seed:seed&65535,width,height,nebulae,phase:2,count:0,regions:[],clouds:[],stars:[],
+        starCount:0,target:Math.trunc(width*height/(this.data.spaceSource?.starAreaDivisor||1336)),offset:0};
+      // SPACE2 seeds a second, independent generator from its first rand(),
+      // then makes thirteen whole-array swaps before constructing the sky.
+      state.customSeed=this.spaceRandom(state);state.order=Array.from({length:13},(_,i)=>i);
+      for(let i=0;i<13;i++){const j=this.spaceRandom(state)%13;[state.order[i],state.order[j]]=[state.order[j],state.order[i]];}
+      state.colour=this.spaceRandom(state)%4;
+      if(state.colour<2)state.colour=this.spaceRandom(state)%4;
+      return state;
+    }
+    spaceSkyCloud(state) {
+      const bits=this.spaceRandom(state)%256,copies=[];
+      if(state.count++===state.nebulae){state.phase=3;return copies;}
+      const layout=this.spaceCloudLayout(bits),offset=(r,x,y)=>[r[0]+x,r[1]+y,r[2]+x,r[3]+y];
+      const overlaps=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];
+      let x=0,y=0,accepted=false;
+      for(let retry=0;retry<8;retry++){
+        x=this.spaceRandom(state)%(state.width-70);y=this.spaceRandom(state)%(state.height-70);
+        // Original increments/tests the attempt counter BEFORE accepting: the
+        // eighth pair consumes RNG but ends cloud construction even if valid.
+        if(retry===7)break;
+        if(layout.regions.every(r=>state.regions.every(old=>!overlaps(offset(r,x,y),old)))){accepted=true;break;}
+      }
+      if(!accepted){state.phase=3;return copies;}
+      const append=copy=>copies.push({...copy,rect:offset(copy.rect,x,y)});
+      layout.copies.forEach(append);
+      if(bits&128)for(let retry=0;retry<8;retry++){
+        const tail=this.spaceCloudTail(layout,this.spaceRandom(state)&7),r=offset(tail.rect,x,y);
+        if(state.regions.every(old=>!overlaps(r,old))){append(tail);state.regions.push(r);break;}
+      }
+      state.regions.push(...layout.regions.map(r=>offset(r,x,y)));state.clouds.push(...copies);
+      return copies;
+    }
+    spaceSkyStar(state) {
+      const value=this.spaceRandom(state)%100,kind=value<10?0:value<40?1:2;
+      const y=this.spaceRandom(state)%state.height,x=this.spaceRandom(state)%state.width;
+      let index=kind+3,meta=this.data.spaceSource.indexedImages[String(40+index)];
+      let rect=[x,y,x+meta.w,y+meta.h],inside=false;
+      for(const old of state.regions){
+        const hit=[Math.max(rect[0],old[0]),Math.max(rect[1],old[1]),Math.min(rect[2],old[2]),Math.min(rect[3],old[3])];
+        if(hit[0]<hit[2]&&hit[1]<hit[3]){
+          index-=3;meta=this.data.spaceSource.indexedImages[String(40+index)];
+          rect=[hit[0],hit[1],hit[0]+meta.w,hit[1]+meta.h];inside=true;break;
         }
-        for(const star of this.lastSpaceSky.stars)this.draw(sky,star.id,star.x,star.y);
-        this.lastSpaceSky.canvas=canvas;
+      }
+      if(!inside){state.offset-=this.spaceRandom(state)%10;if(state.offset< -10)state.offset+=10;}
+      state.starCount++;if(state.starCount>state.target)state.phase=5;
+      const star={bitmap:40+index,rect,inside,colour:inside?state.colour:0,offset:inside?0:state.offset,mask:inside&&index===0};
+      state.stars.push(star);return star;
+    }
+    spaceIndexed(bitmap,colour,offset=0,mask=false) {
+      const key=['space-indexed',bitmap,colour,offset,mask].join(':');
+      if(!this.tints[key]){
+        const meta=this.data.spaceSource.indexedImages[String(bitmap)],canvas=document.createElement('canvas');
+        canvas.width=meta.w;canvas.height=meta.h;const ctx=canvas.getContext('2d'),pixels=ctx.createImageData(meta.w,meta.h);
+        const palette=Array.from({length:26},(_,i)=>this.data.palettes[String(128+colour)][i]||[0,0,0]);
+        for(let i=0;i<meta.pixels.length;i++){
+          const index=Number.parseInt(meta.pixels[i],16),rgb=palette[((index-offset)%26+26)%26];
+          pixels.data[i*4]=rgb[0];pixels.data[i*4+1]=rgb[1];pixels.data[i*4+2]=rgb[2];
+          pixels.data[i*4+3]=mask&&this.data.spaceSource.insideStarMask[i]==='0'?0:255;
+        }
+        ctx.putImageData(pixels,0,0);this.tints[key]=canvas;
+      }
+      return this.tints[key];
+    }
+    spacePaintSky(g,state) {
+      g.fillStyle='#000';g.fillRect(0,0,state.width,state.height);
+      for(const copy of state.clouds){
+        const r=copy.rect,w=r[2]-r[0],h=r[3]-r[1];g.save();
+        g.translate(r[0]+(copy.flip[0]?w:0),r[1]+(copy.flip[1]?h:0));g.scale(copy.flip[0]?-1:1,copy.flip[1]?-1:1);
+        g.drawImage(this.spaceIndexed(copy.bitmap,state.colour),0,0,w,h);g.restore();
+      }
+      for(const star of state.stars){const r=star.rect;g.drawImage(this.spaceIndexed(star.bitmap,star.colour,star.offset,star.mask),r[0],r[1],r[2]-r[0],r[3]-r[1]);}
+    }
+    spaceGenerateSky(seed,width,height,nebulae) {
+      const state=this.spaceSkyCreate(seed,width,height,nebulae);
+      while(state.phase===2)this.spaceSkyCloud(state);
+      // Original checks its area target only after a100ms GDI batch. Modern
+      // canvas throughput would vastly overdraw. Five original640x480 takes
+      // qualified4..30 extra draws(mean18.6); use19, with that scope documented.
+      const count=state.target+(this.data.spaceSource.calibratedExtraStars||19);
+      while(state.starCount<count)this.spaceSkyStar(state);
+      return state;
+    }
+    space(g,dt) {
+      if(this.stateTime>this.duration('redraw-every',600)){this.people=[];this.lastSpaceSky=null;this.stateTime=0;}
+      const nebulae=clamp(Number(this.setting('nebulae','3'))||0,0,10),width=Math.round(this.w),height=Math.round(this.h);
+      const key=[width,height,nebulae].join(':');
+      if(this.lastSpaceSky?.key!==key){
+        const state=this.spaceGenerateSky(Math.floor(Math.random()*65536),width,height,nebulae);
+        const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
+        const sky=canvas.getContext('2d');sky.imageSmoothingEnabled=false;this.spacePaintSky(sky,state);
+        this.lastSpaceSky={key,canvas,state};
       }
       g.drawImage(this.lastSpaceSky.canvas,0,0);
+      // Ship motion remains the earlier reconstruction pending the separately
+      // executed thirteen original controllers. The sky above is source-backed.
       const count=clamp(Number(this.setting('ships','3'))||0,0,10);
-      while(this.people.length<count){const direction=Math.random()<.5?-1:1;this.people.push({x:rand(-100,this.w+100),y:rand(35,this.h-35),vx:direction*rand(15,40),vy:rand(-4,4),id:pick([2000,2005,2010,2015,2405,3000,3001,3002,3003,3004,3005,3006,3007,3008]),flip:direction<0});}
+      while(this.people.length<count){const direction=Math.random()<.5?-1:1;const ship={x:rand(-100,this.w+100),y:rand(35,this.h-35),vx:direction*rand(15,40),vy:rand(-4,4),id:pick([2000,2005,2010,2015,2405,3000,3001,3002,3003,3004,3005,3006,3007,3008]),flip:direction<0};this.people.push(ship);if(ship.id===3005)this.cue(1007);}
       for(const ship of this.people.slice(0,count)){
         ship.x+=ship.vx*dt;ship.y+=ship.vy*dt;
         if(ship.x>this.w+250 || ship.x< -250){ship.x=ship.vx>0?-240:this.w+240;ship.y=rand(35,this.h-35);}
@@ -904,16 +1000,6 @@
         const id=ship.id===3008?3008+Math.floor(this.t*3)%3:ship.id;
         this.draw(g,id,ship.x,ship.y,{flip:ship.flip});
       }
-    }
-    lastSpaceCloud(id,colour) {
-      const key='cloud:'+id+':'+colour.join(',');
-      if(!this.tints[key]){
-        const image=this.images[String(id)],canvas=document.createElement('canvas');canvas.width=image.width;canvas.height=image.height;
-        const ctx=canvas.getContext('2d');ctx.drawImage(image,0,0);const pixels=ctx.getImageData(0,0,canvas.width,canvas.height);
-        for(let i=0;i<pixels.data.length;i+=4){const light=Math.max(pixels.data[i],pixels.data[i+1],pixels.data[i+2])/255,px=(i/4)%canvas.width,py=Math.floor(i/4/canvas.width),fade=Math.min(8,canvas.width/4,canvas.height/4),edge=clamp(Math.min(px,py,canvas.width-1-px,canvas.height-1-py)/fade,0,1);pixels.data[i]=colour[0];pixels.data[i+1]=colour[1];pixels.data[i+2]=colour[2];pixels.data[i+3]*=light*edge;}
-        ctx.putImageData(pixels,0,0);this.tints[key]=canvas;
-      }
-      return this.tints[key];
     }
     final_frontier(g,dt) {
       if(this.firstFrontierState?.layer!==this.layer){
