@@ -84,7 +84,7 @@ def write_rect(p,r):u.mem_write(p,struct.pack('<4H',*(v&65535 for v in r)))
 def args(n=14):return list(struct.unpack('<'+'H'*n,u.mem_read(u.reg_read(UC_X86_REG_SS)*16+u.reg_read(UC_X86_REG_SP)+4,n*2)))
 def ret(value=0,cleanup=0):
  sp=u.reg_read(UC_X86_REG_SP);ss=u.reg_read(UC_X86_REG_SS)*16
- off,seg=struct.unpack('<HH',u.mem_read(ss+sp,4));u.reg_write(UC_X86_REG_SP,sp+4)
+ off,seg=struct.unpack('<HH',u.mem_read(ss+sp,4));u.reg_write(UC_X86_REG_SP,sp+4+cleanup)
  u.reg_write(UC_X86_REG_AX,value&65535);u.reg_write(UC_X86_REG_DX,(value>>16)&65535)
  u.reg_write(UC_X86_REG_CS,seg);u.reg_write(UC_X86_REG_IP,off)
 def far(p):return (p&15)|((p>>4)<<16)
@@ -125,10 +125,12 @@ u.hook_add(UC_HOOK_CODE,hook)
 u.hook_add(UC_HOOK_INTR,lambda *a:(_ for _ in ()).throw(RuntimeError(('Forbidden interrupt',a[1]))))
 u.reg_write(UC_X86_REG_DS,sel(10));u.reg_write(UC_X86_REG_SS,0xe000)
 def call(segment,offset,ar):
+ preserved=(u.reg_read(UC_X86_REG_SI),u.reg_read(UC_X86_REG_DI))
  u.mem_write(0xeff00,struct.pack('<'+'H'*(2+len(ar)),0,0xf000,*(v&65535 for v in ar)))
  u.reg_write(UC_X86_REG_SP,0xff00);u.reg_write(UC_X86_REG_BP,0);u.reg_write(UC_X86_REG_CS,sel(segment));u.reg_write(UC_X86_REG_IP,offset)
  u.emu_start(base(segment)+offset,0xfffff,count=1000000,timeout=1000000)
  if u.reg_read(UC_X86_REG_CS)!=0xf000:raise RuntimeError('Instruction/time limit')
+ if preserved!=(u.reg_read(UC_X86_REG_SI),u.reg_read(UC_X86_REG_DI)):raise RuntimeError(('Callee-saved register corruption',segment,hex(offset)))
  return u.reg_read(UC_X86_REG_AX)+65536*u.reg_read(UC_X86_REG_DX)
 for off in [0x6d4,0x6d8]:
  c=alloc(16);u.mem_write(c,struct.pack('<HH',*ptr(vtable)));u.mem_write(base(10)+off,struct.pack('<HH',*ptr(c)))

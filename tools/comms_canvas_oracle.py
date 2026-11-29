@@ -191,7 +191,8 @@ def hook(_u,address,size,_):
    i=ord(c)-33;total+=((f['offsets'][i+1] if i+1<len(f['offsets']) else bm['w'])-f['offsets'][i]) if 0<=i<len(f['offsets']) else f['space']
   ret(total)
  elif 'GetMilliseconds' in name:ret(clock)
- elif name in ['setjmp','catchptr','catchpop'] or 'AsynchCapable' in name or 'PUSHFARCATCH' in name or 'POPFARCATCH' in name:ret()
+ elif name=='setjmp' or 'PUSHFARCATCH' in name:ret(cleanup=4)
+ elif name in ['catchptr','catchpop'] or 'AsynchCapable' in name or 'POPFARCATCH' in name:ret()
  elif name=='@XSlowTextThread@0$bctr$qv':
   p=lin(ar) or alloc();vt=alloc(40);u.mem_write(p,struct.pack('<HH',*ptr(vt)))
   for slot in range(0,40,4):u.mem_write(vt+slot,struct.pack('<HH',*trap('thread-'+str(slot))))

@@ -52,7 +52,8 @@ class CommunicationsOriginalTests(unittest.TestCase):
 
     def test_klingon_blank_uses_glyph_atlas_and_skips_incoming_alert(self):
         data=self.profiles['klingon30']
-        self.assertTrue(any(row['kind']=='copy'for row in data['blank']))
+        self.assertEqual(sum(row['kind']=='copy'for row in data['blank']),8,
+                         'Measured text bounds limit this original seeded glyph area to one row')
         self.assertFalse(any(row['kind']=='cue'for row in data['blank']))
         # The real LineBreaker may return state1 between its wrapped Latin
         # input lines, triggering a typing beep despite custom Time returning0.
