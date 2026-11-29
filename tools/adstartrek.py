@@ -25,6 +25,7 @@ from adspace_ships import attach_space_ships
 from adenterprise import attach_enterprise33
 from adtholian import tholian_data, attach_tholian_ships
 from adcomms import attach_comms
+from adtribbles import tribbles_data, tribbles_control_fields
 
 ROOT = Path(__file__).resolve().parents[1]
 MODULES = {
@@ -458,6 +459,7 @@ def export_metadata(source):
         if original == 'SCOTTYS': manifest['scottySource'] = scotty_data(source / 'SCOTTYS.AD', manifest)
         if original == 'FRONTIER': manifest['frontierProjection'] = frontier_projection_data(resources, classes)
         if original == 'HORTA': manifest['hortaController'] = horta_controller_data(resources)
+        if original == 'TRIBBLE': manifest['tribblesSource'] = tribbles_data(source, resources)
         if original == 'SICKBAY':
             manifest.update(sickbay_data(resources, classes))
             attach_sickbay_art(path.parent, manifest, resources)
@@ -549,6 +551,7 @@ def export(source):
         if original == 'SCOTTYS': manifest['scottySource'] = scotty_data(source / 'SCOTTYS.AD', manifest)
         if original == 'FRONTIER': manifest['frontierProjection'] = frontier_projection_data(resources, classes)
         if original == 'HORTA': manifest['hortaController'] = horta_controller_data(resources)
+        if original == 'TRIBBLE': manifest['tribblesSource'] = tribbles_data(source, resources)
         if original == 'PLANETS':
             records = planet_metadata(resources, classes)
             texts = {r.id: r.data.split(b'\0')[0].decode('cp1252', 'replace') for r in resources if classes.get(r.type) == 'TEXT'}
@@ -563,6 +566,7 @@ def export(source):
         if original == 'SICKBAY': manifest.update(sickbay_data(resources, classes))
         (out / 'index.json').write_text(json.dumps(manifest, ensure_ascii=False, separators=(',', ':')) + '\n')
         fields = brain_control_fields(resources) if original == 'BRAINCEL' else horta_control_fields(resources) if original == 'HORTA' else controls(resources)
+        if original == 'TRIBBLE': fields = tribbles_control_fields(resources, controls, manifest['tribblesSource'])
         def choice(name, label, values, default, editable=False): fields.append(dict(name=name,label=label,type='choice',values=values,default=default,editable=editable))
         if original == 'COMMS': choice('custom-message', 'Custom message', ['Live long and prosper.'], 'Live long and prosper.', True)
         if original == 'SOUNDER':

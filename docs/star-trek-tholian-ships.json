@@ -131,7 +131,8 @@
   "limits": [
     "Finite native color realization applies to these observed ship samples, not a universal palette conversion.",
     "The assayed reduction sizes are55x55to46x46 and74x26to62x22. Other reductions fail instead of guessing.",
-    "Full-scene native host timing and raster history remain separate from these isolated native banks/body samples."
+    "Full-scene native host timing and raster history remain separate from these isolated native banks/body samples.",
+    "Color resampling leaves nonblack RGB under some white mask bits. Original two-ROP drawing can OR those colors into the background; the current alpha painter omits those edge contributions. Native composite qualification remains work in progress."
   ],
   "sampling": "tools/data/tholian-ship-sampling.json",
   "samplingSha256": "3d3926058370cea03f688a0972eca11c60e5fa243f1083b02540662d440345e3",
@@ -164,6 +165,7 @@
         "pixels": 1364,
         "rgbaSha256": "3b3b528b7949697a45b98c1a55eb8514a264d7a86df55988fdb9527de5eb4252"
       }
-    ]
+    ],
+    "comparison": "Independent color and mask planes represented as RGBA for comparison; this does not establish SRCAND/SRCPAINT composite equivalence."
   }
 }

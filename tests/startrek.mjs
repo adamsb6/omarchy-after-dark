@@ -180,7 +180,7 @@ assert.ok(frontierAudio.cues['1005'].duration>14,'The startup cue is the origina
 assert.ok(fixtures.get('brain-cells').events.every(event=>['1800','1801','1802','1803','1902'].includes(event.id)));
 assert.ok(fixtures.get('final-exam').events.some(event=>event.id==='1105'));
 assert.ok(fixtures.get('horta').events.every(event=>event.id==='1700'));
-assert.ok(fixtures.get('tribbles').events.every(event=>['1600','1905'].includes(event.id)));
+assert.ok(fixtures.get('tribbles').events.every(event=>['1600','1601','1602','1603','1905'].includes(event.id)));
 assert.ok(fixtures.get('spock').events.every(event=>event.id!=='1505'));
 
 // Original Ion Storm's segment 3:106a starts z at c, stops at squared
@@ -219,7 +219,11 @@ for (const [slug, overrides, check] of [
   ['brain-cells', {'max-cells': 'One'}, sim => assert.equal(sim.people.length, 1)],
   ['space', {ships: 'none', nebulae: 'none'}, sim => assert.equal(sim.people.length, 0)],
   ['horta', {horta: '3', 'red-shirts': '0', fertility: 'Never'}, sim => {assert.equal(sim.people.length, 3); assert.equal(sim.marks.length, 0);}],
-  ['tribbles', {reproduce: 'Never', klingon: 'Never'}, sim => assert.equal(sim.people.length, 1)]
+  ['tribbles', {reproduce: 'Never', klingon: 'Never'}, sim => {
+    assert.equal(sim.tribblesScene.chance,0);assert.equal(sim.tribblesScene.klingonControl,0);
+    assert.ok(sim.tribblesScene.actors.slice(5).every(actor=>actor.phase===0),'Never disables births, while adults continue falling');
+    assert.ok(sim.tribblesScene.minimum<sim.tribblesScene.floor);
+  }]
 ]) {
   const fixture = fixtures.get(slug); active = fixture;
   Object.assign(fixture.settings, overrides); fixture.sim.resize(960, 720); fixture.sim.next = 0;

@@ -21,7 +21,8 @@
     "Sprite51:0427..0464 GetSpriteRect selects the pending+30 rect while dirty flag+48 is nonzero; the previous+28 rect alone is insufficient for observing motion.",
     "COMMS6 explicitly loads colored logo2605 as well as monochrome2600. The colored logo is not evidence of a framework depth substitution. That earlier research hypothesis was discarded before production changes.",
     "COMMS ctor forward DList order, executed through original49 GetFirst/Next, is [redshirt,Horta].47 ValidateRect calls slot16 DrawToBackground before AdvanceFrame and finishes by copying only its invalid rectangle to screen at47:0ae2..0afd. Pending glyph descent outside that rectangle is not displayed; this fixes the two comma-tail pixels in the earlier full-repaint painter.",
-    "AD_MOD36:023e appends a sentinel space;03c8 preserves separate word-end/next-word pointers before its character fallback. Pure whitespace, empty input, CR/LF-only strings and trailing separators cannot be reproduced by newline splitting or blanket trimming. Source15 Communications traces and30 Sickbay programs qualify the shared originalTextWrap scanner, preserving the existing glyph/controller replays. A narrower-than-one-glyph nonadvancing fallback is explicitly bounded in the browser."
+    "AD_MOD36:023e appends a sentinel space;03c8 preserves separate word-end/next-word pointers before its character fallback. Pure whitespace, empty input, CR/LF-only strings and trailing separators cannot be reproduced by newline splitting or blanket trimming. Source15 Communications traces and30 Sickbay programs qualify the shared originalTextWrap scanner, preserving the existing glyph/controller replays. A narrower-than-one-glyph nonadvancing fallback is explicitly bounded in the browser.",
+    "COMMS6:0683 creates the1-bit281x35 Klingon glyph canvas; each original2610..2619 PICT is drawn to its full35px maximum height. Native coordinate barcodes recover exact source-row selection per original width/height; all9835 atlas pixels rebuild from the existing original PNGs with zero differences, rather than a guessed nearest-neighbor stretch."
   ],
   "qualified": {
     "oracle": "tools/comms_text_oracle.py",
@@ -60,7 +61,15 @@
     "subspaceRuntimeTest": "tests/startrek-comms-subspace.mjs",
     "nativeWholeSubspaceFrames": "docs/star-trek-comms-subspace-native.json",
     "nativeWholeSubspacePixels": 614400,
-    "nativeWholeSubspaceDifferentPixels": 0
+    "nativeWholeSubspaceDifferentPixels": 0,
+    "nativeGdi": "docs/star-trek-comms-gdi.json",
+    "nativeGdiReproducer": "tools/compare_comms_gdi.py",
+    "nativeGdiProbe": "tools/reference_comms_gdi.c",
+    "nativeGlyphAtlasPixels": 9835,
+    "nativeGlyphAtlasDifferentPixels": 0,
+    "nativeIndependentRowBarcodeCases": 10,
+    "nativeZapGoldPixels": 3158,
+    "nativeZapGoldDifferentPixels": 0
   },
   "nativeCaptureInventory": [
     {
@@ -122,7 +131,8 @@
     "Zap and Beam production controllers and the original weighted Random style/message/restart director remain to integrate. Explicit Subspace10/24 and Hortavetica22 now use their original source controllers.",
     "Beam10/24 native recordings exist, but COMMS9/10/11 beam/dissolve controller and ROP adapters are not yet ported or qualified. XDissolve Time and blocking static variants have different mask semantics; do not substitute a generic fade.",
     "The native mask/opaque-actor proof is finite and exact for the published samples. One recovered whole Horta compositor state, including comma clipping, is now native/production-qualified; the rare NO KILL monochrome tile and complete natural scene/RNG/AV sequence remain unqualified. Do not infer whole-frame equality from selected exact masks.",
-    "The fixture clock is an explicit20ms caller input, not native Windows CPU speed or AV timing.45-second guest captures use host wall-time indices and are not synchronized to source callbacks or audio."
+    "The fixture clock is an explicit20ms caller input, not native Windows CPU speed or AV timing.45-second guest captures use host wall-time indices and are not synchronized to source callbacks or audio.",
+    "Klingon glyph sampler/export and a3158-pixel native gold-body mask are now qualified, but no new Zap activation or monochrome-logo suppression is enabled. Straightforward2600 mono upload/NOT/copy produces a graylogo; native original Zap recordings contain no graylogo. Actual shared DeviceContext/GState behavior must explain this discrepancy before a complete painter/scene claim."
   ],
   "reproduce": "AD_STAR_TREK_SOURCE=PRIVATE_ORIGINAL_DIRECTORY AD_STAR_TREK_REFERENCE_VM=PRIVATE_REFERENCE_VM_DIRECTORY PYTHONPATH=OPTIONAL_UNICORN_SITE_PACKAGES python -m unittest discover -s tests -p test_comms_original.py -v",
   "production": {
@@ -133,5 +143,11 @@
     "audio": "1700 starts/stops only in original controller states, using original627ms WAV duration and source20..140% wait. Global mute, exclusive StarTrek channel and pending-decode cancellation remain authoritative.",
     "idle": "Natural final-line completion retains the scene for the original4000ms hold before restarting. Existing preset selection remains in place pending the unified Communications director.",
     "subspace": "Original COMMS6/AD_MOD36/39/41 body, footer and classification threads; five classifications, original randomized rectangles, measured line cap,50ms letters,500ms cursor,1500ms/70% classification flash, strict incoming-alert wait, and172/282ms typing-cue clocks.35,500 original state/ordered-command frames cover all classifications, incoming present/absent, both fonts, punctuation, a long six-line cap and640x480/853x360. Colored2605 and bitmap101/103 compose two complete native Windows frames with0 differences across614,400 production Chromium RGB pixels. Natural completion retains9000ms; existing preset selection is retained pending the unified director. Native PCM identity, RNG trajectory and AV synchronization remain unqualified."
-  }
+  },
+  "nativeGdiReproduction": [
+    "Use tools/prepare_comms_gdi.py PRIVATE_ORIGINAL_DIRECTORY PRIVATE_OUTPUT_DIRECTORY to extract unchanged2600/2630/2610..2619 BMP inputs. The helper rejects output inside this repository and refuses overwriting different private inputs.",
+    "From the private output directory, compile the checked-in tools/reference_comms_gdi.c with the isolated official OpenWatcom2026-11-01 SDK: wcl -bt=windows -ml -zW -l=windows -fe=COMMSART.EXE ABSOLUTE_REPOSITORY/tools/reference_comms_gdi.c. Set WATCOM=SDK, INCLUDE=SDK/h/win:SDK/h and prepend SDK/binl64 toPATH. Toolchain archive hash and actual source/executable/result hashes are in the proofJSON.",
+    "Place COMMSART.EXE and the12 private BMPs on a read-only FAT floppy in a separate copy of the qualified Cirrus256 bitmap-off Windows3.11 guest; no host playback/network/share is needed. Run A:\\COMMSART.EXE from ProgramManager. Its only output is C:\\COMMSART.BIN. Observe normal process return, ExitWindows to a cleanDOS prompt, then stopQEMU before copying the result.",
+    "Keep the result at PRIVATE_REFERENCE_VM/driver-media/comms-gdi-probe/native-comms-art.bin and execute python tools/compare_comms_gdi.py PRIVATE_REFERENCE_VM. Original captures/artwork/audio/guest images stay private. The published sampler contains only finite source row coordinates."
+  ]
 }

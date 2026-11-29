@@ -207,3 +207,13 @@ python tools/compare_tholian_native.py --prepare-media /private/original-media \
 python tools/compare_tholian_native.py --bank /private/BANKREP.BIN \
   --captures /private/tholian-original-take
 ```
+
+The paired-plane proof is not a proof of the complete Windows masked blit.
+Original CopyPixelsMask applies SRCAND followed by SRCPAINT. Separate native
+sampling can leave nonblack color beneath white mask bits (five pixels in each
+small horizontal view and eighteen in the unflipped diagonal bank). Native
+frames show those OR contributions, while an alpha PNG currently omits them.
+The exported PNG retains the underlying RGB for research; the runtime needs
+separate opaque color access and a qualified indexed compositor before claiming
+those edge/background interactions. This remaining limit does not change the
+measured opaque-body or independent-plane comparisons above.

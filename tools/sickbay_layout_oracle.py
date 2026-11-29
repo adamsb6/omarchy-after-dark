@@ -192,7 +192,7 @@ def hook(_u,address,size,_):
    i=ord(c)-33;total+=((f['offsets'][i+1] if i+1<len(f['offsets']) else bm['w'])-f['offsets'][i]) if 0<=i<len(f['offsets']) else f['space']
   ret(total)
  elif 'GetMilliseconds' in name:ret(clock)
- elif name in ['setjmp','catchptr','catchpop'] or 'AsynchCapable' in name or 'PUSHFARCATCH' in name or 'POPFARCATCH' in name:ret()
+ elif name in ['setjmp','catchptr','catchpop'] or 'AsynchCapable' in name or 'PUSHFARCATCH' in name or 'POPFARCATCH' in name:ret(cleanup=4 if name=='setjmp' or 'PUSHFARCATCH'in name else 0)
  elif name.startswith('@XObject@0$bctr$') or '$bctr$' in name:
   p=lin(ar) or alloc();u.mem_write(p,struct.pack('<HH',*ptr(vt)));ret(farvalue(p))
  else:raise RuntimeError((name,ar[:10],hex(address),list(history)))

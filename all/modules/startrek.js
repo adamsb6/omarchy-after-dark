@@ -131,6 +131,121 @@
     }else{if(index)s.phase=s.phase===14?5:7;s.inactive=1;}break;
    }
   }
+  // Original TRIBBLE2/3/4 state machines. No pairwise gravity approximation.
+  // The source field has1024 columns, three active adults and two child slots.
+  const tribblesSource=(()=>{
+    function contact(state,rect){
+     const bottom=rect[3];let dx=0;
+     if(bottom<state.minimum)return {value:bottom-state.minimum,dx};
+     const eighth=Math.trunc((rect[2]-rect[0])/8);let left=rect[0]+eighth,right=rect[2]-eighth;
+     if(left>=1024||right<0)return {value:bottom-state.floor,dx};
+     left=Math.max(0,left);right=Math.min(1024,right);
+     const middle=left+Math.trunc((right-left)/2),baseline=bottom-10,get=x=>x===1024?state.minimum:state.heights[x];
+     let hits=0,highest=0,leftHit=false,rightHit=false;
+     for(const [i,x]of [left,middle,right].entries())if(get(x)<=baseline){hits++;highest=Math.max(highest,get(x));if(i===0)leftHit=true;if(i===2)rightHit=true;}
+     if(hits===3||hits===1&&(leftHit||rightHit)){
+      if(hits===1)dx=leftHit?5:-5;
+      return {value:baseline-highest,dx};
+     }
+     return {value:bottom-state.floor,dx};
+    }
+    function stamp(state,rect){
+     const eighth=Math.trunc((rect[2]-rect[0])/8);let left=rect[0]+eighth,right=rect[2]-eighth;
+     if(left>=1024||right<0)return;
+     left=Math.max(0,left);right=Math.min(1024,right);
+     for(let x=left;x<right;x++)if(state.heights[x]>=rect[1])state.heights[x]=rect[1];
+     state.minimum=Math.min(state.minimum,rect[1]);
+    }
+    const frames=[[0,0,67,64],[0,0,84,56],[0,0,63,54],[0,0,49,52],[0,0,66,60]],signed=x=>(x<<16)>>16,trunc=Math.trunc;
+    const rand=w=>{w.seed=(Math.imul(w.seed,0x15a4e35)+1)>>>0;return w.seed>>>16&32767;};
+    const actor=(id,frame)=>({id,frame,image:frames[frame].slice(),rect:frames[frame].slice(),deadline:0,secondary:0,vx:0,vy:0,phase:id>=5?0:2,maxDrop:0,sw:0,sh:0,saved:[0,0,0,0],paused:0,isChild:id>=5?1:0,canBreed:id>0&&id<5?1:0,willBreed:0,remaining:0,pulse:0,child:0});
+    const intersects=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];
+    function overlap(w,a){for(let i=w.order.length-1-(w.active?1:0);i>=0;i--){const b=w.order[i]===7?w.klingon:w.actors[w.order[i]];if(a.rect.every((n,j)=>n===b.rect[j]))return false;if(intersects(a.rect,b.rect))return true;}return false;}
+    function layer(w,a,r){if(!w.active)return null;const id=w.order[0];if(id==null||id===w.order.at(-1))return null;const b=w.actors[id];return r[3]>=b.rect[3]?(b.willBreed===a.willBreed||b.willBreed&&!a.willBreed?id:null):!a.willBreed&&b.willBreed&&!b.isChild?id:null;}
+    function remove(w,a,keep){w.events.push({kind:'remove',id:a.id,keep,rect:a.rect.slice(),frame:a.id===7?5:a.frame,image:a.image.slice()});const i=w.order.indexOf(a.id);if(i>=0)w.order.splice(i,1);}
+    function pause(w,value){for(const a of [...w.actors.slice(0,3),...w.actors.slice(5)])a.paused=value;}
+    function busy(w){return [...w.actors.slice(0,3),...w.actors.slice(5)].some(a=>[2,30,31,32,42,43,44].includes(a.phase));}
+    function play(w,cue){w.events.push({kind:'play',cue});}
+    function squish(w,now){if(w.active||now<=w.enableAt)return;play(w,1602);w.nextAmbient=(w.nextAmbient+w.durations[1602])>>>0;}
+    function audio(w,now){if(w.active||now<=w.enableAt||now<=w.nextAmbient)return;if(!w.asynchronous&&busy(w)){if(now>((w.nextAmbient+10000)>>>0))pause(w,1);return;}let choice;if(w.choice===-1){choice=rand(w)%2;w.choice=1-choice;}else{choice=w.choice;w.choice=-1;}const cue=choice?1601:1600;play(w,cue);w.nextAmbient=(now+w.durations[cue])>>>0;pause(w,0);if(w.asynchronous&&rand(w)%2)w.nextAmbient=(w.nextAmbient+rand(w)%5000)>>>0;}
+    function ranges(control){if(!control)return[0,0];if(control===100)return[4500,13500];const f=trunc(20/Math.max(1,trunc(control/5)));return[9000*f,54000*f];}
+    const delay=w=>w.klingon.min&&w.klingon.max?w.klingon.min+rand(w)%trunc((w.klingon.max-w.klingon.min)/1000)*1000:0;
+    function reset(w,now){w.heights.fill(w.floor);w.minimum=w.floor;w.active=0;[w.klingon.min,w.klingon.max]=ranges(w.klingonControl);w.klingon.deadline=(now+delay(w))>>>0;w.klingon.repeat=0;w.klingon.phase=1;for(const a of w.actors.slice(0,3)){const q=trunc(w.width/4),x=q+rand(w)%(2*q),y=-rand(w)%200;a.vx=rand(w)%40;if(rand(w)%2&&a.vx)a.vx=-a.vx;a.vy=30;a.maxDrop=0;a.remaining=0;a.child=0;a.willBreed=a.canBreed&&rand(w)%100<w.chance?1:0;a.deadline=100;a.phase=2;const r=frames[a.frame].map((n,i)=>n+(i%2?y:x));a.rect=r;const insert=layer(w,a,a.rect);w.order.splice(insert==null?0:w.order.indexOf(insert),0,a.id);w.events.push({kind:'add',id:a.id,before:insert,rect:r.slice()});}for(const a of w.actors.slice(5))a.phase=0;}
+    function create(input){
+     if(!input.durations)throw Error('Original Tribbles cue deadlines are required');
+     const w={seed:input.seed,width:input.width??640,floor:input.height??480,heights:new Array(1024).fill(input.height??480),minimum:input.height??480,chance:input.reproduce,klingonControl:input.klingon,asynchronous:input.asynchronous,actors:[],klingon:{id:7,phase:0,deadline:0,repeat:0,min:0,max:0,lane:0,position:[0,0,0,0],count:0,image:[0,0,135,71],rect:[0,0,135,71]},events:[],order:[],pauseLatch:0,choice:-1,enableAt:((input.now??0)+500)>>>0,nextAmbient:((input.now??0)+500)>>>0,clear:input.clear??1,durations:input.durations};
+     for(let i=0;i<7;i++)w.actors.push(actor(i,rand(w)%5));reset(w,input.now??0);w.events=[];return w;
+    }
+    function tick(actor,world,now){
+     const events=[],random=()=>rand(world),moveTo=(a,r)=>{a.rect=r.map(signed);events.push({kind:'moveTo',rect:a.rect.slice()});},move=(a,dx,dy)=>{a.rect=a.rect.map((n,i)=>signed(n+(i%2?dy:dx)));events.push({kind:'move',dx,dy});},frame=(a,id)=>{a.frame=id;a.image=frames[id].slice();events.push({kind:'frame',frame:id,rect:a.image.slice()});},add=(a,r,insert)=>{a.rect=r.slice();world.order.splice(insert==null?0:world.order.indexOf(insert),0,a.id);world.events.push({kind:'add',id:a.id,before:insert??null,rect:r.slice()});};
+     const spawn=a=>{
+      if(a.isChild){a.phase=0;return a.rect;}
+      const quarter=trunc(world.width/4),x=quarter+random()%(2*quarter),r=frames[a.frame].slice(),y=r[1]-random()%200;
+      for(let i=0;i<4;i++)r[i]+=i%2?y:x;
+      a.vx=random()%40;if(random()%2&&a.vx)a.vx=-a.vx;
+      a.vy=30;a.maxDrop=0;a.remaining=0;a.child=0;a.willBreed=(!a.isChild&&!a.child&&a.canBreed&&random()%100<world.chance)?1:0;
+      a.deadline=100;a.phase=2;return r;
+     };
+     const birth=(a,parent)=>{
+      frame(a,parent.frame);const r=parent.rect.slice(),w=r[2]-r[0],h=r[3]-r[1];r[1]-=h+10;r[3]-=h+10;
+      const divisor=random()%3+2,dx=trunc(trunc(w/divisor)/2);r[0]+=dx;r[2]-=dx;r[1]+=trunc(h/divisor);
+      a.vx=random()%10+10;if(random()%2)a.vx=-a.vx;
+      if(a.vx<0&&r[0]+a.vx<0||a.vx>0&&r[2]+a.vx>world.width)a.vx=-a.vx;
+      a.vy=-(random()%15+1);a.maxDrop=0;let insert=world.order.at(-1);if(world.active)insert=world.order.at(-2);add(a,r,insert);moveTo(a,r);a.deadline=100;a.phase=2;
+     };
+     if((now>>>0)<actor.deadline)return events;
+     const a=actor;
+     switch(a.phase){
+     case 1:
+      if(a.paused||overlap(world,a))break;
+      stamp(world,a.rect);remove(world,a,1);
+      if(a.isChild)a.phase=0;
+      else{frame(a,random()%5);const r=spawn(a);add(a,r,layer(world,a,a.rect));}
+      a.deadline=0;break;
+     case 2:{
+      const r=contact(world,a.rect);
+      if(r.value>=0){if(!r.dx){a.deadline=0;a.phase=30;}else{a.vx=r.dx;move(a,a.vx,a.vy);a.maxDrop=Math.max(a.maxDrop,a.vy);}break;}
+      const next=a.rect.map((n,i)=>n+(i%2?a.vy:a.vx)),hit=contact(world,next);
+      if(hit.value>0){a.vy-=hit.value;if(a.vy<0)a.vy=1;}
+      move(a,a.vx,a.vy);a.maxDrop=Math.max(a.maxDrop,a.vy);
+      if(a.vx<0)a.vx++;if(a.vx>0)a.vx--;a.vy=signed(a.vy+10);a.deadline=0;break;
+     }
+     case 30:
+      if(a.maxDrop<=0){a.sw=0;a.sh=0;a.deadline=0;a.phase=33;break;}
+      if(!a.isChild&&random()%100<3)squish(world,now);
+      a.saved=a.rect.slice();a.sw=trunc(signed((a.rect[2]-a.rect[0])*a.maxDrop)/600);a.sh=trunc(signed((a.rect[3]-a.rect[1])*a.maxDrop)/600);
+      moveTo(a,[a.rect[0]-trunc(a.sw/2),a.rect[1]+a.sh,a.rect[2]+trunc(a.sw/2),a.rect[3]]);a.deadline=(now+100)>>>0;a.phase=31;break;
+     case 31:moveTo(a,[a.rect[0]+a.sw,a.rect[1]-2*a.sh,a.rect[2]-a.sw,a.rect[3]]);a.deadline=(now+100)>>>0;a.phase=32;break;
+     case 32:moveTo(a,a.saved);a.deadline=0;a.phase=33;break;
+     case 33:
+      if(a.paused)break;
+      if(a.willBreed){a.deadline=(now+random()%5000)>>>0;a.phase=40;}else{a.deadline=0;a.phase=1;}break;
+     case 40:
+      if(a.paused)break;
+      a.remaining=world.chance/10|0;a.pulse=0;a.deadline=0;a.secondary=(now+15000)>>>0;a.phase=41;break;
+     case 41:
+      if(a.paused)break;
+      world.child=world.actors.slice(5).find(c=>c.phase===0);a.child=world.child?world.child.id+1:0;
+      if(a.child){world.child.phase=3;a.deadline=0;a.phase=42;}else if((now>>>0)>a.secondary){a.deadline=0;a.phase=1;}break;
+     case 42:moveTo(a,[a.rect[0]-5,a.rect[1]-5,a.rect[2]+5,a.rect[3]]);a.deadline=(now+500)>>>0;a.phase=43;break;
+     case 43:moveTo(a,[a.rect[0]+5,a.rect[1]+5,a.rect[2]-5,a.rect[3]]);a.pulse++;a.deadline=(now+200)>>>0;if(a.pulse>2){a.pulse=0;a.phase=44;}else a.phase=42;break;
+     case 44:birth(world.actors[a.child-1],a);a.child=0;a.remaining--;a.deadline=0;a.phase=a.remaining>0?41:1;break;
+     }
+     return events;
+    }
+
+    function klingonTick(w,now){const k=w.klingon;const set=r=>{k.image=r.slice();k.rect=r.map((n,i)=>n+k.position[i%2]);};
+     if(k.repeat&&now>k.repeat){play(w,1603);k.repeat=(now+w.durations[1603]+rand(w)%2000-200)>>>0;}
+     if(now>k.deadline)switch(k.phase){case 1:if(!k.min&&!k.max)break;if(!w.asynchronous){if(!w.pauseLatch){pause(w,1);w.pauseLatch=1;}if(busy(w))break;}w.pauseLatch=0;k.lane=rand(w)%5+1;{const x=k.lane*trunc(w.width/6)-67;k.position=k.image.map((n,i)=>n+(i%2?20:x));k.rect=k.position.slice();const insert=w.order.at(-1);w.order.splice(insert==null?0:w.order.indexOf(insert),0,7);w.events.push({kind:'add',id:7,before:insert??null,rect:k.rect.slice()});k.count=0;set([108,0,135,71]);}if(w.asynchronous)play(w,1905);k.deadline=0;k.phase=2;break;
+     case 2:{k.count++;const r=k.image.slice();r[0]=Math.max(0,r[0]-27);if(r[0]===0){k.repeat=1;k.deadline=(now+rand(w)%2000+2000)>>>0;k.phase=3;}set(r);break;}
+     case 3:if(w.asynchronous)play(w,1905);k.repeat=0;k.deadline=0;k.phase=4;break;
+     case 4:{const r=k.image.slice();r[0]=Math.min(r[2],r[0]+27);if(r[0]===r[2]){k.deadline=0;k.phase=5;break;}set(r);k.count--;break;}
+     case 5:k.image=[0,0,135,71];remove(w,k,0);w.events.push({kind:'stop'});k.deadline=(now+delay(w))>>>0;k.phase=1;if(!w.asynchronous)pause(w,0);break;}
+     w.active=+(k.phase!==1);
+    }
+    function sceneTick(w,now){w.events=[];for(const a of [...w.actors.slice(0,3),...w.actors.slice(5)])tick(a,w,now);if(now>w.enableAt)klingonTick(w,now);w.events.push({kind:'validate'});audio(w,now);if(w.minimum<=150){for(const a of w.actors.slice(0,3))remove(w,a,0);for(const a of w.actors.slice(5))if(a.phase!==0)remove(w,a,0);if(w.active)remove(w,w.klingon,0);w.clear=1;w.events.push({kind:'blank'});reset(w,now);w.events.push({kind:'validate'});}return w;}
+    return {create,tick:sceneTick,actorTick:tick,klingonTick,contact,stamp,ranges};
+  })();
   class Trek {
     constructor(el) {
       this.el=el;this.mode=AD.setting(el,'module');this.t=0;this.stateTime=0;this.frame=0;
@@ -475,41 +590,53 @@
       }
       g.restore();
     }
-    tribbles(g,dt) {
-      const labels=['Never','Rarely','Seldom','Average','Often','Rapidly','Explosive'];
-      const interval=[Infinity,18,10,5,2.5,1.2,0.4][Math.max(0,labels.indexOf(this.setting('reproduce','Average')))];
-      if(!this.people.length || this.t>this.next){
-        // The original drops full-size tribbles into irregular piles. A global
-        // floor based on population makes an artificial staircase across space.
-        if(this.people.length>220)this.people=[];
-        const id=1200+Math.floor(rand(0,5)),meta=this.data.bitmaps[id];
-        const x=rand(meta.w/2,this.w-meta.w/2),y=-meta.h/2;
-        this.people.push({id,x,y,vx:rand(-7,7),vy:35,resting:false,halfW:meta.w/2,halfH:meta.h/2});
-        this.next=this.t+interval;this.cue(1600,{cooldown:2});
+    tribblesCreate(options) {return tribblesSource.create(options);}
+    tribblesTick(state,now) {return tribblesSource.tick(state,now);}
+    tribblesHeight(state,rect) {return tribblesSource.contact(state,rect);}
+    tribblesStamp(state,rect) {return tribblesSource.stamp(state,rect);}
+    tribblesActorTick(actor,state,now) {return tribblesSource.actorTick(actor,state,now);}
+    tribblesKlingonTick(state,now) {return tribblesSource.klingonTick(state,now);}
+    tribblesControl(name,fallback) {
+      const raw=this.setting(name,String(fallback)),slider=this.data.tribblesSource?.sliders[name];
+      if(slider){const index=slider.labels.indexOf(String(raw));if(index>=0)return slider.legacyPositions[index];}
+      const value=Number(raw);return Number.isFinite(value)?clamp(Math.round(value),0,100):fallback;
+    }
+    tribblesPaintActor(g,actor) {
+      const image=this.image(actor.id===7?1210:1200+actor.frame),source=actor.image,rect=actor.rect;
+      if(!image||rect[2]<=rect[0]||rect[3]<=rect[1]||source[2]<=source[0]||source[3]<=source[1])return;
+      g.drawImage(image,source[0],source[1],source[2]-source[0],source[3]-source[1],rect[0],rect[1],rect[2]-rect[0],rect[3]-rect[1]);
+    }
+    tribblesSourceFrame(g,dt) {
+      const source=this.data.tribblesSource;if(!source)return;
+      let scene=this.tribblesScene;
+      if(!scene||scene.layer!==this.layer){
+        const clear=this.flag('clear-screen-first',true),seed=Math.floor(Math.random()*65536),context=this.layer.getContext('2d');
+        scene=this.tribblesCreate({seed,width:Math.floor(this.w),height:Math.floor(this.h),now:0,
+          reproduce:this.tribblesControl('reproduce',source.sliders.reproduce.default),klingon:this.tribblesControl('klingon',source.sliders.klingon.default),
+          asynchronous:1,clear:+clear,durations:source.soundDeadlines});
+        Object.assign(scene,{layer:this.layer,clock:0,accumulator:0,context});this.tribblesScene=scene;
+        context.imageSmoothingEnabled=false;context.clearRect(0,0,this.w,this.h);
+        if(clear){context.fillStyle='#000';context.fillRect(0,0,this.w,this.h);}
       }
-      for(const tribble of this.people){
-        if(!tribble.resting){
-          const previous=tribble.y;tribble.vy+=180*dt;tribble.y+=tribble.vy*dt;
-          tribble.x=clamp(tribble.x+tribble.vx*dt,tribble.halfW,this.w-tribble.halfW);
-          let floor=this.h-tribble.halfH;
-          for(const other of this.people){
-            if(other===tribble || !other.resting)continue;
-            const overlap=Math.abs(tribble.x-other.x)/(tribble.halfW+other.halfW);
-            const top=other.y-other.halfH*.72-tribble.halfH*.72;
-            if(overlap<.7 && previous<=top+4)floor=Math.min(floor,top);
-          }
-          if(tribble.y>=floor && tribble.vy>=0){tribble.y=floor;tribble.vy=0;tribble.resting=true;}
+      scene.accumulator+=clamp(dt,0,.25)*1000;
+      // The original advances pixels per Time call. Fix its modern caller
+      // cadence independently of monitor refresh, while retaining all source
+      //100/200/500ms guards and separate synchronous/async sound semantics.
+      while(scene.accumulator+1e-7>=50){
+        scene.accumulator-=50;scene.clock=(scene.clock+50)>>>0;this.tribblesTick(scene,scene.clock);
+        for(const event of scene.events){
+          if(event.kind==='remove'&&event.keep)this.tribblesPaintActor(scene.context,{id:event.id,frame:event.frame,image:event.image,rect:event.rect});
+          else if(event.kind==='blank'){scene.context.fillStyle='#000';scene.context.fillRect(0,0,this.w,this.h);}
+          else if(event.kind==='play'&&this.flag('sound',true))this.cue(event.cue);
+          else if(event.kind==='stop')window.AfterDarkAudio?.stopChannel?.('star-trek:'+this.mode);
         }
-        this.draw(g,tribble.id,tribble.x,tribble.y);
       }
-      const klingon=['Never','Rarely','Seldom','Often','Very Often'].indexOf(this.setting('klingon','Seldom'));
-      if(klingon>0 && this.stateTime>65/klingon){
-        this.stateTime=0;this.klingonUntil=this.t+4;this.cue(1905);
-        for(const tribble of this.people){tribble.resting=false;tribble.vy=-rand(90,180);tribble.vx=rand(-45,45);}
-      }
-      // The Klingon is already a complete viewscreen resource, including its
-      // blue surround; do not invent a tall grey frame around it.
-      if(this.t<(this.klingonUntil||0))this.draw(g,1210,this.w/2,this.h*.22);
+      g.drawImage(scene.layer,0,0);
+      // Background validates the forward DList in reverse painter order.
+      for(let index=scene.order.length-1;index>=0;index--){const id=scene.order[index];this.tribblesPaintActor(g,id===7?scene.klingon:scene.actors[id]);}
+    }
+    tribbles(g,dt) {
+      return this.tribblesSourceFrame(g,dt);
     }
     horta(g,dt) {
       const count=clamp(Number(this.setting('horta','2'))||2,1,3),layer=this.layer.getContext('2d');
@@ -1218,6 +1345,53 @@
       if(ship.factory!==10||!ship.active||ship.cueSent)return false;
       if(ship.flip?ship.rect[2]>120:ship.rect[0]<width-120){ship.cueSent=1;return true;}
       return false;
+    }
+    spaceZoomCreate(factory,memory,width,height) {
+      // SPACE12/19 supply the endpoint rectangles;24:14d0 constructs the
+      // fourteen Q16 size/center steps. Raster banks are qualified separately.
+      const bounds=this.data.groups['3000'].frameRects[String(factory?3001:3002)],w=bounds[2]-bounds[0],h=bounds[3]-bounds[1],
+        smallH=Math.trunc(h*20/w),sx=Math.trunc((width-20)/2),sy=Math.trunc((height-smallH)/2),
+        tw=w+(w>>(factory?1:2)),th=h+(h>>(factory?1:2));
+      let tx=Math.trunc((width-tw)/2),ty=Math.trunc((height-th)/2);
+      if(factory)ty+=height>>1;else{tx+=width>>2;ty-=height>>1;}
+      const initial=[20,smallH,sx+10,sy+(smallH>>1)],end=[tw,th,tx+(tw>>1),ty+(th>>1)],
+        value=initial.map(v=>v*65536),velocity=[0,0,0,0],step=end.map((v,i)=>Math.trunc((v-initial[i])*131072/182)),frames=[];
+      for(let i=0;i<14;i++){
+        const [fw,fh,cx,cy]=value.map(v=>v>>16),x=cx-(fw>>1),y=cy-(fh>>1);frames.push([x,y,x+fw,y+fh]);
+        for(let j=0;j<4;j++){velocity[j]=(velocity[j]+step[j])|0;value[j]=(value[j]+velocity[j])|0;}
+      }
+      return{factory,memory,width,height,frames,ready:0,active:0,frame:0,deadline:0,offset:0,pendingFlip:0,
+        flipLoading:0,loaded:memory?0:1,progress:memory?0:28,direction:0,rect:frames[13].slice()};
+    }
+    spaceZoomLoad(ship) {
+      // Cached image/mask copies alternate for26 callbacks, then readiness
+      // becomes true. Flipping processes one complete frame per callback.
+      if(!ship.loaded){
+        if(ship.flipLoading){
+          if(ship.memory&&ship.progress<14)ship.progress++;
+          else{ship.loaded=1;ship.flipLoading=0;ship.direction^=1;}
+        }else if(ship.progress<26)ship.progress++;else ship.loaded=1;
+      }
+      ship.ready=ship.loaded;
+    }
+    spaceZoomSpawn(random,ship,now) {
+      if(!ship.ready||ship.active)return false;
+      if(ship.factory===0){
+        if(ship.pendingFlip)ship.pendingFlip=0;
+        else if(this.spaceRandom(random)%2){
+          ship.frames=ship.frames.map(r=>[ship.width-r[2],r[1],ship.width-r[0],r[3]]);
+          ship.pendingFlip=1;ship.loaded=0;ship.flipLoading=1;ship.progress=0;ship.ready=0;return false;
+        }
+      }
+      const a=ship.frames[0],b=ship.frames[13],w=ship.factory?b[2]-b[0]:Math.max(a[2],b[2])-Math.min(a[0],b[0]);
+      ship.offset=this.spaceRandom(random)%w-(w>>1);ship.frame=0;ship.deadline=now>>>0;
+      ship.rect=a.map((v,i)=>v+(i%2?0:ship.offset));ship.active=1;return true;
+    }
+    spaceZoomTick(ship,now) {
+      if(!ship.active||now<ship.deadline)return false;
+      ship.deadline=(now+100)>>>0;
+      if(++ship.frame===14)ship.active=0;else ship.rect=ship.frames[ship.frame].map((v,i)=>v+(i%2?0:ship.offset));
+      return true;
     }
     spaceBorgSpawn(random,ship,now,width,height,canPlace) {
       const w=ship.rect[2]-ship.rect[0],h=ship.rect[3]-ship.rect[1],rand=()=>this.spaceRandom(random);

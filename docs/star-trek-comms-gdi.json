@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "module": "communications",
+  "sourceHashes": {
+    "ST_SND.DLL": "127044f4e7c86ed7b6a024061f80bbd7b153235ded34465ba6b46b095908cd17",
+    "COMMS.AD": "18519debd33ec0b32df6b27561391ab121ef83b2ef97f5b40df8d07b7dc29e85",
+    "AD_MOD.DLL": "dbed8f20d028f94420dba25b34fea97785901f5517911f2a70a8639a0b3f3306",
+    "ST_RESDB.DLL": "6d877ba1d72b901e1f97ad1d3c95bfb42a4edb7653f0b26539fa4b20a5907656"
+  },
+  "nativeProbe": "driver-media/comms-gdi-probe/native-comms-art.bin",
+  "nativeProbeSHA256": "518e03822d69789696d787317c8d692e1d83ac445cbc9431897a1ad18fe20cdd",
+  "nativeCaps": [
+    8,
+    1,
+    20,
+    256
+  ],
+  "nativeProgram": "tools/reference_comms_gdi.c",
+  "nativeProgramSHA256": "011a644ce6becb2c3cad1d95f302357e1cd27a5abdc7a771adc389aae6f67708",
+  "nativeExecutableSHA256": "5da2420955b4dd92b49777aeee67a93119c348de3dccd7e57da17ff45487f153",
+  "toolchainArchiveSHA256": "89e90b7544cf3ea4a38124ec4c104a5027f31101405d7115c3f833daa465bb48",
+  "samplerSHA256": "92e0e52efcaa3204105c979dad4e2d20ba41301339356adce092d20cfeebec18",
+  "atlasSize": [
+    281,
+    35
+  ],
+  "atlasPixels": 9835,
+  "atlasSHA256": "8961753b81bdec8a11187894d1a936c8855afa9a5ee1bf54142bf8edc58a227a",
+  "atlasDifferentPixels": 0,
+  "independentCoordinateCases": 10,
+  "logoPrimitivePixels": 18576,
+  "logoPrimitiveDifferentPixels": 0,
+  "noKillPrimitivePixels": 420,
+  "noKillPrimitiveDifferentPixels": 0,
+  "capture": "captures/star-trek-1992/communications/cirrus256-bitmap/zap-klingon-30/take-001/frames/000025.png",
+  "captureSHA256": "b9e70eec20a16c1406960fb0f75617c312b1317595d0c4a707b705830f5ce508",
+  "poseSHA256": "24d397fbd9e5f661bb9690e37876c7713af963a2b640cdbd20840795f90a6cd0",
+  "goldMaskSHA256": "77e0004169a4ba53c4061fdec11f866c3304492eaa42cfa3283ec8c0301e3265",
+  "goldPixels": 3158,
+  "goldDifferentPixels": 0,
+  "scope": "Finite native1-bitPICT row sampling and10-glyph atlas; original mono logo/NOT andNO KILL primitive identities; one native gold glyph-body mask. Whole logo/DC state, complete rare saver scene, native random/clock/audio alignment are not qualified."
+}

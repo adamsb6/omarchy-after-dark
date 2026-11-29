@@ -905,32 +905,92 @@
         {
           "name": "reproduce",
           "label": "Reproduce",
-          "type": "choice",
-          "default": "Average",
-          "values": [
-            "Never",
-            "Rarely",
-            "Seldom",
-            "Average",
-            "Often",
-            "Rapidly",
-            "Explosive"
+          "type": "range",
+          "default": "52",
+          "values": [],
+          "editable": false,
+          "minimum": 0,
+          "maximum": 100,
+          "step": 1,
+          "annotations": [
+            {
+              "value": 1,
+              "label": "Never"
+            },
+            {
+              "value": 20,
+              "label": "Rarely"
+            },
+            {
+              "value": 40,
+              "label": "Seldom"
+            },
+            {
+              "value": 70,
+              "label": "Average"
+            },
+            {
+              "value": 85,
+              "label": "Often"
+            },
+            {
+              "value": 100,
+              "label": "Rapidly"
+            },
+            {
+              "value": 100,
+              "label": "Explosive"
+            }
           ],
-          "editable": false
+          "legacyValues": {
+            "Never": "0",
+            "Rarely": "2",
+            "Seldom": "21",
+            "Average": "52",
+            "Often": "71",
+            "Rapidly": "86",
+            "Explosive": "100"
+          }
         },
         {
           "name": "klingon",
           "label": "Klingon",
-          "type": "choice",
-          "default": "Seldom",
-          "values": [
-            "Never",
-            "Rarely",
-            "Seldom",
-            "Often",
-            "Very Often"
+          "type": "range",
+          "default": "46",
+          "values": [],
+          "editable": false,
+          "minimum": 0,
+          "maximum": 100,
+          "step": 1,
+          "annotations": [
+            {
+              "value": 1,
+              "label": "Never"
+            },
+            {
+              "value": 25,
+              "label": "Rarely"
+            },
+            {
+              "value": 50,
+              "label": "Seldom"
+            },
+            {
+              "value": 75,
+              "label": "Often"
+            },
+            {
+              "value": 100,
+              "label": "Very Often"
+            }
           ],
-          "editable": false
+          "legacyValues": {
+            "Never": "0",
+            "Rarely": "2",
+            "Seldom": "46",
+            "Often": "51",
+            "Very Often": "76"
+          }
         },
         {
           "name": "clear-screen-first",

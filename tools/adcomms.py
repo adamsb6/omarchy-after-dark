@@ -7,6 +7,7 @@ from admission import sound_lengths
 
 TABLES=Path(__file__).with_name('startrek-comms-horta.json')
 SUBSPACE=Path(__file__).with_name('startrek-comms-subspace.json')
+GDI=Path(__file__).with_name('startrek-comms-gdi.json')
 
 
 def attach_comms(source,manifest):
@@ -34,3 +35,8 @@ def attach_comms(source,manifest):
     for cue,expected in proof['subspace']['cueMilliseconds'].items():
         if lengths[cue]!=expected:raise ValueError('Communications Subspace sound length changed: '+cue)
     manifest['commsSource']['subspace']=proof['subspace']
+    proof=json.loads(GDI.read_text())
+    for rid,expected in proof['bitmapContract'].items():
+        if any(manifest['bitmaps'][rid][key]!=value for key,value in expected.items()):
+            raise ValueError('Communications Klingon original glyph bounds changed: '+rid)
+    manifest['commsSource']['klingon']=proof['klingon']

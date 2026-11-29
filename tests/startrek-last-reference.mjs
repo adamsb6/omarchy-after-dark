@@ -83,12 +83,13 @@ function fixture(slug,settings={}) {
 
 }
 {
-  const {sim,draws,g}=fixture('tribbles',{reproduce:'Never',klingon:'Never'});
+  const {sim,g}=fixture('tribbles',{reproduce:'Never',klingon:'Never'});
   for(let i=0;i<200;i++){sim.t+=.1;sim.stateTime+=.1;sim.tribbles(g,.1);}
-  assert.equal(sim.people.length,1);assert.equal(sim.people[0].resting,true);
-  assert.ok(draws.every(draw=>draw.options.scale===undefined),'New tribbles are full-size');
-  const first=sim.people[0];sim.people.push({...first,id:1200,y:-50,vy:50,resting:false});
-  for(let i=0;i<100;i++)sim.tribbles(g,.1);
-  assert.ok(sim.people[1].resting&&sim.people[1].y<first.y-20,'Local pile collision');
+  const state=sim.tribblesScene;
+  assert.equal(state.actors.length,7,'Original allocates five adults and two child slots');
+  assert.equal(state.clock,20000,'Original state calls use explicit50ms cadence');
+  assert.ok(state.minimum<state.floor,'Never still drops/stamps adults into the original height field');
+  assert.ok(state.actors.slice(5).every(actor=>actor.phase===0),'Never disables children');
+  assert.ok(state.order.every(id=>id<3),'Only the first three adults enter the original background list');
 }
 console.log('ok — original last-eight monitor/schematics/stars/body joins/web/piles and cached sky regressions');
