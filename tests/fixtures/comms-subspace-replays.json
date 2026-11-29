@@ -874,5 +874,965 @@
       }
     ],
     "traceSHA256": "97d1c5abe986fc08251cb3d9aabd186db9b3e91c019ce05e5b6260877eff276a"
+  },
+  {
+    "name": "comms-empty-0",
+    "seed": 1,
+    "style": "subspace24",
+    "width": 640,
+    "height": 480,
+    "message": "",
+    "ticks": 100,
+    "step": 20,
+    "bounds": [
+      134,
+      175,
+      510,
+      201
+    ],
+    "blank": [
+      {
+        "kind": "image",
+        "canvas": "screen",
+        "rid": "2605",
+        "rect": [
+          33,
+          43,
+          90,
+          133
+        ]
+      },
+      {
+        "kind": "fill",
+        "colour": [
+          65535,
+          65535,
+          65535
+        ],
+        "rect": [
+          186,
+          411,
+          193,
+          419
+        ]
+      },
+      {
+        "kind": "cue",
+        "cue": 1910
+      }
+    ],
+    "cue": [
+      {
+        "kind": "fill",
+        "colour": [
+          65535,
+          65535,
+          65535
+        ],
+        "rect": [
+          134,
+          175,
+          150,
+          195
+        ]
+      }
+    ],
+    "traceSHA256": "3743901584490544b7c7700469602684058fbc568ab118480ca66b320ec6a92f"
+  },
+  {
+    "name": "comms-empty-1",
+    "seed": 1,
+    "style": "subspace24",
+    "width": 640,
+    "height": 480,
+    "message": "\r",
+    "ticks": 100,
+    "step": 20,
+    "bounds": [
+      134,
+      175,
+      510,
+      227
+    ],
+    "blank": [
+      {
+        "kind": "image",
+        "canvas": "screen",
+        "rid": "2605",
+        "rect": [
+          33,
+          43,
+          90,
+          133
+        ]
+      },
+      {
+        "kind": "fill",
+        "colour": [
+          65535,
+          65535,
+          65535
+        ],
+        "rect": [
+          186,
+          411,
+          193,
+          419
+        ]
+      },
+      {
+        "kind": "cue",
+        "cue": 1910
+      }
+    ],
+    "cue": [
+      {
+        "kind": "fill",
+        "colour": [
+          65535,
+          65535,
+          65535
+        ],
+        "rect": [
+          134,
+          175,
+          150,
+          195
+        ]
+      }
+    ],
+    "traceSHA256": "a1d50b470f4fbdbbdc4669b4066917a15b126f38b2925e8e147731eccb1dc88e"
+  },
+  {
+    "name": "comms-empty-2",
+    "seed": 1,
+    "style": "subspace24",
+    "width": 640,
+    "height": 480,
+    "message": "\n",
+    "ticks": 100,
+    "step": 20,
+    "bounds": [
+      134,
+      175,
+      510,
+      227
+    ],
+    "blank": [
+      {
+        "kind": "image",
+        "canvas": "screen",
+        "rid": "2605",
+        "rect": [
+          33,
+          43,
+          90,
+          133
+        ]
+      },
+      {
+        "kind": "fill",
+        "colour": [
+          65535,
+          65535,
+          65535
+        ],
+        "rect": [
+          186,
+          411,
+          193,
+          419
+        ]
+      },
+      {
+        "kind": "cue",
+        "cue": 1910
+      }
+    ],
+    "cue": [
+      {
+        "kind": "fill",
+        "colour": [
+          65535,
+          65535,
+          65535
+        ],
+        "rect": [
+          134,
+          175,
+          150,
+          195
+        ]
+      }
+    ],
+    "traceSHA256": "a1d50b470f4fbdbbdc4669b4066917a15b126f38b2925e8e147731eccb1dc88e"
+  },
+  {
+    "name": "comms-empty-3",
+    "seed": 1,
+    "style": "subspace24",
+    "width": 640,
+    "height": 480,
+    "message": "\r\n",
+    "ticks": 100,
+    "step": 20,
+    "bounds": [
+      134,
+      175,
+      510,
+      253
+    ],
+    "blank": [
+      {
+        "kind": "image",
+        "canvas": "screen",
+        "rid": "2605",
+        "rect": [
+          33,
+          43,
+          90,
+          133
+        ]
+      },
+      {
+        "kind": "fill",
+        "colour": [
+          65535,
+          65535,
+          65535
+        ],
+        "rect": [
+          186,
+          411,
+          193,
+          419
+        ]
+      },
+      {
+        "kind": "cue",
+        "cue": 1910
+      }
+    ],
+    "cue": [
+      {
+        "kind": "fill",
+        "colour": [
+          65535,
+          65535,
+          65535
+        ],
+        "rect": [
+          134,
+          175,
+          150,
+          195
+        ]
+      }
+    ],
+    "traceSHA256": "de0228e82ace2ffb488e28bdb636ec6e0f1d077365e2f0460db4052ca38f70af"
+  },
+  {
+    "name": "comms-empty-4",
+    "seed": 1,
+    "style": "subspace24",
+    "width": 640,
+    "height": 480,
+    "message": "a\r",
+    "ticks": 100,
+    "step": 20,
+    "bounds": [
+      134,
+      175,
+      510,
+      201
+    ],
+    "blank": [
+      {
+        "kind": "image",
+        "canvas": "screen",
+        "rid": "2605",
+        "rect": [
+          33,
+          43,
+          90,
+          133
+        ]
+      },
+      {
+        "kind": "fill",
+        "colour": [
+          65535,
+          65535,
+          65535
+        ],
+        "rect": [
+          186,
+          411,
+          193,
+          419
+        ]
+      },
+      {
+        "kind": "cue",
+        "cue": 1910
+      }
+    ],
+    "cue": [
+      {
+        "kind": "fill",
+        "colour": [
+          65535,
+          65535,
+          65535
+        ],
+        "rect": [
+          134,
+          175,
+          150,
+          195
+        ]
+      }
+    ],
+    "traceSHA256": "192714589d4fbfa7ebcc312c2d4c37df42134f13a60c7f445476616eb07a5e6b"
+  },
+  {
+    "name": "comms-empty-5",
+    "seed": 1,
+    "style": "subspace24",
+    "width": 640,
+    "height": 480,
+    "message": "a\n",
+    "ticks": 100,
+    "step": 20,
+    "bounds": [
+      134,
+      175,
+      510,
+      201
+    ],
+    "blank": [
+      {
+        "kind": "image",
+        "canvas": "screen",
+        "rid": "2605",
+        "rect": [
+          33,
+          43,
+          90,
+          133
+        ]
+      },
+      {
+        "kind": "fill",
+        "colour": [
+          65535,
+          65535,
+          65535
+        ],
+        "rect": [
+          186,
+          411,
+          193,
+          419
+        ]
+      },
+      {
+        "kind": "cue",
+        "cue": 1910
+      }
+    ],
+    "cue": [
+      {
+        "kind": "fill",
+        "colour": [
+          65535,
+          65535,
+          65535
+        ],
+        "rect": [
+          134,
+          175,
+          150,
+          195
+        ]
+      }
+    ],
+    "traceSHA256": "192714589d4fbfa7ebcc312c2d4c37df42134f13a60c7f445476616eb07a5e6b"
+  },
+  {
+    "name": "comms-empty-6",
+    "seed": 1,
+    "style": "subspace24",
+    "width": 640,
+    "height": 480,
+    "message": "a\r\n",
+    "ticks": 100,
+    "step": 20,
+    "bounds": [
+      134,
+      175,
+      510,
+      201
+    ],
+    "blank": [
+      {
+        "kind": "image",
+        "canvas": "screen",
+        "rid": "2605",
+        "rect": [
+          33,
+          43,
+          90,
+          133
+        ]
+      },
+      {
+        "kind": "fill",
+        "colour": [
+          65535,
+          65535,
+          65535
+        ],
+        "rect": [
+          186,
+          411,
+          193,
+          419
+        ]
+      },
+      {
+        "kind": "cue",
+        "cue": 1910
+      }
+    ],
+    "cue": [
+      {
+        "kind": "fill",
+        "colour": [
+          65535,
+          65535,
+          65535
+        ],
+        "rect": [
+          134,
+          175,
+          150,
+          195
+        ]
+      }
+    ],
+    "traceSHA256": "192714589d4fbfa7ebcc312c2d4c37df42134f13a60c7f445476616eb07a5e6b"
+  },
+  {
+    "name": "comms-empty-7",
+    "seed": 1,
+    "style": "subspace24",
+    "width": 640,
+    "height": 480,
+    "message": "\r\r\r",
+    "ticks": 100,
+    "step": 20,
+    "bounds": [
+      134,
+      175,
+      510,
+      279
+    ],
+    "blank": [
+      {
+        "kind": "image",
+        "canvas": "screen",
+        "rid": "2605",
+        "rect": [
+          33,
+          43,
+          90,
+          133
+        ]
+      },
+      {
+        "kind": "fill",
+        "colour": [
+          65535,
+          65535,
+          65535
+        ],
+        "rect": [
+          186,
+          411,
+          193,
+          419
+        ]
+      },
+      {
+        "kind": "cue",
+        "cue": 1910
+      }
+    ],
+    "cue": [
+      {
+        "kind": "fill",
+        "colour": [
+          65535,
+          65535,
+          65535
+        ],
+        "rect": [
+          134,
+          175,
+          150,
+          195
+        ]
+      }
+    ],
+    "traceSHA256": "3275515e474947ba1146560d0a5ba4d3adef8cdfb07e6aa6898f37c9624078aa"
+  },
+  {
+    "name": "comms-empty-8",
+    "seed": 1,
+    "style": "subspace24",
+    "width": 640,
+    "height": 480,
+    "message": "a\r\rb",
+    "ticks": 100,
+    "step": 20,
+    "bounds": [
+      134,
+      175,
+      510,
+      253
+    ],
+    "blank": [
+      {
+        "kind": "image",
+        "canvas": "screen",
+        "rid": "2605",
+        "rect": [
+          33,
+          43,
+          90,
+          133
+        ]
+      },
+      {
+        "kind": "fill",
+        "colour": [
+          65535,
+          65535,
+          65535
+        ],
+        "rect": [
+          186,
+          411,
+          193,
+          419
+        ]
+      },
+      {
+        "kind": "cue",
+        "cue": 1910
+      }
+    ],
+    "cue": [
+      {
+        "kind": "fill",
+        "colour": [
+          65535,
+          65535,
+          65535
+        ],
+        "rect": [
+          134,
+          175,
+          150,
+          195
+        ]
+      }
+    ],
+    "traceSHA256": "2de4a36465747317f4dad0c5a29413f9d6f0477ee0507769ac9ec8ba4e5ad215"
+  },
+  {
+    "name": "comms-empty-9",
+    "seed": 1,
+    "style": "subspace24",
+    "width": 640,
+    "height": 480,
+    "message": "\na",
+    "ticks": 100,
+    "step": 20,
+    "bounds": [
+      134,
+      175,
+      510,
+      227
+    ],
+    "blank": [
+      {
+        "kind": "image",
+        "canvas": "screen",
+        "rid": "2605",
+        "rect": [
+          33,
+          43,
+          90,
+          133
+        ]
+      },
+      {
+        "kind": "fill",
+        "colour": [
+          65535,
+          65535,
+          65535
+        ],
+        "rect": [
+          186,
+          411,
+          193,
+          419
+        ]
+      },
+      {
+        "kind": "cue",
+        "cue": 1910
+      }
+    ],
+    "cue": [
+      {
+        "kind": "fill",
+        "colour": [
+          65535,
+          65535,
+          65535
+        ],
+        "rect": [
+          134,
+          175,
+          150,
+          195
+        ]
+      }
+    ],
+    "traceSHA256": "8305a7b2c57641d5eec92b8016825c33c5fecbfd7867592ee1602854cd034405"
+  },
+  {
+    "name": "comms-empty-10",
+    "seed": 1,
+    "style": "subspace24",
+    "width": 640,
+    "height": 480,
+    "message": "a\n\nb",
+    "ticks": 100,
+    "step": 20,
+    "bounds": [
+      134,
+      175,
+      510,
+      253
+    ],
+    "blank": [
+      {
+        "kind": "image",
+        "canvas": "screen",
+        "rid": "2605",
+        "rect": [
+          33,
+          43,
+          90,
+          133
+        ]
+      },
+      {
+        "kind": "fill",
+        "colour": [
+          65535,
+          65535,
+          65535
+        ],
+        "rect": [
+          186,
+          411,
+          193,
+          419
+        ]
+      },
+      {
+        "kind": "cue",
+        "cue": 1910
+      }
+    ],
+    "cue": [
+      {
+        "kind": "fill",
+        "colour": [
+          65535,
+          65535,
+          65535
+        ],
+        "rect": [
+          134,
+          175,
+          150,
+          195
+        ]
+      }
+    ],
+    "traceSHA256": "2de4a36465747317f4dad0c5a29413f9d6f0477ee0507769ac9ec8ba4e5ad215"
+  },
+  {
+    "name": "comms-empty-11",
+    "seed": 1,
+    "style": "subspace24",
+    "width": 640,
+    "height": 480,
+    "message": "a\r\n\r\n",
+    "ticks": 100,
+    "step": 20,
+    "bounds": [
+      134,
+      175,
+      510,
+      201
+    ],
+    "blank": [
+      {
+        "kind": "image",
+        "canvas": "screen",
+        "rid": "2605",
+        "rect": [
+          33,
+          43,
+          90,
+          133
+        ]
+      },
+      {
+        "kind": "fill",
+        "colour": [
+          65535,
+          65535,
+          65535
+        ],
+        "rect": [
+          186,
+          411,
+          193,
+          419
+        ]
+      },
+      {
+        "kind": "cue",
+        "cue": 1910
+      }
+    ],
+    "cue": [
+      {
+        "kind": "fill",
+        "colour": [
+          65535,
+          65535,
+          65535
+        ],
+        "rect": [
+          134,
+          175,
+          150,
+          195
+        ]
+      }
+    ],
+    "traceSHA256": "192714589d4fbfa7ebcc312c2d4c37df42134f13a60c7f445476616eb07a5e6b"
+  },
+  {
+    "name": "comms-empty-12",
+    "seed": 1,
+    "style": "subspace24",
+    "width": 640,
+    "height": 480,
+    "message": "   ",
+    "ticks": 100,
+    "step": 20,
+    "bounds": [
+      134,
+      175,
+      510,
+      201
+    ],
+    "blank": [
+      {
+        "kind": "image",
+        "canvas": "screen",
+        "rid": "2605",
+        "rect": [
+          33,
+          43,
+          90,
+          133
+        ]
+      },
+      {
+        "kind": "fill",
+        "colour": [
+          65535,
+          65535,
+          65535
+        ],
+        "rect": [
+          186,
+          411,
+          193,
+          419
+        ]
+      },
+      {
+        "kind": "cue",
+        "cue": 1910
+      }
+    ],
+    "cue": [
+      {
+        "kind": "fill",
+        "colour": [
+          65535,
+          65535,
+          65535
+        ],
+        "rect": [
+          134,
+          175,
+          150,
+          195
+        ]
+      }
+    ],
+    "traceSHA256": "3743901584490544b7c7700469602684058fbc568ab118480ca66b320ec6a92f"
+  },
+  {
+    "name": "comms-empty-13",
+    "seed": 1,
+    "style": "subspace24",
+    "width": 640,
+    "height": 480,
+    "message": "a   ",
+    "ticks": 100,
+    "step": 20,
+    "bounds": [
+      134,
+      175,
+      510,
+      201
+    ],
+    "blank": [
+      {
+        "kind": "image",
+        "canvas": "screen",
+        "rid": "2605",
+        "rect": [
+          33,
+          43,
+          90,
+          133
+        ]
+      },
+      {
+        "kind": "fill",
+        "colour": [
+          65535,
+          65535,
+          65535
+        ],
+        "rect": [
+          186,
+          411,
+          193,
+          419
+        ]
+      },
+      {
+        "kind": "cue",
+        "cue": 1910
+      }
+    ],
+    "cue": [
+      {
+        "kind": "fill",
+        "colour": [
+          65535,
+          65535,
+          65535
+        ],
+        "rect": [
+          134,
+          175,
+          150,
+          195
+        ]
+      }
+    ],
+    "traceSHA256": "192714589d4fbfa7ebcc312c2d4c37df42134f13a60c7f445476616eb07a5e6b"
+  },
+  {
+    "name": "comms-empty-14",
+    "seed": 1,
+    "style": "subspace24",
+    "width": 640,
+    "height": 480,
+    "message": "\r   ",
+    "ticks": 100,
+    "step": 20,
+    "bounds": [
+      134,
+      175,
+      510,
+      227
+    ],
+    "blank": [
+      {
+        "kind": "image",
+        "canvas": "screen",
+        "rid": "2605",
+        "rect": [
+          33,
+          43,
+          90,
+          133
+        ]
+      },
+      {
+        "kind": "fill",
+        "colour": [
+          65535,
+          65535,
+          65535
+        ],
+        "rect": [
+          186,
+          411,
+          193,
+          419
+        ]
+      },
+      {
+        "kind": "cue",
+        "cue": 1910
+      }
+    ],
+    "cue": [
+      {
+        "kind": "fill",
+        "colour": [
+          65535,
+          65535,
+          65535
+        ],
+        "rect": [
+          134,
+          175,
+          150,
+          195
+        ]
+      }
+    ],
+    "traceSHA256": "a1d50b470f4fbdbbdc4669b4066917a15b126f38b2925e8e147731eccb1dc88e"
   }
 ]

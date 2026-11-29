@@ -163,6 +163,9 @@ def generate(mode='all'):
      case=program(text,font,width);case.update(diagnostic=rid,field=field);cases.append(case)
    for text in ['ONE  TWO   THREE FOUR','M-113 WORD-WRAP LONG-HYPHEN-CHAIN','A! B? C; D: END.','W'*100,'A\r\nB\nC\tD']:
     case=program(text,font,width);case['field']='edge';cases.append(case)
+  for font,width in [('101',512),('100',462)]:
+   for text in ['','\r','\n','\r\n','a\r','a\n','a\r\n','\r\r\r','a\r\rb','\na','a\n\nb','a\r\n\r\n','   ','a   ','\r   ']:
+    case=program(text,font,width);case['field']='edge';cases.append(case)
   result['programs']=[dict(text=c['text'],font=c['font'],width=c['width'],diagnostic=c.get('diagnostic'),field=c['field'],
    lines=[line['text'] for line in c['lines']],glyphs=[[g['time'],g['text'],*g['xy']] for g in c['glyphs']],finished=c['finished']) for c in cases]
   result['boundsCases']=[]

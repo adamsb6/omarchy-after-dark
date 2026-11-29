@@ -624,8 +624,9 @@ unsigned32-bit comparison are preserved. The source's blocked-object guard runs
 before either random draw or cleanup. The bounded browser helper also prevents
 an invalid external history from monopolizing the lock's event loop.
 
-The221 executed-source cases cover nine full RNG seeds, both presence/facing
-flags, both flower-query results, three history profiles, blocked/deadline cases
+The329 executed-source cases cover nine full RNG seeds, both presence flags,
+both physical directions plus neutral0, both flower-query results, three history
+profiles, blocked/deadline cases
 and32-bit clock boundaries. Original constructors are recorded as exact
 segment/entry requests; their drawing/random effects are separate contracts.
 The two original segment2 input helpers are forced false for this automatic

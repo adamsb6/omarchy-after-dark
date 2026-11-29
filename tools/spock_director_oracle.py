@@ -108,7 +108,7 @@ def fixture(source):
     oracle=SpockDirectorOracle(source);rows=[]
     for seed in [0,1,2,3,8,42,1992,65535,0x12345678]:
         for present in [0,1]:
-            for facing in [0,1]:
+            for facing in [-1,0,1]:
                 for flower in [False,True]:
                     for history in [[-1]*20,[2,4,1]+[-1]*17,[6,7,8,11,12]+[-1]*15]:
                         state=dict(seed=seed,now=10000,deadline=0,previous=6,current=3,present=present,facing=facing,flowerReady=flower,blocked=False,history=history)

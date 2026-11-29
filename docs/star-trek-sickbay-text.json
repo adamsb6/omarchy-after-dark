@@ -16,7 +16,7 @@
     "fixture": "tests/fixtures/sickbay-original-text.json",
     "fixtureSha256": "f40d3512e228348b0e1d65d4cfc6c1536b835a643aae75e17a76fe8e00c7c65e",
     "runtimeTest": "tests/startrek-sickbay-text.mjs",
-    "standalonePrograms": 184,
+    "standalonePrograms": 214,
     "standaloneGlyphCommands": 8366,
     "verticalBoundaryPrograms": 16,
     "verticalBoundaryGlyphCommands": 847,
@@ -39,7 +39,7 @@
     ],
     "additionalCadenceGlyphCommands": 392,
     "productionChecks": [
-      "All44 whole diagnosis/font traces and184 wrapping programs match strings, glyph positions and declared caller-clock timestamps.",
+      "All44 whole diagnosis/font traces and214 wrapping programs match strings, glyph positions and declared caller-clock timestamps.",
       "Sixteen bottom-boundary traces match emitted glyphs and completion times.",
       "Production diagnostics path checks solid cursor, completed cursor removal, delayed-frame single-character behavior and retained patient clocks.",
       "Silent Chromium640x480 and640x360 snapshots inspected privately."
@@ -294,5 +294,14 @@
     "Clinical audio/driver timing, exact pulse lamp rasters, initial overall controller scheduling and higher-depth Sickbay palette playback retain their separate limitations.",
     "CapsLock-triggered patient changes remain a separate recovered control path, not part of these text fixtures.",
     "No original executable bytes, raw media, audio, disks or guest framebuffers are committed."
-  ]
+  ],
+  "sharedLineBreakerEdgeCases": {
+    "source": "AD_MOD36:023e appends a sentinel space;03c8 maintains separate word-end and next-word pointers.",
+    "programs": 30,
+    "fonts": [
+      "100",
+      "101"
+    ],
+    "scope": "Empty strings, whitespace-only input, CR/LF-only lines and trailing separators, reproduced by the optional original instruction probe. The shared scanner also preserves all preexisting diagnosis/controller traces; this adds no native AV-clock claim."
+  }
 }

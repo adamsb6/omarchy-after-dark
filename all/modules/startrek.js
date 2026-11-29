@@ -2282,24 +2282,37 @@
       const font=this.data.fonts[id],bitmap=this.data.bitmaps[font.bitmap];
       return Array.from(text).reduce((sum,c)=>{const i=c.charCodeAt(0)-33;return sum+(font.offsets[i]===undefined?font.space:(font.offsets[i+1]??bitmap.w)-font.offsets[i]);},0);
     }
-    commsTextWrap(text,id,available) {
-      const lines=[];let start=0;
+    originalTextWrap(input,available,measure) {
+      // AD_MOD36:023e appends a sentinel space.03c8 keeps distinct word-end
+      // and next-word pointers, including the original empty/CR/LF behavior.
+      const text=String(input)+' ',lines=[],at=i=>text[i]??'\0';
+      const space=c=>' \t\n\r\v\f'.includes(c),punct=c=>'-!?;:'.includes(c);let start=0;
       while(start<text.length){
-        let newline=start;while(newline<text.length&&!/[\r\n]/.test(text[newline]))newline++;
-        const part=text.slice(start,newline);
-        if(this.commsTextMeasure(part,id)<=available){lines.push(part);start=newline+1;continue;}
-        let cut=0,advance=0;
-        for(let i=0;i<part.length;i++){
-          const char=part[i];let end,next;
-          if(/\s/.test(char)){if(i&&/\s/.test(part[i-1]))continue;end=i;next=i+1;}
-          else if('-!?;:'.includes(char)){end=i+1;next=i+1;}else continue;
-          while(next<part.length&&/\s/.test(part[next]))next++;
-          if(end>0&&this.commsTextMeasure(part.slice(0,end),id)<=available){cut=end;advance=next;}
+        let cut=start,next=start,scan=start,skip=start,fit=true;
+        for(let attempt=0;attempt<2;attempt++){
+          const word=attempt===0;cut=next=scan=skip=start;
+          while(true){
+            fit=measure(text.slice(start,scan))<=available;
+            if(!fit||at(skip)==='\0')break;
+            cut=scan;next=skip;scan=skip;
+            if(at(cut)==='\r'||at(cut)==='\n'){next=cut+1;break;}
+            if(!word){scan++;skip++;continue;}
+            while(at(scan)!=='\0'&&!space(at(scan))&&!punct(at(scan))){scan++;skip++;}
+            while(at(skip)!=='\0'&&(space(at(skip))||punct(at(skip))))skip++;
+            if(punct(at(scan)))scan++;
+          }
+          if(at(skip)==='\0'&&fit){cut=scan;next=skip;}
+          if(next!==start||!word)break;
         }
-        if(!cut){for(let i=1;i<=part.length;i++){if(this.commsTextMeasure(part.slice(0,i),id)>available)break;cut=i;}cut=Math.max(1,cut);advance=cut;}
-        lines.push(part.slice(0,cut));start+=advance;
+        lines.push(text.slice(start,cut));
+        // A viewport narrower than one glyph can make the historical fallback
+        // fail to advance. Bound that input instead of hanging the browser.
+        if(next<=start)break;start=next;
       }
       return lines;
+    }
+    commsTextWrap(text,id,available) {
+      return this.originalTextWrap(text,available,value=>this.commsTextMeasure(value,id));
     }
     commsSlowCreate(font,colour,interval) {
       return {font,colour,interval,last:0,main:2,char:0,cursor:false,cursorLast:0,flash:false,flashOn:true,flashPeriod:0,flashRatio:0,flashLast:0,flashWait:0};
@@ -2492,24 +2505,9 @@
         return sum+(font.offsets[i]===undefined?font.space:(font.offsets[i+1]??width)-font.offsets[i]);},0);
     }
     commsHortaWrap(text,bounds) {
-      const font=this.data.fonts['104'],available=bounds[2]-bounds[0]-font.space,lines=[];let start=0;
-      while(start<text.length){
-        let newline=start;while(newline<text.length&&!/[\r\n]/.test(text[newline]))newline++;
-        const part=text.slice(start,newline);
-        if(this.commsHortaMeasure(part)<=available){lines.push(part);start=newline+1;continue;}
-        let cut=0,advance=0;
-        for(let i=0;i<part.length;i++){
-          const char=part[i];let end,next;
-          if(/\s/.test(char)){if(i&&/\s/.test(part[i-1]))continue;end=i;next=i+1;}
-          else if('-!?;:'.includes(char)){end=i+1;next=i+1;}else continue;
-          while(next<part.length&&/\s/.test(part[next]))next++;
-          if(end>0&&this.commsHortaMeasure(part.slice(0,end))<=available){cut=end;advance=next;}
-        }
-        if(!cut){for(let i=1;i<=part.length;i++){if(this.commsHortaMeasure(part.slice(0,i))>available)break;cut=i;}cut=Math.max(1,cut);advance=cut;}
-        lines.push(part.slice(0,cut));start+=advance;
-      }
-      const height=font.ascent+font.descent+this.data.commsSource.horta.lineSpacing;
-      return lines.filter((_,i)=>i===0||bounds[1]+font.ascent+i*height<=bounds[3]);
+      const font=this.data.fonts['104'],height=font.ascent+font.descent+this.data.commsSource.horta.lineSpacing;
+      return this.commsTextWrap(text,'104',bounds[2]-bounds[0]-font.space)
+        .filter((_,i)=>i===0||bounds[1]+font.ascent+i*height<=bounds[3]);
     }
     commsHortaCreate(width,height,message,now=0,random=()=>Math.floor(Math.random()*32768)) {
       const tx=Math.trunc,left=width<200?0:tx(tx((width-200)*60/100)/2),top=height<20?0:tx(tx((height-20)*80/100)/2);
@@ -3470,28 +3468,7 @@
       this.bitmapText(g,text,x,baseline-this.data.fonts[id].ascent,10000,Number(id),'#ffff00');
     }
     firstSickbayTextWrap(text,id,width) {
-      // AD_MOD36:3c8 preserves internal whitespace and can break after these
-      // punctuation marks. SetMargin(1) reserves half the maximum glyph width.
-      const available=width-120-this.data.fonts[id].space,lines=[];let start=0;
-      while(start<text.length){
-        let newline=start;while(newline<text.length&&!/[\r\n]/.test(text[newline]))newline++;
-        const part=text.slice(start,newline);
-        if(this.sickbayMeasure(part,id)<=available){lines.push(part);start=newline+1;continue;}
-        let cut=0,advance=0;
-        for(let i=0;i<part.length;i++){
-          const char=part[i];let end,next;
-          if(/\s/.test(char)){if(i&&/\s/.test(part[i-1]))continue;end=i;next=i+1;}
-          else if('-!?;:'.includes(char)){end=i+1;next=i+1;}else continue;
-          while(next<part.length&&/\s/.test(part[next]))next++;
-          if(end>0&&this.sickbayMeasure(part.slice(0,end),id)<=available){cut=end;advance=next;}
-        }
-        if(!cut){
-          for(let i=1;i<=part.length;i++){if(this.sickbayMeasure(part.slice(0,i),id)>available)break;cut=i;}
-          cut=Math.max(1,cut);advance=cut;
-        }
-        lines.push(part.slice(0,cut));start+=advance;
-      }
-      return lines;
+      return this.originalTextWrap(text,width-120-this.data.fonts[id].space,value=>this.sickbayMeasure(value,id));
     }
     firstSickbayTextRow(state,index,now,emit) {
       const [label,text]=state.rows[index],font=this.data.fonts[state.font],height=font.ascent+font.descent;
