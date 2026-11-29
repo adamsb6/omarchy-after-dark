@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "sourceHashes": {
+    "SCOTTYS.AD": "782536566d3a8e8a93342a12d413321c1a95d476c1c321769f86105524f9ae6b",
+    "AD_MOD.DLL": "dbed8f20d028f94420dba25b34fea97785901f5517911f2a70a8639a0b3f3306",
+    "ST_SND.DLL": "127044f4e7c86ed7b6a024061f80bbd7b153235ded34465ba6b46b095908cd17"
+  },
+  "pendingCues": [
+    1100,
+    1101,
+    1109,
+    1105,
+    1106,
+    1107,
+    1108,
+    1110,
+    1102,
+    1103,
+    1104
+  ],
+  "stageSlots": [
+    0,
+    4,
+    5,
+    3,
+    6,
+    7,
+    1,
+    2
+  ],
+  "milliseconds": {
+    "1100": 172,
+    "1101": 282,
+    "1102": 458,
+    "1103": 234,
+    "1104": 401,
+    "1105": 238,
+    "1106": 582,
+    "1107": 329,
+    "1108": 502,
+    "1109": 1021,
+    "1110": 390
+  },
+  "qualification": "Original sound scheduler and director selection/order; text and bitmap presentation retains the documented20Hz/30ms normalized animation, not original Windows AV timing."
+}

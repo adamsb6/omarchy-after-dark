@@ -1,0 +1,42 @@
+{
+  "scope": "Original palette and HSV arithmetic, independently qualified from orbit scheduling and native GDI realization.",
+  "source": "IONSTORM.AD Windows1992; sha25688ec826a8d8026bd055b823accb5e01878af1dfbb439afd88f2f073c444a13e2",
+  "routines": {
+    "palettes": "3:1a86..1ebe",
+    "rgbInterpolation": "3:1f39..202f",
+    "hsv": "2:0033..0222",
+    "prng": "1:1309..132e"
+  },
+  "checks": {
+    "originalPalettePrograms": 90,
+    "originalWordColors": 14490,
+    "hsvBoundaryCases": 272,
+    "sizes": [
+      14,
+      234,
+      235
+    ],
+    "seeds": [
+      1,
+      42,
+      1992,
+      12345,
+      3735928559
+    ],
+    "styles": [
+      "Hologram",
+      "Fluorescence",
+      "Laser",
+      "Radiation",
+      "Random",
+      "raw6 branch"
+    ],
+    "finalRandomState": true
+  },
+  "renderer": "Five generated color styles use the source PRNG draw order, dependent anchors, wraparound16-bit channels and signed truncating interpolation. Untouched framebuffer pixels retain a separate black sentinel, followed by234 source color entries.",
+  "limitations": [
+    "System Colors depends on the original adapter/system palette and retains the existing fallback pending native qualification.",
+    "Source channel words convert to modern truecolor by high byte; historical DAC and Windows palette realization are not established by these tests.",
+    "The full scan/point controller still uses normalized browser pacing and does not reproduce a shared original host RNG stream."
+  ]
+}

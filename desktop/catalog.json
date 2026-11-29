@@ -11126,6 +11126,54 @@
             "sha256": "460e80c44c17f8ba10d93892b0611505392c7212b60b95c765ea14d566186a59",
             "name": "1101"
           },
+          "1102": {
+            "src": "audio/startrek/shared/1102.ogg",
+            "duration": 0.4582,
+            "sha256": "c0106ed39130ad6cf0f4f069ecc3a3aa58480019061cc8d28b8c3e722824034b",
+            "name": "1102"
+          },
+          "1103": {
+            "src": "audio/startrek/shared/1103.ogg",
+            "duration": 0.2346,
+            "sha256": "02694f61dd1d34242a84512b047b24b452793acd77498e09e41b6ccf12c14b08",
+            "name": "1103"
+          },
+          "1104": {
+            "src": "audio/startrek/shared/1104.ogg",
+            "duration": 0.402,
+            "sha256": "a035c6b406a21a1b8f7e03d829ba72b49fec8f6cf61f4d2c103692f2bf60e4dd",
+            "name": "1104"
+          },
+          "1105": {
+            "src": "audio/startrek/shared/1105.ogg",
+            "duration": 0.2382,
+            "sha256": "729e34025f96d9fabc084676f4f3ec389574f6cdcc9f13d617af60f59bb92b55",
+            "name": "1105"
+          },
+          "1106": {
+            "src": "audio/startrek/shared/1106.ogg",
+            "duration": 0.5821,
+            "sha256": "236cb8b4dc6ca356ad630623a857d59c398ba28f2c0e2bd4327b38ea35002de5",
+            "name": "1106"
+          },
+          "1107": {
+            "src": "audio/startrek/shared/1107.ogg",
+            "duration": 0.3291,
+            "sha256": "60304a18c0e7e6dcfb48888835a52d0e8f68424e6b561dc659cc35c932557c04",
+            "name": "1107"
+          },
+          "1108": {
+            "src": "audio/startrek/shared/1108.ogg",
+            "duration": 0.5021,
+            "sha256": "3e191ccf31397e53a777f01c7447a6739f983de1a801f7408561e430a00f9593",
+            "name": "1108"
+          },
+          "1109": {
+            "src": "audio/startrek/shared/1109.ogg",
+            "duration": 1.0213,
+            "sha256": "4e6fc252a1f60fb1b7dc4cbc93902e87d4d7a39215f7c136a90ced57210f107a",
+            "name": "1109"
+          },
           "1110": {
             "src": "audio/startrek/shared/1110.ogg",
             "duration": 0.39,

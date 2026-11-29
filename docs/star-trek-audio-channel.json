@@ -1,0 +1,72 @@
+{
+  "scope": "Original Windows1992 Star Trek playback through the supplied MME driver and Windows for Workgroups3.11 sound system",
+  "behavior": "A new module cue replaces the preceding module cue rather than mixing with it. Older asynchronous decode requests cannot begin after a newer cue has replaced them.",
+  "sourceChain": {
+    "AD_MOD.DLL": {
+      "sha256": "dbed8f20d028f94420dba25b34fea97785901f5517911f2a70a8639a0b3f3306",
+      "routine": "13:0528 XSoundDevice.Play -> AD_SND!ADWPLAYSOUND at13:0549"
+    },
+    "AD_SND.DLL": {
+      "sha256": "02e6146dd113740ac6639c05f049523c8b38f2700a69d7b0b22d8a085aed12ce",
+      "routine": "1:09de..0aed ADWPLAYSOUND dispatches the single selected sound-driver memory Play callback"
+    },
+    "AD_MME.DRV": {
+      "sha256": "bc9716e190c5ced9fb4b2f36a82f813f9348303a58e3c185c02e2b634a30244b",
+      "routine": "1:032a..03b3 memory Play forms sndPlaySound memory4|nodefault2 plus async1 or loop8; NOSTOP16 is never added. Entry21 dispatches to dynamically loaded MMSystem ordinal2."
+    },
+    "MMSYSTEM.DLL": {
+      "sha256": "4ba0b19b64b3de4e8c86a4412a8829741f25367d235f363e57508d9579094c86",
+      "origin": "Read-only extraction from the supplied Windows for Workgroups3.11 reference snapshot; the running guest was not accessed.",
+      "routines": [
+        "Ordinal2=SNDPLAYSOUND4:0000 ->3:0090",
+        "3:00e3 checks NOSTOP16",
+        "3:0229 memory path3:0254 calls3:0442 before loading the next memory sound",
+        "3:0442 calls3:03d0 to clear old playback;3:03ef calls exported WAVEOUTRESET3:0dae if old header is unfinished"
+      ],
+      "qualification": "Original provided Windows3.11/MME single-channel replacement semantics; not a claim about all AfterDark/Mac/third-party drivers"
+    }
+  },
+  "mismatch": "The browser effect API intentionally permits overlapping sounds for other After Dark modules. Star Trek inherited that default, so overlapping arrivals, ambient cues and other effects could mix instead of replacing the original single sound device playback.",
+  "implementation": {
+    "engine": "desktop/audio.js",
+    "moduleBridge": "all/modules/startrek.js Trek.cue",
+    "design": [
+      "A named channel records a monotonically increasing request version. Exclusive replacement stops active voices in that channel and invalidates its earlier pending requests across both same and different cue IDs.",
+      "Request validity is checked after AudioContext.resume and again after decoding. Decoded buffers may still be cached for reuse, but cancelled requests never start a source.",
+      "Each Star Trek module opts into its own exclusive channel. The original cue paths supply scheduling; the generic120ms effect cooldown is disabled unless an explicit existing module cooldown is supplied.",
+      "Global mute, disabled output, page hiding and manifest ownership continue to invalidate pending playback. Other modules retain their established overlapping-effect behavior."
+    ]
+  },
+  "validation": {
+    "test": "tests/audio-exclusive.mjs",
+    "existingRegression": "tests/audio.mjs",
+    "coverage": [
+      "Cross-ID replacement while the earlier cue is decoding",
+      "Same-ID replacement sharing one pending decoded buffer",
+      "Replacement stops an active module voice",
+      "Independent named channels and ordinary overlapping effects remain separate",
+      "Global manifest-generation cancellation even when a channel version number is reused",
+      "Mute during a pending decode",
+      "Invalid cue does not stop the current channel",
+      "Production Trek.cue opts into the original exclusive behavior and preserves explicit cooldown overrides"
+    ],
+    "originalOracle": "tools/trace_star_trek_audio_channel.py",
+    "originalFixture": "tests/fixtures/star-trek-audio-channel.json",
+    "originalTest": "tests/test_star_trek_audio_channel.py",
+    "originalDriverCases": 10,
+    "originalWindowsReplacementCases": 6,
+    "originalScope": "The real compiler stack allocator and driver flag construction run. Windows memory-sound execution reaches the original reset/close/free path and stops before new sample loading; logging, memory locking, actual WinMM calls and frees are declared contracts."
+  },
+  "reproduction": [
+    "node tests/audio-exclusive.mjs",
+    "node tests/audio.mjs",
+    "node tests/startrek.mjs",
+    "python tools/trace_star_trek_audio_channel.py ORIGINAL_DIRECTORY --mmsystem PRIVATE_MMSYSTEM.DLL --output /tmp/audio-channel.json"
+  ],
+  "limits": [
+    "This qualifies original supplied Windows MME playback semantics, not every Mac release or third-party After Dark sound driver.",
+    "The change does not establish native cue identities beyond the independently qualified recordings, exact decode latency, historical CPU rates or audiovisual synchronization.",
+    "Remaining module event selection/order still requires source/native review. Brain Cells ambient/arrival order is now corrected and separately qualified in star-trek-brain-audio-order.json.",
+    "Original executables, operating-system DLLs, recordings and disks remain private; no host audio playback or live VM/config changes were used."
+  ]
+}

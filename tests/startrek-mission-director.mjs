@@ -36,6 +36,6 @@ for(const seed of [.01,.25,.72,.48]){
   assert.equal(restarted.scene.actor.start,600020);
 }
 assert.deepEqual([...cameras].sort(),[0,2,3]);
-assert.deepEqual([...encounters].sort((a,b)=>a-b),[0,2,3,5,6,7,8,9,10,11,12,13]);
+assert.deepEqual([...encounters].sort((a,b)=>a-b),[0,2,3,5,6,7,8,9,10,11,12,13,14]);
 assert.ok(scenes>50&&cues>80&&extended>100,'Long runs exercise camera changes, genuine cues and pose-duration restoration');
-console.log(`ok — ${scenes} source-directed scenes over 40 simulated minutes, all three cameras, twelve proven encounters, audio identities and resize restart`);
+console.log(`ok — ${scenes} source-directed scenes over 40 simulated minutes, all three cameras, thirteen proven encounters, audio identities and resize restart`);

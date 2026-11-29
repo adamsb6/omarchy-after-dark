@@ -1,9 +1,45 @@
 """Attach qualified native instrument artwork and original controller data."""
 import hashlib
 import json
+import struct
 from pathlib import Path
 from PIL import Image
 from admission import sound_lengths
+from ne16 import NE
+
+
+def attach_panels_director(source, manifest):
+    path=source/'PANELS.AD'
+    digest=hashlib.sha256(path.read_bytes()).hexdigest()
+    if digest!='570d7284142c5d147223e5f3934955af11d061c2259e6d74686620c9df7261b5':
+        raise ValueError('Ship Panels director offsets require the qualified original PANELS.AD')
+    ne=NE(path);code=ne.segs[9]['data'];sizes=[]
+    for offset in [0xc6a,0xccc,0xd23,0xd7b,0xdd3,0xe2b,0xe83,0xedb]:
+        if code[offset]!=0x68 or code[offset+3]!=0x68:raise ValueError('Unexpected original size instruction')
+        height,width=struct.unpack_from('<H',code,offset+1)[0],struct.unpack_from('<H',code,offset+4)[0];sizes.append([width,height])
+    manifest['panelsDirectorSource']=dict(sourceSha256=digest,sizes=sizes,
+        redrawSeconds=list(struct.unpack_from('<21H',ne.segs[16]['data'],0xf0)),
+        source='PANELS10:045e..04e1 eight-swap permutation;0959..0b6b full-frame director;0b6c..0f2b constructor/placement/init;0f3b..103d redraw/point')
+
+
+def attach_engineering(source, out, manifest):
+    proof=json.loads(Path(__file__).with_name('startrek-panels-engineering.json').read_text())
+    if hashlib.sha256((source/'PANELS.AD').read_bytes()).hexdigest()!=proof['sourceHashes']['PANELS.AD']:
+        raise ValueError('Engineering offsets require the qualified original PANELS.AD')
+    for key,asset in proof['assets'].items():
+        if hashlib.sha256((out/asset['file']).read_bytes()).hexdigest()!=asset['sha256']:
+            raise ValueError('Engineering artwork differs from its qualified native extraction')
+        manifest['bitmaps'][key]=dict(file=asset['file'],w=asset['w'],h=asset['h'],monochrome=False)
+    lengths=sound_lengths(source/'ST_SND.DLL')['milliseconds']
+    cells=[]
+    for original in proof['cells']:
+        cell=dict(original);rows={}
+        for x,y in cell['mask']:rows.setdefault(y,[]).append(x)
+        cell['spans']=[[min(xs),y,max(xs)-min(xs)+1]for y,xs in sorted(rows.items())];cells.append(cell)
+    manifest['engineeringSource']=dict(body='engineering',cells=cells,strip=proof['strip'],clip=proof['clip'],
+        palette={key:'#'+''.join(f'{channel:02x}'for channel in value)for key,value in proof['palette'].items()},
+        cueMilliseconds={str(k):lengths[str(k)]for k in [1002,1204,1305,1400,1401,1402,1403,1404,1913]},
+        source='PANELS6:0000..251b initializer,251c..357e tick;82 constructor RNG draws,50ms minimum,104 persistent indicators,96x6 strip and original shuffled seven-voice queue')
 
 
 def attach_spocks_screen(source, out, manifest):
@@ -99,3 +135,16 @@ def attach_m5(source, out, manifest):
         lights=[dict(rect=light['rect'],colour=colour(light['nativeRGB'])) for light in proof['lights']],
         cueMilliseconds={key:lengths[key] for key in ['1100','1101','1110']},
         source='PANELS13:052f..28f7 initializer,28f8..2cc8 tick;50ms minimum callback,33 indicators,original3600 sphere axis/palette phases')
+
+
+def attach_food(source, out, manifest):
+    proof=json.loads(Path(__file__).with_name('startrek-panels-food.json').read_text())
+    if hashlib.sha256((source/'PANELS.AD').read_bytes()).hexdigest()!=proof['sourceHashes']['PANELS.AD']:
+        raise ValueError('Food Dispenser requires the qualified original PANELS.AD')
+    for key,asset in proof['assets'].items():
+        if hashlib.sha256((out/asset['file']).read_bytes()).hexdigest()!=asset['sha256']:
+            raise ValueError('Food artwork differs from its qualified extraction')
+        manifest['bitmaps'][key]=dict(file=asset['file'],w=asset['w'],h=asset['h'],monochrome=False)
+    manifest['foodSource']=dict(body='food-dispenser',props='food-props',buttons=[f'food-button-{i}' for i in range(5)],
+        lamps=['food-lamp-0','food-lamp-1'],cueMilliseconds={'1905':sound_lengths(source/'ST_SND.DLL')['milliseconds']['1905']},
+        source='PANELS7:03a5..1c0c initializer,1c0d..2675 ten-phase controller;5:0116..0520 original random food-background callback')

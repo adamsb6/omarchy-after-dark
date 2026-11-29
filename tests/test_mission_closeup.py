@@ -172,6 +172,21 @@ class MissionCloseupProbeTests(unittest.TestCase):
                     self.assertEqual(actual[key],expected[key],key)
                 self.assertEqual([e for e in actual['events'] if e['kind']=='play'],expected['events'])
 
+    def test_battlecruiser_original_growth_projectiles_shared_sound_and_beam(self):
+        fixtures=json.loads((ROOT/'tests/fixtures/mission-encounters-source.json').read_text())
+        with tempfile.TemporaryDirectory() as temp:
+            output=Path(temp)/'battlecruiser.json'
+            for expected in [row for row in fixtures if row['encounter']=='battlecruiser']:
+                run=subprocess.run([sys.executable,str(ROOT/'tools/trace_mission_closeup.py'),str(SOURCE),
+                    '--encounter','battlecruiser','--seed',str(expected['seed']),'--output',str(output)],
+                    capture_output=True,text=True,timeout=20)
+                self.assertEqual(run.returncode,0,run.stderr)
+                actual=json.loads(output.read_text())
+                for key in ['samples','frameRects','flips','finalRandom','beamRequests','beamTargetRelative','durationMilliseconds']:
+                    self.assertEqual(actual[key],expected[key],key)
+                self.assertEqual([{k:v for k,v in item.items() if k!='pointer'} for item in actual['projectileRequests']],expected['projectileRequests'])
+                self.assertEqual([event for event in actual['events'] if event['kind']=='play'],expected['events'])
+
     def test_shared_curve_math_positive_negative_and_power_of_two_steps(self):
         expected=json.loads((ROOT/'tests/fixtures/mission-curves-source.json').read_text())
         requests=[dict(count=curve['count'],controls=curve['controls']) for curve in expected]

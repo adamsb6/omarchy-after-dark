@@ -33,7 +33,11 @@
     setting(name,fallback) {return AD.setting(this.el,name) ?? this.data?.defaults?.[name] ?? fallback;}
     flag(name,fallback=false) {return !['no','off','false','0'].includes(String(this.setting(name,fallback?'yes':'no')).toLowerCase());}
     duration(name,fallback) {return seconds(this.setting(name,''),fallback);}
-    cue(id,options={}) {return window.AfterDarkAudio?.effect(String(id),options);}
+    cue(id,options={}) {
+      // Original Windows MME sndPlaySound replaces its previous sound. Each
+      // module keeps one channel, including cues still waiting for decoding.
+      return window.AfterDarkAudio?.effect(String(id),{cooldown:0,...options,channel:'star-trek:'+this.mode,exclusive:true});
+    }
     frames(group) {return this.data?.groups[String(group)]?.frames||[];}
     resize(w,h) {
       // Reference recordings and the original instrument dimensions use a
@@ -158,6 +162,7 @@
       } else if(event.key==='CapsLock') {
         if(this.mode==='planetary-atlas'){this.index++;this.stateTime=0;}
         if(this.mode==='ion-storm'){this.colourOffset=(this.colourOffset||0)+37;}
+        if(this.mode==='ship-panels'&&!event.repeat)this.panelsAdvance=!this.panelsAdvance;
       }
     }
     step(dt,g,w,h) {
@@ -180,6 +185,15 @@
         });
       }
       const controller=this.brainController,now=this.t;
+      // BRAINCEL3:12f7..13f3 plays ambient before the cell updates at15b1.
+      // A same-frame arrival1803 therefore replaces ambient on the original
+      // sound channel; its random draws also follow the ambient draws.
+      if(!this.brainPurge&&now>controller.nextSound){
+        let choice;do{choice=this.brainRandom()%3;}while(choice===controller.lastAmbient);
+        controller.lastAmbient=choice;
+        controller.nextSound=now+.7+(this.brainRandom()%1000)/1000;
+        this.cue(1800+choice);
+      }
       const count=this.brainPopulation();
       while(this.people.length<count){
         this.brainRandom();const right=this.brainRandom()%2,left=this.brainRandom()%2;
@@ -209,13 +223,6 @@
         }
       }
       for(const cell of this.people){cell.whiten=this.brainPurge?.white??0;if(cell.poseState>=0)this.drawBrainCell(g,cell);}
-      // Original3:12f7..139c: random ambient clips never repeat immediately;
-      // the shared sound deadline is700+rand%1000ms, not a clip-length loop.
-      if(!this.brainPurge&&now>controller.nextSound){
-        let choice;do{choice=this.brainRandom()%3;}while(choice===controller.lastAmbient);
-        controller.lastAmbient=choice;this.cue(1800+choice);
-        controller.nextSound=now+.7+(this.brainRandom()%1000)/1000;
-      }
     }
     brainRandom() {
       // Borland rand, original1:1305: state=state*0x015a4e35+1 (uint32).
@@ -763,28 +770,48 @@
       }
       return points;
     }
+    ionHsv(h,s,v) {
+      // IONSTORM2:0033 uses alternating integer hue-sector widths and Q16
+      // channel products. Floating-point HSV gives different boundary pixels.
+      const low=Math.floor((65536-s)*v/65536),width=v-low;
+      const limits=[0x2aaa,0x5555,0x7fff,0xaaaa,0xd554,0xffff],starts=[0,0x2aaa,0x5555,0x7fff,0xaaaa,0xd554],lengths=[0x2aaa,0x2aab,0x2aaa,0x2aab,0x2aaa,0x2aab];
+      const i=limits.findIndex(l=>h<=l),delta=Math.trunc(width*(h-starts[i])/lengths[i]);
+      return [[v,low+delta,low],[v-delta,v,low],[low,v,low+delta],[low,v-delta,v],[low+delta,low,v],[v,low,v-delta]][i];
+    }
+    ionPaletteState(style,seed,size=234) {
+      // IONSTORM3:1a86 changes successive anchors in one original PRNG stream;
+      // RGB interpolation truncates signed differences toward zero.
+      const rand=()=>{seed=(Math.imul(seed,0x15a4e35)+1)>>>0;return(seed>>>16)&32767;};
+      const steps=((size+2)>>6)+2;
+      let h,s=65535,v=65535,current;
+      if(style===1)h=rand()*2;
+      else if(style===2){s=rand()*2;h=rand()*2;}
+      else if(style===3)h=rand()&32767;
+      else if(style===4)h=(rand()&32767)+32768;
+      else {const b=rand()*2,g=rand()*2,r=rand()*2;current=[r,g,b];}
+      if(!current)current=this.ionHsv(h,s,v);
+      const out=[];
+      for(let i=0;i<steps;i++){
+       const from=current.slice(),left=Math.trunc(i*size/steps),right=Math.trunc((i+1)*size/steps);
+       if(style===1)h=(h+Math.trunc((rand()+32768)/steps))&65535;
+       else if(style===2){if(rand()&1){h=(h+Math.trunc((rand()+32768)/steps))&65535;s=(0xc000+(rand()>>1))&65535;}else s=(s-0x2000-(rand()>>2))&65535;}
+       else if(style===3||style===4){if(rand()&3){h=((h+0x1000+(rand()>>3))&32767)+(style===4?32768:0);v=65535;}else v=0x1000+(rand()>>3);}
+       else {const r=rand(),g=rand(),b=rand();current=[(from[1]+from[2]+r)&65535,(from[0]+from[2]+g)&65535,(from[1]+from[0]+b)&65535];}
+       if(style<=4)current=this.ionHsv(h,s,v);
+       for(let j=left;j<right;j++)out.push(from.map((c,k)=>(c+Math.trunc((j-left)*(current[k]-c)/(right-left)))&65535));
+      }
+      return {finalSeed:seed,palette:out};
+    }
     ionPalette(style) {
-      const hsv=(h,s,v)=>{
-        const c=v*s,a=((h%1+1)%1)*6,x=c*(1-Math.abs(a%2-1));
-        const rgb=a<1?[c,x,0]:a<2?[x,c,0]:a<3?[0,c,x]:a<4?[0,x,c]:a<5?[x,0,c]:[c,0,x];
-        return rgb.map(value=>Math.round((value+v-c)*255));
-      };
-      // The original builds five interpolated colour anchors (3:1a86–1ebe).
-      // Its Q16 HSV curves are approximated here; orbit arithmetic is ported.
-      const anchors=Array.from({length:6},()=>{
-        let h=Math.random(),s=1,v=1;
-        if(style==='Fluorescence')s=rand(.3,1);
-        if(style==='Laser'){h*=.5;v=Math.random()<.25?rand(.07,.25):1;}
-        if(style==='Radiation'){h=.5+h*.5;v=Math.random()<.25?rand(.07,.25):1;}
-        return style==='Random'?[rand(0,255),rand(0,255),rand(0,255)]:hsv(h,s,v);
-      });
-      const system=this.data.palettes['1']||[];
-      return Array.from({length:235},(_,i)=>{
-        if(i===0)return [0,0,0];
-        if(style==='System Colors' && system.length)return system[i%system.length];
-        const p=(i-1)/234*5,j=Math.min(4,Math.floor(p)),f=p-j;
-        return anchors[j].map((value,k)=>Math.round(value*(1-f)+anchors[j+1][k]*f));
-      });
+      if(style==='System Colors'){
+        const system=this.data.palettes['1']||[];
+        return Array.from({length:235},(_,i)=>i&&system.length?system[i%system.length]:[0,0,0]);
+      }
+      const mode={Hologram:1,Fluorescence:2,Laser:3,Radiation:4,Random:5}[style]||1;
+      const state=this.ionPaletteState(mode,(Math.random()*4294967296)>>>0);
+      // The source has 234 color entries. Index zero in this canvas buffer
+      // marks untouched black pixels, so source colors occupy slots 1..234.
+      return [[0,0,0],...state.palette.map(rgb=>rgb.map(word=>word>>>8))];
     }
     ion_storm(g,dt) {
       const W=Math.ceil(this.w),H=Math.ceil(this.h),zoom=this.flag('big-dots')?2:1;
@@ -1447,102 +1474,193 @@
       }
       if(row<maxLines)this.technicalText(g,line,x,y+row*size,size,colour,'left',true);
     }
+    panelsCreate(seed=(Math.random()*65536)>>>0,bounds=[0,0,Math.trunc(this.w),Math.trunc(this.h)]) {
+      const state={seed:seed&65535,order:[0,1,2,3,4,5,6,7],cursor:0,display:0,redraw:0,deadline:0,current:null,actor:null,point:null,bounds};
+      for(let i=0;i<8;i++){const j=this.panelsRandom(state)%8;[state.order[i],state.order[j]]=[state.order[j],state.order[i]];}
+      return state;
+    }
+    panelsRandom(state) {state.seed=(Math.imul(state.seed,0x15a4e35)+1)>>>0;return(state.seed>>>16)&32767;}
+    panelsPlace(state,index) {
+      const [w,h]=this.data.panelsDirectorSource.sizes[index],b=state.bounds;
+      let x=Math.trunc((b[0]+b[2]-w)/2),y=Math.trunc((b[1]+b[3]-h)/2);
+      //10:0f93 uses CenterXRect first, then a positive random offset in
+      //each half-gap. Oversized axes remain centered and consume no RNG.
+      if(b[0]<x)x+=this.panelsRandom(state)%(x-b[0]);
+      if(b[1]<y)y+=this.panelsRandom(state)%(y-b[1]);
+      return [x,y];
+    }
+    panelsNext(state,now,choice,redraw,callbacks) {
+      if(state.current!==null){callbacks.destroy?.(state.current,state.actor);callbacks.blank?.();}
+      state.display=choice;if(choice===0)state.cursor=(state.cursor+1)%8;
+      const index=choice===0?state.order[state.cursor]:choice-1;state.current=index;callbacks.construct?.(index);
+      state.point=this.panelsPlace(state,index);
+      //Original constructors consume no rand words. Placement precedes
+      //Init, whose real per-instrument draws continue this same stream.
+      state.actor=callbacks.initialize(index,state.seed,now,state.point);
+      if(!Number.isInteger(state.actor?.seed))throw Error('Original panel initializer must return its RNG state');
+      state.seed=state.actor.seed>>>0;state.redraw=redraw;
+      state.deadline=now+1000*this.data.panelsDirectorSource.redrawSeconds[Math.floor(redraw/5)];
+    }
+    panelsTick(state,now,choice,redraw,caps=false,callbacks=null) {
+      callbacks=callbacks||this.panelsCallbacks||(this.panelsCallbacks={
+        initialize:(index,seed,time)=>this.panelsInitializeInstrument(index,seed,time),
+        tick:(index,actor,time)=>this.panelsTickInstrument(index,actor,time)});
+      if(state.current===null||state.display!==choice||(choice===0&&caps))this.panelsNext(state,now,choice,redraw,callbacks);
+      if(state.redraw!==redraw){state.redraw=redraw;state.deadline=now+1000*this.data.panelsDirectorSource.redrawSeconds[Math.floor(redraw/5)];}
+      //Control-change initialization is followed by Time on this callback;
+      //timer-expiry initialization is not. This order is literal10:0959.
+      if(now<state.deadline){state.actor.seed=state.seed;callbacks.tick(state.current,state.actor,now);state.seed=state.actor.seed>>>0;}
+      else this.panelsNext(state,now,choice,redraw,callbacks);
+    }
+    panelsInitializeInstrument(index,seed,now) {
+      let state;
+      if(index===0){const date=new Date();state=this.clockCreate(date.getHours(),date.getMinutes(),date.getSeconds(),now,seed);}
+      else if(index===1)state=this.coolantCreate(now,seed);
+      else if(index===2)state=this.engineeringCreate(now,seed);
+      else if(index===3)state=this.foodCreate(now,seed);
+      else if(index===4)state=this.intercomCreate(now,seed);
+      else if(index===5)state=this.m5Create(now,seed);
+      else if(index===6)state={position:10,velocity:10,next:0,soundNext:0,seed};
+      else state=this.spocksPanelCreate(now,seed);
+      this[['clockState','coolantState','engineeringState','foodState','intercomState','m5State','shuttleState','spocksPanelState'][index]]=state;
+      return state;
+    }
+    panelsTickInstrument(index,state,now) {
+      this[['clockTick','coolantTick','engineeringTick','foodTick','intercomTick','m5Tick','shuttleTick','spocksPanelTick'][index]](state,now);
+    }
+    panelsRedrawValue(value) {
+      if(/^\d+$/.test(String(value)))return clamp(Number(value),0,100);
+      const time=seconds(value,15),table=this.data.panelsDirectorSource.redrawSeconds;
+      const index=table.findIndex(n=>n===time);return index<0?5:index*5;
+    }
     ship_panels(g,dt) {
+      if(!this.data.panelsDirectorSource)return;
       const names=['Chronometer','Coolant Temp.','Eng. Panel','Food Disp.','Intercom','M-5 Computer','Shuttle Panel',"Spock's Screen"];
-      if(this.stateTime>this.duration('redraw-every',15)){this.stateTime=0;this.index++;}
-      const choice=this.setting('display','Random'),index=choice==='Random'?this.index%8:Math.max(0,names.indexOf(choice));
-      if(this.lastPanelSound!==this.index+':'+index){
-        this.lastPanelSound=this.index+':'+index;
-        if(index===0&&this.data.clockSource){const date=new Date();this.clockState=this.clockCreate(date.getHours(),date.getMinutes(),date.getSeconds(),Math.floor(this.t*1000));}
-        else if(index===6)this.shuttleState={position:10,velocity:10,next:0,soundNext:0,seed:(Math.random()*4294967296)>>>0};
-        else if(index===4&&this.data.intercomSource)this.intercomState=this.intercomCreate(Math.floor(this.t*1000));
-        else if(index===1&&this.data.coolantSource)this.coolantState=this.coolantCreate(Math.floor(this.t*1000));
-        else if(index===7&&this.data.spocksScreenSource)this.spocksPanelState=this.spocksPanelCreate(Math.floor(this.t*1000));
-        else if(index===5&&this.data.m5Source)this.m5State=this.m5Create(Math.floor(this.t*1000));
-        else this.cue([1103,1108,1913,1905,1910,1110,1104,1107][index]);
-      }
-      // These are independent, modestly sized physical instruments moving to a
-      // new screen position at each redraw, with black space surrounding them.
-      // PANELS 10:0c4d..0eed passes these literal dimensions to placement.
-      const widths=[470,300,470,485,350,490,300,455],heights=[180,300,310,200,260,185,300,290];
-      const designW=[460,290,450,480,345,460,420,450],designH=[180,380,290,215,315,220,350,360];
-      const W=designW[index],H=designH[index],seed=this.index+1;
-      const x=(this.w-widths[index])*(.12+((seed*37)%79)/100),y=(this.h-heights[index])*(.1+((seed*53)%83)/100);
-      if(index===0&&this.data.clockSource){
-        this.clockTick(this.clockState,Math.floor(this.t*1000));
-        g.save();g.translate(Math.floor(x),Math.floor(y));this.drawClock(g,this.clockState);g.restore();return;
-      }
-      if(index===6&&this.data.shuttleSource){
-        this.draw(g,'shuttle',Math.floor(x)+150,Math.floor(y)+150);
-        this.shuttleTick(this.shuttleState,Math.floor(this.t*1000));
-        g.save();g.translate(Math.floor(x),Math.floor(y));g.beginPath();g.rect(95,50,105,200);g.clip();
-        this.shuttleRay(g,this.shuttleState.position);g.restore();return;
-      }
-      if(index===4&&this.data.intercomSource){
-        this.intercomTick(this.intercomState,Math.floor(this.t*1000));
-        g.save();g.translate(Math.floor(x),Math.floor(y));this.drawIntercom(g,this.intercomState);g.restore();return;
-      }
-      if(index===1&&this.data.coolantSource){
-        this.coolantTick(this.coolantState,Math.floor(this.t*1000));
-        g.save();g.translate(Math.floor(x),Math.floor(y));this.drawCoolant(g,this.coolantState);g.restore();return;
-      }
-      if(index===7&&this.data.spocksScreenSource){
-        this.spocksPanelTick(this.spocksPanelState,Math.floor(this.t*1000));
-        g.save();g.translate(Math.floor(x),Math.floor(y));this.drawSpocksPanel(g,this.spocksPanelState);g.restore();return;
-      }
-      if(index===5&&this.data.m5Source){
-        this.m5Tick(this.m5State,Math.floor(this.t*1000));
-        g.save();g.translate(Math.floor(x),Math.floor(y));this.drawM5(g,this.m5State);g.restore();return;
-      }
-      g.save();g.translate(x,y);g.scale(widths[index]/W,heights[index]/H);
-      const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h);};
-      const label=(text,x,y,size=12,c='#e7ae55',align='left')=>this.technicalText(g,text,x,y,size,c,align);
-      const frame=(x,y,w,h)=>{rect(x,y,w,h,'#9d9690');rect(x+3,y+3,w-6,h-6,'#45413e');rect(x+7,y+7,w-14,h-14,'#716a62');rect(x+10,y+10,w-20,h-20,'#2b2927');};
-      if(index===0){
-        rect(0,0,W,H,'#514b48');
-        for(const [bx,bw,title] of [[52,162,'HRS   MIN'],[295,112,'SEC']]){label(title,bx+5,29,21,'#529995');rect(bx,69,bw,44,'#568da9');g.strokeStyle='#91b4c0';g.strokeRect(bx+5,74,bw-10,34);rect(bx+32,83,bw-62,16,'#9d9270');}
-        const now=new Date(),hh=String(now.getHours()).padStart(2,'0'),mm=String(now.getMinutes()).padStart(2,'0'),ss=String(now.getSeconds()).padStart(2,'0');
-        label(hh+':'+mm,90,84,14,'#171b19');label(ss,337,84,14,'#171b19');
-        this.firstConsoleLamp(g,139,34,9,'#a21c39');this.firstConsoleLamp(g,324,34,9,'#a21c39');
-        for(let i=0;i<9;i++)this.firstConsoleLamp(g,15+i*52,i%2?163:146,3,'#55504a');
-      } else if(index===1){
-        frame(0,0,W,H);label('COOLANT TEMP',W/2,26,15,'#e7b55e','center');label('PRIMARY MANIFOLDS',W/2,45,13,'#e7b55e','center');
-        for(let row=0;row<4;row++){
-          const yy=99+row*55+(row>1?12:0);label(row<2?'LEFT':'RIGHT',28,yy-20,12);
-          rect(27,yy,235,20,'#c4c0b4');rect(27,yy,80+Math.sin(this.t*.12+row)*25,20,'#cd7731');
-          for(let tick=0;tick<=10;tick++){rect(27+tick*23,yy,1,20,'#3a3934');label(String(tick),24+tick*23,yy+23,7);}
-          if(row===1)label('NORMAL',W/2,yy+43,12,'#d6d4c7','center');
-        }
-        ['#dca52e','#8a1735','#4f091e','#6b8207'].forEach((c,i)=>rect(28+i*61,H-46,45,19,c));
-      } else if(index===4){
-        rect(0,0,W,H,'#96382d');rect(61,0,103,102,'#a55927');rect(164,0,17,102,'#824922');
-        this.firstConsoleLamp(g,262,46,20,'#ae6032');this.firstConsoleLamp(g,263,197,9,'#36443f');
-        rect(26,136,180,150,'#5c5344');rect(35,145,112,119,'#343430');
-        for(let i=0;i<28;i++)rect(39+i*4,153,1,101,'#a8a299');for(let j=0;j<10;j++)rect(39,154+j*10,108,2,'#716f64');
-        g.fillStyle='#d5bc7e';g.beginPath();g.ellipse(178,211,9,24,0,0,Math.PI*2);g.fill();
-      } else if(index===3){
-        rect(0,0,W,H,'#8d8581');rect(9,9,W-18,130,'#605b57');
-        for(let i=0;i<3;i++){rect(37+i*143,36,117,91,'#aa9370');if(Math.floor(this.t/5)%3===i){rect(37+i*143,36,117,91,'#b66b39');this.draw(g,3601,94+i*143,87,{scale:.65});}rect(48+i*143,143,94,3,'#5a5550');}
-        rect(264,146,24,23,'#af1740');
-      } else if(index===5){
-        rect(125,25,270,180,'#8f8580');frame(137,31,245,135);rect(156,48,206,102,'#000');
-        for(let i=0;i<25;i++){const xx=163+(i*31)%184,yy=54+(i*17)%83;rect(xx,yy,i%3?22:2,i%3?2:15,['#b16425','#a22b2a','#688119'][i%3]);}
-        rect(91,61,56,112,'#938d83');
-        // PANELS 13:2024 loads original image 3600/frame0 for this display.
-        g.save();g.beginPath();g.arc(76,112,56,0,Math.PI*2);g.clip();this.draw(g,3600,76,112,{scale:1});g.restore();
-        rect(390,22,64,188,'#a8a09a');rect(390,22,64,73,'#b8b0aa');rect(412,159,12,26,'#6a635b');
-      } else {
-        // Copper circuit panel: the original has illuminated traces, not rows
-        // of arbitrary binary text or generic analog dials.
-        frame(0,0,W,H);rect(14,14,W-28,H-28,'#a46b55');g.strokeStyle='#c49a75';g.lineWidth=1;
-        for(let i=0;i<18;i++){const yy=25+i*(H-50)/18;g.beginPath();g.moveTo(25,yy);g.lineTo(W*.25,yy);g.lineTo(W*.35,yy+15);g.lineTo(W-29,yy+15);g.stroke();}
-        for(let row=0;row<5;row++)for(let col=0;col<12;col++)rect(110+col*17,90+row*24,4,3,Math.sin(this.t+row+col)>0?'#c5a33d':'#75594c');
+      const value=this.setting('display','Random'),choice=/^\d+$/.test(String(value))?clamp(Number(value),0,8):Math.max(0,names.indexOf(value)+1);
+      const redraw=this.panelsRedrawValue(this.setting('redraw-every','15 sec.')),now=Math.floor(this.t*1000);
+      const bounds=[0,0,Math.trunc(this.w),Math.trunc(this.h)];
+      let state=this.panelsDirector;
+      if(!state||state.bounds.some((n,i)=>n!==bounds[i]))state=this.panelsDirector=this.panelsCreate(undefined,bounds);
+      const pollCaps=state.current!==null&&state.display===0&&choice===0;
+      this.panelsTick(state,now,choice,redraw,pollCaps&&Boolean(this.panelsAdvance));
+      if(pollCaps)this.panelsAdvance=false;
+      g.save();g.translate(state.point[0],state.point[1]);
+      const actor=state.actor,index=state.current;
+      if(index===0)this.drawClock(g,actor);
+      else if(index===1)this.drawCoolant(g,actor);
+      else if(index===2)this.drawEngineering(g,actor);
+      else if(index===3)this.drawFood(g,actor);
+      else if(index===4)this.drawIntercom(g,actor);
+      else if(index===5)this.drawM5(g,actor);
+      else if(index===7)this.drawSpocksPanel(g,actor);
+      else {
+        this.draw(g,'shuttle',150,150);
+        g.save();g.beginPath();g.rect(95,50,105,200);g.clip();this.shuttleRay(g,actor.position);g.restore();
       }
       g.restore();
     }
+    engineeringPut(state,kind,rect,color) {
+      const source=this.data.engineeringSource;
+      const lookup=this.engineeringCells||(this.engineeringCells=new Map(source.cells.map((cell,index)=>[cell.kind+':'+cell.rect.join(','),index])));
+      const index=lookup.get(kind+':'+rect.join(','));
+      if(index===undefined)throw Error('Unknown original Engineering primitive');
+      if(state.cells[index]!==color){state.cells[index]=color;state.revision++;}
+    }
+    engineeringCreate(now=0,seed=(Math.random()*4294967296)>>>0,asyncCapable=true,observe=null) {
+      const source=this.data.engineeringSource;
+      const state={seed,next:now+50,soundNext:0,row:3,phase:0,strip:[144,150,240,156],stripActive:false,
+        quotes:[0,1,2,3,4,5,6],quoteIndex:0,asyncCapable,cells:source.cells.map(cell=>cell.initial),revision:0};
+      const random=()=>{state.seed=(Math.imul(state.seed,0x15a4e35)+1)>>>0;return(state.seed>>>16)&32767;};
+      const emit=(pc,kind,rect,color)=>{this.engineeringPut(state,kind,rect,color);observe?.(pc,kind,rect,color);};
+      for(let row=0;row<9;row++)for(let col=0;col<2;col++){
+        const choice=random()%18,color=choice>13?14:choice===13?9:choice>8?11:12;
+        emit(0x17c7,'fillRect',[277-row*10,134+col*4,285-row*10,137+col*4],color);
+      }
+      for(let row=0;row<16;row++)for(let col=0;col<3;col++){
+        const color=[9,11,14,1,2][random()%30]??12;
+        emit(0x1aaa,'fillEllipse',[404+col*15,83+row*8,409+col*15,88+row*8],color);
+      }
+      let inherited;
+      for(let col=0;col<3;col++)for(let row=0;row<3;row++){
+        const color=9+5*(random()%2),x=214+col*25+row*10,y=215+row*10-Number(col===2&&row===2);
+        emit(0x228b,'fillRect',[x,y,x+2,y+2],color);inherited=color;
+      }
+      //No SetPenColor follows the ninth dot: three fixed beacons inherit
+      //that initial color, independently of subsequent dot updates.
+      for(const [pc,x,y]of[[0x22dd,244,244],[0x230f,269,244],[0x2349,289,215]])emit(pc,'fillEllipse',[x,y,x+2,y+2],inherited);
+      for(let i=0;i<7;i++){const j=random()%7;[state.quotes[i],state.quotes[j]]=[state.quotes[j],state.quotes[i]];}
+      return state;
+    }
+    engineeringTick(state,now,observe=null) {
+      if(now<state.next)return;
+      state.next=now+50;
+      const random=()=>{state.seed=(Math.imul(state.seed,0x15a4e35)+1)>>>0;return(state.seed>>>16)&32767;};
+      const emit=(pc,kind,rect,color)=>{this.engineeringPut(state,kind,rect,color);observe?.(pc,kind,rect,color);};
+      let row=random()%6+2,col=random()%2,color=random()%12;
+      color=color===6?11:color===7?9:color>7?14:12;
+      emit(0x2677,'fillRect',[277-row*10,134+col*4,285-row*10,137+col*4],color);
+      for(const [pc,rect,chance,normal]of[[0x26ff,[65,115,73,119],2,9],[0x2789,[242,96,250,100],30,1],
+        [0x2813,[242,103,250,107],50,9],[0x289d,[286,103,294,107],20,1],[0x2927,[398,35,406,39],20,1],
+        [0x29b3,[325,173,333,177],50,14],[0x2a3f,[270,257,278,261],40,1]])emit(pc,'fillRect',rect,random()%chance?normal:3);
+      row=random()%16;col=random()%3;color=[9,11,14,1,2][random()%25]??12;
+      emit(0x2b54,'fillEllipse',[404+col*15,83+row*8,409+col*15,88+row*8],color);
+      if(state.row>2){state.row=random()%100;state.phase=15;}
+      else {
+        const p=state.phase,x=404+(state.row%3)*15,y=83+p*8;
+        if(p>-1)emit(0x2c3b,'fillEllipse',[x,y,x+5,y+5],9);
+        if(p!==15&&p>-2)emit(0x2cfd,'fillEllipse',[x,y+8,x+5,y+13],14);
+        if(p<14&&p>-3)emit(0x2dc3,'fillEllipse',[x,y+16,x+5,y+21],14);
+        if(p<13)emit(0x2e7b,'fillEllipse',[x,y+24,x+5,y+29],12);
+        if(--state.phase===-4)state.row=3;
+      }
+      for(const [pc,rect,chance,normal]of[[0x2f21,[292,63,296,67],40,9],[0x2fab,[337,25,341,29],10,2],
+        [0x3037,[327,253,331,257],10,14]])emit(pc,'fillEllipse',rect,random()%chance?normal:3);
+      col=random()%3;row=random()%3;color=9+5*(random()%2);
+      const x=214+col*25+row*10,y=215+row*10-Number(col===2&&row===2);
+      emit(0x3150,'fillRect',[x,y,x+2,y+2],color);
+      col=random()%40+4;
+      if(col<13){color=[14,11,9,14][random()%10]??0;emit(0x3224,'fillRect',[167+col*9,115,174+col*9,118],color);}
+      if(state.stripActive){
+        state.strip[0]--;state.strip[2]--;if(state.strip[0]===132){state.strip[0]+=12;state.strip[2]+=12;state.stripActive=false;}
+        state.revision++;observe?.(0x32ff,'sprite',state.strip.slice(),-1);
+      }else if(random()%30===0)state.stripActive=true;
+      if(now<=state.soundNext)return;
+      let cue;
+      if(random()%4){if(!state.asyncCapable)return;cue=1913;}
+      else if(random()%2){cue=[1400,1401,1402,1403,1404,1204,1305][state.quotes[state.quoteIndex]];state.quoteIndex=(state.quoteIndex+1)%7;}
+      else cue=1002;
+      state.soundNext=now+this.data.engineeringSource.cueMilliseconds[cue];
+      const pause=random()%3000;state.soundNext+=state.asyncCapable?0:pause;
+      if(this.flag('sound',true))this.cue(cue);
+    }
+    paintEngineering(g,state) {
+      const source=this.data.engineeringSource;g.drawImage(this.images[source.body],-1,-1);
+      source.cells.forEach((cell,index)=>{
+        g.fillStyle=source.palette[state.cells[index]];
+        const [left,top]=cell.rect;
+        if(cell.kind==='fillRect')g.fillRect(left,top,cell.rect[2]-left,cell.rect[3]-top);
+        else for(const [x,y,width]of cell.spans)g.fillRect(left+x,top+y,width,1);
+      });
+      for(const [left,top,right,bottom]of source.clip){
+        for(let x=left;x<right;){
+          const color=at=>{const sx=at-state.strip[0];return sx>=0&&sx<96?source.strip[sx]:12;};
+          const value=color(x),start=x;while(++x<right&&color(x)===value){}
+          g.fillStyle=source.palette[value];g.fillRect(start,top,x-start,bottom-top);
+        }
+      }
+    }
+    drawEngineering(g,state) {
+      const source=this.data.engineeringSource,body=this.images[source.body];if(!body)return;
+      if(!state.layer||state.painted!==state.revision||state.bodyImage!==body){
+        const layer=state.layer||(state.layer=document.createElement('canvas'));layer.width=471;layer.height=311;
+        const context=layer.getContext('2d');context.imageSmoothingEnabled=false;context.translate(1,1);this.paintEngineering(context,state);
+        state.painted=state.revision;state.bodyImage=body;
+      }
+      g.drawImage(state.layer,-1,-1);
+    }
     spocksPanelCreate(now=0,seed=(Math.random()*4294967296)>>>0,paletteMode=true,asyncCapable=true) {
       const state={seed,next:now,soundNext:0,voiceNext:0,phase:0,direction:1,quotes:[0,1,2],quoteIndex:0,
-        lamps:Array(21).fill(0),drawPhase:-1,paletteMode,asyncCapable};
+        lamps:Array(21).fill(0),drawPhase:paletteMode?0:-1,paletteMode,asyncCapable};
       const random=()=>{state.seed=(Math.imul(state.seed,0x15a4e35)+1)>>>0;return(state.seed>>>16)&32767;};
       //12 initializes red, yellow, green groups in drawing order, not the
       //pointer-table order subsequently sampled by the lamp controller.
@@ -1581,6 +1699,94 @@
           const [left,top,right,bottom]=lamp[key];g.fillStyle=color;g.fillRect(left,top,right-left,bottom-top);
         }
       });
+    }
+    foodCreate(now=0,seed=(Math.random()*4294967296)>>>0) {
+      const state={next:now,soundNext:0,seed,rect:[0,150,40,182],doors:[[39,26,156,91],[184,26,301,91],[329,26,446,91]],
+        phase:0,pulse:0,lit:0,velocity:-4,frame:0,contents:[null,null,null],lamps:Array(12).fill(0),shadowEnd:0};
+      state.seed=(Math.imul(state.seed,0x15a4e35)+1)>>>0;
+      state.rect[0]=121+145*(((state.seed>>>16)&32767)%3);state.rect[2]=state.rect[0]+40;return state;
+    }
+    foodParts(first,second) {
+      const widths=[0,75,16,31,32],lefts=[0,0,75,91,122];let total=widths[first]+widths[second];
+      if(total+15>=117){second=0;total=widths[first];}
+      const parts=[{source:[lefts[first],0,widths[first],51],x:Math.trunc((117-total)/(second?3:2)),y:13}];
+      if(second){
+        // The source evaluates its binary64 0.6 constant in x87 precision,
+        // then truncates; multiples of five stay just below the integer.
+        const x=Math.ceil(3*(117-total)/5)-1+widths[first];
+        parts.push({source:[lefts[second],0,widths[second],51],x,y:13});
+      }
+      return parts;
+    }
+    foodTick(state,now) {
+      if(now<state.next)return;
+      const random=()=>{state.seed=(Math.imul(state.seed,0x15a4e35)+1)>>>0;return(state.seed>>>16)&32767;};
+      const offset=(r,x,y)=>{r[0]+=x;r[1]+=y;r[2]+=x;r[3]+=y;};
+      const slot=Math.trunc((state.rect[0]-121)/145),door=state.doors[slot];let interval=20;
+      switch(state.phase){
+        case 0:offset(state.rect,0,-2);if(state.rect[1]<=117)state.phase++;interval=3;break;
+        case 1:
+          state.shadowEnd=Math.max(state.shadowEnd,120-state.rect[1]);
+          offset(state.rect,0,-2);if(state.rect[1]<=99)state.phase++;interval=3;break;
+        case 2:
+          state.frame++;if(state.frame===1){state.rect[1]=98;state.rect[3]=130;}
+          if(state.frame===4)state.phase++;interval=200;break;
+        case 3:
+          state.lit=Number(!state.lit);state.lamps[slot*4+state.pulse]=state.lit;
+          state.pulse+=Number(!state.lit);
+          if(state.pulse===4){
+            state.phase++;
+            // Background.Validate invokes the original DoorSprite callback
+            // once here, consuming its two food-selection random words.
+            state.contents[slot]=[1+random()%4,random()%5];
+            if(now>state.soundNext){this.cue(1905);state.soundNext=now+this.data.foodSource.cueMilliseconds[1905];}
+          }
+          interval=100;break;
+        case 4:
+          interval=3;
+          if(door[1]===-34){
+            state.velocity=0;
+            // Original7:20d2 busy-waits for the current sample. Yield while
+            // holding the same image so the browser and lock remain responsive.
+            if(now<state.soundNext){state.next=state.soundNext;return;}
+          }
+          if(state.velocity===0)interval=50;
+          if(state.velocity===0&&random()%150===0){
+            state.velocity=4;
+            if(now>state.soundNext){this.cue(1905);state.soundNext=now+this.data.foodSource.cueMilliseconds[1905];}
+          }
+          offset(door,0,state.velocity);state.lit=Number(!state.lit);state.lamps[slot*4+3]=state.lit;
+          if(door[1]===26)state.phase++;break;
+        case 5:state.pulse=0;state.lit=0;state.lamps[slot*4+3]=0;state.velocity=-4;state.phase++;break;
+        case 6:
+          state.frame--;if(state.frame===0){state.rect[1]=98;state.rect[3]=130;state.phase++;}
+          interval=200;break;
+        case 7:
+          state.shadowEnd=Math.min(state.shadowEnd,117-state.rect[1]);
+          offset(state.rect,0,2);if(state.rect[1]>=117)state.phase++;interval=3;break;
+        case 8:offset(state.rect,0,2);if(state.rect[1]>=200)state.phase++;interval=3;break;
+        case 9:
+          state.phase=0;state.rect=[121+145*(random()%3),200,0,232];state.rect[2]=state.rect[0]+40;break;
+      }
+      state.next=now+interval;
+    }
+    drawFood(g,state) {
+      const source=this.data.foodSource;
+      g.drawImage(this.images[source.body],-1,-1);
+      for(let slot=0;slot<3;slot++){
+        const x=39+145*slot,top=state.doors[slot][1];
+        g.save();g.beginPath();g.rect(x,26,117,64);g.clip();
+        g.fillStyle='#cf6700';g.fillRect(x,26,117,64);
+        if(state.contents[slot])for(const part of this.foodParts(...state.contents[slot])){
+          const [sx,sy,w,h]=part.source;g.drawImage(this.images[source.props],sx,sy,w,h,x+part.x,26+part.y,w,h);
+        }
+        g.fillStyle='#989867';g.fillRect(x,top,117,64);g.fillStyle='#474747';g.fillRect(x,top+64,117,1);g.restore();
+      }
+      for(let i=0;i<12;i++)g.drawImage(this.images[source.lamps[state.lamps[i]]],44+145*Math.floor(i/4)+12*(i%4),98);
+      g.save();g.beginPath();g.rect(35,92,415,108);g.clip();
+      g.drawImage(this.images[source.buttons[state.frame]],state.rect[0],state.rect[1]);
+      if(state.frame===0&&state.shadowEnd>2){g.fillStyle='#575757';g.fillRect(state.rect[0]+30,state.rect[1]+2,2,state.shadowEnd-2);}
+      g.restore();
     }
     coolantCreate(now=0,seed=(Math.random()*4294967296)>>>0,asyncCapable=true) {
       const state={asyncCapable,next:now,soundNext:0,seed,positions:[],velocities:[],lamps:[]};
@@ -2012,11 +2218,22 @@
       if(this.scottyState?.layer!==this.layer){
         this.scottyState={layer:this.layer,deck:[],views:Array(11).fill(0)};this.scottyNextSource();
       }
-      let card=cards[this.scottyState.card],age=this.t-this.scottyState.at;
-      if(age>this.scottySourceDuration(card)+this.duration('pause',15)){
-        this.scottyNextSource();card=cards[this.scottyState.card];age=0;
+      const state=this.scottyState,now=Math.round(this.t*1000);let card=cards[state.card],director=state.director;
+      if(director.stage===100){this.scottyNextSource();card=cards[state.card];director=state.director;}
+      const slot=this.data.scottySource.audio.stageSlots[director.stage],node=card.nodes.find(n=>n.slot===slot),widgets={};
+      if(node){
+        if(state.nodeAt===null){state.nodeAt=now;state.line=0;}
+        const age=(now-state.nodeAt)/1000;state.progress[slot]=age;
+        let at=0,lines=0;
+        for(const line of node.lines||[]){at+=line.text.length*.05;if(age>=at)lines++;else break;}
+        // The original director checks Done before calling widget.Time. A line
+        // that finishes now can request a cue before the next frame advances.
+        widgets[slot]={done:state.nodeDone,changed:lines>state.line};state.line=lines;
+        state.nodeDone=age>=this.scottyNodeDuration(node);
       }
-      this.drawScottySource(g,card,age);
+      const before=director.stage;this.scottyDirectorTick(director,now,widgets);
+      if(director.stage!==before){if(node)state.progress[slot]=Infinity;state.nodeAt=null;state.line=0;state.nodeDone=false;}
+      this.drawScottySource(g,card,director.stage>=8?Infinity:0,state.progress);
     }
     scottyNextSource() {
       const state=this.scottyState;
@@ -2025,12 +2242,85 @@
       // its view counter; a film's observed first cycle is not a fixed order.
       if(!state.deck.length)state.deck=shuffled([0,1,2,3,4,5,6,7,7,7,8,8,9,10]);
       const family=state.deck.pop(),programs=[[0],[1],[2],[3],[4],[5],[6],[7,8,9],[10,11],[12],[13]][family];
-      state.card=programs[state.views[family]++%programs.length];state.at=this.t;this.cue(1100);
+      state.card=programs[state.views[family]++%programs.length];state.at=this.t;
+      window.AfterDarkAudio?.stopChannel?.('star-trek:'+this.mode);
+      state.director={stage:0,finishAt:0,pause:Math.round(this.duration('pause',15)*1000),
+        audio:this.scottyAudioCreate(Math.round(this.t*1000),true,state.director?.audio.previous??-1)};
+      state.progress={};state.nodeAt=null;state.line=-1;state.nodeDone=false;
+    }
+    scottyAudioCreate(now,asyncCapable=true,previous=-1) {
+      // SCOTTYS2 constructor requests state1 only with an asynchronous device;
+      // SCOTTYS8 initially loads1110 without playing it.
+      return {state:asyncCapable?1:100,pending:asyncCapable?1:0,sound:1110,
+        deadline:now>>>0,asyncCapable,previous};
+    }
+    scottyAudioEvent(emit,kind,value) {
+      if(emit)emit(kind,value);
+      else if(kind==='cue')this.cue(value);
+      else if(kind==='stop')window.AfterDarkAudio?.stopChannel?.('star-trek:'+this.mode);
+    }
+    scottyAudioRandom(random,emit) {
+      const value=random?random():Math.floor(Math.random()*32768);
+      this.scottyAudioEvent(emit,'random',value);return value;
+    }
+    scottyAudioRequest(state,random,emit) {
+      // Original8:0551 rejects the preceding annotation choice. Choice8 has
+      // its own second random draw; state3 is the longer1109 computer cue.
+      let choice;do{choice=this.scottyAudioRandom(random,emit)%9;}while(choice===state.previous);
+      state.pending=choice<8?choice+4:(this.scottyAudioRandom(random,emit)%2?3:4);
+      state.previous=choice;
+    }
+    scottyAudioReady(state,now) {
+      if(((state.deadline-now)|0)>=0)return false;
+      state.sound=null;return true;
+    }
+    scottyAudioTick(state,now,random,emit) {
+      // Original8:023a processes at most one state transition per callback.
+      // Completion is strictly after the WAV length plus30ms, not >=.
+      let cue;
+      if(state.state===1){
+        if(!this.scottyAudioReady(state,now))return;
+        this.scottyAudioEvent(emit,'stop');
+        if(state.pending||!state.asyncCapable){state.state=100;return;}
+        cue=this.scottyAudioRandom(random,emit)&1?1100:1101;
+      }else if(state.state!==100){
+        if(this.scottyAudioReady(state,now)){this.scottyAudioEvent(emit,'stop');state.state=100;}
+        return;
+      }else{
+        if(!state.pending)return;
+        cue=this.data.scottySource.audio.pendingCues[state.pending-1]??1110;
+        state.state=state.pending;state.pending=0;
+      }
+      state.sound=cue;state.deadline=(now+this.data.scottySource.audio.milliseconds[cue]+30)>>>0;
+      this.scottyAudioEvent(emit,'cue',cue);
+    }
+    scottyDirectorTick(state,now,widgets,random,emit) {
+      this.scottyAudioTick(state.audio,now,random,emit);
+      if(state.stage===8){
+        if(this.scottyAudioReady(state.audio,now)&&((state.finishAt-now)|0)<0)state.stage=100;
+        return;
+      }
+      if(state.stage>=8)return;
+      const stage=state.stage,slot=this.data.scottySource.audio.stageSlots[stage],widget=widgets[slot];
+      const finish=()=>{state.stage++;if(stage===7)state.finishAt=(now+state.pause+2000)>>>0;};
+      if(!widget){finish();return;}
+      if(widget.enabled===false||widget.done){
+        finish();if(stage!==6)this.scottyAudioRequest(state.audio,random,emit);return;
+      }
+      this.scottyAudioEvent(emit,'widget',slot);
+      if(stage===0&&state.audio.asyncCapable)state.audio.pending=1;
+      if(stage>=6&&widget.changed){
+        const odd=this.scottyAudioRandom(random,emit)%2;
+        if(odd||state.audio.asyncCapable)this.scottyAudioRequest(state.audio,random,emit);
+      }
     }
     scottySourceDuration(card) {
-      return card.nodes.reduce((total,node)=>total+(node.kind==='text'?node.lines.reduce((n,line)=>n+line.text.length*.05,0):node.parts.length*.3+.06),0);
+      return card.nodes.reduce((total,node)=>total+this.scottyNodeDuration(node),0);
     }
-    drawScottySource(g,card,age=Infinity) {
+    scottyNodeDuration(node) {
+      return node.kind==='text'?node.lines.reduce((n,line)=>n+line.text.length*.05,0):node.parts.length*.3+.06;
+    }
+    drawScottySource(g,card,age=Infinity,progress=null) {
       const fit=Math.min(this.w/640,this.h/480);
       g.save();g.translate((this.w-640*fit)/2,(this.h-480*fit)/2);g.scale(fit,fit);
       if(age>=this.scottySourceDuration(card)){
@@ -2040,15 +2330,18 @@
           this.scottyCardCache={card,canvas};
         }
         g.drawImage(this.scottyCardCache.canvas,0,0);
-      } else this.paintScottySource(g,card,age);
+      } else this.paintScottySource(g,card,age,progress);
       g.restore();
     }
-    paintScottySource(g,card,age=Infinity) {
+    paintScottySource(g,card,age=Infinity,progress=null) {
       const colour=rgb=>'rgb('+rgb.join(',')+')';let at=0;
       // Normalize character callbacks to20Hz on modern displays. The original
       //10ms text-thread target was capped by its CPU-driven host callback.
 
-      for(const node of card.nodes){
+      const order=this.data.scottySource.audio.stageSlots;
+      const nodes=[...card.nodes].sort((a,b)=>order.indexOf(a.slot)-order.indexOf(b.slot));
+      for(const node of nodes){
+        if(progress){age=progress[node.slot]??-Infinity;at=0;}
         const [ox,oy]=node.xy;
         if(node.kind==='text'){
           for(const line of node.lines){
@@ -2276,9 +2569,9 @@
         }else for(const stamp of state.stamps){const image=this.images[stamp.bitmap];if(image)g.drawImage(image,stamp.rect[0],stamp.rect[1]);}
         return;
       }
-      const image=this.images[state.bitmap];if(!image||state.removed||state.visible===false)return;
-      g.save();g.translate(state.flip?state.x+state.width:state.x,state.y);if(state.flip)g.scale(-1,1);g.drawImage(image,0,0);g.restore();
-      if(state.id===0){
+      const image=this.images[state.bitmap],visible=image&&!state.removed&&state.visible!==false;
+      if(visible){g.save();g.translate(state.flip?state.x+state.width:state.x,state.y);if(state.flip)g.scale(-1,1);g.drawImage(image,0,0);g.restore();}
+      if(state.id===0&&visible){
         const source=this.data.missionSource.nomadMotion;
         if(!state.lamps){state.lamps=source.lights.positions.map(()=>source.lights.offColor);state.nextLamp=state.start;}
         if(state.last>state.nextLamp){
@@ -2287,7 +2580,11 @@
         }
         source.lights.positions.forEach(([x,y],i)=>{g.fillStyle='rgb('+state.lamps[i].join(',')+')';g.fillRect(state.x+x,state.y+y,...source.lights.sizes[i]);});
       }
-      if(state.id===11&&state.beamActive){
+      if(state.id===14){
+        const projectile=this.images[this.data.missionSource.battlecruiserController.projectile.bitmap];
+        if(projectile)for(const shot of state.activeProjectiles)if(shot&&shot.phase===1&&!shot.done)g.drawImage(projectile,shot.x,shot.y);
+      }
+      if((state.id===11||state.id===14)&&state.beamActive){
         const source=this.data.missionSource.beams,[left,top,right,bottom]=state.bounds;
         const middle=Math.trunc((left+right)/2),inset=Math.trunc((right-left)/source.originDivisor);
         const target=[state.x+state.target[0],state.y+state.target[1]];
@@ -2493,10 +2790,14 @@
     }
     firstMissionEncounter(id,bounds,pool,now=0) {
       const source=this.data.missionSource,scaled=n=>Math.trunc(this.firstMissionRandom()*n/32768);
-      const sizes={0:[3006,54,208],2:[4231,80,109],3:[3000,112,95],5:[4239,128,132],6:[4232,112,92],7:[3008,60,54],8:[4240,35,49],9:[3007,194,59],10:[3004,175,118],11:[3005,213,53],12:[4243,177,209],13:[3003,238,50]};
+      const sizes={0:[3006,54,208],2:[4231,80,109],3:[3000,112,95],5:[4239,128,132],6:[4232,112,92],7:[3008,60,54],8:[4240,35,49],9:[3007,194,59],10:[3004,175,118],11:[3005,213,53],12:[4243,177,209],13:[3003,238,50],14:[3002,202,106]};
       const [bitmap,width,height]=sizes[id],halfW=Math.trunc(width/2),halfH=Math.trunc(height/2);
       const [left,top,right,bottom]=bounds;
       const state={id,bitmap,width,height,bounds:bounds.slice(),start:now,last:now,phase:1,done:false,removed:false,events:[],flip:false,nextMove:now};
+      if(id===14){
+        Object.assign(state,{pool,preparation:0,visible:false,x:0,y:0,shots:0,shotDeadline:0,projectiles:[],activeProjectiles:[null,null],
+          beamRequests:[],beamActive:false,beamFired:false,target:source.battlecruiserController.target.slice()});return state;
+      }
       if(id===2){
         state.sourceFlip=scaled(2)!==0;state.pool=pool;state.preparation=0;state.visible=false;state.x=0;state.y=0;
         state.starfieldDivisor=source.redHumanoidController.starfieldDivisor.minimum;return state;
@@ -2727,12 +3028,92 @@
       state.duration=state.voice.duration+source.tailMilliseconds;this.firstMissionEncounterSound(state,now);
       state.motionStart=now;state.phase=2;state.visible=true;
     }
+    firstMissionCruiserInitialize(state,now) {
+      const source=this.data.missionSource.battlecruiserController,scaled=n=>Math.trunc(this.firstMissionRandom()*n/32768),slots=[];
+      if(scaled(2)!==0)slots.push(source.slots[scaled(2)]);
+      let count=scaled(2)===0?4:scaled(5);const linked=count>=2;if(linked)count=4;
+      slots.push(...source.slots.slice(2,2+count));
+      const times=slots.map((_,i)=>source.initialCueMilliseconds+i*source.cueStepMilliseconds);
+      if(linked)times[times.length-1]=times[times.length-2]+1;
+      const extra=1+scaled(2);
+      for(let i=0;i<extra;i++){slots.push(this.firstMissionNext(state.pool)&0x3fff);times.push(this.firstMissionRange((times[times.length-1]||0)+6000));}
+      const rows=slots.map((slot,i)=>({slot,time:times[i]})).sort((a,b)=>a.time-b.time);
+      let next=0;for(const row of rows){row.time=Math.max(row.time,next);next=row.time+source.minimumCueGapMilliseconds;}
+      state.slotCount=slots.length;state.voice=this.firstMissionEncounterTimeline(rows.map(row=>row.slot),rows.map(row=>row.time),now);
+      state.duration=state.voice.duration+source.tailMilliseconds;state.voiceStart=now;state.cursor=1;
+      //Original indices are unsigned16. Missing65535 participates in the
+      //controller's comparisons; converting it to JavaScript -1 changes exits.
+      state.beamIndex=state.voice.rows.findIndex(row=>row.slot===source.beamSlot)&65535;
+      state.photonIndex=state.voice.rows.findIndex(row=>row.slot===4)&65535;
+      this.firstMissionEncounterSound(state,now);state.phase=2;
+    }
+    firstMissionCruiserFrame(state,index) {
+      const source=this.data.missionSource.battlecruiserController,rect=source.frameRects[index];
+      state.width=rect[2]-rect[0];state.height=rect[3]-rect[1];state.bankFrame=index;
+      state.bitmap=source.imageBanks[state.side?0:1][index];
+      state.x=state.path[index][0]-Math.trunc(state.width/2);state.y=state.path[index][1]-Math.trunc(state.height/2);
+    }
+    firstMissionCruiserFire(state,now) {
+      const source=this.data.missionSource.battlecruiserController.projectile;
+      if(state.shots>=source.maximum||now<=state.shotDeadline)return;
+      const [left,top,right,bottom]=state.bounds,middle=[Math.trunc((left+right)/2),Math.trunc((top+bottom)/2)];
+      const edge=this.firstMissionRandom()*2/32768>=1?right:left,start=[edge,middle[1]],target=[edge,bottom+2*(bottom-top)];
+      const motion=this.firstMissionMotionCreate(state.bounds,now);
+      //52 resets6 after its eight constructor draws.27:GetPosition supplies
+      //the full viewport center, and52 keeps top-left sprite anchoring.
+      Object.assign(motion,{start,target,follow:middle.slice(),filter:start.map((n,i)=>Math.trunc(((n+middle[i])<<16>>16)/2)),duration:source.durationMilliseconds,stopped:true});
+      const shot={index:state.projectiles.length,motion,x:0,y:0,phase:0,done:false,soundPhase:0,frame:0};
+      state.projectiles.push(shot);state.activeProjectiles[state.activeProjectiles[0]?1:0]=shot;state.shots++;state.shotDeadline=now+source.spacingMilliseconds;
+    }
+    firstMissionCruiserProjectiles(state,now) {
+      const source=this.data.missionSource.battlecruiserController.projectile,[left,top,right,bottom]=state.bounds,[width,height]=source.imageSize;
+      for(let slot=0;slot<state.activeProjectiles.length;slot++){
+        const shot=state.activeProjectiles[slot];if(!shot)continue;
+        if(shot.soundPhase===0){state.projectileSoundStart=now;state.events.push({kind:'play',time:now-state.start,cue:source.cue});shot.soundPhase=1;}
+        else if(shot.soundPhase===1&&now-state.projectileSoundStart>this.data.missionSource.soundLengths.milliseconds[source.cue])shot.soundPhase=2;
+        if(shot.phase===0){shot.motion.startTime=now;[shot.x,shot.y]=this.firstMissionMotionTick(shot.motion,now);shot.phase=1;}
+        else if(shot.phase===1){
+          shot.frame=(now>>>6)%source.frames.length;[shot.x,shot.y]=this.firstMissionMotionTick(shot.motion,now);
+          if(!(shot.x<right&&shot.x+width>left&&shot.y<bottom&&shot.y+height>top))shot.phase=2;
+        }else if(shot.phase===2){shot.done=true;state.activeProjectiles[slot]=null;}
+      }
+    }
+    firstMissionCruiserTick(state,now) {
+      const source=this.data.missionSource.battlecruiserController,[left,top,right,bottom]=state.bounds;
+      this.firstMissionCruiserProjectiles(state,now);
+      const oldBeam=state.beamActive;
+      if(!state.beamFired&&state.voice?.active&&state.voice.index===state.beamIndex){state.beamActive=true;state.beamFired=true;state.beamStart=now;}
+      if(state.beamActive&&now>state.beamStart+source.beamMilliseconds)state.beamActive=false;
+      if(state.phase===1){if(++state.preparation>source.preparationSteps)this.firstMissionCruiserInitialize(state,now);}
+      else if(state.phase===2){
+        state.side=Math.trunc(this.firstMissionRandom()*2/32768);
+        const center=[Math.trunc((left+right)/2),Math.trunc((top+bottom)/2)];
+        const from=[center[0],center[1]+Math.trunc((bottom-top)/4)],to=[center[0]+(state.side?-source.target[0]:source.target[0]),top];
+        state.path=[...this.firstMissionLinear(from,to,source.frameRects.length-1),to];this.firstMissionCruiserFrame(state,0);
+        state.visible=true;state.motionStart=now;state.phase=3;
+      }else if(state.phase===3){
+        const age=now-state.motionStart;
+        if(age<source.growthMilliseconds){
+          if(state.photonIndex!==65535&&state.voice.index>=state.photonIndex)this.firstMissionCruiserFire(state,now);
+          this.firstMissionCruiserFrame(state,Math.trunc(age*source.frameRects.length/source.growthMilliseconds));
+        }else {state.visible=false;state.phase=4;}
+      }else if(state.phase===4){
+        if(state.cursor>=state.slotCount&&now-state.voiceStart>=state.duration){if(!state.activeProjectiles.some(Boolean))state.phase=5;}
+        else if(state.voice.index>state.cursor){
+          const index=state.voice.index;state.cursor++;
+          if(state.photonIndex>=index||(state.photonIndex+4<index&&state.beamIndex>=index&&state.photonIndex!==65535)
+            ||(state.beamIndex+1<index&&state.beamIndex!==65535)||(state.photonIndex<=index&&state.photonIndex!==65535&&state.shots<1))state.phase=2;
+        }
+      }else if(state.phase===5)state.done=true;
+      if(oldBeam!==state.beamActive)state.beamRequests.push({time:now-state.start,active:state.beamActive,target:[state.x+state.target[0],state.y+state.target[1]]});
+    }
     firstMissionEncounterTick(state,now) {
       //24:+148 controls49's signed starfield velocity divisor, not this
       //encounter's callback cadence.10 stamps on every actual invocation.
       this.firstMissionEncounterSound(state,now);
       const {id,width,height,bounds}=state,[left,top,right,bottom]=bounds,elapsed=now-state.start;
-      if(id===0||id===9){
+      if(id===14)this.firstMissionCruiserTick(state,now);
+      else if(id===0||id===9){
         if(state.phase<3){
           if(now>state.nextMove){
             state.x+=state.step;

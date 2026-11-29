@@ -11,7 +11,7 @@
     "oracle": "tools/trace_panels_spock.py",
     "reproducer": "tools/generate_panels_spock_fixtures.py /path/to/expanded/originals",
     "fixture": "tests/fixtures/panels-spock-controller.json",
-    "fixtureSha256": "2268218297b5b83a48fb8895ab0a735e0cc67aa9b3013f1fbcce59862f44f7a1",
+    "fixtureSha256": "97cf467ae59f4d724101fa61a48e49c3057185b79fbcbf217b2bb590c00b3ef2",
     "ticks": 18012,
     "constructors": 12,
     "seeds": [
@@ -32,7 +32,8 @@
       "Source12 full initialization and21 randomized lamp states in original drawing order",
       "Three-slot voice shuffle, all source RNG32-bit states, strict sound/voice deadlines and async extra-pause draws",
       "Four palette phases on a fixed160-quadrilateral pattern,1/100 direction reversal, one uniformly selected lamp toggle per eligible tick",
-      "Original1107/1108 beeps plus shuffled1500/1501/1308 voices; exact original PCM durations"
+      "Original1107/1108 beeps plus shuffled1500/1501/1308 voices; exact original PCM durations",
+      "Indexed Init sets its initial palette before the first Time call; production phase0 therefore appears immediately on timer redraws."
     ],
     "directionChanges": 72,
     "voiceEvents": 26,

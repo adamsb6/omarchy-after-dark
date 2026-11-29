@@ -13,7 +13,8 @@ sim.image=id=>sim.images[String(id)];sim.technicalText=(_g,text,x,y,size,colour,
 const ids=new Map(Object.entries(sim.images).map(([id,image])=>[image,Number(id)]));
 const g=context();g.drawImage=(image,...xy)=>draws.push({id:ids.get(image),xy});
 for(const card of cards){draws.length=0;sim.paintScottySource(g,card,Infinity);
-  assert.deepEqual(draws.map(d=>d.id),card.nodes.flatMap(node=>(node.parts||[]).map(part=>part.bitmap)));
+  const order=data.scottySource.audio.stageSlots;
+  assert.deepEqual(draws.map(d=>d.id),[...card.nodes].sort((a,b)=>order.indexOf(a.slot)-order.indexOf(b.slot)).flatMap(node=>(node.parts||[]).map(part=>part.bitmap)));
 }
 texts.length=0;sim.paintScottySource(g,cards[4],Infinity);
 assert.deepEqual(texts[0],{text:'MEDICAL SCANNER',x:38,y:65,size:22,colour:'rgb(255,255,0)',font:'102'});

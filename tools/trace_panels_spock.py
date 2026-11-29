@@ -37,7 +37,7 @@ sound_lengths_ms=sound_lengths(options.source/'ST_SND.DLL')['milliseconds'];soun
 from unicorn import *
 from unicorn.x86_const import *
 m=NE(options.source/'PANELS.AD');a=NE(options.source/'AD_MOD.DLL');manifest=json.loads((REPO/'all/art/startrek/ship-panels/index.json').read_text())
-u=Uc(UC_ARCH_X86,UC_MODE_16);u.mem_map(0,0x100000)
+u=Uc(UC_ARCH_X86,UC_MODE_16);u.mem_map(0,0x100000);u.reg_write(UC_X86_REG_FPCW,0x037f);u.reg_write(UC_X86_REG_FPTAG,0xffff)
 base=lambda s:0x10000+(s-1)*0x4000
 sel=lambda s:base(s)//16
 ww=lambda p,n:u.mem_write(p,struct.pack('<H',n&65535))
@@ -268,7 +268,7 @@ def state():
   u.mem_read(obj+0x11a,1)[0],struct.unpack('<b',u.mem_read(obj+0x11b,1))[0],list(u.mem_read(obj+0x120,3)),u.mem_read(obj+0x123,1)[0],lamp_rows(),rendered]
 def digest():return hashlib.sha256(json.dumps(state(),separators=(',',':')).encode()).hexdigest()
 if not 0<=options.seed<=0xffffffff or not 0<=options.duration<=60000:raise ValueError('Bounded32-bit seed/duration required')
-clock=0;rendered=-1;ww(base(16)+4,options.async_capable);u.mem_write(ds+0x624,struct.pack('<I',options.seed));obj=call(12,0,[0,0]);v=rw(obj)+rw(obj+2)*16;sg=(rw(v+54)*16-0x10000)//0x4000+1
+clock=0;rendered=0 if options.palette_mode else -1;ww(base(16)+4,options.async_capable);u.mem_write(ds+0x624,struct.pack('<I',options.seed));obj=call(12,0,[0,0]);v=rw(obj)+rw(obj+2)*16;sg=(rw(v+54)*16-0x10000)//0x4000+1
 call(sg,rw(v+52),[*ptr(obj),*ptr(canvas),*ptr(point)])
 initial=digest();initial_state=state();frames=[]
 lamps=[]

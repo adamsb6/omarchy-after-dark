@@ -196,6 +196,26 @@ class MissionSourceTests(unittest.TestCase):
             self.assertEqual([bitmap['w'],bitmap['h']],rect[2:])
             self.assertTrue((ROOT/'all/art/startrek/mission'/bitmap['file']).is_file())
 
+    def test_battlecruiser_banks_and_projectiles_match_original_initializer(self):
+        controller=self.data['battlecruiserController']
+        self.assertEqual(controller['slots'],[18,19,6,4,1,16])
+        self.assertEqual(controller['target'],[101,53])
+        self.assertEqual(controller['projectile']['frames'],[14,14])
+        self.assertEqual(controller['projectile']['cue'],1911)
+        fixtures=json.loads((ROOT/'tests/fixtures/mission-encounters-source.json').read_text())
+        traces=[row for row in fixtures if row['encounter']=='battlecruiser']
+        self.assertEqual(len(traces),4)
+        self.assertEqual(sum(len(row['samples']) for row in traces),5241)
+        for row in traces:self.assertEqual(controller['frameRects'],row['frameRects'])
+        self.assertEqual(controller['imageBanks'][0][-1],'3002')
+        manifest=json.loads((ROOT/'all/art/startrek/mission/index.json').read_text())
+        for bank in controller['imageBanks']:
+            for name,rect in zip(bank,controller['frameRects']):
+                bitmap=manifest['bitmaps'][name]
+                self.assertEqual([bitmap['w'],bitmap['h']],rect[2:])
+                self.assertTrue((ROOT/'all/art/startrek/mission'/bitmap['file']).is_file())
+        self.assertEqual([manifest['bitmaps']['4244'][axis] for axis in ['w','h']],[32,34])
+
     def test_hash_qualifies_offsets(self):
         with tempfile.TemporaryDirectory() as temp:
             path=Path(temp)/'MISSION.AD';path.write_bytes(b'Unqualified original')

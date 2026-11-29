@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "module": "scottys-files",
+  "original": "Windows1992 supplied SCOTTYS.AD / shared ST_SND.DLL",
+  "sourceHashes": {
+    "SCOTTYS.AD": "782536566d3a8e8a93342a12d413321c1a95d476c1c321769f86105524f9ae6b",
+    "AD_MOD.DLL": "dbed8f20d028f94420dba25b34fea97785901f5517911f2a70a8639a0b3f3306",
+    "ST_SND.DLL": "127044f4e7c86ed7b6a024061f80bbd7b153235ded34465ba6b46b095908cd17"
+  },
+  "originalCode": [
+    "SCOTTYS8:023a..04b6 sound Time: state1 asynchronous ambient selection; state100 pending dispatch; other states await completion. Each deadline is current clock plus original WAV integer length plus30ms. The strict signed32-bit deadline comparison is preserved, including wrap.",
+    "SCOTTYS8:04ce..0550 completion frees the loaded sound only strictly after its deadline. State transitions execute at most once per original callback; pending annotation requests overwrite each other rather than queue.",
+    "SCOTTYS8:0551..05d5 annotation selector rejects its preceding rand%9 result. Choices0..7 request states4..11; choice8 consumes a second rand%2 word and requests state3 or4.",
+    "SCOTTYS8:04b8 jump table dispatches pending states1..11 to1100,1101,1109,1105,1106,1107,1108,1110,1102,1103,1104. All eleven resources are reachable, including the previously omitted1109.",
+    "SCOTTYS2:064c..0c94 sound Time runs before widget processing. Stage slots are0,4,5,3,6,7,1,2. Missing widgets skip without random sound requests. Existing disabled/finished widgets request an annotation sound except slot1. Busy title frames request state1 on async devices. Trailing text line-change flags request the random selector on async devices or an odd random bit. Completing slot2 requests one final annotation cue; then the director waits for audio readiness and pause+2000ms.",
+    "SCOTTYS7:051e clears its line-change flag,0574 sets it on line completion,050d returns it. SCOTTYS11:0306 copies that flag into widget+60; SCOTTYS3:1229 returns it through vtable+18. This is a completed-line event, not every character."
+  ],
+  "qualified": {
+    "probe": "tools/trace_scotty_audio.py",
+    "fixture": "tests/fixtures/scotty-original-audio.json",
+    "schedulerCases": 76,
+    "directorDecisions": 101,
+    "contracts": [
+      "Only declared original instruction ranges execute in private1MiB memory; unknown code, interrupts and instruction/time bounds abort.",
+      "Widget Done and line-change booleans are declared inputs. Widget animation bodies are not emulated by this audio oracle.",
+      "Fixed RNG words, original integer WAV lengths and converted pause are explicit inputs. Sound loads/play/stop/free and canvas calls are private metadata callbacks with no original OS calls or host playback.",
+      "Runtime tests compare complete controller states and ordered cue/stop/random/widget callbacks. Production hooks use actual normalized presentation progress, preserve completed nodes and cancel stale pending decodes on original Stop."
+    ]
+  },
+  "remainingLimits": [
+    "Text remains the existing50ms-per-character modern-display normalization; bitmap presentation remains the existing30ms additive-layer normalization. Original CPU-driven wipe/fade and text clocks are not qualified by these fixtures.",
+    "Native Scotty waveform identity, exact original AV timing, output latency and a natural original full-card random stream are not established here.",
+    "Global sound mute and single playback-owner rules remain authoritative. An asynchronous WebAudio channel is used for production; both original asynchronous and synchronous selection paths are covered in the bounded oracle."
+  ],
+  "reproduce": "AD_STAR_TREK_SOURCE=PRIVATE_ORIGINAL_DIRECTORY PYTHONPATH=OPTIONAL_UNICORN_SITE_PACKAGES python -m unittest discover -s tests -p test_scotty_audio.py -v; node tests/startrek-scotty-audio.mjs"
+}

@@ -18,7 +18,7 @@ from threading import Thread
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def snapshot(module, output, seconds=15, width=640, height=360, seed=1992, options=None, actions=None, brain_pose=None, kirk_pose=None, tube_pose=None,tube_effects=None,clock_pose=None,kirk_background=None,m5_pose=None,spocks_pose=None):
+def snapshot(module, output, seconds=15, width=640, height=360, seed=1992, options=None, actions=None, brain_pose=None, kirk_pose=None, tube_pose=None,tube_effects=None,clock_pose=None,kirk_background=None,m5_pose=None,spocks_pose=None,engineering_pose=None,food_pose=None):
     from PIL import Image
     chromium = shutil.which('chromium') or shutil.which('chromium-browser')
     if not chromium:
@@ -62,6 +62,20 @@ def snapshot(module, output, seconds=15, width=640, height=360, seed=1992, optio
             or spocks_pose.get('drawPhase') not in range(4)
             or any(value is not None for value in [brain_pose,kirk_pose,tube_pose,clock_pose,kirk_background,m5_pose])):
         raise ValueError('SpockScreen pose requires ship-panels with21 lamp flags and drawPhase0..3')
+    if engineering_pose is not None and (module!='ship-panels' or not isinstance(engineering_pose,dict)
+            or len(engineering_pose.get('cells',[]))!=104 or any(v not in [0,1,2,3,9,11,12,14]for v in engineering_pose['cells'])
+            or len(engineering_pose.get('strip',[]))!=4 or engineering_pose['strip'][0] not in range(133,145)
+            or engineering_pose['strip'][1:]!=[150,engineering_pose['strip'][0]+96,156]
+            or any(value is not None for value in [brain_pose,kirk_pose,tube_pose,clock_pose,kirk_background,m5_pose,spocks_pose])):
+        raise ValueError('Engineering pose requires ship-panels with104 cell colors and original strip bounds')
+    if food_pose is not None and (module!='ship-panels' or not isinstance(food_pose,dict)
+            or len(food_pose.get('doors',[]))!=3 or any(len(r)!=4 or r[0]!=39+145*i or r[2]!=r[0]+117 or not -34<=r[1]<=26 or r[3]!=r[1]+65 for i,r in enumerate(food_pose['doors']))
+            or len(food_pose.get('contents',[]))!=3 or any(v is not None and (len(v)!=2 or v[0] not in range(1,5) or v[1] not in range(5)) for v in food_pose['contents'])
+            or len(food_pose.get('lamps',[]))!=12 or any(v not in [0,1] for v in food_pose['lamps'])
+            or len(food_pose.get('rect',[]))<2 or food_pose['rect'][0] not in [121,266,411] or not 98<=food_pose['rect'][1]<=200
+            or food_pose.get('frame') not in range(5) or not 0<=food_pose.get('shadowEnd',-1)<=22
+            or any(v is not None for v in [brain_pose,kirk_pose,tube_pose,clock_pose,m5_pose,spocks_pose,engineering_pose])):
+        raise ValueError('Food pose requires three original door rectangles/food choices,twelve lamps and a source button pose')
     script = '''<!doctype html><meta charset="utf-8"><style>
 html,body{margin:0;background:black;overflow:hidden}canvas{display:block}
 </style><canvas id="frame" width="WIDTH" height="HEIGHT"></canvas>
@@ -90,8 +104,12 @@ AfterDark.setting=(_,name)=>setting[name]??null;
    isPlaying:id=>(playing.get(String(id))||0)>(sim?.t||0)};
   sim=new AfterDarkStarTrek({});sim.loaded(data,images);sim.resize(WIDTH,HEIGHT);
   const ctx=document.getElementById('frame').getContext('2d');
-  const actions=ACTIONS,brainPose=BRAIN_POSE,kirkPose=KIRK_POSE,tubePose=TUBE_POSE,tubeEffects=TUBE_EFFECTS,clockPose=CLOCK_POSE,kirkBackground=KIRK_BACKGROUND,m5Pose=M5_POSE,spocksPose=SPOCKS_POSE;let action=0;
-  if(spocksPose){
+  const actions=ACTIONS,brainPose=BRAIN_POSE,kirkPose=KIRK_POSE,tubePose=TUBE_POSE,tubeEffects=TUBE_EFFECTS,clockPose=CLOCK_POSE,kirkBackground=KIRK_BACKGROUND,m5Pose=M5_POSE,spocksPose=SPOCKS_POSE,engineeringPose=ENGINEERING_POSE,foodPose=FOOD_POSE;let action=0;
+  if(foodPose){
+   ctx.imageSmoothingEnabled=false;ctx.translate(1,1);sim.drawFood(ctx,foodPose);
+  }else if(engineeringPose){
+   ctx.imageSmoothingEnabled=false;ctx.translate(1,1);sim.drawEngineering(ctx,{...engineeringPose,revision:0});
+  }else if(spocksPose){
    ctx.imageSmoothingEnabled=false;ctx.translate(1,1);sim.drawSpocksPanel(ctx,spocksPose);
   }else if(m5Pose){
    ctx.imageSmoothingEnabled=false;sim.drawM5(ctx,m5Pose);
@@ -123,7 +141,7 @@ AfterDark.setting=(_,name)=>setting[name]??null;
  } catch(error) {document.title='trek-snapshot-error';document.body.append(String(error));}
 })();</script>'''
     for key, value in {'WIDTH': width, 'HEIGHT': height, 'SEED': seed,
-                       'SECONDS': seconds, 'SETTINGS': settings, 'ACTIONS': actions, 'BRAIN_POSE': brain_pose, 'KIRK_POSE': kirk_pose,'TUBE_POSE':tube_pose,'TUBE_EFFECTS':tube_effects,'CLOCK_POSE':clock_pose,'KIRK_BACKGROUND':kirk_background,'M5_POSE':m5_pose,'SPOCKS_POSE':spocks_pose}.items():
+                       'SECONDS': seconds, 'SETTINGS': settings, 'ACTIONS': actions, 'BRAIN_POSE': brain_pose, 'KIRK_POSE': kirk_pose,'TUBE_POSE':tube_pose,'TUBE_EFFECTS':tube_effects,'CLOCK_POSE':clock_pose,'KIRK_BACKGROUND':kirk_background,'M5_POSE':m5_pose,'SPOCKS_POSE':spocks_pose,'ENGINEERING_POSE':engineering_pose,'FOOD_POSE':food_pose}.items():
         script = script.replace(key, json.dumps(value).replace('<', '\\u003c').replace('&', '\\u0026'))
 
     class QuietHandler(SimpleHTTPRequestHandler):
@@ -201,6 +219,8 @@ if __name__ == '__main__':
     parser.add_argument('--kirk-background',type=Path,help='Freeze recovered Kirk background state from JSON for native pixel comparison')
     parser.add_argument('--m5-pose',type=Path,help='Draw M-5 directly from JSON containing33 lights, flip:[X,Y] and blue flags')
     parser.add_argument('--spocks-pose',type=Path,help='Draw SpockScreen directly from JSON containing21 lamps and drawPhase0..3')
+    parser.add_argument('--engineering-pose',type=Path,help='Draw Engineering directly from JSON containing104 cell colors and original strip bounds')
+    parser.add_argument('--food-pose',type=Path,help='Draw Food Dispenser directly from JSON containing doors,food choices,lamps and button state')
     args = parser.parse_args()
     if not 0 <= args.seconds <= 600 or not 160 <= args.width <= 4096 or not 120 <= args.height <= 4096:
         parser.error('Time must be 0–600 seconds and dimensions 160–4096 by 120–4096')
@@ -211,4 +231,6 @@ if __name__ == '__main__':
                    json.loads(args.actions.read_text()) if args.actions else None, args.brain_pose,args.kirk_pose,args.tube_pose,args.tube_effects,args.clock_pose,
                    json.loads(args.kirk_background.read_text()) if args.kirk_background else None,
                    json.loads(args.m5_pose.read_text()) if args.m5_pose else None,
-                   json.loads(args.spocks_pose.read_text()) if args.spocks_pose else None))
+                   json.loads(args.spocks_pose.read_text()) if args.spocks_pose else None,
+                   json.loads(args.engineering_pose.read_text()) if args.engineering_pose else None,
+                   json.loads(args.food_pose.read_text()) if args.food_pose else None))

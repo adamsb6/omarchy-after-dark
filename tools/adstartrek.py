@@ -18,7 +18,7 @@ from adstartrek_actors import actor_data
 from adkirk import attach_kirk_art
 from admission import mission_view, attach_mission_banks
 from adscotty import scotty_data
-from adpanels import attach_shuttle, attach_clock, attach_intercom, attach_coolant, attach_m5, attach_spocks_screen
+from adpanels import attach_shuttle, attach_clock, attach_intercom, attach_coolant, attach_m5, attach_spocks_screen, attach_food, attach_engineering, attach_panels_director
 from adfrontier import projection_data as frontier_projection_data
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -432,7 +432,10 @@ def export_metadata(source):
             attach_intercom(source, path.parent, manifest)
             attach_coolant(source, path.parent, manifest)
             attach_spocks_screen(source, path.parent, manifest)
+            attach_engineering(source, path.parent, manifest)
+            attach_panels_director(source, manifest)
             attach_m5(source, path.parent, manifest)
+            attach_food(source, path.parent, manifest)
         if original in ('MISSION', 'SPOCK'): manifest['actorData'] = actor_data(source / (original+'.AD'))
         if original == 'MISSION':
             manifest['missionSource'] = mission_view(source / 'MISSION.AD')
@@ -511,7 +514,10 @@ def export(source):
             attach_intercom(source, out, manifest)
             attach_coolant(source, out, manifest)
             attach_spocks_screen(source, out, manifest)
+            attach_engineering(source, out, manifest)
+            attach_panels_director(source, manifest)
             attach_m5(source, out, manifest)
+            attach_food(source, out, manifest)
         if original in ('MISSION', 'SPOCK'): manifest['actorData'] = actor_data(source / (original+'.AD'))
         if original == 'MISSION':
             manifest['missionSource'] = mission_view(source / 'MISSION.AD')

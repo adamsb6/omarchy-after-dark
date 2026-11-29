@@ -1,0 +1,137 @@
+{
+  "schema": 1,
+  "scope": "Original Windows1992 Ship Panels shared director, PANELS10",
+  "sourceHashes": {
+    "PANELS.AD": "570d7284142c5d147223e5f3934955af11d061c2259e6d74686620c9df7261b5",
+    "AD_MOD.DLL": "dbed8f20d028f94420dba25b34fea97785901f5517911f2a70a8639a0b3f3306"
+  },
+  "source": "10:045e..04e1 permutation;0959..0b6b frame;0b6c..0f2b selection/creation;0f3b..103d deadline/placement; AD_MOD42:0066/011e rectangle arithmetic",
+  "oracle": "tools/trace_panels_director.py",
+  "reproducer": "tools/generate_panels_director_fixtures.py ORIGINALS",
+  "fixture": "tests/fixtures/panels-director.json",
+  "fixtureSha256": "8104b4621ca888432dc2e1d82cae70cd5b91182103c1eebaa2632b6520e045c1",
+  "frames": 10180,
+  "profiles": 20,
+  "seeds": [
+    0,
+    1,
+    42,
+    1992
+  ],
+  "bounds": [
+    [
+      0,
+      0,
+      640,
+      480
+    ],
+    [
+      0,
+      0,
+      640,
+      360
+    ],
+    [
+      0,
+      0,
+      320,
+      200
+    ],
+    [
+      -640,
+      -480,
+      640,
+      480
+    ],
+    [
+      100,
+      200,
+      1380,
+      1000
+    ]
+  ],
+  "originalPolicy": [
+    "At startup, initialize0..7 then swap each item with rand()%8, including already visited indices. The permutation remains fixed for the run.",
+    "Random increments a cursor before selection, wrapping at8. Its first display is permutation[1], not permutation[0]. Fixed selection retains the cursor.",
+    "Construct selected instrument, compute point placement, then initialize it. Every actual instrument Init/Time continues the shared32-bit Borland RNG stream.",
+    "Center each literal instrument rectangle using signed integer truncation; add rand()%(center-left difference) on each positive axis. Equal/oversized axes remain centered without consuming a draw.",
+    "Redraw Every uses floor(rawPercent/5) into the original21-word seconds table. Existing saved duration labels retain their exact meanings; raw integer percentages are also accepted.",
+    "A changed Display or a polled Caps change in Random initializes a new instrument and calls its Time on that callback. Timer expiry initializes the new instrument and defers Time to the next callback.",
+    "Changing only Redraw Every resets the deadline from the current clock without replacing the instrument."
+  ],
+  "sizes": [
+    [
+      470,
+      180
+    ],
+    [
+      300,
+      300
+    ],
+    [
+      470,
+      310
+    ],
+    [
+      485,
+      200
+    ],
+    [
+      350,
+      260
+    ],
+    [
+      490,
+      185
+    ],
+    [
+      300,
+      300
+    ],
+    [
+      455,
+      290
+    ]
+  ],
+  "redrawSeconds": [
+    10,
+    15,
+    20,
+    25,
+    30,
+    35,
+    40,
+    45,
+    50,
+    55,
+    60,
+    60,
+    120,
+    120,
+    240,
+    240,
+    360,
+    360,
+    480,
+    480,
+    600
+  ],
+  "validated": [
+    "All101 raw slider values,all9 display-control values,all8 instrument dimensions,all20 source profiles.",
+    "Wide,4:3,undersized,signed-origin and offset monitor rectangles,including no-RNG axes.",
+    "Exact source RNG state,permutation/cursor,deadline,selected component,position and destroy/blank/construct/Init/Time ordering after every frame.",
+    "Independent original CenterXRect/OffsetXRect instructions execute directly in the oracle.",
+    "Production integration exercises all eight real instrument Init/Time controllers,including Food background callbacks,and verifies shared seed handoffs and timer-expiry deferral."
+  ],
+  "contracts": [
+    "Instrument constructor/Init/Time are explicitly no-RNG stubs in the isolated director oracle. Separate instrument oracles qualify their actual behavior.",
+    "Window,heap and graphics state operations are declared no-op contracts; original drawing is qualified by separate native pixel comparisons.",
+    "Startup accepts an explicit original16-bit srand value. Host clock seeding and historical CPU pace are not asserted."
+  ],
+  "limitations": [
+    "The native full-instrument comparisons condition on observed poses/colors; combined whole-module native timeline and audio/video synchronization remain unqualified.",
+    "Modern playback samples the original indexed-device behavior with asynchronous audio; device-dependent DAC realization is retained in procedural native artwork.",
+    "CapsLock advancement is handled when that event reaches the renderer; secure wake/global interactive input policy is unchanged.",
+    "The Spock indexed initializer already sets its palette,so phase0 is visible on timer redraws before the next Time call. Nonindexed initial raster remains separately unqualified."
+  ]
+}

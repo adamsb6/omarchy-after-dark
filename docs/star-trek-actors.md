@@ -146,10 +146,10 @@ delay, and restores the adjusted duration after the actor returns to idle.
 Its420 original-code branch/boundary cases include strict time comparisons and
 all request/ready/return modes. No native audio is played by these tests.
 
-Twelve original encounter IDs are active:0 Nomad,2 red humanoid,3 Romulan,5 energy hand,6 Amoeba,7 Tholian,8 green faces,9 Botany Bay,10 Space
-Station,11 Planet Killer,12 Balok and13 Klingon. Forty-three controlled source runs compare every one of58,156 browser
+Thirteen original encounter IDs are active:0 Nomad,2 red humanoid,3 Romulan,5 energy hand,6 Amoeba,7 Tholian,8 green faces,9 Botany Bay,10 Space
+Station,11 Planet Killer,12 Balok,13 Klingon and14 battlecruiser. Forty-seven controlled source runs compare every one of63,397 browser
 updates against original rectangles, phases, completion and audio events.
-The other three factory entries are currently omitted; the selector retries until
+The other two factory entries are currently omitted; the selector retries until
 it finds a supported original entry. This deliberately changes the encounter
 distribution while recovery continues. It does not replace missing originals
 with guessed scenes. Planet Killer's recovered controller and master beam
@@ -491,8 +491,8 @@ without a net mirrored bank matches its source commands. Eleven derived banks
 reuse the same GDI sampler. The original starfield divisor changes during the
 entrance; these fixtures use explicit20ms invocation times. Full Windows/device
 callback cadence and arbitrary GDI bank pixels remain native qualifications,
-not claims implied by successful controller comparisons. Factory IDs1,4
-and14 remain omitted explicitly; the original15-entry selection pool is retained.
+not claims implied by successful controller comparisons. Factory IDs1 and4
+remain omitted explicitly; the original15-entry selection pool is retained.
 
 The red humanoid (`--encounter red-humanoid`, factory2, original
 `2:02dc–12f6`) now executes its separate source controller. It prepares12
@@ -506,7 +506,7 @@ and2000ms tail. Four full original-code runs compare5,203 updates through
 Done, including rectangles, phase transitions, cue identities/times, original
 15–100 starfield divisors and final random state. These are comparisons at
 supplied20ms and100ms callbacks, not proof of the complete Windows master callback
-cadence or native preflipped GDI raster pixels. Factory entries1,4 and14
+cadence or native preflipped GDI raster pixels. Factory entries1 and4
 remain omitted explicitly.
 
 The energy hand (`--encounter energy-hand`, factory5, original
@@ -525,3 +525,27 @@ final random state. The original leaves the hand until camera removal. Native
 GDI stretch raster and the complete master callback cadence remain separate
 qualifications; these traces supply20ms calls explicitly. Its field100 is the
 starfield divisor, not a100ms delay between hand updates.
+
+The battlecruiser (`--encounter battlecruiser`, factory14, original
+`14:038b–128e`) now preserves its voice-directed repeated entrance passes.
+Fourteen prepares eight image sizes from50×26 to202×106, with separate
+original and mirrored banks. Each1300ms entrance follows the original
+integer line toward the upper left or upper right. Its fixed script can
+contain slots18/19,6/4/1/16, followed by one or two general-pool cues;
+slot4 expands into the four original1906 clips. The controller preserves
+unsigned missing-index comparisons, the5000ms cue spacing,3500ms tail,
+and the rule that completion waits for both projectile slots to empty.
+
+Original52 supplies the two32×34 projectile sprites (both frames reference
+bitmap4244), filtered core6 motion and local1911 sound. Their top-left
+anchoring and viewport-center start are preserved, including the source's
+shared audio timestamp across both objects. The master phaser request pulses
+once during slot16 and clears only after elapsed time exceeds100ms. Its
+target remains offset101,53 from the hull's top-left while the hull grows;
+centering it on each smaller bank would change the source geometry.
+Four complete original-code runs compare all5,241 updates, hull bank/orientation,
+projectile rectangles/phases/frame selectors, cue events, beam requests, Done
+and final RNG state. Fifteen derived bank images preserve flip-before-stretch.
+These are arithmetic/controller proofs at supplied20ms calls. Native arbitrary
+GDI stretch/line raster and full Windows callback/AV timing remain separate
+qualifications. Factories1 and4 remain explicitly unsupported.

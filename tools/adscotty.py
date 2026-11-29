@@ -4,11 +4,13 @@ import json
 from pathlib import Path
 
 TABLES = Path(__file__).with_name('startrek-scotty-layouts.json')
+AUDIO = Path(__file__).with_name('startrek-scotty-audio.json')
 
 
 def scotty_data(path, manifest):
     data = json.loads(TABLES.read_text())
-    for name, expected in data['sourceHashes'].items():
+    audio = json.loads(AUDIO.read_text())
+    for name, expected in {**data['sourceHashes'], **audio['sourceHashes']}.items():
         if hashlib.sha256((path.parent / name).read_bytes()).hexdigest() != expected:
             raise ValueError('Scotty layouts are qualified only for supplied1992 ' + name)
     return validate_contract(manifest, data)
@@ -24,4 +26,4 @@ def validate_contract(manifest, data=None):
         image = manifest['bitmaps'].get(key)
         if not image or [image['w'], image['h']] != size:
             raise ValueError('Scotty layout bitmap contract changed: ' + key)
-    return data
+    return {**data, 'audio': json.loads(AUDIO.read_text())}

@@ -8,7 +8,7 @@ const document={};
 vm.runInNewContext(readFileSync(new URL('all/modules/startrek.js',root),'utf8'),{window,console,document});
 const sim=new window.AfterDarkStarTrek({settings:{module:'mission'}});
 sim.loaded(JSON.parse(readFileSync(new URL('all/art/startrek/mission/index.json',root))),{});
-const ids={nomad:0,'red-humanoid':2,romulan:3,'energy-hand':5,amoeba:6,tholian:7,'green-face':8,'botany-bay':9,station:10,'planet-killer':11,balok:12,klingon:13};
+const ids={nomad:0,'red-humanoid':2,romulan:3,'energy-hand':5,amoeba:6,tholian:7,'green-face':8,'botany-bay':9,station:10,'planet-killer':11,balok:12,klingon:13,battlecruiser:14};
 let samples=0;
 for(const trace of JSON.parse(readFileSync(new URL('tests/fixtures/mission-encounters-source.json',root)))){
   sim.firstMissionSeed=trace.seed;
@@ -26,6 +26,14 @@ for(const trace of JSON.parse(readFileSync(new URL('tests/fixtures/mission-encou
     if(id===5&&sample.imageFrame!==null){
       const controller=sim.data.missionSource.energyHandController;
       assert.equal(state.bitmap,sample.imageFrame<10?controller.imageBank[sample.imageFrame]:4239,`Original energy/hand image selection ${label}`);
+    }
+    if(id===14){
+      assert.equal(JSON.stringify(state.projectiles.map(shot=>({index:shot.index,rect:[shot.x,shot.y,shot.x+32,shot.y+34],phase:shot.phase,done:shot.done,soundPhase:shot.soundPhase,frame:shot.frame}))),
+        JSON.stringify(sample.projectiles),`Original two-slot projectile lifecycle and shared sound clock ${label}`);
+      if(sample.imageFrame!==null){
+        const controller=sim.data.missionSource.battlecruiserController;
+        assert.equal(state.bitmap,controller.imageBanks[sample.flipped?1:0][sample.imageFrame],`Original flip-before-stretch bank ${label}`);
+      }
     }
   }
   assert.equal(JSON.stringify(state.events),JSON.stringify(trace.events),`Original sound events ${trace.encounter}/${trace.seed}`);
@@ -53,6 +61,11 @@ for(const trace of JSON.parse(readFileSync(new URL('tests/fixtures/mission-encou
     assert.equal(state.doubleFlip,trace.flips.length>0,'Original conditional double-flip branch');
     assert.equal(sim.firstMissionSeed,trace.finalRandom,'Original complete Tholian RNG state');
     assert.equal(state.flip,false,'Two identical source horizontal flips preserve orientation');
+  }
+  if(id===14){
+    assert.equal(sim.firstMissionSeed,trace.finalRandom,'Original complete battlecruiser RNG state');
+    assert.equal(state.shots,trace.projectileRequests.length,'Original at-most-two projectile constructions');
+    assert.ok(state.projectiles.every(shot=>shot.done),'Done waits for both projectile slots to empty');
   }
   if(trace.flipped)assert.equal(state.flip,trace.flipped[0]);
   if(trace.beamRequests){

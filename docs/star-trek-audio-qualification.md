@@ -59,3 +59,30 @@ For a cue inside the longer Brain Cells capture, use `--capture-start` and
 `--capture-seconds` with the
 window recorded in the JSON. These are WAV-stream positions only. The
 comparator never plays audio or contacts the VM.
+
+The supplied Windows MME sound path also uses one replacing playback channel.
+`AD_MOD` forwards to `AD_SND`, whose MME driver calls Windows `sndPlaySound`;
+the supplied Windows 3.11 memory-sound path resets unfinished playback before
+loading the next sound. Star Trek now opts into an exclusive browser channel,
+including cancellation of older pending decode requests. The original file
+hashes and call sites are in [the channel audit](star-trek-audio-channel.json),
+with deterministic coverage in `tests/audio-exclusive.mjs`. This establishes
+replacement semantics; module event order and audiovisual timing still need
+their own checks.
+
+Brain Cells' ambient/arrival order now has its own
+[original whole-frame audit](star-trek-brain-audio-order.json): ambient plays
+before cell updates, so an arrival in the same frame replaces ambient. The
+renderer also preserves the original random draw order and shared deadline.
+These controlled source traces establish event ordering, without inferring
+native video or audio clock alignment.
+
+Scotty's Files now imports all eleven reachable computer cues and follows the
+[original sound/director state machine](star-trek-scotty-audio.json), including
+non-repeating annotation choices, strict clip deadlines, trailing text line
+requests and the original stage order. The bounded probe executes76 original
+sound cases and101 director decisions. Widget completion/line-change inputs
+are explicit contracts; production text and bitmap animation still use the
+previously documented display-speed normalization. This is source-backed
+selection/order coverage, without a claim of native Scotty AV timing or
+waveform qualification.

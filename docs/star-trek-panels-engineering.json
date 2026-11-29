@@ -1,0 +1,111 @@
+{
+  "schema": 1,
+  "scope": "Original Windows1992 Engineering panel (PANELS6), complete constructor, discrete controller and native GDI raster",
+  "sourceHashes": {
+    "PANELS.AD": "570d7284142c5d147223e5f3934955af11d061c2259e6d74686620c9df7261b5",
+    "AD_MOD.DLL": "dbed8f20d028f94420dba25b34fea97785901f5517911f2a70a8639a0b3f3306",
+    "ST_SND.DLL": "127044f4e7c86ed7b6a024061f80bbd7b153235ded34465ba6b46b095908cd17",
+    "ST_RESDB.DLL": "6d877ba1d72b901e1f97ad1d3c95bfb42a4edb7653f0b26539fa4b20a5907656"
+  },
+  "sourceExecution": {
+    "oracle": "tools/trace_panels_engineering.py",
+    "reproducer": "tools/generate_panels_engineering_fixtures.py /path/to/expanded/originals",
+    "fixture": "tests/fixtures/panels-engineering-controller.json",
+    "fixtureSha256": "aff9ebc302e36aac1543bc1c07bef80c664635e537cef82c7a871cf319802dee",
+    "ticks": 12008,
+    "constructors": 8,
+    "orderedDrawingPrimitives": 58639,
+    "seeds": [
+      1,
+      42,
+      1992,
+      3735928559
+    ],
+    "asyncModes": [
+      false,
+      true
+    ],
+    "qualified": [
+      "All82 constructor RNG draws:18 matrix cells,48 LEDs,9 dots and7 voice swaps. Three small beacons inherit the ninth dot color without consuming additional RNG.",
+      "Full32-bit RNG state,50ms minimum callback and strict sound deadline after every source update.",
+      "All ordered integer rectangle/ellipse operations, rare four-stage LED sweep and persistent cell colors.",
+      "96x6 original stripe image,12 one-pixel movement states,1/30 activation and source dirty-sprite reset.",
+      "Original seven-voice shuffle/cursor,1002 fallback and1913 async-only sound, exact original PCM durations and consumed extra-pause draws. All9 cues occur in fixture."
+    ],
+    "contracts": [
+      "Canvas/GDI primitive, region and dirty-sprite services record original requests without executing Windows APIs.",
+      "Original PCM lengths from hash-qualified ST_SND.DLL.",
+      "Explicit device async flag and identical shared capability flag.",
+      "Private bounded heap and exception setup; unknown services, execution overruns and interrupts fail."
+    ]
+  },
+  "native": {
+    "proof": "tools/startrek-panels-engineering.json",
+    "exporter": "tools/export_panels_engineering.py",
+    "reproducer": "trace_panels_engineering.py ORIGINALS --layout --output layout.json; export_panels_engineering.py REFERENCE_VM layout.json",
+    "size": [
+      471,
+      311
+    ],
+    "canvasOrigin": [
+      -1,
+      -1
+    ],
+    "completeMatches": 223,
+    "constructionOrPartialExclusions": 19,
+    "pixelsPerFrame": 146481,
+    "stripOffsets": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "bodyObservations": 226,
+    "assets": {
+      "engineering": {
+        "file": "engineering.png",
+        "w": 471,
+        "h": 311,
+        "sha256": "d588e2f640a63b58ea160411f16111138099f4c581a8365a48284a1bee87cdfb"
+      }
+    },
+    "ellipseMasks": {
+      "5x5": 21,
+      "4x4": 12,
+      "2x2": 4
+    },
+    "browser": {
+      "referenceFrame": "captures/star-trek-1992/ship-panels/cirrus256-bitmap/eng-panel/take-002/frames/000017.png",
+      "nativeSha256": "215487cf97b8ee923e720018e156a9bd0cecf4cf09b94105cf1a79e717786199",
+      "nativeCrop": [
+        94,
+        122,
+        565,
+        433
+      ],
+      "snapshotSha256": "702e434d2739d9ed64fe8a7548056b9fc8a2321b5515f0a09bd7f105feef197c",
+      "matchedPixels": 146481,
+      "differentPixels": 0,
+      "pixelsSha256": "6ddcf9d3a14f20dc580440c9bb04f36cdfb55af72bc1272d99d4d93012f45eba",
+      "reproducer": "trek_snapshot.py ship-panels output.png --width 640 --height 480 --engineering-pose JSON with first matched cells and strip=[144,150,240,156]"
+    }
+  },
+  "implementation": "Replaces the generic circuit/LED animation with original hardware, source-derived startup colors, persistent indicator mutations and source sound scheduling. Integer ellipse spans and strip runs render into a cached instrument canvas only when state changes.",
+  "limitations": [
+    "Conditioned native state comparison does not qualify whole-module RNG seed or guest wall-clock identity.",
+    "Cirrus256 DAC realization retained in procedural hardware artwork and palette.",
+    "Construction and partially painted frames remain explicit exclusions.",
+    "Source region union has an extra304..312 clip rectangle, but that position is outside all dirty96px sprite bounds. Only ten actual button backgrounds are restored.",
+    "Native state is conditioned on the observed104 cell colors and strip position; historical whole-module seed identity and native wall-clock/audio-video synchronization remain unqualified.",
+    "A native observation can occur during a multi-primitive draw; those19 partial/construction frames remain excluded, not rewritten to match.",
+    "Original broad instrument placement and display-selection policy are a separate Ship Panels director task."
+  ]
+}

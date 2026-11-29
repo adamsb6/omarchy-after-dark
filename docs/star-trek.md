@@ -4,7 +4,7 @@ Version 0.4 adds all **16 modules** from the user's two 1992 Windows Star Trek
 Edition floppies. Search for **Star Trek** in the native panel or tray picker.
 They participate in the normal preview, idle, shuffle, lock and privacy controls.
 Playback does not load Windows programs. Artwork, bitmap fonts, text, questions,
-planet records, palettes and sounds are recovered resources. Version 0.4.5 checks
+planet records, palettes and sounds are recovered resources. Version 0.4.7 checks
 the staging against [recordings of all sixteen originals](star-trek-references.md)
 and recovers additional drawing behavior from the original code. Browser animation
 and scene layout remain JavaScript translations.
@@ -22,9 +22,9 @@ show Macintosh After Dark 4.03, a different release from these Windows floppies.
 | Final Exam | Original 224 questions and interactive scoring, native Windows console artwork and original FONT105 glyphs. |
 | Final Frontier | Original randomized scenes, flyby and discrete CIRC planet projection; red and blue planet projections verified against native Windows pixels. |
 | Horta | Original caves, paths, walking and fertility/hatching controllers; original egg, shell and baby artwork, with fertility0–100. |
-| Ion Storm | Original signed fixed-point complex-orbit math, scan order, bounded point history and color-speed steps; palette generation remains approximate. |
-| The Mission | Original camera/voice scheduler, Kirk/Scotty pose controllers, electrical flashes and rare Nomad; twelve source-backed encounters, with three still omitted pending recovery. |
-| Ship Panels | Six instruments use recovered native hardware, original controllers and native pixel evidence. Engineering and Food Dispenser remain reconstructions. |
+| Ion Storm | Original signed fixed-point complex-orbit math, scan order, bounded point history and color-speed steps; five generated color styles now use the original word-color and interpolation arithmetic. System Colors remains an adapter-dependent approximation. |
+| The Mission | Original camera/voice scheduler, Kirk/Scotty pose controllers, electrical flashes and rare Nomad; thirteen source-backed encounters, with two still omitted pending recovery. |
+| Ship Panels | All eight instruments use recovered native hardware, original controllers and native pixel evidence. The original shuffled director, placement and redraw timing share RNG with the instruments. |
 | Planetary Atlas | All 73 records, 69 original descriptions, original procedural texture maps and three original photographic maps; alternating title bands and typed text. |
 | Scotty's Files | Fourteen source drawing programs,61 original bitmap layers, original fonts/callout lines and actual local phaser art. |
 | Sickbay | Original clinical/treatment controller, weighted quotes, six pointer routines and full diagnostic wrapping/character clocks; nine native text masks match exact prefixes. Pulse/AV replay remains partial. |
@@ -36,7 +36,7 @@ show Macintosh After Dark 4.03, a different release from these Windows floppies.
 
 These translations are reference-checked, not verified frame-for-frame replicas.
 Fine composition, physics, camera/gag selection and audio cue timing still contain
-reconstructions. Shuttle Panel and Chronometer have separate [scanner](star-trek-shuttle-windows.json) and [clock](star-trek-clock-windows.json) native-pixel/source-controller evidence. Scotty's Files now uses original constructor/layout/annotation programs; its complete
+reconstructions. All eight Ship Panels instruments have separate native-pixel and source-controller evidence: [Shuttle](star-trek-shuttle-windows.json), [Chronometer](star-trek-clock-windows.json), [Coolant](star-trek-coolant-windows.json), [Intercom](star-trek-intercom-windows.json), [M-5](star-trek-m5-windows.json), [Spock’s Screen](star-trek-panels-spock.json), [Engineering](star-trek-panels-engineering.json) and [Food Dispenser](star-trek-food-windows.json). Their [shared director](star-trek-panels-director.json) is verified against 10,180 original full-frame callbacks. Scotty's Files now uses original constructor/layout/annotation programs; its complete
 transition and beep scheduling remain unqualified. The Mission and Spock do not yet reproduce
 every original sequence. Atlas uses the original projection tables, with a remaining
 source border/last-row ambiguity. See the

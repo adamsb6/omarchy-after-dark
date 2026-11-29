@@ -90,11 +90,15 @@ for(const display of ['Chronometer','Coolant Temp.','Eng. Panel','Food Disp.','I
 const panelImages=[];panels.draw=(_g,id)=>panelImages.push(id);
 const m5Frame=read('tools/startrek-panels-m5.json').frames.find(frame=>frame.differentPixels===0);
 panels.m5State={...panels.m5Create(),lights:m5Frame.lights,flip:[m5Frame.flipX,m5Frame.flipY],blue:m5Frame.blue,next:Infinity};
-panels.lastPanelSound=panels.index+':5';log.length=0;
-panels.el.settings.display='M-5 Computer';panels.ship_panels(ctx,.1);
+log.length=0;panels.drawM5(ctx,panels.m5State);
 const m5Bank=`m5-sphere-${m5Frame.flipX}${m5Frame.flipY}${m5Frame.blue}`;
 assert.ok(log.some(([method,image,x,y])=>method==='drawImage'&&image===panels.images.m5&&x===0&&y===0),'M-5 draws its qualified native hardware');
 assert.ok(log.some(([method,image,x,y])=>method==='drawImage'&&image===panels.images[m5Bank]&&x===40&&y===25),'The exact native pose selects the original3600 sphere mirror/palette bank');
-panelImages.length=0;panels.el.settings.display='Food Disp.';panels.ship_panels(ctx,.1);
-assert.ok(panelImages.includes(3601),'Food dispenser props use resource3600/frame1, not the M-5 sphere');
+const foodFrame=read('tools/startrek-panels-food.json').frames.find(frame=>frame.differentPixels===0&&frame.positions.some(y=>y<26));
+panels.foodState={...panels.foodCreate(),next:Infinity,doors:foodFrame.positions.map((y,i)=>[39+145*i,y,156+145*i,y+65]),
+  contents:foodFrame.foods,lamps:foodFrame.lamps.map(mode=>Number(mode==='on')),
+  rect:[121+145*foodFrame.pose[0],foodFrame.pose[2]],frame:foodFrame.pose[1],shadowEnd:foodFrame.pose[3]};
+log.length=0;panels.drawFood(ctx,panels.foodState);
+assert.ok(log.some(([method,image,x,y])=>method==='drawImage'&&image===panels.images['food-dispenser']&&x===-1&&y===-1),'Food dispenser draws its native hardware including the outer bevel');
+assert.ok(log.some(([method,image,x,y,w,h])=>method==='drawImage'&&image===panels.images['food-props']&&[0,75,91,122].includes(x)&&y===0&&[75,16,31,32].includes(w)&&h===51),'Original resource3601 props retain their exact source crops');
 console.log('ok — original-reference arrivals, bounded horizontal tubes, title placement, separate cameras, transmission actors and instrument framing');

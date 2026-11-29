@@ -328,10 +328,19 @@
       "resourceIds": [
         1100,
         1101,
+        1102,
+        1103,
+        1104,
+        1105,
+        1106,
+        1107,
+        1108,
+        1109,
         1110
       ],
       "evidence": [
-        "8:00eb loads1100/10;8:0295-02c6 selects1100/0 or1100/1;8:03dc loads1100/0."
+        "SCOTTYS8:023a..04b6 pending-state dispatch and0551..05d5 non-repeating annotation selector execute all eleven1100..1110 resources. Bounded original fixtures: tests/fixtures/scotty-original-audio.json.",
+        "SCOTTYS2:064c..0c94 calls sound Time before its widget director; stages follow slots0,4,5,3,6,7,1,2. Title requests state1; annotation completions and trailing text line changes request the random selector."
       ]
     },
     "planetary-atlas": {

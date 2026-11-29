@@ -1,0 +1,48 @@
+{
+  "module": "Brain Cells",
+  "scope": "Original normal-frame ambient/arrival call order and random draw order, with a separate active-purge prefix guard",
+  "sourceSha256": "010ed3eab534fc10b05190e163fd4aad88acd5aa3c9bdfb3b288958e851501d8",
+  "sharedSha256": "dbed8f20d028f94420dba25b34fea97785901f5517911f2a70a8639a0b3f3306",
+  "soundSha256": "127044f4e7c86ed7b6a024061f80bbd7b153235ded34465ba6b46b095908cd17",
+  "problem": "Ambient audio was requested after cell updates. When an arrival and ambient sound were due together, the exclusive sound channel would retain ambient instead of the original arrival cue.",
+  "source": {
+    "frame": "BRAINCEL3:127c DoDrawFrame tests ambient readiness at12ac and plays it at13ee. It then processes population/controls and calls CellSprite.Time at15b1.",
+    "arrival": "CellSprite.Time4:1c77..2131 reads a due travel command. At4:1dfe..1e5b, command index0 and a center strictly inside the screen produce arrival1803. This occurs after the ambient Play in the enclosing original frame.",
+    "random": "Original ambient rejects the immediately previous rand()%3 value, computes the shared700+rand()%1000ms sound deadline, then calls Play. The renderer preserves this order before cell updates.",
+    "purge": "The ambient check observes the purge state at frame entry. A separate prefix fixture verifies suppression before any cell update; the renderer also retains the shared deadline across the purge-completion frame."
+  },
+  "validation": {
+    "oracle": "tools/trace_brain_audio_order.py",
+    "fixture": "tests/fixtures/startrek-brain-audio-order.json",
+    "fixtureSha256": "2ce650feb06fb01ab74a0d4def5af9ff3873901aaf833754c3dea9b4d2be7802",
+    "runtimeTest": "tests/startrek-brain-audio-order.mjs",
+    "originalReproductionTest": "tests/test_brain_audio_order.py",
+    "wholeOriginalFrames": 6,
+    "originalPrefixScenarios": 1,
+    "cases": [
+      "Simultaneous ambient1800 and arrival1803",
+      "Ambient repeat rejection before arrival",
+      "Exact shared sound deadline does not count as expired",
+      "A cell whose75ms callback is not yet due",
+      "Arrival point on screen boundary is excluded",
+      "An earlier travel command does not play arrival",
+      "Purge at frame entry suppresses ambient before cell updates"
+    ],
+    "productionRegression": "Completion frame adds no ambient; the next frame must still respect the existing shared sound deadline.",
+    "otherChecks": [
+      "All102 original command-builder cases/2134 commands and15 native trajectory centers still pass.",
+      "Original-reference and all16 renderer smoke suites pass."
+    ]
+  },
+  "reproduce": [
+    "python tools/trace_brain_audio_order.py ORIGINAL_DIRECTORY /tmp/brain-order.json",
+    "node tests/startrek-brain-audio-order.mjs",
+    "AD_STAR_TREK_SOURCE=ORIGINAL_DIRECTORY python -m unittest discover -s tests -p test_brain_audio_order.py -v"
+  ],
+  "limits": [
+    "The original whole-frame fixtures use a manually preset single arriving cell and fixed random words. Drawing, cell rectangle calculation, pen color, background validation, original WAV lengths and sound calls are explicit in-memory contracts.",
+    "The purge-at-entry case stops at3:13f6 before population/cell work; it is not a full original purge-completion execution.",
+    "These tests qualify ordering and guard conditions, not natural RNG seeds, historical CPU cadence, exact decode delay or audiovisual synchronization.",
+    "No original code bytes, recordings, audio or guest framebuffers are committed."
+  ]
+}

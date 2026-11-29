@@ -6,6 +6,7 @@
   let generation = 0, elapsed = 0, clockStart = 0, host, effects = true, musicUntil = Infinity;
   let musicID, musicLimit = Infinity, lastError = '';
   const cues = new Map(), buffers = new Map(), voices = new Set(), last = new Map(), tickets = new Map(), musicCounts = new Map(), stops = new Map();
+  const channelVersions = new Map();
   const sizes = new Map(); let cachedBytes = 0;
   function stop(id) {
     if (id !== undefined) {
@@ -18,6 +19,14 @@
     }
   }
   function stopAll() { generation++; stop(); }
+  function replaceChannel(channel) {
+    // Also invalidate pending requests for different IDs in this channel.
+    // Stopping only active voices lets a slower old decode start afterward.
+    channelVersions.set(channel, (channelVersions.get(channel) || 0) + 1);
+    for (const voice of Array.from(voices)) {
+      if (voice.channel === channel) { voice.source.stop(); voices.delete(voice); }
+    }
+  }
   function engine() {
     if (!context) {
       context = new root.AudioContext(); gain = context.createGain();
@@ -51,20 +60,26 @@
     const now = elapsed, cooldown = options.cooldown ?? (options.effect ? 0.12 : 0);
     if (last.has(id) && now - last.get(id) < cooldown) return false;
     last.set(id, now);
+    const channel = typeof options.channel === 'string' ? options.channel : '';
+    if (channel && options.exclusive === true) replaceChannel(channel);
+    const channelVersion = channelVersions.get(channel) || 0;
     const ticket = generation, cueTicket = {};
     if (!options.overlap) { stop(id); tickets.set(id, cueTicket); }
     const stopVersion = stops.get(id) || 0;
+    const currentRequest = () => ticket === generation && enabled && !muted && !document.hidden
+      && (stops.get(id) || 0) === stopVersion
+      && (!channel || (channelVersions.get(channel) || 0) === channelVersion)
+      && (options.overlap || tickets.get(id) === cueTicket);
     try {
       const ctx = engine(); await ctx.resume();
+      if (!currentRequest()) return false;
       const decoded = await buffer(id);
-      if (ticket !== generation || !enabled || muted || document.hidden) return false;
-      if ((stops.get(id) || 0) !== stopVersion) return false;
-      if (!options.overlap && tickets.get(id) !== cueTicket) return false;
+      if (!currentRequest()) return false;
       if (voices.size >= 24) { const oldest = voices.values().next().value; oldest.source.stop(); voices.delete(oldest); }
       const source = ctx.createBufferSource(); source.buffer = decoded;
       source.loop = options.loop ?? cues.get(id).loop ?? false;
       source.connect(gain);
-      const voice = {id, source, started: ctx.currentTime}; voices.add(voice);
+      const voice = {id, source, started: ctx.currentTime, channel}; voices.add(voice);
       source.onended = () => { voices.delete(voice); source.disconnect(); };
       source.start(0, options.offset || 0);
       return true;
@@ -106,6 +121,7 @@
     },
     register(value = {}) {
       stopAll(); cues.clear(); buffers.clear(); sizes.clear(); cachedBytes=0; last.clear(); musicCounts.clear();
+      channelVersions.clear();
       manifest = value; elapsed = 0; musicID = undefined; lastError = '';
       Object.entries(value.cues || {}).forEach(([id, cue]) => {
         const url = new URL(cue.src, document.baseURI);
@@ -144,6 +160,7 @@
     },
     effect(id, options = {}) { return play(id, {effect: true, overlap: true, ...options}); },
     music, duration, setting, play, stop, stopAll,
+    stopChannel(channel) { if (typeof channel === 'string' && channel) replaceChannel(channel); },
     catalog() { return Array.from(cues, ([id,cue]) => ({id,name:cue.name || id,duration:cue.duration || 0})); },
     isPlaying(id) { return Array.from(voices).some(voice => voice.id === String(id)); },
     status() { return {active: voices.size, decoded: buffers.size, cacheBytes: cachedBytes, error: lastError, enabled, muted}; }

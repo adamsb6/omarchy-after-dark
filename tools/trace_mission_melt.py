@@ -53,6 +53,7 @@ def hook(_,address,size,__):
  if not any(b<=address<b+len(m.segs[i-1]['data']) for i,b in bases.items()):raise RuntimeError(('forbidden',hex(address)))
 u.hook_add(UC_HOOK_INTR,lambda *a:(_ for _ in ()).throw(RuntimeError('interrupt')))
 u.reg_write(UC_X86_REG_FPCW,0x037f)
+u.reg_write(UC_X86_REG_FPTAG,0xffff)
 def call(segment,offset,args):
  u.mem_write(0xeff00,struct.pack('<'+'H'*(len(args)+2),0,0xf000,*args))
  u.reg_write(UC_X86_REG_SS,0xe000);u.reg_write(UC_X86_REG_SP,0xff00);u.reg_write(UC_X86_REG_BP,0);u.reg_write(UC_X86_REG_CS,bases[segment]//16);u.reg_write(UC_X86_REG_IP,offset)

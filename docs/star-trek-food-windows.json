@@ -1,0 +1,49 @@
+{
+  "status": "Native artwork,source button bitmap/mask program,ten-phase controller and actual random-food background callback recovered.",
+  "controller": {
+    "originalUpdates": 14708,
+    "profiles": 5,
+    "nonblockingSoundWaits": 23,
+    "originalCallback": "PANELS5:0116..0520",
+    "integerBoundary": "Second-food placement preserves the binary64 0.6 constant in original x87 precision.",
+    "directOriginalCallbacks": 200,
+    "rawFoodPairsCovered": 20,
+    "emulatorFloatingPoint": "Explicit initialized x87 extended precision (control word0x037f, empty tag word0xffff); repeated identical callbacks and all20 food pairs agree.",
+    "constructors": "Original main7:0000 and door5:0000 constructors preserve all5 supplied seeds; random placement precedes initialization."
+  },
+  "native": {
+    "instrument": [
+      487,
+      202
+    ],
+    "placementBounds": [
+      485,
+      200
+    ],
+    "sourceOffset": [
+      -1,
+      -1
+    ],
+    "entireFrameMatches": 1471,
+    "unmatchedFrames": 13
+  },
+  "chromium": {
+    "frame": "captures/star-trek-1992/ship-panels/cirrus256-bitmap/food-disp/take-002/frames/000039.png",
+    "pixels": 98374,
+    "differentPixels": 0,
+    "scope": "Production Chromium direct-pose render includes opening door,original props,lamp and pressed button.",
+    "additionalFrame": {
+      "frame": "captures/star-trek-1992/ship-panels/cirrus256-bitmap/food-disp/take-002/frames/000047.png",
+      "pixels": 98374,
+      "differentPixels": 0,
+      "scope": "Fully open third door with original ice cream pixels and lamp."
+    }
+  },
+  "assets": "tools/startrek-panels-food.json",
+  "limits": [
+    "Frozen native content choices and button poses are inferred from exact pixels; this is not a native RNG/callback replay.",
+    "Source button image and monochrome mask are reconstructed from initializer commands; resource3601 pixels are retained with qualified native palette realization.",
+    "Unmatched construction/partial frames remain recorded and do not define complete raster states.",
+    "The second-food X coordinate follows the original binary64 0.6 constant evaluated with x87 precision; exact multiples of five round below their mathematical integer."
+  ]
+}

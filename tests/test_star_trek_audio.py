@@ -44,7 +44,7 @@ class StarTrekAudioTests(unittest.TestCase):
     def test_previously_missing_modules_have_original_cues(self):
         self.assertEqual(set(self.modules['star-trek-space']['cues']), {'1007'})
         self.assertEqual(set(self.modules['star-trek-tholian-web']['cues']), {'1001'})
-        self.assertEqual(set(self.modules['star-trek-scottys-files']['cues']), {'1100', '1101', '1110'})
+        self.assertEqual(set(self.modules['star-trek-scottys-files']['cues']), {str(i) for i in range(1100,1111)})
         self.assertEqual(set(self.modules['star-trek-planetary-atlas']['cues']),
                          {str(i) for i in range(1100, 1109)} | {'1110'})
 

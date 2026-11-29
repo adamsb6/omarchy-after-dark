@@ -341,12 +341,12 @@
       ],
       "observed": [
         "Standalone modestly sized hardware instruments on black, changing screen position at redraw. No shared blue/orange title frame.",
-        "Red intercom at0s; circular rotating moire scanner20s; three-window food dispenser40s; two blue LCD chronometer60s; planet/monitor assembly80s; copper circuit panel100s; horizontal segmented coolant gauges120s."
+        "Red intercom at0s; circular moire screen20s; three-window food dispenser40s; two blue LCD chronometer60s; planet/monitor assembly80s; copper circuit panel100s; horizontal segmented coolant gauges120s."
       ],
       "implementation_and_uncertainty": [
         "Shuttle Panel uses original native background artwork (89983 observed pixels;17 source-inferred solid-fill pixels),4048 original-code controller cases and22 exact native ray masks across58 frames. See star-trek-shuttle-windows.json.",
-        "The original scanner uses velocity\u00b12/\u00b110 and sound1104/1108 at original timer gates, rather than an immediate guessed launch cue. Cross-module RNG seed identity and historical CPU cadence remain unqualified.",
-        "Chronometer now uses recovered native artwork, exact digit-wheel and lamp banks, and 2408 original-code controller ticks. All 84600 instrument pixels match a native Windows frame; see star-trek-clock-windows.json. Coolant Temp., Intercom and M-5 also use recovered native hardware and full original-code controllers, with239,180 and230 entire native frame matches respectively. Spock's Screen also has18,012 source-code update cases and198 entire native frame matches. Engineering and Food Dispenser retain reconstructed graphics, animation and cue timing."
+        "The original scanner uses velocity\u00b12/\u00b110 and sound1104/1108 at original timer gates, rather than an immediate guessed launch cue. Historical whole-module seed identity and historical CPU cadence remain unqualified.",
+        "Chronometer now uses recovered native artwork, exact digit-wheel and lamp banks, and 2408 original-code controller ticks. All 84600 instrument pixels match a native Windows frame; see star-trek-clock-windows.json. Coolant Temp., Intercom and M-5 also use recovered native hardware and full original-code controllers, with239,180 and230 entire native frame matches respectively. Spock's Screen also has18,012 source-code update cases and198 entire native frame matches. Engineering now has12,008 original ticks and223 exact full native instrument frames; Food Dispenser has14,708 original updates and1,471 exact full native frames. The shared director has10,180 original full-frame checks for selection,placement and timing,plus actual child RNG handoff tests."
       ],
       "code_audit": {
         "input": "PANELS.AD, segment 10:0be5-0f16",
@@ -387,7 +387,8 @@
         },
         "mapping": "The wide sphere/monitor assembly is M-5 Computer (490x185), not Shuttle. Engineering is the copper board (470x310). All instrument dimensions now match the literal placement constants.",
         "artwork": "PANELS 13:2024 loads group 3600 frame 0 for the M-5 sphere; 7:0945 loads group 3600 frame 1 for Food dispenser props. These now use their corresponding original bitmaps 3600 and 3601.",
-        "remaining_uncertainty": "Shuttle is 300x300 but not visible in sampled recording scenes. Its current copper-style reconstruction needs further original code/runtime evidence. Fine geometry and full animation state machines remain approximate."
+        "remaining_uncertainty": "Historical whole-module startup seed,CPU cadence,audio/video synchronization and device-independent DAC realization remain unqualified; see per-instrument evidence files.",
+        "director": "Original eight-swap startup permutation,cursor-before-selection,center-plus-positive-half-gap placement,raw-slider timing table and literal Init/Time order are ported. Actual instrument controllers share the source RNG stream."
       }
     },
     {
