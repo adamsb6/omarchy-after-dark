@@ -1,0 +1,33 @@
+{
+  "scope": "Original Tholian6 mesh stamps and Tholian2 two-entry palette cycling; helpers await activation by the full scene controller.",
+  "sourceHashes": {
+    "THOLIAN.AD": "68ec713409db4250092cce22e08d9afb2f4d71fc36044f5c1f33a8df116fa0f2",
+    "AD_MOD.DLL": "dbed8f20d028f94420dba25b34fea97785901f5517911f2a70a8639a0b3f3306"
+  },
+  "routines": {
+    "constructor": "6:0c07",
+    "configure": "6:1639",
+    "draw": "6:1147",
+    "horizontalReset": "6:10e5",
+    "diagonalReset": "6:1116",
+    "palette": "2:1645"
+  },
+  "meshProfiles": 108,
+  "meshCallbacks": 8640,
+  "paletteCallbacks": 156,
+  "fixture": "tests/fixtures/tholian-mesh-source.json",
+  "fixtureSha256": "bf95fba461ef9ee0570d52de255159e2731441a1d33b8f146a12f2e7857e1bd0",
+  "source": "tools/trace_tholian_mesh.py",
+  "coverage": [
+    "All six directions, both original size flags, speeds2/4/6 and seeds1/42/1992.",
+    "Offscreen early exits, clipped edges, odd and even sprite heights, cache hits/misses.",
+    "Caller rectangle mutation, ordered screen/cache masked copies and large-cache mask AND copies.",
+    "Both texture cursors advance on every visible callback and consume the original shared PRNG in source order.",
+    "All six palette permutations and both initial directions, ping-pong boundaries, 200ms deadlines and unsigned clock wrap."
+  ],
+  "limits": [
+    "Explicit synthetic canvas contracts qualify arithmetic and commands, not native palette realization or complete-frame pixels.",
+    "Full module dirty-region validation, ship order, sprite erasure, scene scheduling and audiovisual cadence remain separate qualifications.",
+    "These helpers do not yet replace the active legacy Tholian scene."
+  ]
+}

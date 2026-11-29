@@ -1322,6 +1322,62 @@
       }
       g.restore();
     }
+    tholianMeshCreate(seedState) {
+      return {random:seedState,x:10,xCount:0,diagonal:0,diagonalCount:0};
+    }
+    tholianMeshConfigure(mesh,mode,large,speed) {
+      Object.assign(mesh,{mode,large:!!large,speed});
+      const size=large?'large':'small';
+      mesh.bank=(mode<2?'h':mode<4?'down-right':'down-left')+'-'+size;
+      mesh.thickness=mode<2?(large?5:3):(large?67:59);
+      mesh.sourceRect=[0,0,mode<2?(large?90:81):mesh.thickness,mesh.thickness];
+      return mesh;
+    }
+    tholianMeshDraw(mesh,rect,viewport,cacheRect) {
+      const intersects=(a,b)=>Math.max(a[0],b[0])<Math.min(a[2],b[2])&&Math.max(a[1],b[1])<Math.min(a[3],b[3]);
+      if(!intersects(rect,viewport))return [];
+      const halfHeight=Math.trunc((rect[3]-rect[1])/2),mode=mesh.mode;
+      let source;
+      // THOLIAN6:1147 stamps the leading edge, then moves the caller's
+      // rectangle ten pixels behind the ship for the diagonal pieces.
+      if(mode<2){
+        if(mode===0)rect[2]=rect[0]+mesh.speed;else rect[0]=rect[2]-mesh.speed;
+        rect[1]+=halfHeight-Math.trunc(mesh.thickness/2);rect[3]=rect[1]+mesh.thickness;
+        source=[mesh.x,0,mesh.x+mesh.speed,mesh.thickness];
+      }else{
+        if(mode===2||mode===4)rect[2]=rect[0]+10;else rect[0]=rect[2]-10;
+        if(mode===2||mode===5)rect[3]=rect[1]+10;else rect[1]=rect[3]-10;
+        const d=mesh.diagonal,t=mesh.thickness;
+        source=mode<4?[d,d,d+10,d+10]:[d,t-10-d,d+10,t-d];
+        const dx=(mode===2||mode===4)?10:-10,dy=(mode===2||mode===5)?10:-10;
+        for(let i=0;i<4;i++)rect[i]+=i%2?dy:dx;
+      }
+      const commands=[],append=canvas=>commands.push({kind:'masked-copy',canvas,sourceBank:mesh.bank,maskBank:mesh.bank+'-mask',source:source.slice(),mask:source.slice(),rect:rect.slice()});
+      append('screen');
+      if(intersects(rect,cacheRect)){
+        for(let i=0;i<4;i++)rect[i]-=cacheRect[i%2];
+        append(mesh.large?'cache-large':'cache-small');
+        if(mesh.large)commands.push({kind:'copy',mode:1,canvas:'cache-large-mask',sourceBank:mesh.bank+'-mask',source:source.slice(),rect:rect.slice()});
+      }
+      // Both texture cursors advance on every visible draw, even when only
+      // one is displayed. Their resets consume the scene's shared PRNG.
+      const random=()=>{mesh.random.seed=(Math.imul(mesh.random.seed,0x015a4e35)+1)>>>0;return(mesh.random.seed>>>16)&32767;};
+      mesh.x+=mesh.speed;mesh.xCount+=mesh.speed;
+      if(mesh.xCount>40){mesh.x=10+random()%21;mesh.xCount=0;}
+      mesh.diagonal+=mesh.speed;mesh.diagonalCount+=mesh.speed;
+      if(mesh.diagonalCount>10){mesh.diagonal=2+random()%34;mesh.diagonalCount=0;}
+      return commands;
+    }
+    tholianPaletteStep(state,now) {
+      const colours=[[52428,52428,0],[65535,43690,0],[34952,17476,0]],
+        pair=[[0,1],[1,2],[2,0],[0,2],[1,0],[2,1]][state.phase];
+      const events=pair.map((colour,i)=>({kind:'palette',index:state.indices[i],rgb:colours[colour].slice()}));
+      state.phase+=state.direction;
+      if(state.phase>5){state.phase=4;state.direction=-1;}
+      if(state.phase<0){state.phase=1;state.direction=1;}
+      state.nextAt=(now+200)>>>0;
+      return events;
+    }
     dissolveCreate(width,height,chunk=400) {
       if(!Number.isInteger(width)||!Number.isInteger(height)||width<0||height<0||width>32767||height>32767)
         throw new RangeError('Original dissolve bounds must fit signed 16-bit dimensions');
