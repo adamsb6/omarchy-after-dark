@@ -20,7 +20,9 @@ REPO=Path(__file__).resolve().parents[1]
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('source',type=Path)
 parser.add_argument('--output',type=Path,required=True)
-parser.add_argument('--style',choices=['subspace10','subspace24','klingon30','horta22'],default='horta22')
+parser.add_argument('--style',choices=['subspace10','subspace24','klingon30','horta22','beam10','beam24'],default='horta22')
+parser.add_argument('--beam-mode',choices=['page','arithmetic','palette'],default='page')
+parser.add_argument('--beam-hooks',choices=['block','instruction'],default='block')
 parser.add_argument('--ticks',type=int,default=1000)
 parser.add_argument('--step',type=int,default=20)
 parser.add_argument('--message',default='Captain, we are entering the Neutral Zone.')
@@ -215,7 +217,7 @@ def hook(_u,address,size,_):
  elif name in ['@WinOffScreenCanvas@0$bctr$qv','@XFont@0$bctr$qv','@XImage@0$bctr$qv']:
   p=lin(ar)or alloc();u.mem_write(p,struct.pack('<HH',*ptr(globals()['vt'])));ret(farvalue(p))
  else:raise RuntimeError((name,ar[:10],hex(address)))
-u.hook_add(UC_HOOK_CODE,hook);u.hook_add(UC_HOOK_INTR,lambda *a:(_ for _ in ()).throw(RuntimeError('Forbidden interrupt')))
+code_hook=u.hook_add(UC_HOOK_CODE,hook);u.hook_add(UC_HOOK_INTR,lambda *a:(_ for _ in ()).throw(RuntimeError('Forbidden interrupt')))
 u.reg_write(UC_X86_REG_DS,sel(14));u.reg_write(UC_X86_REG_SS,0xe000)
 def call(s,o,ar):
  u.mem_write(0xeff00,struct.pack('<'+'H'*(2+len(ar)),0,0xf000,*ar));u.reg_write(UC_X86_REG_SP,0xff00);u.reg_write(UC_X86_REG_BP,0);u.reg_write(UC_X86_REG_CS,sel(s));u.reg_write(UC_X86_REG_IP,o)

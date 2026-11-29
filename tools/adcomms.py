@@ -9,6 +9,7 @@ TABLES=Path(__file__).with_name('startrek-comms-horta.json')
 SUBSPACE=Path(__file__).with_name('startrek-comms-subspace.json')
 GDI=Path(__file__).with_name('startrek-comms-gdi.json')
 KLINGON=Path(__file__).with_name('startrek-comms-klingon.json')
+BEAM=Path(__file__).with_name('startrek-comms-beam.json')
 
 
 def attach_comms(source,manifest):
@@ -48,3 +49,10 @@ def attach_comms(source,manifest):
     if len(proof['hashByByte'])!=256 or any(not isinstance(n,int)or not 0<=n<=255 for n in proof['hashByByte']):
         raise ValueError('Original Klingon byte classification changed')
     manifest['commsSource']['klingon']['hashByByte']=proof['hashByByte']
+    proof=json.loads(BEAM.read_text())
+    for name,expected in proof['sourceHashes'].items():
+        if hashlib.sha256((source/name).read_bytes()).hexdigest()!=expected:
+            raise ValueError('Communications Beam requires qualified original '+name)
+    for fid,expected in proof['fontContracts'].items():
+        if manifest['fonts'][fid]!=expected:raise ValueError('Communications Beam font contract changed: '+fid)
+    manifest['commsSource']['beam']=proof['beam']

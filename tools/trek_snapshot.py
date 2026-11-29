@@ -97,8 +97,24 @@ def snapshot(module, output, seconds=15, width=640, height=360, seed=1992, optio
         horta=(isinstance(comms_pose,dict)and comms_pose.get('kind')=='horta')
         subspace=(isinstance(comms_pose,dict)and comms_pose.get('kind')=='subspace')
         klingon=(isinstance(comms_pose,dict)and comms_pose.get('kind')=='klingon')
-        if (module!='communications' or not(horta or subspace or klingon)
+        beam=(isinstance(comms_pose,dict)and comms_pose.get('kind')=='beam')
+        beam_valid=False
+        if beam and rectangle(comms_pose.get('bounds')):
+            left,top,right,bottom=comms_pose['bounds']
+            beam_valid=(0<right-left<=2048 and 0<bottom-top<=1024 and comms_pose.get('fontId')in['101','103']
+                and isinstance(comms_pose.get('lines'),list)and len(comms_pose['lines'])<=2048
+                and all(isinstance(line,str)and len(line)<=2048 for line in comms_pose['lines'])
+                and sum(map(len,comms_pose['lines']))<=2048
+                and isinstance(comms_pose.get('texturePixels'),list)and len(comms_pose['texturePixels'])==(right-left)*8
+                and all(isinstance(row,list)and len(row)==3 and all(isinstance(v,int)for v in row)
+                    and left<=row[0]<right and top<=row[1]<top+8 and 0<=row[2]<=255 for row in comms_pose['texturePixels'])
+                and isinstance(comms_pose.get('beam'),dict)and comms_pose['beam'].get('offset')==10
+                and isinstance(comms_pose['beam'].get('palette'),list)and len(comms_pose['beam']['palette'])==240
+                and all(isinstance(rgb,list)and len(rgb)==3 and all(isinstance(v,int)and 0<=v<=65535 for v in rgb)
+                    for rgb in comms_pose['beam']['palette']))
+        if (module!='communications' or not(horta or subspace or klingon or beam)
                 or comms_pose.get('width')!=width or comms_pose.get('height')!=height
+                or beam and not beam_valid
                 or horta and(comms_pose.get('direction')not in [0,1]
                 or not isinstance(comms_pose.get('visible'),list)or len(comms_pose['visible'])>2048
                 or any(not isinstance(row,dict)or not rectangle(row.get('rect'))or not rectangle(row.get('clip'))
@@ -121,7 +137,7 @@ def snapshot(module, output, seconds=15, width=640, height=360, seed=1992, optio
                         or row['kind']in ['fill','text']and row.get('colour')not in [[0,0,0],[65535,65535,65535],[65280,48128,4352],[65280,0,0]]
                         for row in comms_pose['commands']))
                 or any(v is not None for v in [brain_pose,kirk_pose,tube_pose,tube_effects,clock_pose,kirk_background,m5_pose,spocks_pose,engineering_pose,food_pose,space_sky,enterprise33_pose])):
-            raise ValueError('Communications pose requires bounded Horta actors or Subspace/Klingon commands matching the viewport and no other frozen pose')
+            raise ValueError('Communications pose requires bounded Horta, Subspace, Klingon or Beam data matching the viewport and no other frozen pose')
     if space_ships_pose is not None and (module!='space' or not isinstance(space_ships_pose,dict)
             or not re.fullmatch(r'#[0-9a-fA-F]{6}',space_ships_pose.get('background','#000000'))
             or not isinstance(space_ships_pose.get('ships'),list) or len(space_ships_pose['ships'])>16
@@ -179,7 +195,10 @@ AfterDark.setting=(_,name)=>setting[name]??null;
     if(ship.factory===12){ship.level=pose.meltLevel??0;sim.spaceMeltProgram({librarySeed:pose.meltSeed??1},ship);}
     if(ship.enterprise)ship.enterprise.phase=pose.phase||0;sim.spaceShipPaint(ctx,ship,{seed:0},0,false);}
   }else if(commsPose){
-   ctx.imageSmoothingEnabled=false;if(commsPose.kind==='horta')sim.drawCommsHorta(ctx,commsPose);else if(commsPose.kind==='klingon')sim.drawCommsKlingon(ctx,commsPose);else sim.drawCommsSubspace(ctx,commsPose);
+   ctx.imageSmoothingEnabled=false;
+   if(commsPose.kind==='beam'){
+    const b=commsPose.bounds;sim.drawCommsBeam(ctx,{...commsPose,width:b[2]-b[0],height:b[3]-b[1],font:data.fonts[commsPose.fontId],beam:{...commsPose.beam,start:4,count:232,offset:10}});
+   }else if(commsPose.kind==='horta')sim.drawCommsHorta(ctx,commsPose);else if(commsPose.kind==='klingon')sim.drawCommsKlingon(ctx,commsPose);else sim.drawCommsSubspace(ctx,commsPose);
   }else if(enterprise33Pose){
    ctx.fillStyle=enterprise33Pose.background||'#000000';ctx.fillRect(0,0,WIDTH,HEIGHT);ctx.imageSmoothingEnabled=false;
    for(const view of enterprise33Pose.views)ctx.drawImage(sim.enterprise33Frame(view.kind,view.phase,!!view.flip,!!view.masked),view.x,view.y);

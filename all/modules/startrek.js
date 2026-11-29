@@ -3572,6 +3572,7 @@
     }
     communications(g,dt) {
       const subspace=this.setting('style','Random');
+      if((subspace==='Beam 10'||subspace==='Beam 24')&&this.data.commsSource?.beam)return this.commsBeam(g,dt);
       if((subspace==='Subspace 10'||subspace==='Subspace 24')&&this.data.commsSource?.subspace)return this.commsSubspace(g,dt);
       if(subspace==='Zap Klingon 30'&&this.data.commsSource?.klingon)return this.commsKlingon(g,dt);
       if(this.setting('style','Random')==='Hortavetica 22'&&this.data.commsSource?.horta)return this.commsHorta(g,dt);
@@ -3726,6 +3727,186 @@
     commsBorlandRandom(initial) {
       const random=()=>{random.seed=(Math.imul(random.seed,0x015a4e35)+1)>>>0;return(random.seed>>>16)&32767;};
       random.seed=initial>>>0;return random;
+    }
+    commsBeamBiased(random,bias) {
+      // COMMS11:0c8b uses nested INTEGER divisions of a cubic, rather than
+      // a uniform brightness or a floating-point easing curve.
+      const r=random();
+      if(r<bias)return bias-Math.floor(Math.floor(r*r/Math.max(bias,1))*r/Math.max(bias,1));
+      const q=32767-r,p=Math.max(32767-bias,1);
+      return bias+Math.floor(Math.floor(q*q/p)*q/p);
+    }
+    commsBeamStencil(s,x,y,color=0) {
+      let value;
+      if(s.count>16){
+        const phase=(Math.trunc((s.rect[3]-y)*32767/(s.rect[3]-s.rect[1]))>>>0)&3;
+        value=s.random()%(s.count>>>2)*4+phase;
+      }else value=s.random()%s.count;
+      return s.start+s.offset+color*s.count+value;
+    }
+    commsBeamCoreCreate(width,height,seed,reveal,palette,rect=[0,0,width,height]) {
+      const s={rect:rect.slice(),width,height,start:4,count:232,offset:10,pending:232,perGroup:3,groups:1,
+        frames:20,threshold:1608,reveal,random:this.commsBorlandRandom(seed),pen:[39321,39321,65535],
+        palette:palette.map(rgb=>rgb.slice()),clock:0,pixels:[]};
+      for(let i=s.start;i<s.start+s.count;i++)s.palette[i]=reveal?[256,256,256]:s.pen.slice();
+      // Original Cue generates eight rows, then repeats them with CopyPixels.
+      // Font coverage is a separate monochrome AND operation, not random dots.
+      if(reveal)for(let y=rect[1];y<rect[1]+8;y++)for(let x=rect[0];x<rect[2];x++)
+        s.pixels.push([x,y,this.commsBeamStencil(s,x,y)]);
+      return s;
+    }
+    commsBeamCoreTick(s,now) {
+      const elapsed=(now-s.clock)>>>0,updates=[];
+      const rotate=()=>{
+        const block=s.palette.slice(s.start,s.start+s.count);
+        for(let j=0;j<block.length;j++)s.palette[s.start+j]=block[(j-s.perGroup+block.length)%block.length];
+      };
+      if(elapsed<=s.threshold){
+        let probability=Math.floor(32767*elapsed/s.threshold);
+        if(!s.reveal)probability=32767-probability;
+        for(let count=0;count<s.frames;count+=s.perGroup){
+          rotate();const brightness=this.commsBeamBiased(s.random,probability);
+          for(let j=0;j<s.perGroup;j++){
+            const ink=s.random()>probability?[65535,52428,0]:s.pen;
+            s.palette[s.start+j]=ink.map(c=>Math.floor(c*brightness/32767));
+          }
+          updates.push(s.palette.flat());
+        }
+        return {result:1,updates};
+      }
+      if(s.pending>=0){
+        for(let i=0;i<s.frames;i++){
+          rotate();for(let j=0;j<s.perGroup;j++)s.palette[s.start+j]=s.reveal?s.pen.slice():[256,256,256];
+          updates.push(s.palette.flat());
+        }
+        s.pending-=s.frames*s.perGroup;
+        // The source returns60 here; its caller tests specifically for2.
+        return {result:s.frames*s.perGroup,updates};
+      }
+      return {result:2,updates};
+    }
+    commsBeamCreate(width,height,message,fontId='103',seed=Math.floor(Math.random()*0x100000000)) {
+      const random=this.commsBorlandRandom(seed),font=this.data.fonts[fontId];
+      const left=width<200?0:Math.trunc(Math.trunc((width-200)*60/100)/2);
+      const top=height<40?0:Math.trunc(Math.trunc((height-40)*70/100)/2);
+      let bounds=[left,top,width-left,height<40?height:height-Math.trunc(Math.trunc((height-40)*40/100)/2)];
+      // These two multiplications are signed16-bit IMUL in the original.
+      const jx=Math.max(4,Math.trunc((left*60<<16>>16)/100)),jy=Math.max(4,Math.trunc((top*60<<16>>16)/100));
+      const dy=random()%(2*jy)-jy,dx=random()%(2*jx)-jx;
+      bounds=bounds.map((v,i)=>v+(i%2?dy:dx));
+      const extra=random()%8-4;bounds=bounds.map((v,i)=>v+(i%2?0:extra));
+      const lines=this.commsTextWrap(message,fontId,bounds[2]-bounds[0]-font.space)
+        .filter((_,i)=>bounds[1]+font.ascent+i*(font.ascent+font.descent+2)<=bounds[3]);
+      bounds[3]=bounds[1]+Math.max(0,lines.length*(font.ascent+font.descent+2)-2);
+      const s={bounds,width:bounds[2]-bounds[0],height:bounds[3]-bounds[1],fontId,font,random,lines,line:0,
+        phase:0,main:0,start:0,interval:0,started:0,point:[0,font.ascent],beam:null,commands:[],doneAt:null};
+      if(lines.length){
+        s.commands.push(this.commsBeamLineCommand(s));s.point=s.commands[0].xy.slice();
+        if(lines.length===1){this.commsBeamStart(s,0,1);s.phase=1;s.main=1;s.commands.push({kind:'cue',cue:1900});}
+      }
+      return s;
+    }
+    commsBeamLineCommand(s) {
+      return {kind:'text',text:s.lines[s.line],xy:[Math.trunc(s.width/2)-Math.trunc(this.commsTextMeasure(s.lines[s.line],s.fontId)/2),
+        s.font.ascent+s.line*(s.font.ascent+s.font.descent+2)],font:s.fontId,colour:[39321,39321,65535]};
+    }
+    commsBeamStart(s,now,reveal) {
+      const palette=Array.from({length:240},(_,i)=>(this.data.palettes['3'][i]||[0,0,0]).map(v=>v*257));
+      const state=this.commsBeamCoreCreate(s.width,s.height,s.random.seed,reveal,palette,s.bounds);
+      state.clock=now;
+      if(reveal){const next=state.random.seed;state.random=s.random;s.random.seed=next;}
+      else state.random=s.random;
+      s.beam=state;if(reveal){s.started=now;s.texturePixels=state.pixels;}
+      return state;
+    }
+    commsBeamTick(s,now) {
+      const commands=[],updates=[];
+      if(s.phase===0){
+        if(s.line+1<s.lines.length){s.line++;commands.push(this.commsBeamLineCommand(s));s.point=commands.at(-1).xy.slice();}
+        if(s.lines.length&&s.line+1===s.lines.length){
+          this.commsBeamStart(s,now,1);updates.push(s.beam.palette.flat());
+          s.phase=1;s.main=1;s.start=now;s.interval=0;commands.push({kind:'cue',cue:1900});
+        }
+      }else{
+        if(s.phase===1&&((now-s.start)>>>0)>=s.interval){
+          s.start=now;s.interval=Math.trunc(s.interval*.5);
+          const result=this.commsBeamCoreTick(s.beam,now);updates.push(...result.updates);
+          if(result.result===2){s.interval=6000;s.phase=2;}
+        }
+        if(s.phase===2&&((now-s.start)>>>0)>=s.interval){
+          this.commsBeamStart(s,now,0);updates.push(s.beam.palette.flat());
+          s.phase=3;s.main=1;s.start=now;s.interval=3000;commands.push({kind:'cue',cue:1900});
+        }
+        // The source executes this removal update in the same callback that
+        // starts it; reveal's first Time is on the following callback.
+        if(s.phase===3){
+          const result=this.commsBeamCoreTick(s.beam,now);updates.push(...result.updates);
+          if(result.result===2){s.phase=4;s.main=0;}
+        }
+      }
+      if(s.phase===4&&s.doneAt===null)s.doneAt=now;
+      return {threadState:s.phase===4?0:1,commands,updates};
+    }
+    drawCommsBeam(g,s) {
+      g.fillStyle='#000';g.fillRect(0,0,this.w,this.h);
+      if(!s.beam||!s.width||!s.height)return;
+      if(!s.paint){
+        const mask=document.createElement('canvas');mask.width=s.width;mask.height=s.height;
+        const context=mask.getContext('2d');context.imageSmoothingEnabled=false;
+        for(let line=0;line<s.lines.length;line++){
+          const event=this.commsBeamLineCommand({...s,line});event.colour=[65535,65535,65535];
+          this.commsSubspacePaint(context,event);
+        }
+        const coverage=context.getImageData(0,0,s.width,s.height).data;
+        const pixels=new Uint8Array(s.width*s.height),texture=new Uint8Array(s.width*8);
+        // The original reuses its first eight procedural rows. Its separate
+        // mono stencil is supplied by the source-qualified bitmap font mask.
+        for(const [x,y,index]of s.texturePixels||s.beam.pixels)texture[(y-s.bounds[1])*s.width+x-s.bounds[0]]=index;
+        for(let y=0;y<s.height;y++)for(let x=0;x<s.width;x++){
+          const at=y*s.width+x;if(coverage[at*4+3])pixels[at]=texture[(y%8)*s.width+x];
+        }
+        const image=context.createImageData(s.width,s.height);
+        s.paint={canvas:mask,context,pixels,image,words:new Uint32Array(image.data.buffer,image.data.byteOffset,pixels.length),
+          little:new Uint8Array(new Uint32Array([1]).buffer)[0]===1};
+      }
+      const palette=s.beam.palette,colours=new Uint32Array(256),little=s.paint.little;
+      colours.fill(little?0xff000000:255);
+      for(let i=s.beam.start;i<s.beam.start+s.beam.count;i++){
+        const rgb=palette[i],r=rgb[0]>>>8,green=rgb[1]>>>8,b=rgb[2]>>>8;
+        colours[i+s.beam.offset]=little?(r|green<<8|b<<16|0xff000000)>>>0:(r<<24|green<<16|b<<8|255)>>>0;
+      }
+      for(let i=0;i<s.paint.pixels.length;i++){
+        s.paint.words[i]=colours[s.paint.pixels[i]];
+      }
+      s.paint.context.putImageData(s.paint.image,0,0);
+      g.drawImage(s.paint.canvas,s.bounds[0],s.bounds[1]);
+    }
+    commsBeam(g,dt) {
+      const style=this.setting('style','Beam 24'),fontId=style==='Beam 10'?'101':'103';
+      const selected=this.setting('message','Random'),custom=this.setting('custom-message','Live long and prosper.');
+      const labels=['Out to Lunch','Gone...','Neutral Zone','Nomad','Spock','Herbert!','Destruct','Lower Shields'];
+      const presets=this.data.strings['1701']||['Out to lunch.'],key=style+'\0'+selected+'\0'+custom;
+      const width=Math.floor(this.w),height=Math.floor(this.h);let s=this.commsBeamScene;
+      const cue=events=>{for(const event of events)if(event.kind==='cue')this.cue(event.cue);};
+      const restart=()=>{
+        const index=selected==='Random'?this.index%presets.length:Math.max(0,labels.indexOf(selected));
+        s=this.commsBeamCreate(width,height,selected==='Custom'?custom:presets[index%presets.length],fontId);
+        Object.assign(s,{layer:this.layer,key,clock:0,accum:0});this.commsBeamScene=s;
+        window.AfterDarkAudio?.stopChannel?.('star-trek:'+this.mode);cue(s.commands);cue(this.commsBeamTick(s,0).commands);
+      };
+      if(!s||s.layer!==this.layer||s.key!==key||s.viewportWidth!==width||s.viewportHeight!==height){
+        restart();s.viewportWidth=width;s.viewportHeight=height;
+      }
+      s.accum+=Math.max(0,Math.min(.25,dt||0));
+      while(s.accum+1e-9>=.02){
+        s.accum-=.02;s.clock+=20;cue(this.commsBeamTick(s,s.clock).commands);
+        // COMMS9 constructor sets GetIdleTime to3000ms. Master3 restarts
+        // strictly after it, in addition to the text's internal6000ms hold.
+        if(s.doneAt!==null&&((s.clock-s.doneAt)>>>0)>3000){
+          const pending=s.accum;this.index++;restart();s.accum=pending;s.viewportWidth=width;s.viewportHeight=height;
+        }
+      }
+      this.drawCommsBeam(g,s);
     }
     commsKlingonHash(message) {
       const table=this.data.commsSource.klingon.hashByByte;let hash=0,ordinal=0;

@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "sourceHashes": {
+    "ST_SND.DLL": "127044f4e7c86ed7b6a024061f80bbd7b153235ded34465ba6b46b095908cd17",
+    "COMMS.AD": "18519debd33ec0b32df6b27561391ab121ef83b2ef97f5b40df8d07b7dc29e85",
+    "AD_MOD.DLL": "dbed8f20d028f94420dba25b34fea97785901f5517911f2a70a8639a0b3f3306",
+    "ST_RESDB.DLL": "6d877ba1d72b901e1f97ad1d3c95bfb42a4edb7653f0b26539fa4b20a5907656"
+  },
+  "activatedStyles": [
+    "Beam 10",
+    "Beam 24"
+  ],
+  "sourceEntries": {
+    "pageConstructor": "COMMS9:0000",
+    "pageInit": "COMMS9:02c0",
+    "stencilBuffer": "COMMS9:072f",
+    "pageCue": "COMMS9:0a9c",
+    "pageTime": "COMMS9:0c7e",
+    "pageDone": "COMMS9:15b7",
+    "idleTime": "COMMS7:00c4",
+    "beamCue": "COMMS11:0231",
+    "stencil": "COMMS11:00dc",
+    "brightness": "COMMS11:0c8b",
+    "paletteTime": "COMMS11:0d90",
+    "masterRestart": "COMMS3:0e2f"
+  },
+  "validation": {
+    "arithmeticCalls": 520,
+    "completePaletteStates": 184,
+    "completePageStates": 1800,
+    "fonts": [
+      101,
+      103
+    ],
+    "calleesSaved": [
+      "SI=0x1234",
+      "DI=0x5678"
+    ],
+    "hookParity": "Instruction/basic-block arithmetic output identical; both runners execute pinned original bytes",
+    "productionClockParity": [
+      30,
+      60,
+      144
+    ]
+  },
+  "sourceRaster": {
+    "contract": "Original-code palette/texture plus logical bitmap-font stencil",
+    "pixels": 307200,
+    "inkPixels": 6525,
+    "rgbSHA256": "c7c7f14e535a6f1e03a2861ed6fd047a2d52caf9b519be2c1df05d1cc3388499"
+  },
+  "chromium": {
+    "differentPixels": 0,
+    "pixels": 307200,
+    "rgbSHA256": "c7c7f14e535a6f1e03a2861ed6fd047a2d52caf9b519be2c1df05d1cc3388499",
+    "method": "Frozen source-executed1200ms palette, original8-row texture and original bitmap-font alpha; independent Python composition versus production Chromium"
+  },
+  "nativeScope": {
+    "reference": "star-trek-1992/communications/cirrus256-bitmap/beam-24/take-001",
+    "observed": "Reveal/removal stipple, lilac hold,376x110 Neutral Zone body; the guest displays a filled rectangle in place of legible text",
+    "limitation": "This guest profile does not qualify the intended mono text stencil. Arbitrary animated word-RGB to physical palette realization is not yet qualified; final native lilac is152,152,255 versus logical source153,153,255. No whole-native-frame equality claim."
+  },
+  "portPolicy": {
+    "depth": "Use the original supported1-bit text to8-bit palette-changing XBeam branch on the modern Canvas renderer",
+    "timing": "Normalize CPU-dependent palette callbacks to20ms with250ms maximum accumulated delta; source clock arithmetic remains intact",
+    "stencil": "Use the original bitmap-font alpha as the declared logical1-bit stencil, retaining text instead of reproducing the guest filled-rectangle artifact",
+    "audio": "Original1900 cue at reveal and removal; global mute and module-exclusive pending-decode cancellation retained; source ownership/order proof is not native MME/AV-sync qualification"
+  },
+  "remaining": [
+    "Original no-palette-change XDissolve and LameBeam fallback branches are not activated on modern true-color Canvas",
+    "Random style/message director remains the legacy chooser pending the unified COMMS3 source port",
+    "Native arbitrary animated palette realization and mono/GDI copy anomaly remain separate research gaps"
+  ]
+}
