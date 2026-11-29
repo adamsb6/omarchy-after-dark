@@ -3,7 +3,7 @@ const root=new URL('../',import.meta.url),read=p=>JSON.parse(p.endsWith('.gz')?g
 vm.runInNewContext(readFileSync(new URL('all/modules/startrek.js',root),'utf8'),{window,console});const sim=new window.AfterDarkStarTrek({});sim.data=read('all/art/startrek/spock/index.json');
 const proof=read('tests/fixtures/spock-scan-flower-source.json.gz');let count=0;
 function create(input){
- const services={asyncCapable:!!input.asyncCapable,soundAvailable:input.soundAvailable,transport:scene=>{scene.present=1;}},scene=sim.spockSceneCreate(640,480,input.seed,services);Object.assign(scene,{x:input.x,y:input.y,direction:input.facing,present:input.present});const events=sim.spockSceneEvents(scene,input.now,services),actor=sim.spockSceneActorCreate(scene,2,input.now,services,events);return{scene,actor,events,services};
+ const services={asyncCapable:!!input.asyncCapable,soundAvailable:input.soundAvailable,bankAlignment:false,transport:scene=>{scene.present=1;}},scene=sim.spockSceneCreate(640,480,input.seed,services);Object.assign(scene,{x:input.x,y:input.y,direction:input.facing,present:input.present});const events=sim.spockSceneEvents(scene,input.now,services),actor=sim.spockSceneActorCreate(scene,2,input.now,services,events);return{scene,actor,events,services};
 }
 function compare(actor,events,result,output,context){
  const pick=(value,ref)=>ref&&typeof ref==='object'&&!Array.isArray(ref)?Object.fromEntries(Object.entries(ref).map(([k,v])=>[k,pick(value[k],v)])):value,actual={events};

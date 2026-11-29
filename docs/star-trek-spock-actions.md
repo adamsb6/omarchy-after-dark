@@ -293,7 +293,9 @@ The remaining subordinate edges now have direct source execution:
 `spock_nomad_ctor_oracle.py` executes the complete7 Nomad constructor, nested
 scanner,4 prop constructor and path initialization in360 cases. It confirms
 that the prop constructor consumes no Spock randomness and zero-initializes
-its jitter/lamp state. The highcolor body remains28×104; the original lowcolor
+its jitter/lamp state. This older fixture explicitly supplies unrounded bank
+bounds, producing28×104. The subsequently executed normal sizing/bank path
+establishes26×104 after original padding and quarter-insets. The original lowcolor
 3310 resource is27×115 with no insets. Its lowcolor geometry is now retained
 separately in metadata. Bitmap preparation and pending Sprite initialization
 are still declared geometry services, rather than a native raster proof.
@@ -320,6 +322,31 @@ to1900. A cue ID stands in for a successfully loaded handle in these services;
 it is not asserted to equal a native Windows pointer. Surrounding palette,
 canvas allocation and host seed setup remain outside this bounded proof.
 
+The normal scene now uses the separately qualified padded bank profile:
+figure capacity and placement margins93×123, Nomad26×104 and Horta's largest
+frame106×48. Older constructor/scene fixture replays explicitly request
+`bankAlignment:false` to preserve their declared bitmap-service input. They
+are not used to infer normal native allocation sizes.
+
 ```sh
 node tests/startrek-spock-initialize.mjs
+```
+
+The selector also preserves the original Caps Lock behavior: after cleanup,
+an enabled interaction state with a nonzero environment rectangle keeps the
+current/history selection unchanged and follows the cursor with the original
+150ms gaze deadline. An absent figure first uses the original placement and
+transporter path. `services.interactive`, `services.cursor` and
+`services.environmentRect` supply this input boundary; a modern remappable
+global interaction key can supply the same enabled state. This source branch
+does not interpret cursor input as a new action selection.
+
+The same872-case executed-selector fixture checks both `blocked` and
+`drawingBlocked` guards. In particular, finishing an actor during departure
+does not allow a new choice while the transporter dissolve still blocks
+drawing. The integration regression checks this without substituting an
+invented action or advancing the shared random stream.
+
+```sh
+node tests/startrek-spock-interactive.mjs
 ```

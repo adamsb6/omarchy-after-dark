@@ -253,6 +253,7 @@
       this.stars=Array.from({length:180},()=>({x:Math.random(),y:Math.random(),size:rand(0.4,1.8)}));
       this.people=[];this.marks=[];this.next=0;this.speech=0;this.soundIndex=0;
       window.addEventListener('keydown',event=>this.key(event));
+      if(this.mode==='spock')window.addEventListener('mousemove',event=>{this.spockPointer=[event.clientX,event.clientY];});
     }
     setting(name,fallback) {return AD.setting(this.el,name) ?? this.data?.defaults?.[name] ?? fallback;}
     flag(name,fallback=false) {return !['no','off','false','0'].includes(String(this.setting(name,fallback?'yes':'no')).toLowerCase());}
@@ -384,6 +385,7 @@
           this.cue(1105);event.preventDefault();
         }
       } else if(event.key==='CapsLock') {
+        if(this.mode==='spock')this.interactive=event.getModifierState?.('CapsLock')??!this.interactive;
         if(this.mode==='planetary-atlas'){this.index++;this.stateTime=0;}
         if(this.mode==='ion-storm'){this.colourOffset=(this.colourOffset||0)+37;}
         if(this.mode==='ship-panels'&&!event.repeat)this.panelsAdvance=!this.panelsAdvance;
@@ -2113,22 +2115,32 @@
     spockRasterFromRgba(width,height,rgba,profile) {
       if(rgba.length!==width*height*4||profile.palette.length!==256)throw new Error('Spock background requires a complete device palette and RGBA image');
       const surface=this.spockRasterSurface(width,height,profile.paletteId);surface.rgba=new Uint8ClampedArray(rgba);surface.modified=new Uint8Array(width*height);
-      const cache=new Map();profile.palette.forEach((rgb,i)=>{const key=(rgb[0]<<16)|(rgb[1]<<8)|rgb[2];if(!cache.has(key))cache.set(key,i);});
-      for(let p=0;p<surface.indices.length;p++){
-        const i=p*4,rgb=[rgba[i],rgba[i+1],rgba[i+2]],key=(rgb[0]<<16)|(rgb[1]<<8)|rgb[2];let value=cache.get(key);
-        if(value===undefined){let best=Infinity;for(let index=0;index<256;index++){const color=profile.palette[index],dr=color[0]-rgb[0],dg=color[1]-rgb[1],db=color[2]-rgb[2],distance=dr*dr+dg*dg+db*db;if(distance<best){best=distance;value=index;}}cache.set(key,value);}
-        surface.indices[p]=value;
-      }
-      // Modern screenshots have no Windows device indices. Nearest matching
-      // is an explicit compatibility policy, used only if an effect needs
-      // their indices; untouched pixels retain the exact original RGBA.
+      surface.unquantized=new Uint8Array(width*height).fill(1);surface.profile=profile;
+      // A modern screenshot has no Windows device indices. Keep its RGBA
+      // intact and defer the explicit nearest-display-color compatibility
+      // policy until an indexed operation actually reads a destination pixel.
       return surface;
+    }
+    spockRasterIndex(surface,p) {
+      if(!surface.unquantized?.[p])return surface.indices[p];
+      const profile=surface.profile;
+      if(!profile.rgbCache){
+        profile.rgbCache=new Map();profile.palette.forEach((rgb,index)=>{const key=(rgb[0]<<16)|(rgb[1]<<8)|rgb[2];if(!profile.rgbCache.has(key))profile.rgbCache.set(key,index);});
+      }
+      const i=p*4,r=surface.rgba[i],g=surface.rgba[i+1],b=surface.rgba[i+2],key=(r<<16)|(g<<8)|b;let index=profile.rgbCache.get(key);
+      if(index===undefined){
+        let best=Infinity;
+        for(let j=0;j<256;j++){const c=profile.palette[j],dr=c[0]-r,dg=c[1]-g,db=c[2]-b,distance=dr*dr+dg*dg+db*db;if(distance<best){best=distance;index=j;}}
+        profile.rgbCache.set(key,index);
+      }
+      surface.indices[p]=index;surface.unquantized[p]=0;return index;
     }
     spockRasterRgba(surface,profile,output=new Uint8ClampedArray(surface.width*surface.height*4)) {
       if(surface.paletteId!==profile.paletteId||output.length!==surface.indices.length*4)throw new Error('Spock output requires the matching device palette');
+      if(surface.rgba)output.set(surface.rgba);
       for(let p=0;p<surface.indices.length;p++){
-        const i=p*4;if(surface.rgba&&surface.modified[p]===0){output.set(surface.rgba.subarray(i,i+4),i);continue;}
-        const rgb=profile.palette[surface.indices[p]];output[i]=rgb[0];output[i+1]=rgb[1];output[i+2]=rgb[2];output[i+3]=255;
+        if(surface.rgba&&surface.modified[p]===0)continue;
+        const i=p*4,rgb=profile.palette[surface.indices[p]];output[i]=rgb[0];output[i+1]=rgb[1];output[i+2]=rgb[2];output[i+3]=255;
       }
       return output;
     }
@@ -2142,16 +2154,49 @@
       x+=target.origin[0];y+=target.origin[1];const [left,top,right,bottom]=this.spockRasterClip(target,[x,y,x+source.width,y+source.height]);
       for(let dy=top;dy<bottom;dy++)for(let dx=left;dx<right;dx++){
         const sx=flipX?source.width-1-(dx-x):dx-x,sy=flipY?source.height-1-(dy-y):dy-y,s=sy*source.width+sx,p=dy*target.width+dx;
-        target.indices[p]=(target.indices[p]&source.mask[s])|source.indices[s];
-        if(target.modified&&(source.mask[s]!==255||source.indices[s]!==0))target.modified[p]=1;
+        if(source.mask[s]===255&&source.indices[s]===0)continue;
+        target.indices[p]=((source.mask[s]?this.spockRasterIndex(target,p):0)&source.mask[s])|source.indices[s];
+        if(target.unquantized)target.unquantized[p]=0;if(target.modified)target.modified[p]=1;
       }
       return target;
     }
+    spockRasterPoint(surface,point) {
+      const x=point[0]+surface.origin[0],y=point[1]+surface.origin[1],[left,top,right,bottom]=this.spockRasterClip(surface,[x,y,x+1,y+1]);
+      if(left>=right||top>=bottom)return;
+      // The original Win3.11 screen and DDB assays both show SetPixel honors
+      // ROP2. In particular original mode6/black inverts a white destination.
+      const p=y*surface.width+x,zero=this.spockRop2(surface.mode,surface.pen,0),one=this.spockRop2(surface.mode,surface.pen,255);
+      if(zero===0&&one===255)return;
+      surface.indices[p]=this.spockRop2(surface.mode,surface.pen,zero===one?0:this.spockRasterIndex(surface,p));
+      if(surface.unquantized)surface.unquantized[p]=0;if(surface.modified)surface.modified[p]=1;
+    }
+    spockRasterLine(surface,from,to) {
+      const dx=to[0]-from[0],dy=to[1]-from[1],length=Math.max(Math.abs(dx),Math.abs(dy));
+      if(dx&&dy&&Math.abs(dx)!==Math.abs(dy))throw new Error('Spock line slope requires independent native qualification');
+      const sx=Math.sign(dx),sy=Math.sign(dy);
+      // Source cloud/symbol lines are axial or45degrees. Native LineTo
+      // includes the starting pixel and excludes the final endpoint.
+      for(let i=0;i<length;i++)this.spockRasterPoint(surface,[from[0]+i*sx,from[1]+i*sy]);
+    }
+    spockRasterPolygon(surface,points) {
+      // Candidate NULL_PEN coverage for the original convex phaser triangles.
+      // Keep integer edges, origin/clip and indexed ROP2; native triangle
+      // qualification is required before this renderer is activated.
+      if(points.length<3||points.some(point=>point.length!==2||point.some(value=>!Number.isInteger(value))))throw new Error('Spock polygon requires integer vertices');
+      for(const [y,x,width]of this.firstMissionTubeSurfaceSpans(points))this.spockRasterFill(surface,[x,y,x+width,y+1]);
+    }
+    spockRasterFrameEllipse(surface,rect) {
+      if(rect[2]-rect[0]!==8||rect[3]-rect[1]!==8)throw new Error('Spock ellipse size requires independent native qualification');
+      const rows=['..####..','.#....#.','#......#','#......#','#......#','#......#','.#....#.','..####..'];
+      for(let y=0;y<8;y++)for(let x=0;x<8;x++)if(rows[y][x]==='#')this.spockRasterPoint(surface,[rect[0]+x,rect[1]+y]);
+    }
     spockRasterFill(surface,rect) {
       const [ox,oy]=surface.origin,[left,top,right,bottom]=this.spockRasterClip(surface,rect.map((value,i)=>value+(i%2?oy:ox))),
-        changes=this.spockRop2(surface.mode,surface.pen,0)!==0||this.spockRop2(surface.mode,surface.pen,255)!==255;
+        zero=this.spockRop2(surface.mode,surface.pen,0),one=this.spockRop2(surface.mode,surface.pen,255);
+      if(zero===0&&one===255)return;
       for(let y=top;y<bottom;y++)for(let x=left;x<right;x++){
-        const p=y*surface.width+x;surface.indices[p]=this.spockRop2(surface.mode,surface.pen,surface.indices[p]);if(surface.modified&&changes)surface.modified[p]=1;
+        const p=y*surface.width+x;surface.indices[p]=this.spockRop2(surface.mode,surface.pen,zero===one?0:this.spockRasterIndex(surface,p));
+        if(surface.unquantized)surface.unquantized[p]=0;if(surface.modified)surface.modified[p]=1;
       }
     }
     spockRasterCopy(target,source,sourceRect,destinationRect,mode=target.mode,sampling=null) {
@@ -2160,8 +2205,10 @@
       if(sw!==w||sh!==h){
         if(!sampling||sampling.x.length!==w||sampling.y.length!==h||sampling.x.some(x=>!Number.isInteger(x)||x<0||x>=sw)||sampling.y.some(y=>!Number.isInteger(y)||y<0||y>=sh))throw new Error('Spock stretch copy requires qualified device sampling');
       }
-      const pixels=target===source?source.indices.slice():source.indices,modified=target===source?source.modified?.slice():source.modified,rgba=target===source?source.rgba?.slice():source.rgba;
+      const pixels=target===source?source.indices.slice():source.indices,modified=target===source?source.modified?.slice():source.modified,rgba=target===source?source.rgba?.slice():source.rgba,
+        unquantized=target===source?source.unquantized?.slice():source.unquantized,readSource=target===source?{...source,indices:pixels,rgba,unquantized}:source;
       if(rgba&&!target.rgba){target.rgba=new Uint8ClampedArray(target.indices.length*4);target.modified=new Uint8Array(target.indices.length).fill(1);}
+      if(unquantized&&!target.unquantized){target.unquantized=new Uint8Array(target.indices.length);target.profile=source.profile;}
       const dx0=destinationRect[0]+target.origin[0],dy0=destinationRect[1]+target.origin[1],
         [left,top,right,bottom]=this.spockRasterClip(target,[dx0,dy0,dx0+w,dy0+h]),penMode=mode===2?6:mode===6?2:mode;
       for(let dy=top;dy<bottom;dy++)for(let dx=left;dx<right;dx++){
@@ -2169,10 +2216,15 @@
         // never changes the phase of an original cached stretch operation.
         const sx=sourceRect[0]+source.origin[0]+(sampling?sampling.x[dx-dx0]:dx-dx0),sy=sourceRect[1]+source.origin[1]+(sampling?sampling.y[dy-dy0]:dy-dy0);
         if(sx<0||sy<0||sx>=source.width||sy>=source.height)continue;
-        const p=dy*target.width+dx,s=sy*source.width+sx;target.indices[p]=this.spockRop2(penMode,pixels[s],target.indices[p]);
-        if(target.modified){
-          if(mode===0){target.modified[p]=modified?.[s]??1;if(!target.modified[p])target.rgba.set(rgba.subarray(s*4,s*4+4),p*4);}
-          else if(this.spockRop2(penMode,pixels[s],0)!==0||this.spockRop2(penMode,pixels[s],255)!==255)target.modified[p]=1;
+        const p=dy*target.width+dx,s=sy*source.width+sx;
+        if(mode===0){
+          target.indices[p]=pixels[s];if(target.unquantized)target.unquantized[p]=unquantized?.[s]??0;
+          if(target.modified){target.modified[p]=modified?.[s]??1;if(!target.modified[p])target.rgba.set(rgba.subarray(s*4,s*4+4),p*4);}
+        }else{
+          const color=this.spockRasterIndex(readSource,s),zero=this.spockRop2(penMode,color,0),one=this.spockRop2(penMode,color,255);
+          if(zero===0&&one===255)continue;
+          target.indices[p]=this.spockRop2(penMode,color,zero===one?0:this.spockRasterIndex(target,p));
+          if(target.unquantized)target.unquantized[p]=0;if(target.modified)target.modified[p]=1;
         }
       }
     }
@@ -2185,8 +2237,180 @@
         const sx=sourceRect[0]+mask.origin[0]+x,sy=sourceRect[1]+mask.origin[1]+y,dx=destinationRect[0]+target.origin[0]+x,dy=destinationRect[1]+target.origin[1]+y;
         if(sx<0||sy<0||dx<0||dy<0||sx>=mask.width||sy>=mask.height||dx>=target.width||dy>=target.height)continue;
         const clip=target.clip;if(clip&&(dx<clip[0]||dy<clip[1]||dx>=clip[2]||dy>=clip[3]))continue;
-        const p=dy*target.width+dx,m=mask.indices[sy*mask.width+sx];target.indices[p]=((target.pen&~m)|(target.indices[p]&m))&255;if(target.modified&&m!==255)target.modified[p]=1;
+        const p=dy*target.width+dx,m=mask.indices[sy*mask.width+sx];if(m===255)continue;
+        target.indices[p]=((target.pen&~m)|(m?this.spockRasterIndex(target,p)&m:0))&255;
+        if(target.unquantized)target.unquantized[p]=0;if(target.modified)target.modified[p]=1;
       }
+    }
+    spockRasterDecode(record,paletteId) {
+      const decode=hex=>Uint8Array.from(hex.match(/../g)||[],value=>Number.parseInt(value,16)),indices=decode(record.indices),packed=decode(record.mask),length=record.w*record.h,
+        maskWidth=record.maskWidth??record.w,maskHeight=record.maskHeight??record.h,maskLength=maskWidth*maskHeight;
+      if(indices.length!==length||packed.length!==Math.ceil(maskLength/8))throw new Error('Incomplete original Spock bitmap planes');
+      return {width:record.w,height:record.h,maskWidth,maskHeight,paletteId,indices,mask:Uint8Array.from({length:maskLength},(_,i)=>packed[i>>3]&(128>>(i&7))?255:0)};
+    }
+    spockRasterSample(source,sampling=null,flipX=false,flipY=false) {
+      const width=sampling?.width??source.width,height=sampling?.height??source.height,
+        color=sampling?.color,mask=sampling?.mask,maskWidth=source.maskWidth??source.width,maskHeight=source.maskHeight??source.height;
+      if(sampling){
+        for(const [plane,w,h]of [[color,source.width,source.height],[mask,maskWidth,maskHeight]])if(!plane||plane.x.length!==width||plane.y.length!==height||plane.x.some(x=>!Number.isInteger(x)||x<0||x>=w)||plane.y.some(y=>!Number.isInteger(y)||y<0||y>=h))throw new Error('Invalid qualified original Spock sampling map');
+      }else if(maskWidth!==source.width||maskHeight!==source.height)throw new Error('Unequal original Spock mask bounds require qualified cache upload sampling');
+      const target={width,height,paletteId:source.paletteId,indices:new Uint8Array(width*height),mask:new Uint8Array(width*height)};
+      for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+        const cx=color?color.x[x]:x,cy=color?color.y[y]:y,mx=mask?mask.x[x]:x,my=mask?mask.y[y]:y,p=y*width+x;
+        // Original Flower bank mirroring precedes its dynamic DDB stretch.
+        // Color and monochrome paths have independent measured sampling phases.
+        target.indices[p]=source.indices[(flipY?source.height-1-cy:cy)*source.width+(flipX?source.width-1-cx:cx)];
+        target.mask[p]=source.mask[(flipY?maskHeight-1-my:my)*maskWidth+(flipX?maskWidth-1-mx:mx)];
+      }
+      return target;
+    }
+    spockRasterBank(id,profile,flip=false,sampling=null) {
+      const data=this.data.spockSource.raster;if(!data)throw new Error('Missing original Spock device-index banks');
+      if(this.spockBankCache?.data!==data)this.spockBankCache={data,raw:new Map(),sampled:new Map()};
+      const cache=this.spockBankCache,key=String(id);let raw=cache.raw.get(key);
+      if(!raw){const cached=data.cachedFrames?.[key],record=cached??data.frames[key];if(!record)throw new Error('Missing original Spock bitmap '+key);const original=this.spockRasterDecode(record,profile.paletteId);
+        raw=this.spockRasterSample(original,cached?null:data.cacheSampling?.[key]??null);cache.raw.set(key,raw);}
+      if(!flip&&!sampling)return raw;
+      const sampleKey=key+':'+Number(flip)+':'+JSON.stringify(sampling);let result=cache.sampled.get(sampleKey);
+      if(!result){result=this.spockRasterSample(raw,sampling,flip);cache.sampled.set(sampleKey,result);}return result;
+    }
+    spockRasterFigure(target,figure,profile,suppress=0) {
+      const data=this.data.actorData;
+      for(const command of this.spockSpriteDrawCommands(figure,suppress)){
+        const flip=(figure.direction===1&&command.bank<7)!==data.mirroredBanks.includes(command.bank),
+          source=this.spockRasterBank(data.banks[command.bank]+command.frame,profile,flip);
+        if(source.width!==command.source[2]||source.height!==command.source[3])throw new Error('Original Spock part geometry disagrees with its device bank');
+        this.spockRasterSprite(target,source,command.rect[0],command.rect[1]);
+      }
+    }
+    spockRasterArena(scene,screen,profile) {
+      if(!scene.spriteBackground)this.spockGraphicsCreate(scene);
+      const surfaces=new Map([['screen',screen]]),saved=new Map(),renderer={scene,profile,dirty:true,services:null};
+      const allocate=(name,w,h,fill=0)=>{const surface=this.spockRasterSurface(w,h,profile.paletteId,fill);surfaces.set(name,surface);return surface;};
+      allocate('mix',...scene.backgroundMaximum);
+      for(const name of ['scratch','white','snapshot'])allocate(name,...scene.figureCapacity,name==='white'?255:0);
+      renderer.saved=id=>{
+        if(!saved.has(id)){
+          const sprite=scene.spriteBackground.sprites.find(sprite=>sprite.id===id);if(!sprite)throw new Error('Missing retained Spock saved canvas '+id);
+          saved.set(id,this.spockRasterSurface(sprite.capacity[2]-sprite.capacity[0],sprite.capacity[3]-sprite.capacity[1],profile.paletteId));
+        }
+        return saved.get(id);
+      };
+      renderer.surface=name=>{
+        if(name==='saved')return renderer.saved('figure');if(surfaces.has(name))return surfaces.get(name);
+        if(/^phaser:[1-4]$/.test(name)){
+          const polygons=this.data.spockSource.phaser.polygons,w=Math.max(...polygons.map(points=>Math.max(...points.map(p=>p[0]))-Math.min(...points.map(p=>p[0])))),
+            h=Math.max(...polygons.map(points=>Math.max(...points.map(p=>p[1]))-Math.min(...points.map(p=>p[1]))));
+          return name==='phaser:3'?allocate(name,w,h):allocate(name,130,130);
+        }
+        if(name==='poof:template'||name==='poof:scratch')return allocate(name,40,40);
+        throw new Error('Unknown original Spock canvas '+name);
+      };
+      renderer.copy=command=>{
+        this.spockRasterCopy(renderer.surface(command.to),renderer.surface(command.from),command.source,command.target,command.mode??0,command.sampling??null);
+        if(command.to==='screen')renderer.dirty=true;
+      };
+      renderer.origin=(name,origin)=>{renderer.surface(name).origin=origin.slice();};
+      renderer.mode=(name,mode)=>{this.spockPenMode(mode);renderer.surface(name).mode=mode;};
+      renderer.quantize=rgb=>this.spockPaletteQuantize(profile,rgb);
+      renderer.savedRect=()=>scene.savedRect;
+      renderer.move=({id,rect})=>this.spockGraphicsMove(scene,id,rect);
+      renderer.draw=(command,_,services=renderer.services)=>this.spockRasterDraw(renderer,command,services);
+      const callbacks={
+        copy:command=>{
+          const mix=renderer.surface('mix'),rect=command.target;mix.origin=[-rect[0],-rect[1]];mix.clip=[0,0,rect[2]-rect[0],rect[3]-rect[1]];
+          renderer.copy({...command,mode:0});
+        },
+        restore:command=>this.spockRasterCopy(renderer.surface('mix'),renderer.saved(command.id),command.source,command.target,0),
+        save:command=>this.spockRasterCopy(renderer.saved(command.id),renderer.surface('mix'),command.source,command.target,0),
+        draw:command=>renderer.draw({...command,to:'mix'}),
+        finish:command=>renderer.copy({...command,mode:0})
+      };
+      renderer.validate=()=>this.spockGraphicsValidate(scene,callbacks);
+      renderer.cleanup=()=>{
+        // Source action destructors retain the figure; remove prop sprites
+        // through the same committed-rectangle/background protocol.
+        const props=scene.spriteBackground.sprites.filter(sprite=>sprite.id!=='figure');
+        if(scene.actor?.action===8)props.sort((a,b)=>['flower','poof'].indexOf(a.id)-['flower','poof'].indexOf(b.id));
+        for(const sprite of props){
+          scene.suppress=1;
+          try{
+            this.spockGraphicsRemove(scene,sprite.id,callbacks,['horta','poof','nomad'].includes(sprite.id));
+            this.spockGraphicsValidate(scene,callbacks);
+          }finally{scene.suppress=0;}
+          saved.delete(sprite.id);
+        }
+        // These canvases belong to the current action object. Repeated
+        // encounters allocate fresh graphics state; the module canvases persist.
+        for(const name of surfaces.keys())if(name.startsWith('phaser:')||name.startsWith('poof:'))surfaces.delete(name);
+      };
+      renderer.primitive=(command,_,services=renderer.services)=>this.spockRasterPrimitive(renderer,command,services);
+      renderer.callbacks=callbacks;renderer.surfaces=surfaces;return renderer;
+    }
+    spockRasterDraw(renderer,command,services) {
+      const scene=renderer.scene,target=renderer.surface(command.to),oldClip=target.clip,
+        clip=command.clip?.map((value,i)=>value+target.origin[i%2]);
+      if(clip)target.clip=this.spockRasterClip(target,clip);
+      try{
+        if(command.id==='figure'){this.spockRasterFigure(target,scene.figure,renderer.profile,scene.suppress);return;}
+        const actor=scene.actor,id=command.id,sprite=scene.spriteBackground.sprites.find(sprite=>sprite.id===id),raster=this.data.spockSource.raster;
+        if(id==='poof'){
+          const pen=target.pen,mode=target.mode;
+          try{services.withContext('poof',command.to,()=>{for(const event of this.spockPoofDrawCommands(actor.poof))services.emit(event,scene);});}
+          finally{target.pen=pen;target.mode=mode;}return;
+        }
+        if(id==='nomad'){
+          // The callback runs even when all final pixels clip offscreen: lamp
+          // drawing consumes the original module's shared random stream.
+          services.withContext('nomad',command.to,()=>this.spockSceneNomadDraw(scene,scene.clock));return;
+        }
+        if(id==='nomad-body'){
+          const prop=actor.prop,source=this.spockRasterBank(scene.depth<4?3310:3006,renderer.profile);
+          this.spockRasterSprite(target,source,prop.rect[0],prop.rect[1]);return;
+        }
+        const prop=id==='horta'?actor.horta:id==='flower'?actor.flower:actor.prop;
+        if(!prop)throw new Error('Missing original Spock prop '+id);
+        const model={...prop,rect:command.rect??sprite.rect,imageRect:sprite.imageRect,maskRect:sprite.maskRect};
+        if(!this.spockPropDrawCommands(id,model,scene.viewport).length)return;
+        let source;
+        if(id==='flower'){
+          const width=model.rect[2]-model.rect[0],height=model.rect[3]-model.rect[1],sampling=raster.samplers.flower.frames.find(frame=>frame.width===width&&frame.height===height);
+          if(!sampling)throw new Error('Missing native original Flower size '+width+'x'+height);
+          source=this.spockRasterBank(3302,renderer.profile,prop.facing===1,sampling);
+        }else if(id==='horta')source=this.spockRasterBank(1640+prop.frame,renderer.profile);
+        else if(id==='lyre')source=this.spockRasterBank(3301,renderer.profile);
+        else throw new Error('Unknown original Spock prop '+id);
+        if(source.width!==model.rect[2]-model.rect[0]||source.height!==model.rect[3]-model.rect[1])throw new Error('Original Spock prop geometry disagrees with its cached bank');
+        this.spockRasterSprite(target,source,model.rect[0],model.rect[1]);
+      }finally{target.clip=oldClip;}
+    }
+    spockRasterPrimitive(renderer,request,services) {
+      const {kind,to,effect,args,event}=request,scene=renderer.scene;
+      if(kind==='add'){
+        const [id,rect]=args,profile=id==='nomad'&&scene.depth<4?'nomad-low':id;this.spockGraphicsAdd(scene,id,profile,rect);return;
+      }
+      if(kind==='copy-body'){renderer.draw({id:'nomad-body',to},scene,services);return;}
+      if(kind==='image'||kind==='mask'){
+        if(effect==='horta'&&Array.isArray(args[0])){
+          const index=scene.spriteBackground.sprites.findIndex(sprite=>sprite.id==='horta');
+          if(index>=0)this.tholianBackgroundSprite(scene.spriteBackground,index,kind==='image'?'imageRect':'maskRect',args[0]);
+        }
+        return;
+      }
+      if(['begin','end','suppress','frame','sprite-init','mirror-bank','bank','construct-flower','construct-poof','construct-prop','construct-nomad','prop-start','prop-step','prop-release','prop-update','poof-step','poof-next-symbols','poof-hide','nomad-step','nomad-spin'].includes(kind))return;
+      if(kind==='canvas-init'){renderer.surface(to);return;}
+      const target=renderer.surface(to),color=rgb=>{target.pen=this.spockPaletteIndex(renderer.profile,rgb);};
+      if(kind==='color'){color(args[0]);return;}
+      if(kind==='fill'){if(Array.isArray(args[1]))color(args[1]);this.spockRasterFill(target,args[0]);}
+      else if(kind==='line')this.spockRasterLine(target,args[0],args[1]);
+      else if(kind==='point')this.spockRasterPoint(target,args[0]);
+      else if(kind==='oval')this.spockRasterFrameEllipse(target,args[0]);
+      else if(kind==='polygon')this.spockRasterPolygon(target,args[0]);
+      else if(kind==='composite')this.spockRasterStencil(target,renderer.surface(args[0]),args[1],args[2]);
+      else if(kind==='bitblt'&&args[0]===0x00b8074a){
+        const pen=target.pen;try{target.pen=renderer.surface(services.runtime.to).pen;this.spockRasterStencil(target,renderer.surface(args[1]),args[2],args[3]);}finally{target.pen=pen;}
+      }else throw new Error('Unqualified original Spock raster command '+kind+': '+JSON.stringify(event));
+      if(to==='screen')renderer.dirty=true;
     }
     spockSpriteCreate(x,y,direction=0) {
       return {x,y,direction,banks:Array(10).fill(-1),images:Array(10).fill(0),rects:Array.from({length:10},()=>[0,0,0,0])};
@@ -2301,8 +2525,8 @@
       // Original4:038b; only the bitmap preparation/Background calls are services.
       const word=n=>n<<16>>16,random=()=>{state.seed=(Math.imul(state.seed,0x015a4e35)+1)>>>0;return(state.seed>>>16)&32767;},direction=random()%2?-1:1,
         x=direction===1?Math.min(word(state.viewport[0]-100),word(state.x-300)):Math.max(word(state.viewport[2]+100),word(state.x+300)),y=word(state.y+88),
-        image=this.data.spockSource.horta.bankFrames[0],left=word(x-Math.trunc(image.w/2)),rect=[left,y,word(left+image.w),word(y+image.h)];
-      events.push(['add-horta',rect]);return {x,y,direction,mode:0,frame:0,moving:0,rect,deadline:0,motionDeadline:0};
+        image=(state.bankAlignment?this.data.spockSource.graphics.native.hortaFrames:this.data.spockSource.horta.bankFrames)[0],left=word(x-Math.trunc(image.w/2)),rect=[left,y,word(left+image.w),word(y+image.h)];
+      events.push(['add-horta',rect]);return {x,y,direction,mode:0,frame:0,moving:0,rect,deadline:0,motionDeadline:0,bankAlignment:state.bankAlignment};
     }
     spockMeldCreate(state,now,events=[]) {
       // Original7:0f56 constructs the actual nested scan before Horta.
@@ -2957,7 +3181,7 @@
         }else if(now>state.motionDeadline){state.moving=1;state.motionDeadline=(now+random()%2000+4000)>>>0;}
       }
       state.frame=word(state.frame+1);if(state.frame===3)state.frame=0;
-      const image=this.data.spockSource.horta.bankFrames[state.frame],w=image.w,h=image.h,rect=[0,0,w,h],left=word(state.x-Math.trunc(w/2));
+      const image=(state.bankAlignment?this.data.spockSource.graphics.native.hortaFrames:this.data.spockSource.horta.bankFrames)[state.frame],w=image.w,h=image.h,rect=[0,0,w,h],left=word(state.x-Math.trunc(w/2));
       events.push(['frame',state.frame],['image',rect],['mask',rect]);
       state.rect=[left,state.y,word(left+w),word(state.y+h)];events.push(['destination',state.rect]);
     }
@@ -3132,12 +3356,13 @@
     spockSceneCreate(width,height,seed,services={}) {
       // Source5:0a73–0b46 constants; caller supplies the seed and modern
       // graphics/sound capabilities. This is not a Windows host-timing claim.
-      const scene={width,height,viewport:[0,0,width,height],seed:seed>>>0,x:100,y:100,direction:-1,
+      const bankAlignment=services.bankAlignment!==false,figureWidth=bankAlignment?93:88;
+      const scene={width,height,viewport:[0,0,width,height],seed:seed>>>0,x:100,y:100,direction:-1,bankAlignment,
         current:13,previous:13,history:Array(20).fill(-2),deadline:0,present:0,blocked:0,drawingBlocked:0,
         drawingDeadline:0,suppress:0,soundEnabled:0,soundPending:0,lastPhaserPoint:[0,0],
         asyncCapable:services.asyncCapable===false?0:1,soundAvailable:services.soundAvailable!==false,depth:services.depth??8,
-        marginX:88,marginY:123,clock:0,origin:[0,0],bounds:[0,0,0,0],spriteRect:[0,0,10,10],savedRect:[0,0,10,10],
-        figureCapacity:[88,123],backgroundMaximum:[300,300],
+        marginX:figureWidth,marginY:123,clock:0,origin:[0,0],bounds:[0,0,0,0],spriteRect:[0,0,10,10],savedRect:[0,0,10,10],
+        figureCapacity:[figureWidth,123],backgroundMaximum:[300,300],
         transportSound:services.soundAvailable===false?0:1900,scanSound:0,quoteSound:0,thirdSound:0,dropSound:0,replySound:0,nomadSound:0,actor:null};
       Object.defineProperty(scene,'facing',{enumerable:true,get:()=>scene.direction,set:value=>{scene.direction=value;}});
       Object.defineProperty(scene,'services',{value:services,writable:true});scene.figure=this.spockSpriteCreate(100,100,-1);return scene;
@@ -3148,7 +3373,7 @@
     }
     spockSceneActorState(scene,action) {
       const actor={action,phase:0,frame:0,figure:scene.figure};
-      const keys=['seed','x','y','direction','facing','current','present','deadline','blocked','drawingBlocked','asyncCapable','soundAvailable','depth','viewport','marginX','marginY','lastPhaserPoint','scanSound','quoteSound','dropSound','replySound','nomadSound'];
+      const keys=['seed','x','y','direction','facing','current','present','deadline','blocked','drawingBlocked','asyncCapable','soundAvailable','depth','viewport','marginX','marginY','bankAlignment','lastPhaserPoint','scanSound','quoteSound','dropSound','replySound','nomadSound'];
       for(const key of keys)Object.defineProperty(actor,key,{enumerable:true,configurable:true,get:()=>scene[key],set:value=>{scene[key]=value;}});
       for(const key of ['sound','chirpSound','walkSound','phaserSound'])Object.defineProperty(actor,key,{enumerable:true,configurable:true,get:()=>scene.scanSound,set:value=>{scene.scanSound=value;}});
       Object.defineProperty(actor,'meldSound',{enumerable:true,configurable:true,get:()=>scene.dropSound,set:value=>{scene.dropSound=value;}});
@@ -3209,7 +3434,7 @@
       else if(action===12)this.spockNomadCreate(actor,now,events,{...callbacks,
         createScan:state=>{const scan={...state};this.spockScanCreate(scan,now,events);for(const key of ['seed','x','y','scanSound','quoteSound'])state[key]=scan[key];state.scan=scan;},
         createNomad:state=>{
-          const [,,right,bottom]=scene.viewport,composition=this.data.spockSource.nomad.composition,[w,h]=scene.depth<4?composition.lowColorDimensions:composition.dimensions;
+          const [,,right,bottom]=scene.viewport,composition=this.data.spockSource.nomad.composition,[w,h]=scene.depth<4?composition.lowColorDimensions:scene.bankAlignment?composition.dimensions:composition.unalignedDimensions;
           state.prop={x:0,y:0,index:0,dx:0,dy:0,offsetX:0,offsetY:0,anchorX:0,anchorY:0,colorDeadline:0,colors:Array.from({length:5},()=>[0,0,0]),rect:[right,bottom,right+w,bottom+h]};events.push(['sprite-init'],['add-nomad',state.prop.rect.slice()]);
         },
         path:(state,start,end)=>{state.prop.start=start.slice();state.prop.end=end.slice();this.spockNomadPathStart(state.prop,start,end);state.propPoint=[state.prop.x,state.prop.y];}
@@ -3260,6 +3485,252 @@
         bounds:()=>this.spockSpriteBounds(scene.figure)
       });
       return events;
+    }
+    spockGraphicsCreate(scene) {
+      // Original47/49/51 retained sprite geometry; the caller supplies pixels.
+      scene.spriteBackground={maximum:scene.backgroundMaximum.slice(),restore:1,pending:0,sprites:[]};
+      this.spockGraphicsAdd(scene,'figure','figure',[0,0,10,10]);return scene.spriteBackground;
+    }
+    spockGraphicsAdd(scene,id,profile,rect=null) {
+      const bg=scene.spriteBackground,graphics=this.data.spockSource.graphics,definition=typeof profile==='string'?(scene.bankAlignment?graphics.native?.sprites[profile]:null)??graphics.sprites[profile]:profile;
+      if(!definition)throw new Error('Unknown original Spock sprite profile '+profile);
+      if(bg.sprites.some(sprite=>sprite.id===id))throw new Error('Duplicate original Spock sprite '+id);
+      const imageRect=definition.imageRect.slice(),capacity=definition.capacity?.slice()??[0,0,0,0];
+      const signed=n=>(n<<16)>>16,size=[signed(imageRect[2]-imageRect[0]),signed(imageRect[3]-imageRect[1])];
+      const saved=!!(bg.restore&&definition.background&&capacity[2]>capacity[0]&&capacity[3]>capacity[1]);
+      const sprite={id,profile:typeof profile==='string'?profile:definition.sprite,capacity,
+        imageRect,maskRect:definition.maskRect.slice(),hasImage:definition.image,hasMask:definition.mask,
+        rect:(rect??imageRect).slice(),next:[0,0,0,0],size:saved?size:[0,0],savedRect:saved?[0,0,...size]:[0,0,0,0],
+        saved,resize:0,image:1,move:0,selected:0,hidden:1,restore:+saved};
+      // NULL predecessor is the list HEAD; drawing later traverses in reverse.
+      bg.sprites.unshift(sprite);bg.pending=1;this.spockGraphicsSync(scene);return sprite;
+    }
+    spockGraphicsSync(scene) {
+      for(const sprite of scene.spriteBackground.sprites){
+        const origin=sprite.savedRect?.slice(0,2)??[0,0];
+        sprite.savedRect=[...origin,origin[0]+sprite.size[0],origin[1]+sprite.size[1]];
+        if(sprite.id==='figure'){scene.spriteRect=sprite.rect.slice();scene.savedRect=sprite.savedRect.slice();}
+      }
+    }
+    spockGraphicsMove(scene,id,rect) {
+      const bg=scene.spriteBackground,index=bg.sprites.findIndex(sprite=>sprite.id===id);
+      if(index<0)throw new Error('Missing original Spock sprite '+id);
+      this.tholianBackgroundSprite(bg,index,'moveTo',rect);return bg.sprites[index];
+    }
+    spockGraphicsCopy(sprite,slot,clip=null) {
+      // Actual51 Save/Restore(Part): partial copies translate, full copies may
+      // stretch when AddSprite changed current bounds without resizing storage.
+      if(!sprite.saved)return null;
+      const save=slot===28||slot===32,partial=slot===24||slot===32;
+      if(![20,24,28,32].includes(slot))throw new Error('Unknown original Spock saved-copy slot '+slot);
+      const world=(partial?clip:sprite.rect).slice(),stored=partial?world.map((n,i)=>((n+sprite.savedRect[i%2]-sprite.rect[i%2])<<16)>>16):sprite.savedRect.slice();
+      return {id:sprite.id,slot,from:save?'mix':'saved',to:save?'saved':'mix',source:save?world:stored,target:save?stored:world};
+    }
+    spockGraphicsSavedCopy(sprite,slot,clip,callback=()=>{}) {
+      const command=this.spockGraphicsCopy(sprite,slot,clip);if(!command)return null;
+      if(slot===32&&sprite.rect.every((n,i)=>n===clip[i]))sprite.restore=0;
+      callback(command);if(slot===28)sprite.restore=0;return command;
+    }
+    spockGraphicsValidate(scene,callbacks={},request=null) {
+      const bg=scene.spriteBackground;
+      const events=this.tholianBackgroundValidate(bg,event=>{
+        callbacks.event?.(event,scene);this.spockGraphicsSync(scene);
+        if(event.kind==='background')callbacks.copy?.({from:'screen',to:'mix',source:event.rect.slice(),target:event.rect.slice()},scene);
+        else if(event.kind==='finish')callbacks.finish?.({from:'mix',to:'screen',source:event.rect.slice(),target:event.rect.slice()},scene);
+        else if(event.kind==='sprite'){
+          const sprite=bg.sprites.find(sprite=>sprite.id===event.id);
+          if(!sprite)throw new Error('Missing retained Spock callback sprite '+event.id);
+          if(event.slot===24||event.slot===32){
+            // SavePart clears BEFORE its CopyPixels sink; full Save clears
+            // after. The source boundary fixture checks both observations.
+            this.spockGraphicsSavedCopy(sprite,event.slot,event.rect,command=>callbacks[event.slot===32?'save':'restore']?.(command,scene));
+          }else if(event.slot===8||event.slot===12){const rect=sprite.move?sprite.next:sprite.rect;callbacks.draw?.({id:sprite.id,slot:event.slot,rect:rect.slice(),
+            imageRect:sprite.imageRect?.slice(),maskRect:sprite.maskRect?.slice(),clip:(event.rect??rect).slice()},scene);}
+          // All six original Spock vtables use the base NOOP at slot16.
+        }
+      },request);
+      this.spockGraphicsSync(scene);return events;
+    }
+    spockGraphicsRemove(scene,id,callbacks={},drawExcluded=false) {
+      const bg=scene.spriteBackground,index=bg.sprites.findIndex(sprite=>sprite.id===id);
+      if(index<0)return null;
+      const sprite=bg.sprites[index];
+      // Actual47:0406 validates COMMITTED bounds before unlinking, even if a
+      // different pending MoveSprite rectangle exists. Pending is unchanged.
+      const events=this.spockGraphicsValidate(scene,callbacks,{rect:sprite.rect.slice(),exclude:index,drawExcluded});
+      if(sprite.saved)sprite.restore=1;bg.sprites.splice(index,1);this.spockGraphicsSync(scene);return {sprite,events};
+    }
+    spockRendererServices(renderer,options={}) {
+      // A renderer supplies qualified indexed surfaces and retained sprite
+      // callbacks. These services translate source events; they never choose
+      // actors, advance the module RNG or manufacture a transport duration.
+      const runtime={effect:null,to:'screen',scope:0,poofConstruction:null,transport:null,poof:null};
+      const services={...options,runtime,
+        emit:(event,scene)=>this.spockRendererEvent(renderer,runtime,event,scene,services),
+        withContext:(effect,to,fn)=>{
+          const previous={effect:runtime.effect,to:runtime.to,scope:runtime.scope};
+          Object.assign(runtime,{effect,to,scope:runtime.scope+1});
+          try{return fn();}finally{Object.assign(runtime,previous);}
+        },
+        transport:(scene,operation,now,events)=>this.spockTransport(scene,operation,now,events),
+        dissolve:()=>this.spockRendererDissolve(renderer,runtime.transport),
+        savedRect:scene=>(renderer.savedRect?.(scene)??scene.savedRect).slice(),
+        validate:(scene,events)=>renderer.validate?.(scene,events,services),
+        cleanup:(scene,events)=>{renderer.cleanup?.(scene,events,services);runtime.effect=null;runtime.to='screen';},
+        quantize:(colour,scene)=>{
+          if(!renderer.quantize)throw new Error('Spock renderer needs a declared palette quantizer');
+          return renderer.quantize(colour,scene);
+        }
+      };
+      return services;
+    }
+    spockRendererDissolveCreate(event) {
+      const [,to,from,mask,target,source,maskOffset,maskSelector,chunk,fill]=event;
+      if(mask!==null||maskOffset||maskSelector||fill)throw new Error('Spock transport requires the original unmasked source-copy dissolve');
+      const width=target[2]-target[0],height=target[3]-target[1];
+      // The saved backing canvas may be larger than the figure rectangle.
+      // XDissolve traverses destination dimensions, using source origin only.
+      return {to,from,target:target.slice(),source:source.slice(),state:this.dissolveCreate(width,height,chunk)};
+    }
+    spockRendererDissolve(renderer,job) {
+      if(!job)throw new Error('Spock dissolve step has no source Cue');
+      const result=this.dissolveStep(job.state),copy=(x,y,tail=false)=>{
+        //32:02f9's final raster tail drops destination offsets for tiny
+        // out-of-bounds coordinates. Preserve it and let the canvas clip.
+        const outside=tail&&(x>=job.state.width||y>=job.state.height),dx=(outside?0:job.target[0])+x,dy=(outside?0:job.target[1])+y,
+          sx=job.source[0]+x,sy=job.source[1]+y;
+        renderer.copy({to:job.to,from:job.from,source:[sx,sy,sx+1,sy+1],target:[dx,dy,dx+1,dy+1],mode:0});
+      };
+      for(const [x,y]of result.points)copy(x,y);if(result.tail)copy(...result.tail,true);return result.result;
+    }
+    spockRendererEvent(renderer,runtime,event,scene,services) {
+      const a=Array.isArray(event)?event:[event],kind=a[0];
+      const primitive=(name,to,args)=>{
+        if(!renderer.primitive)throw new Error('Spock renderer has no primitive sink for '+name);
+        renderer.primitive({kind:name,to,effect:runtime.effect,args,event:a},scene,services);
+      },canvas=value=>typeof value==='number'?(value===0?'screen':'phaser:'+value):value,
+        setEffect=effect=>{runtime.effect=effect;runtime.to='screen';};
+      renderer.event?.(event,scene,{effect:runtime.effect,to:runtime.to});
+      if(kind==='play'){
+        if(a[1]&&scene.soundAvailable&&this.flag('sound',true))this.cue(a[1]);return;
+      }
+      if(kind==='stop'){window.AfterDarkAudio?.stopChannel?.('star-trek:'+this.mode);return;}
+      if(kind==='load-sound')return;
+      if(kind==='suppress'){
+        if(!runtime.scope){runtime.effect=null;runtime.to='screen';}
+        primitive(kind,'screen',a.slice(1));return;
+      }
+      if(kind==='actor'){
+        if(scene.current===3)setEffect('horta');else if(scene.current===7)setEffect('phaser');
+        return;
+      }
+      const markers={'construct-flower':'flower','construct-poof':'poof','construct-prop':'lyre','construct-nomad':'nomad',
+        'poof-step':'poof','poof-next-symbols':'poof','poof-hide':'poof','nomad-step':'nomad','nomad-spin':'nomad'};
+      if(markers[kind]){
+        setEffect(markers[kind]);
+        if(kind==='construct-poof'){runtime.poofConstruction={canvases:0,cloud:true};runtime.to='poof:template';}
+        else if(markers[kind]==='poof')runtime.to='white';
+        primitive(kind,runtime.to,a.slice(1));return;
+      }
+      if(kind==='prop-step'||kind==='prop-release'||kind==='prop-start'||kind==='prop-update'){
+        setEffect(scene.current===4?'lyre':'flower');primitive(kind,runtime.to,a.slice(1));return;
+      }
+      if(kind==='add-horta'||kind==='add-lyre'||kind==='add-nomad'){
+        const id=kind.slice(4);setEffect(id);primitive('add',runtime.to,[id,a[1]]);return;
+      }
+      if(kind==='add'){if(!runtime.effect)throw new Error('Spock prop AddSprite has no constructor context');primitive('add',runtime.to,[runtime.effect,a[1]]);return;}
+      if(kind==='move'){
+        const named=typeof a[1]==='string',id=named?a[1]:runtime.effect,rect=named?a[2]:a[1];
+        if(!id)throw new Error('Spock prop MoveSprite has no source context');renderer.move({id,rect:rect.slice()},scene);return;
+      }
+      if(kind==='destination'){
+        if(runtime.effect!=='horta')throw new Error('Spock Horta destination has no source context');
+        renderer.move({id:'horta',rect:a[1].slice()},scene);return;
+      }
+      if(kind==='copy'){
+        const to=canvas(a[1]);renderer.copy({to,from:canvas(a[2]),source:a[3].slice(),target:a[4].slice(),mode:renderer.surface(to).mode},scene);return;
+      }
+      if(kind==='origin'){renderer.origin(canvas(a[1]),a[2].slice(),scene);return;}
+      if(kind==='mode'){renderer.mode(canvas(a[1]),a[2],scene);return;}
+      if(kind==='draw'){renderer.draw({id:a[1],to:canvas(a[2])},scene,services);return;}
+      if(kind==='dissolve'){runtime.transport=this.spockRendererDissolveCreate(a);return;}
+      if(kind==='dissolve-init'){
+        if(runtime.effect!=='poof')throw new Error('Spock Poof dissolve has no constructor context');
+        runtime.poof=this.spockRendererDissolveCreate(['dissolve','poof:template','white',null,[0,0,a[1],a[2]],[0,0,a[1],a[2]],0,0,a[3],a[4]]);
+        runtime.poofConstruction=null;runtime.to='white';return;
+      }
+      if(kind==='dissolve-step'){
+        // The master emits this marker before invoking services.dissolve.
+        // Only a declared Poof context advances its separate template here.
+        if(runtime.effect==='poof')this.spockRendererDissolve(renderer,runtime.poof);return;
+      }
+      if(kind==='canvas-init'&&runtime.poofConstruction){
+        const index=runtime.poofConstruction.canvases++;
+        if(index>1)throw new Error('Unexpected third original Poof canvas');
+        primitive(kind,index===0?'poof:template':'poof:scratch',a.slice(1));return;
+      }
+      if(kind==='begin'||kind==='end'){
+        const to=a.length>1?canvas(a[1]):runtime.to;primitive(kind,to,[]);
+        if(kind==='end'&&a.length===1&&runtime.poofConstruction?.cloud){runtime.poofConstruction.cloud=false;runtime.to='white';}
+        return;
+      }
+      if(kind==='color'||kind==='fill'||kind==='line'||kind==='point'||kind==='oval'||kind==='polygon'||kind==='gray'){
+        if(a.length===1)return;
+        const explicit=Number.isInteger(a[1]),to=explicit?canvas(a[1]):runtime.to;
+        primitive(kind,to,a.slice(explicit?2:1));return;
+      }
+      if(kind==='pen-mode'){renderer.mode(runtime.to,a[1],scene);return;}
+      if(kind==='bitblt'){
+        // Poof's original local DCs:1=current draw destination,2=template,
+        //3=scratch. Keep the B8 ternary operation explicit for the arena.
+        const local=id=>id===1?runtime.to:id===2?'poof:template':id===3?'poof:scratch':null;
+        const [,rop,dest,x,y,w,h,from,sx,sy]=a,to=local(dest),source=local(from);
+        if(runtime.effect!=='poof'||!to||!source)throw new Error('Spock Poof BitBlt has no local canvas contract');
+        if(rop===0x00cc0020)renderer.copy({to,from:source,source:[sx,sy,sx+w,sy+h],target:[x,y,x+w,y+h],mode:0},scene);
+        else primitive('bitblt',to,[rop,source,[sx,sy,sx+w,sy+h],[x,y,x+w,y+h]]);return;
+      }
+      if(kind==='composite'){primitive(kind,canvas(a[2]),[canvas(a[1]),a[3],a[4]]);return;}
+      if(kind==='copy-mask'){primitive(kind,canvas(a[1]),[canvas(a[2]),canvas(a[3]),...a.slice(4)]);return;}
+      // Figure pose/table/bank operations were already applied synchronously
+      // by spockSceneEvents. Retained prop/frame and bank-mirror requests
+      // still go to the arena; diagnostic/controller markers have no pixels.
+      if((kind==='bank'||kind==='image')&&a.length===3&&Number.isInteger(a[1])&&a[1]>=0&&a[1]<10&&Number.isInteger(a[2]))return;
+      if(['bank','image','mask','frame','sprite-init','mirror-bank','copy-body'].includes(kind))primitive(kind,runtime.to,a.slice(1));
+    }
+    spockSourceEpoch() {
+      return (typeof performance==='undefined'?Date.now():Math.floor(performance.now()))>>>0;
+    }
+    spockSourceFrame(g,dt) {
+      const width=Math.floor(this.w),height=Math.floor(this.h),clear=this.flag('clear-screen-first',false);
+      let scene=this.sourceSpockScene;
+      if(!scene||scene.layer!==this.layer||scene.width!==width||scene.height!==height||scene.clear!==clear){
+        const profile=this.spockPaletteCreate(this.data.spockSource.raster.profile),now=this.spockSourceEpoch(),canvas=document.createElement('canvas');
+        canvas.width=width;canvas.height=height;const context=canvas.getContext('2d');context.imageSmoothingEnabled=false;
+        if(clear){context.fillStyle='#000';context.fillRect(0,0,width,height);}else context.drawImage(this.desktop,0,0,width,height);
+        scene=this.spockSceneCreate(width,height,now&65535);scene.clock=now;
+        Object.assign(scene,{layer:this.layer,clear,accumulator:0,output:canvas,outputContext:context,outputPixels:context.createImageData(width,height)});
+        const screen=this.spockRasterFromRgba(width,height,context.getImageData(0,0,width,height).data,profile),renderer=this.spockRasterArena(scene,screen,profile),
+          services=this.spockRendererServices(renderer,{
+            interactive:()=>window.AfterDarkInteraction?.active??this.interactive,
+            cursor:()=>{
+              const [x,y]=this.spockPointer??[this.nativeW/2,this.nativeH/2],rect=this.el.getBoundingClientRect?.()??{left:0,top:0};
+              return [Math.trunc((x-rect.left)/this.scale),Math.trunc((y-rect.top)/this.scale)];
+            }
+          });
+        renderer.services=services;scene.services=services;scene.raster=renderer;this.sourceSpockScene=scene;
+        window.AfterDarkAudio?.stopChannel?.('star-trek:'+this.mode);
+        this.spockSceneTick(scene,now,services);
+      }
+      scene.accumulator+=Math.max(0,Math.min(.25,dt||0))*1000;
+      // This20ms modern caller policy is independent of display refresh.
+      // Source actor/dissolve comparisons keep their original strict clocks.
+      while(scene.accumulator+1e-7>=20){scene.accumulator-=20;scene.clock=(scene.clock+20)>>>0;this.spockSceneTick(scene,scene.clock,scene.services);}
+      const renderer=scene.raster;
+      if(renderer.dirty){
+        this.spockRasterRgba(renderer.surface('screen'),renderer.profile,scene.outputPixels.data);
+        scene.outputContext.putImageData(scene.outputPixels,0,0);renderer.dirty=false;
+      }
+      g.drawImage(scene.output,0,0,width,height);
     }
     spock(g,dt) {
       if(!this.firstSpockPresentation || this.firstSpockPresentation.layer!==this.layer){this.firstSpockPresentation={layer:this.layer,start:0,round:0};this.lastSpockSound=null;this.lastSpockShot=null;}

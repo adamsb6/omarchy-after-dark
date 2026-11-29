@@ -1,0 +1,27 @@
+{
+  "provenance": {
+    "source": "tools/reference_spock_sampling.c",
+    "sourceSha256": "293a9d566c4d450dc224ccf0d1d050466ab19d955ce44a4a1388c4d4fa89bdf4",
+    "exeSha256": "eb46f7501733d18caa3fac478a5af0ac3de6b3e93ac2cd723232879d2874161d",
+    "nativeBinarySha256": "8b8c6b52114af32f7ab304e1cab288621621f8a13de7623807d58a78f14dc8d9",
+    "nativeLogSha256": "7bab536025793362884ab2805e9d232f8231bcdb2b937dddab095f4db3a85a42",
+    "records": 200,
+    "getPixelCalls": 11760,
+    "crossAxisChecks": 3200,
+    "originalCopiedSourceVersusPaintAxesEqual": true,
+    "primitiveScreenAndMemoryEqual": true
+  },
+  "data": "tools/data/spock-gdi-sampling.json",
+  "scope": [
+    "Complete coordinate-coded axis reads with16cross-axis samples per record; native selected-DC GetPixel used directly. No assumption that a memoryDDB palette equals GetSystemPaletteEntries.",
+    "Axes qualify these declared bitdepth/cache/ROP paths. They do not prove arbitrary original artwork upload/premapping or complete native composite identity. Actual Nomad bank diagnosis remains separate.",
+    "Primitive cases use1px black pen and NULL_BRUSH, WHITE destination,8bit memory and actual screen DC. SetPixel native ROP2 behavior measured withCOPY/XOR/NOT/BLACK/WHITE/NOTXOR controls; all calls succeed."
+  ],
+  "repeat": {
+    "firstDirectBinarySha256": "f396bd2aad5495e2637e5e156d55fbda300764f87a85f6a5b014307b87e758ac",
+    "secondDirectBinarySha256": "8e00f1f7a7921e8f75a74cbfebb9b411efaf7ec500f2144371ed29968650a3e8",
+    "payloadByteIdentical": true,
+    "all22AxesEqualAcrossColorCOPYAndPAINT": true
+  },
+  "rejected": "First inherited raw-index/system-palette decoder failed independent GetPixel calibration; no maps from that decoding were promoted."
+}

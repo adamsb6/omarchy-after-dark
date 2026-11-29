@@ -37,9 +37,28 @@ matching only where an indexed effect requires it. That policy is separate
 from the measured native Canvas.ColorToIndex operation.
 
 Native palette matching does not qualify image upload or cached resizing.
-A direct comparison against the original cleared Spock/Nomad scene exposed
-remaining Nomad cache differences. Those paths must be resolved independently
-before switching the production presentation to the new retained renderer.
+The original cached Nomad body is now retained as26×104 separate indexed
+color/mask planes, under the existing artwork NOTICE. Its complete32×104
+backing was measured before flight; all3,328 raw device indices agree with
+native GetPixel and the physical palette matches the qualified profile.
+A separate original screenshot corroborates all2,660 non-lamp body pixels;
+the Chromium indexed renderer matches that same ROI with zero differences.
+The changing lamp regions are excluded from that body-only comparison.
+The65 nonzero color values under white mask pixels remain intact.
+
+The retained renderer now has an inactive complete factory, canvas arena,
+source-event services and original destructor guards. Native source sizing
+uses the original alignment flag: figure capacity93×123, Nomad26×104 and
+Horta106/102/104×48. The module retains its screen/mix/global transport canvases;
+action-owned canvases are recreated between encounters. Modern screenshot
+colors are quantized lazily only when an indexed operation reads them.
+Ten-second runs at30/60/144Hz produce identical controller/RNG/figure state
+and output pixels under declared synthetic artwork; native artwork upload
+and phaser triangle checks are separate. The factory uses an explicit20ms
+modern callback cadence with the original internal timer comparisons.
+
+The production Spock presentation remains unchanged until the remaining
+cache uploads and phaser triangle rasterization have native qualification.
 
 ```sh
 node tests/startrek-spock-pen.mjs

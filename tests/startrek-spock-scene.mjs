@@ -4,7 +4,7 @@ vm.runInNewContext(readFileSync(new URL('all/modules/startrek.js',root),'utf8'),
 const sim=new window.AfterDarkStarTrek({});sim.data=read('all/art/startrek/spock/index.json');let ctorCount=0;
 const pick=(value,ref)=>Array.isArray(ref)?value.slice(0,ref.length).map((v,i)=>pick(v,ref[i])):ref&&typeof ref==='object'?Object.fromEntries(Object.entries(ref).map(([k,v])=>[k,pick(value[k],v)])):value;
 function ctor(input,output,action,skip=[]){
- const viewport=input.viewport4??(input.viewport?.length===4?input.viewport:[input.left??0,0,input.width??640,input.height??480]),services={soundAvailable:input.soundAvailable!==false,asyncCapable:!!input.asyncCapable,depth:input.depth??8,lyreDirection:input.legacyDirection},scene=sim.spockSceneCreate(viewport[2],viewport[3],input.seed,services);
+ const viewport=input.viewport4??(input.viewport?.length===4?input.viewport:[input.left??0,0,input.width??640,input.height??480]),services={soundAvailable:input.soundAvailable!==false,asyncCapable:!!input.asyncCapable,depth:input.depth??8,lyreDirection:input.legacyDirection,bankAlignment:false},scene=sim.spockSceneCreate(viewport[2],viewport[3],input.seed,services);
  Object.assign(scene,{viewport,x:input.x,y:input.y,direction:input.direction??input.facing??-1,present:input.present,deadline:input.deadline??0,current:action,nomadSound:input.nomadSound??0});
  for(const name of['marginX','marginY'])if(name in input)scene[name]=input[name];
  if(input.images)scene.figure.images.splice(0,input.images.length,...input.images);if(input.banks)scene.figure.banks.splice(0,input.banks.length,...input.banks);

@@ -20,3 +20,8 @@ assert.deepEqual(Array.from(clipped.indices),[17,17,17,17,17,17,17,17,2,1,17,17,
 const stretch=sim.spockRasterSurface(3,2,'clip-test');sim.spockRasterCopy(stretch,{...picture,origin:[0,0]},[0,0,3,2],[0,0,2,2],0,{x:[0,2],y:[0,1]});
 assert.deepEqual(Array.from(stretch.indices),[1,3,0,4,6,0]);
 clipped.pen=255;clipped.mode=0;sim.spockRasterFill(clipped,[-100,-100,100,100]);assert.equal(clipped.indices.filter(value=>value===255).length,4,'Fill honors the same original DC clip');
+const lazyProfile={paletteId:'lazy-screenshot',palette:Array.from({length:256},(_,i)=>[i,i,i])},lazy=sim.spockRasterFromRgba(256,128,new Uint8ClampedArray(256*128*4).fill(73),lazyProfile),savedLazy=sim.spockRasterSurface(256,128,lazyProfile.paletteId);
+sim.spockRasterCopy(savedLazy,lazy,[0,0,256,128],[0,0,256,128],0);
+assert.equal(lazyProfile.rgbCache,undefined,'Capturing and saving a modern desktop does not quantize every screenshot color');
+lazy.mode=6;lazy.pen=0;sim.spockRasterPoint(lazy,[31,17]);assert.equal(lazy.unquantized.reduce((sum,value)=>sum+value,0),256*128-1,'Only the pixel read by the indexed effect is quantized');
+sim.spockRasterCopy(lazy,savedLazy,[0,0,256,128],[0,0,256,128],0);assert.deepEqual(Array.from(sim.spockRasterRgba(lazy,lazyProfile)),Array.from(savedLazy.rgba),'Saved screenshot restores exact RGBA and deferred device colors');

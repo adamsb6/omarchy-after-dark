@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 1,
+  "status": "Inactive; services only, production Spock activation and complete raster/native comparison belong to the renderer integration.",
+  "sourceHashes": {
+    "SPOCK.AD": "080ac3c72daeba2f9e85c38cdf2134e8b1e486688f2df3157ef8dc82cdce469f",
+    "AD_MOD.DLL": "dbed8f20d028f94420dba25b34fea97785901f5517911f2a70a8639a0b3f3306"
+  },
+  "entry": "spockRendererServices(renderer,options={})",
+  "interfaces": {
+    "renderer.surface(name)": "Returns the current typed indexed surface; its mode supplies CopyPixels ROP.",
+    "renderer.copy(command,scene)": "{to,from,source:[l,t,r,b],target:[l,t,r,b],mode}; source/destination offsets, clipping and unresolved screenshot RGBA remain the arena responsibility.",
+    "renderer.origin(name,point,scene)": "Set the named logical pen origin.",
+    "renderer.mode(name,value,scene)": "Set the original logical pen/copy mode.",
+    "renderer.draw(command,scene,services)": "{id,to}; inline figure transport must work before scene.actor is assigned.",
+    "renderer.move(command,scene)": "{id,rect}; route through original retained sprite setters.",
+    "renderer.validate(scene,events,services)": "Run the qualified retained-background callbacks. Dirty Nomad lamp draws consume module RNG at this point only.",
+    "renderer.cleanup(scene,events,services)": "Remove previous actor props via the qualified wrapper while retaining the figure and screen background.",
+    "renderer.savedRect(scene)": "Current retained figure backing-store rectangle; otherwise scene.savedRect.",
+    "renderer.quantize(colour,scene)": "Declared source word-RGB to actual device palette canonical colour conversion.",
+    "renderer.primitive(command,scene,services)": "{kind,to,effect,args,event}; original event is retained. Source figure pose/table/small bank/image changes have already executed and are not replayed. B8 is an explicit primitive, never a generic alpha composite.",
+    "services.withContext(effect,to,fn)": "Synchronous scoped draw context with try/finally restoration, for original Poof and Nomad dirty-draw callbacks."
+  },
+  "surfaces": [
+    "screen",
+    "mix",
+    "scratch",
+    "white",
+    "snapshot",
+    "saved",
+    "phaser:1",
+    "phaser:2",
+    "phaser:3",
+    "phaser:4",
+    "poof:template",
+    "poof:scratch"
+  ],
+  "contracts": [
+    "Numeric phaser DC0 is screen;1..4 remain separate canvases. Transport names remain literal. Poof local draw DC1 is its scoped target,DC2 template,DC3 scratch.",
+    "Original constructor markers select Flower/Poof/Lyre/Nomad contexts. Horta actor entry selects its frame/image/mask/destination context; prop-step selects the current action’s Flower or Lyre. No RNG inference or actor lookup chooses constructor destinations.",
+    "Poof’s first40x40 canvas is template, its second is scratch. Constructor cloud primitives write template; the following white fill writes globalwhite88x123. Erasure copies white to template via original XDissolve chunk100, including the two initial source steps. Subsequent frame0 white fill also targets globalwhite.",
+    "Master suppress0 resets the unscoped context. Its dissolve-step marker does not advance a Poof job; transport advances once through services.dissolve. Both jobs retain independent source LFSR state.",
+    "Unmasked transport uses chunk50 with destination dimensions and source origin, including original final raster tail and larger saved-backing rectangles. Masked/fill variants fail rather than silently substitute an unqualified dissolve.",
+    "Original ordered Play/Stop requests use the existing exclusive Star Trek channel. Module Sound and global mute remain authoritative; stop cancels pending decode. LoadSound requests remain metadata, not invented playback.",
+    "Poof dirty drawing restores incoming pen/mode in the arena; its B8 scratch operation uses the actual main draw target brush. Those source contracts are separate from this routing fixture."
+  ],
+  "qualification": {
+    "transportSourceStreams": 304,
+    "originalUnmaskedDissolveCallbacks": 1680,
+    "coupledServiceCallbacks": 180003,
+    "actions": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      11,
+      12
+    ],
+    "test": "tests/startrek-spock-renderer-services.mjs",
+    "sources": [
+      "tests/fixtures/spock-transport-source.json",
+      "tests/fixtures/xdissolve-source.json",
+      "tests/fixtures/spock-effects-source.json"
+    ],
+    "typedArenaSmoke": {
+      "test": "tests/startrek-spock-renderer-arena.mjs",
+      "callbacks": 7687,
+      "actions": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        11,
+        12
+      ],
+      "declaredBanks": "Solid synthetic indexed planes and explicit synthetic Flower sizes; actual device palette and production raster/copy/retained/services code execute. This is an integration test, not native artwork or triangle coverage qualification.",
+      "backgroundRestorationPixels": 307200,
+      "backgroundRestorationDifferentPixels": 0,
+      "actorCanvasLifetime": "Fresh phaser/Poof canvases after cleanup, including pen/mode/origin/clip; globalwhite survives."
+    },
+    "productionFactory": {
+      "test": "tests/startrek-spock-frame.mjs",
+      "status": "Inactive entrypoint exercised directly; synthetic source banks/samplers, actual device palette, real production typed services/arena/controller with a pixel-backed test canvas.",
+      "refreshRates": [
+        30,
+        60,
+        144
+      ],
+      "elapsedSeconds": 10,
+      "compared": [
+        "Full clock/controller/selector history/RNG/figure/retainedsprite state",
+        "Whole output RGBA SHA256",
+        "dt0 initial constructor callback",
+        "Canvas/context/output pixel reuse",
+        "Layer/viewport/clear-screen setting restart",
+        "Unquantized real screenshot copy and unmodified output pixels",
+        "Global remappable interactive bridge to source gaze with window offset and physical/logical scale",
+        "Explicit global interactivefalse overrides stale legacyCaps flag"
+      ]
+    },
+    "cleanup": {
+      "test": "tests/startrek-spock-renderer-cleanup.mjs",
+      "fixture": "tests/fixtures/spock-cleanup-source.json",
+      "sourceCases": 28,
+      "scope": "Actual arena always has a background; these28 original destructor cases cover both initial suppress values and added/not-added flags for all5 props plus Drop. Non-drawing scan deletion is outside the renderer callback comparison.",
+      "ordering": "Source suppress1→RemoveSprite(excluded true Horta/Poof/Nomad,false Flower/Lyre)→Validate→suppress0; Drop removes Flower before Poof.",
+      "nomad": "Actual indexed arena/services run exactly one final removed-Nomad body/lamp draw; shared module RNG, five lamp colors and deadline equal one source helper execution. Native artwork sampling is replaced with declared solid planes."
+    }
+  },
+  "limits": [
+    "Services are inactive until the complete indexed renderer and native checks are integrated. This does not establish native whole-scene raster equality, historical RNG/AV trajectory or Windows callback speed.",
+    "Coupled service stress testing declares successful no-pixel allocation, black quantization and dirty-draw contracts. Original controller/primitive and native artwork/palette proofs remain separate.",
+    "Modern callback normalization belongs to the outer renderer loop; these services neither advance time nor introduce a generic transport duration.",
+    "spockRasterPolygon currently uses the integer Tube edge-span rule as a candidate for convex NULL_PEN phaser triangles; native triangle/mirror coverage must qualify it before activation."
+  ]
+}

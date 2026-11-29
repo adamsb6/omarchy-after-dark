@@ -1,6 +1,6 @@
 import assert from'node:assert/strict';import{readFileSync}from'node:fs';import vm from'node:vm';
 const root=new URL('../',import.meta.url),read=p=>JSON.parse(readFileSync(new URL(p,root))),window={addEventListener(){},AfterDark:{define(){},setting:()=>null}};vm.runInNewContext(readFileSync(new URL('all/modules/startrek.js',root),'utf8'),{window,console});const sim=new window.AfterDarkStarTrek({});sim.data=read('all/art/startrek/spock/index.json');
-const proof=read('tests/fixtures/spock-graphics-layout-source.json'),data=sim.data.spockSource.graphics,scene=sim.spockSceneCreate(640,480,1),clean=value=>JSON.parse(JSON.stringify(value));
+const proof=read('tests/fixtures/spock-graphics-layout-source.json'),data=sim.data.spockSource.graphics,scene=sim.spockSceneCreate(640,480,1,{bankAlignment:false}),clean=value=>JSON.parse(JSON.stringify(value));
 assert.deepEqual(data.backgroundMaximum,Array.from(scene.backgroundMaximum));assert.deepEqual(data.canvases,{scratch:[0,0,88,123],white:[0,0,88,123],snapshot:[0,0,88,123]});
 for(const entry of proof.constructors){
  if(entry.kind==='sprite-init')assert.deepEqual(data.sprites[entry.sprite],entry);if(entry.kind==='add')assert.equal(entry.previous,0,'Every original prop inserts at forward list head');

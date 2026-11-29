@@ -1,0 +1,39 @@
+{
+  "asset": "tools/data/spock-nomad-native-bank.json",
+  "probe": "tools/reference_spock_cached_bank.c",
+  "reader": "tools/read_spock_cached_bank.py",
+  "profile": "spock-cirrus256-bitmap-pal2-v1",
+  "original": "Unmodified1992 SPOCK.AD, normal native fullscreen, Cirrus256 bitmap-off Windows3.11 reference guest.",
+  "qualification": [
+    "Captured pristine original NomadSprite cache before travel: sprite rectangle640,480,666,584; logical color/mask rectangle0,0,26,104; backing32,104. Source RNG and active wrapper unchanged across the read.",
+    "Every one of3328 cached color device indices independently agrees with original selected-DC native GetPixel via the concurrently captured256-entry device palette. Mono bits independently agree with every native mask GetPixel.",
+    "All256 actual cached-context device palette entries equal the independently qualified Spock profile, byte-for-byte. The asset proof includes RGB-byte palette hash027e6c1205e7909de25f3d1c7748cff082043f410ea9f4a0f4633f87cdfa3d29 and the complete profile-file hash, so identical-looking duplicate indices remain in the same index space.",
+    "Only logical26x104 color/mask artwork is promoted. Backing padding, source object bytes, handle slack, guest screenshots and desktop pixels are excluded.",
+    "65 nonzero color indices occur under white logical mask pixels. Preserve independent planes and apply index-level SRCAND then SRCPAINT; binary alpha is not equivalent.",
+    "Source5 initialization sets static12:0=1. Source3 GetBounds rounds intrinsic54 to56; quarter inset14 yields26x104. The physical bitmap rounds width to32. The older declared28x104 sampling assay does not describe the normal original constructor.",
+    "This promotes actual cached artwork, under existing NOTICE treatment. It does not claim an independently reproduced Windows DIB upload formula for arbitrary images or another palette/device profile."
+  ],
+  "captureFormat": "NOMADB01 contains original object slices. The captured _lwrite calls requested34/162 bytes but allocation limits yielded32/160. Reader explicitly handles these known sizes, validates both planes and unchanged controller state, and omits all heap bytes and slack from output.",
+  "independentSamplingControl": {
+    "colorSource": "coordinate-coded54x208 BI_RGB and BI_RLE4 DIB, COLORONCOLOR3, SRCCOPY into26x104 logical32-wide backing",
+    "records": 40,
+    "nativeGetPixelChecks": 3240,
+    "rgbAndRleAxesEqual": true,
+    "maskOriginalCacheMismatches": 0,
+    "colorOriginalCacheMismatches": 600,
+    "scope": "Coordinate-coded compressed versus uncompressed control agrees; arbitrary original color-upload mapping is unresolved. Native cached plane data is authoritative, and no screenshot-fitted coordinates are used."
+  },
+  "independentNativeFrame": {
+    "screenshotSha256": "2722b08ef68a556a8bb06fa4d91e3a4eb5fe143d355f53b1aefb8e0207a13f10",
+    "roi": [
+      349,
+      68,
+      375,
+      172
+    ],
+    "comparedNonLampPixels": 2660,
+    "excludedLampPixels": 44,
+    "mismatches": 0,
+    "method": "Translate the cached26x104 native device indices through the independently qualified displayPalette; compare every pixel outside source-declared lamp rectangles to an independently acquired normal fullscreen frame. Original frame stays private. This is cached native artwork versus native screen; browser rendering proof is separate."
+  }
+}
