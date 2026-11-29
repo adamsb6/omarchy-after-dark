@@ -1,5 +1,5 @@
 {
-  "status": "Ten original source-backed Space actors enabled; cached indexed zoom banks qualified against native Windows; three special actors remain pending",
+  "status": "Original zoom controllers and cached indexed raster are qualified within the listed limits; current factory coverage is in star-trek-space-ships.json.",
   "profile": "Windows3.11 Cirrus640x480/8bpp, bitmap-off, initialized Windows session; source logicalRGB retained, DAC mapping independently declared",
   "source": {
     "SPACE.AD": "2b46e905f5876b410209ec03d2e51487deaeb2eaa6bfec9b462e45189daa2ea0",
@@ -383,7 +383,7 @@
   },
   "compatibility": [
     "Production uses the original cached/high-memory pipeline. Low-memory source controller is tested separately; its unqualified drawing path is not used.",
-    "Full13-factory original distribution is still pending rolling/warp/melt implementations; ten-factory distribution temporarily renormalizes originalweights.",
+    "Current factory coverage and temporary selection renormalization are documented in star-trek-space-ships.json.",
     "Device palette is explicitly the measured original8bpp referenceprofile; logicalPAL order must never be used asdeviceindices. Truecolor desktop targets outside this palette use a documented nearest-color policy only at nonzero white-mask edgepixels.",
     "Sampled source art and masks remain separate, retaining2896nonblackcolorpixels underwhitemasks across all28frames. Alpha-onlyPNG is not equivalent.",
     "AD_RSRC master/premap can differ byresourcecontext. Full originalnative zoomproof applies to the declared capture; no generalized all-module resource remapping claim.",

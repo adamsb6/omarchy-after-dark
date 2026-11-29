@@ -1,5 +1,5 @@
 {
-  "status": "Eleven original Space factories active; Warp parent and two companions use original controllers and native-qualified cached color/mask sampling. Rolling and melt remain pending.",
+  "status": "Original Warp parent and companions are source/native qualified within the listed limits; current factory coverage is in star-trek-space-ships.json.",
   "sourceController": {
     "oracle": "tools/trace_space_ships.py --ship 3 --lifecycle",
     "generator": "tools/generate_space_warp_fixtures.py",
@@ -91,7 +91,7 @@
     "The parent Sprite has two additional padding columns. These retain the existing explicit transparent-padding compatibility policy; no native uninitialized-memory equivalence is claimed.",
     "The native parent is partially outside the viewport. The complete visible92x50 rectangle is qualified; hidden offscreen pixels and whole-companion native module captures are not claimed.",
     "The three cached color/mask primitives are independently captured in original Windows. Actual full-module palette context is additionally qualified by the visible parent rectangle.",
-    "Full13-factory selection is pending rolling and melt. Original weights temporarily renormalize over eleven enabled factories.",
+    "Current factory coverage and selection renormalization are documented in star-trek-space-ships.json.",
     "A50ms host callback is a modern pacing policy. Original internal timer guards remain literal; native CPU/GDI wall-clock cadence is not claimed."
   ],
   "probeInputs": {

@@ -1,5 +1,5 @@
 {
-  "status": "Eleven original Space factories active; rolling and melt remain pending. Native Nomad body/path, cached zoom and visible Warp parent rectangles are qualified; native callback cadence remains CPU-dependent.",
+  "status": "Twelve original Space factories active; rolling remains pending. Native Nomad body/path, zoom, Warp and materialized Klingon rectangles are qualified within their separate limits; native cadence remains CPU-dependent.",
   "controls": [
     31,
     100,
@@ -4785,11 +4785,11 @@
     8,
     9,
     10,
-    11
+    11,
+    12
   ],
   "pendingSourceActors": [
-    2,
-    12
+    2
   ],
   "browser": {
     "pixels": 7774,
@@ -4845,17 +4845,17 @@
       8,
       9,
       10,
-      11
-    ],
-    "pendingFactories": [
-      2,
+      11,
       12
     ],
-    "selection": "Original weights renormalized over eleven enabled factories; this is not the complete thirteen-factory original distribution.",
+    "pendingFactories": [
+      2
+    ],
+    "selection": "Original weights renormalized over twelve enabled factories; rolling remains pending.",
     "timing": "Original per-actor strict timers and Time/Draw callback order. Untimed movement normalized to a50ms module callback; CPU-dependent native cadence is not claimed.",
     "art": "Original source RGB and explicit original masks. Original canvas widths rounded to8 retained; unpainted GDI padding made transparent as compatibility policy, not claimed as native uninitialized-memory fidelity.",
     "audio": "Original Comet1007 once after its directional x threshold; no construction-time cue.",
-    "scope": "Generic moving actors, Borg, Nomad, shared Enterprise33, cached zoom/reload, Warp parent/companions and original chooser components. Rolling and melt remain pending."
+    "scope": "Generic actors, Borg, Nomad, shared Enterprise33, cached zoom, Warp companions, materialization and chooser components. Rolling remains pending; controller coverage does not imply all native raster/composite paths are exact."
   },
   "borg": {
     "source": "SPACE5 ctor/0158Load/01e0Time/0371Spawn; SPACE3 original three-frame atlas loader; jitter literal six signed words SPACE30:0100",
@@ -4934,5 +4934,14 @@
     "qualification": "After loader correction, complete regenerated original Space/Borg/sharedEnterprise fixtures are logically identical. This validates the correction without inferring a production renderer bug."
   },
   "zoomRaster": "docs/star-trek-space-zoom.json",
-  "warp": "docs/star-trek-space-warp.json"
+  "warp": "docs/star-trek-space-warp.json",
+  "melt": "docs/star-trek-space-melt.json",
+  "rawIndexedEdgesPending": {
+    "3008": 598,
+    "3009": 298,
+    "3010": 276,
+    "2404": 1,
+    "3004": 1,
+    "scope": "Raw original RGB pixels beneath white MICT masks, dropped by the older ordinary-sprite alpha path. Existing Borg browser proof qualifies masked-art drawing only; full native indexed compositing still needs qualification. Zoom/Warp already preserve their separate indexed planes."
+  }
 }

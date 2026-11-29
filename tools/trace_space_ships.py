@@ -20,7 +20,7 @@ REPO=Path(__file__).resolve().parents[1]
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('source',type=Path)
 parser.add_argument('--output',type=Path,required=True)
-parser.add_argument('--ship',type=int,choices=[0,1,3,4,5,6,7,8,9,10,11],default=4);parser.add_argument('--seed',type=int,default=1992)
+parser.add_argument('--ship',type=int,choices=[0,1,3,4,5,6,7,8,9,10,11,12],default=4);parser.add_argument('--seed',type=int,default=1992)
 parser.add_argument('--ticks',type=int,default=1501);parser.add_argument('--width',type=int,default=640);parser.add_argument('--height',type=int,default=480)
 parser.add_argument('--constructors',action='store_true');parser.add_argument('--sine',action='store_true');parser.add_argument('--chooser',action='store_true')
 parser.add_argument('--draw',action='store_true');parser.add_argument('--maximum',action='store_true');parser.add_argument('--reject',type=int,default=0)
@@ -132,6 +132,10 @@ def ret(value=0,cleanup=0):
  sp=u.reg_read(UC_X86_REG_SP);ss=u.reg_read(UC_X86_REG_SS)*16
  off,seg=struct.unpack('<HH',u.mem_read(ss+sp,4));u.reg_write(UC_X86_REG_SP,sp+4+cleanup);u.reg_write(UC_X86_REG_AX,value&65535);u.reg_write(UC_X86_REG_DX,value>>16);u.reg_write(UC_X86_REG_CS,seg);u.reg_write(UC_X86_REG_IP,off)
 def farvalue(p):return (p&15)|((p>>4)<<16)
+allowedCode=bytearray(0x100000)
+for segment,start in bases.items():allowedCode[start:start+len(m.segs[segment-1]['data'])]=bytes([1])*len(m.segs[segment-1]['data'])
+for segment,start in ab.items():
+ if segment!=63:allowedCode[start:start+len(a.segs[segment-1]['data'])]=bytes([1])*len(a.segs[segment-1]['data'])
 def hook(_u,address,size,_):
  global fontCurrent,colour,activePalette,clock
  if address==0xf0000:u.emu_stop();return
@@ -140,8 +144,8 @@ def hook(_u,address,size,_):
  # no text-init hooks
  name=traps.get(address)
  if name is None:
-  if not (any(base(s)<=address<base(s)+len(m.segs[s-1]['data']) for s in range(1,31))or any(start<=address<start+len(a.segs[segment-1]['data'])for segment,start in ab.items()if segment!=63)):raise RuntimeError(('Forbidden code',hex(address),list(history)))
-  history.append((u.reg_read(UC_X86_REG_CS),u.reg_read(UC_X86_REG_IP)))
+  if not allowedCode[address]:raise RuntimeError(('Forbidden code',hex(address),list(history)))
+  history.append(address)
   return
  ar=args()
  if name=='sky-ready' or name=='fake-tick':ret(1)
@@ -403,7 +407,7 @@ if options.chooser:
   rows.append(dict(seed=seed,control=shipControl,before=before,rng=struct.unpack('<I',u.mem_read(base(30)+0x544,4))[0],next=struct.unpack('<I',u.mem_read(main+12,4))[0],events=[e for e in events if e['kind']=='spawn']))
  options.output.write_text(json.dumps(rows,separators=(',',':'))+'\n');print(len(rows),'original weighted chooser decisions under explicit actor contracts');raise SystemExit
 if options.maximum:
- u.mem_write(soundvt+16,struct.pack('<2H',*trap('zero')));main=alloc(120);u.mem_write(main,bytes(120));ww(main+0x36,11);u.mem_write(main+0x28,bytes([0,1,3,4,5,6,7,8,9,10,11]));call(2,0x120c,[*ptr(main),8,1])
+ u.mem_write(soundvt+16,struct.pack('<2H',*trap('zero')));main=alloc(120);u.mem_write(main,bytes(120));ww(main+0x36,12);u.mem_write(main+0x28,bytes([0,1,3,4,5,6,7,8,9,10,11,12]));call(2,0x120c,[*ptr(main),8,1])
  options.output.write_text(json.dumps(dict(sourceHashes=SOURCE_HASHES,maximum=[rw(main+0x24),rw(main+0x22)]),separators=(',',':'))+'\n');print('Original ScreenBackground maximum',rw(main+0x24),rw(main+0x22));raise SystemExit
 shipclasses=[12,19,20,11,4,7,23,22,5,21,6,16,18]
 call(1,0x408,[options.seed]);call(1,0x41b,[]);call(14,0x2c,[u.reg_read(UC_X86_REG_AX),0]);ctorSeed=struct.unpack('<I',u.mem_read(base(30)+0x544,4))[0]
@@ -413,6 +417,25 @@ def virtual(slot,args):
  vt=rw(obj)+16*rw(obj+2);address=rw(vt+slot)+16*rw(vt+slot+2)
  sg=next(k for k,v in bases.items()if v<=address<v+len(m.segs[k-1]['data']));return call(sg,address-base(sg),[*ptr(obj),*args])
 virtual(36,[options.memory,*ptr(canvas),*ptr(rect)]);bg=alloc(64);backgrounds[bg]={'canvas':canvas,'rect':[0,0,options.width,options.height],'sprites':[]};virtual(56,ptr(bg))
+if options.lifecycle and options.ship==12:
+ def lifecycle_state():
+  melt=rw(obj+0x80)+16*rw(obj+0x82);path=rw(obj+0x84)+16*rw(obj+0x86)
+  return [struct.unpack('<I',u.mem_read(base(30)+0x544,4))[0],struct.unpack('<I',u.mem_read(ab[63]+0x9e8,4))[0],
+   rw(obj+0x6e),*struct.unpack('<4h',u.mem_read(obj+0x28,8)),rw(obj+0x88),rw(melt+0x6a),bool(rw(melt+0x22)+rw(melt+0x24)),rw(obj+0x8e),
+   struct.unpack('<I',u.mem_read(obj+0x8a,4))[0],rw(obj+0x90),*struct.unpack('<4h',u.mem_read(path+4,8)),
+   *struct.unpack('<3i',u.mem_read(path+0x14,12))]
+ for _ in range(1000):
+  virtual(40,[])
+  if rw(obj+0x6c):break
+ else:raise RuntimeError('Melt did not finish loading')
+ initial=lifecycle_state();rows=[]
+ for index in range(options.ticks):
+  clock=index*options.tick_ms;events.clear();returned=virtual(48,[])if index%50==0 else None;virtual(44,[])
+  program=[[*c['rect'],*c['colour']]for c in events if c['kind']=='fillRect']
+  if program and len(program)!=17:raise RuntimeError(('Unexpected gray program',len(program)))
+  digest=hashlib.sha256(json.dumps(program,separators=(',',':')).encode()).hexdigest()if program else None
+  rows.append([clock,returned is not None,*lifecycle_state(),digest])
+ options.output.write_text(json.dumps(dict(seed=options.seed,viewport=[options.width,options.height],period=options.tick_ms,reject=options.reject,initial=initial,rows=rows),separators=(',',':'))+'\n');print('Original Melt lifecycle',len(rows),'callbacks');raise SystemExit
 if options.lifecycle and options.ship==3:
  def one(p):
   signed=lambda at:struct.unpack('<i',u.mem_read(p+at,4))[0]

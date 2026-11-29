@@ -39,9 +39,12 @@ for(const r of fixture.nativeNomad){const [x,y]=sim.spaceNomadPoint({start:[694,
 for(const id of[4,5,6,7,9,10,11]){const s=sim.spaceShipCreate(id);let attempts=0;assert.equal(sim.spaceShipSpawn({seed:1992},s,50,640,480,()=>++attempts===5),false);assert.equal(attempts,5);assert.equal(s.active,0);}
 const comet=sim.spaceShipCreate(10);Object.assign(comet,{active:1,flip:1,rect:[-96,0,120,53]});assert.equal(sim.spaceCometSound(comet,640),false);comet.rect[2]++;assert.equal(sim.spaceCometSound(comet,640),true);assert.equal(sim.spaceCometSound(comet,640),false);
 const sky=sim.spaceGenerateSky(1992,640,480,0),scene=sim.spaceShipsCreate(sky);
-let companionVisits=0;for(let t=50;t<=120000;t+=50){sim.spaceShipsTick(scene,t,100);companionVisits+=scene.background.sprites.some(s=>s.id===301||s.id===302);}
-assert.ok(companionVisits>0,'Original companion sprites participate in the live background list');
-assert.deepEqual(plain(scene.actors.filter(s=>s.ready&&s.factory!==0).map(s=>s.factory).sort((a,b)=>a-b)),[1,3,4,5,6,7,8,9,10,11]);
+for(let t=50;t<=120000;t+=50)sim.spaceShipsTick(scene,t,100);
+// Isolate the companion branch from changes to the enabled-factory weights.
+const warpScene=sim.spaceShipsCreate({seed:6,customSeed:0,width:640,height:480,order:[3]});sim.spaceShipsTick(warpScene,50,100);
+assert.deepEqual(plain(warpScene.background.sprites.map(s=>s.id)),[3,301,302]);
+assert.ok(sim.spaceShipModels(warpScene).every(s=>s.active),'Original parent and both companions join the live background');
+assert.deepEqual(plain(scene.actors.filter(s=>s.ready&&s.factory!==0).map(s=>s.factory).sort((a,b)=>a-b)),[1,3,4,5,6,7,8,9,10,11,12]);
 const zoom=scene.actors.find(s=>s.factory===0);assert.ok(zoom.ready||zoom.flipLoading,'Original Klingon may be reloading its mirrored bank');
 assert.ok(scene.actors.some(s=>s.active));assert.ok(scene.background.sprites.every(s=>sim.spaceShipModels(scene).find(a=>sim.spaceShipId(a)===s.id)?.active));
 console.log(`ok —13 constructors,30 original spawns,21 retry cases,${motion} generic motion,${nomad} Nomad Time/${draws} Draw,4136 FSINF,240 chooser and515 native trajectory cases`);

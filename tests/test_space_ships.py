@@ -21,7 +21,7 @@ class SpaceShipsTests(unittest.TestCase):
             if width < image.width:
                 self.assertEqual(image.crop((width, 0, image.width, image.height)).getchannel('A').getextrema(), (0, 0))
             count += 1
-        self.assertEqual(count, 6)
+        self.assertEqual(count, 7)
         frames = data['spaceSource']['ships']['definitions'][8]['frames']
         for frame in frames:
             image = Image.open(ROOT/'all/art/startrek/space'/data['bitmaps'][frame['art']]['file']).convert('RGBA')
@@ -39,8 +39,8 @@ class SpaceShipsTests(unittest.TestCase):
         self.assertEqual(proof['browser']['pixels'], 7774)
         self.assertEqual(proof['browser']['sourceMismatches'], 0)
         self.assertEqual(proof['browser']['nativeMismatches'], 0)
-        self.assertEqual(len(proof['qualifiedSourceActors']), 11)
-        self.assertEqual(len(proof['pendingSourceActors']), 2)
+        self.assertEqual(len(proof['qualifiedSourceActors']), 12)
+        self.assertEqual(len(proof['pendingSourceActors']), 1)
 
 
 if __name__ == '__main__': unittest.main()

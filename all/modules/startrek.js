@@ -1390,12 +1390,60 @@
       }
       changed(ship,moved);
     }
+    spaceMeltCreate(width,height) {
+      return {factory:12,order:9,weight:100,rect:[0,0,112,95],bounds:[0,0,width,height],ready:1,active:0,
+        flip:0,level:0,lastLevel:0,generated:false,step:0,start:0,path:null,maskVersion:0};
+    }
+    spaceMeltProgram(random,ship) {
+      const source=this.data.spaceSource.ships.melt,delta=(ship.lastLevel-ship.level)<<16>>16;
+      if(ship.generated&&(ship.level===ship.lastLevel||ship.level!==0&&ship.level!==65535&&Math.abs(delta)<=source.minimumChange))return false;
+      const program=this.firstMissionMeltCommands([0,0,112,95],ship.level,source.resolution,random.librarySeed??source.librarySeed);
+      random.librarySeed=program.finalRandom;ship.lastLevel=ship.level;ship.operations=program.operations;ship.maskVersion++;ship.generated=true;return true;
+    }
+    spaceMeltSpawn(random,ship,now,canPlace=()=>true) {
+      if(!ship.ready||ship.active)return false;
+      const rand=()=>this.spaceRandom(random);if(rand()%2)this.spaceShipFlip(random,ship);
+      const w=ship.rect[2]-ship.rect[0],h=ship.rect[3]-ship.rect[1];let x,y;
+      for(let attempt=1;attempt<=5;attempt++){
+        y=rand()%((ship.bounds[3]-ship.bounds[1])>>2);x=ship.flip?ship.bounds[2]-(w>>1):(-w)>>1;
+        const accepted=canPlace([x,y,x+w,y+h]);if(!accepted&&attempt<5)continue;if(attempt===5)return false;break;
+      }
+      const ex=ship.flip?ship.bounds[0]-w:ship.bounds[2],ey=y+(ship.bounds[3]>>1);
+      //18:08f0 passes speed2, amplitude80..119 and half-cycle1, not a
+      // random number of frames.17 derives the endpoint count from speed.
+      ship.path={start:[x,y],end:[ex,ey],steps:Math.trunc(Math.abs(ex-x)/2)+1,amplitude:80+rand()%40,span:128};
+      ship.step=0;ship.rect=[x,y,x+w,y+h];ship.active=1;ship.level=0;ship.start=now>>>0;this.spaceMeltProgram(random,ship);return true;
+    }
+    spaceMeltTick(random,ship,now) {
+      if(!ship.ready||!ship.active)return false;
+      const [x,y,r,b]=ship.rect,[left,top,right,bottom]=ship.bounds;
+      if(x>=right||r<=left||y>=bottom||b<=top){ship.active=0;return true;}
+      ship.level=Math.min((now-ship.start)*8,65535);this.spaceMeltProgram(random,ship);
+      if(++ship.step>ship.path.steps){ship.active=0;return true;}
+      const [px,py]=this.spaceNomadPoint(ship.path,ship.step);ship.rect=[px,py,px+r-x,py+b-y];return true;
+    }
+    spaceMeltPaint(g,ship) {
+      const source=this.data.spaceSource.ships.melt;
+      if(!ship.canvas){ship.canvas=document.createElement('canvas');ship.canvas.width=112;ship.canvas.height=95;}
+      if(ship.paintedMask!==ship.maskVersion||ship.paintedFlip!==ship.flip){
+        const canvas=ship.canvas.getContext('2d');canvas.clearRect(0,0,112,95);canvas.save();
+        if(ship.flip){canvas.translate(112,0);canvas.scale(-1,1);}canvas.drawImage(this.images[this.data.spaceSource.ships.definitions[12].art],0,0);canvas.restore();
+        const mask=this.firstMissionMeltMask(112,95,ship.operations,source.brushes),pixels=canvas.getImageData(0,0,112,95);
+        // Original46 ANDs color with(gray AND NOT originalMask), then
+        // inverts that result for the output mask. Hidden RGB is therefore
+        // zero and binary alpha is equivalent for this specific shader.
+        for(let i=0;i<mask.length;i++)if(!mask[i])pixels.data[i*4+3]=0;
+        canvas.putImageData(pixels,0,0);ship.paintedMask=ship.maskVersion;ship.paintedFlip=ship.flip;
+      }
+      g.drawImage(ship.canvas,ship.rect[0],ship.rect[1]);
+    }
     spaceShipModels(state) {return state.actors.flatMap(s=>[s,...(s.children||[])]);}
     spaceShipId(ship) {return ship.spriteId??ship.factory;}
     spaceShipCreate(factory,width=this.w||640,height=this.h||480) {
       const d=this.data.spaceSource.ships.definitions[factory],size=d.size||[0,0];
       if(d.zoom)return {...this.spaceZoomCreate(factory,1,width,height),weight:d.weight,order:d.order};
       if(d.warp)return this.spaceWarpCreate(width,height);
+      if(d.melt)return this.spaceMeltCreate(width,height);
       return {factory,ready:+!d.pending,active:0,weight:d.weight,order:d.order??-1,
         rect:[0,0,...size],vx:0,vy:0,ax:0,ay:0,period:d.period||0,deadline:0,
         flip:d.initialFlip||0,verticalFlip:0,cueSent:0,step:0,borgPhase:0,lamps:[0,0,0,0,0],lampDeadline:0,
@@ -1411,6 +1459,7 @@
       if(!ship.ready||ship.active)return false;
       if(ship.factory<2)return this.spaceZoomSpawn(random,ship,now);
       if(ship.factory===3)return this.spaceWarpSpawn(random,ship,now,canPlace);
+      if(ship.factory===12)return this.spaceMeltSpawn(random,ship,now,canPlace);
       if(ship.factory===8)return this.spaceBorgSpawn(random,ship,now,width,height,canPlace);
       const id=ship.factory,w=ship.rect[2]-ship.rect[0],h=ship.rect[3]-ship.rect[1],rand=()=>this.spaceRandom(random);
       if(id!==11){if(rand()%2)this.spaceShipFlip(random,ship);ship.deadline=now>>>0;}
@@ -1445,14 +1494,18 @@
       return value+((difference*((angle&65535)>>>8))<<16>>16);
     }
     spaceNomadPoint(path,index) {
-      const [x,y]=path.start,[ex,ey]=path.end,n=path.steps;
+      const [x,y]=path.start,[ex,ey]=path.end,n=path.steps,amplitude=path.amplitude??30,span=path.span??640;
       return [x+Math.trunc((ex-x)*index/n),((y<<8)+Math.trunc((ey-y)*index*256/n)
-        +((this.spaceFixedSine(Math.trunc(640*index*256/n)<<8)*30)>>8))>>8];
+        +((this.spaceFixedSine(Math.trunc(span*index*256/n)<<8)*amplitude)>>8))>>8];
     }
-    spaceShipTick(ship,now,width,height) {
+    spaceShipTick(ship,now,width,height,random=null) {
       now=now>>>0;if(!ship.ready)return false;
       if(ship.factory===3){let moved=false;this.spaceWarpTick(ship,now,(_s,change)=>{moved=moved||change;});return moved;}
       if(!ship.active)return false;
+      if(ship.factory===12){
+        if(!random)throw new Error('Melting actor requires its owning library RNG context');
+        return this.spaceMeltTick(random,ship,now);
+      }
       if(ship.factory<2)return this.spaceZoomTick(ship,now);
       if(ship.factory===8)return this.spaceBorgTick(ship,now,width,height);
       if(ship.factory===11){
@@ -1559,6 +1612,7 @@
       const d=this.data.spaceSource.ships.definitions[ship.factory],r=ship.rect;
       if(d.zoom){this.indexedCanvasRop(g,this.spaceZoomRaster(ship),r[0],r[1],!!ship.direction);return;}
       if(d.warp){this.indexedCanvasRop(g,this.spaceWarpRaster(ship),r[0],r[1],!!(ship.warpPart?ship.paintFlip:ship.flip));return;}
+      if(d.melt){this.spaceMeltPaint(g,ship);return;}
       if(ship.factory===8&&(r[0]>=r[2]||r[1]>=r[3]))return;
       if(ship.factory===11&&advance)this.spaceNomadLamps(random,ship,now);
       let image;
@@ -1576,7 +1630,7 @@
       }
     }
     spaceShipsCreate(sky) {
-      return {seed:sky.seed,customSeed:sky.customSeed,width:sky.width,height:sky.height,clock:0,accum:0,deadline:0,serial:0,
+      return {seed:sky.seed,customSeed:sky.customSeed,librarySeed:1,width:sky.width,height:sky.height,clock:0,accum:0,deadline:0,serial:0,
         actors:sky.order.map(id=>this.spaceShipCreate(id,sky.width,sky.height)),background:{maximum:this.data.spaceSource.ships.spriteMaximum.slice(),pending:0,restore:1,sprites:[]}};
     }
     spaceShipDrawTick(state,ship,now) {
@@ -1606,7 +1660,7 @@
         if(ship.factory<2)this.spaceZoomLoad(ship);
         if(!ship.ready)continue;
         if(ship.factory===3)this.spaceWarpTick(ship,now,(s,moved)=>this.spaceShipMovement(state,s,moved,now));
-        else this.spaceShipMovement(state,ship,this.spaceShipTick(ship,now,state.width,state.height),now);
+        else this.spaceShipMovement(state,ship,this.spaceShipTick(ship,now,state.width,state.height,state),now);
         if(this.spaceCometSound(ship,state.width))this.cue(1007);
         this.spaceShipsValidate(state,now);
       }
@@ -5784,11 +5838,11 @@
       }
       return {operations,finalRandom:seed};
     }
-    firstMissionMeltMask(width,height,commands) {
-      const lookup=this.data.missionSource.enterpriseController.melt.brushes;
-      if(!this.missionBrushes){
+    firstMissionMeltMask(width,height,commands,lookup=this.data.missionSource.enterpriseController.melt.brushes) {
+      if(!this.missionBrushes||this.missionBrushLookup!==lookup){
         const patterns=lookup.patterns.map(s=>Array.from({length:8},(_,i)=>parseInt(s.slice(i*2,i*2+2),16)));
         this.missionBrushes=Array.from({length:16384},(_,i)=>patterns[parseInt(lookup.indices.slice(i*4,i*4+4),16)]);
+        this.missionBrushLookup=lookup;
       }
       const pixels=new Uint8Array(width*height);let previous=[0,0];
       for(const op of commands){

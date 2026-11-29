@@ -1,7 +1,7 @@
 """Original SPACE actor constants and masked, padded bitmap canvases.
 
-The eleven qualified actors retain original image pixels and mask dimensions.
-The two remaining factories are recorded explicitly rather than replaced by
+The twelve qualified actors retain original image pixels and mask dimensions.
+The remaining factory is recorded explicitly rather than replaced by
 different artwork or guessed flight paths.
 """
 import hashlib
@@ -39,7 +39,7 @@ def attach_space_ships(source, out, manifest):
         dict(factory=9, segment=21, name='Space Station', weight=30, order=3, period=100, size=[176, 118], bitmap=3004, initialFlip=0),
         dict(factory=10, segment=6, name='Comet', weight=8, order=2, period=50, size=[216, 53], bitmap=3005, initialFlip=1),
         dict(factory=11, segment=16, name='Nomad', weight=15, order=12, period=0, size=[54, 208], bitmap=3006, initialFlip=0),
-        dict(factory=12, segment=18, name='Melting Klingon', weight=100, pending=True)]
+        dict(factory=12, segment=18, name='Melting Klingon', weight=100, order=9, melt=True, size=[112, 95], bitmap=3000)]
     _, resources = extract(source/'ST_SVGA.DLL'); images = bitmap_data(resources)
     _, mask_resources = extract(source/'ST_MASKS.DLL'); masks = bitmap_data(mask_resources)
     for row in definitions:
@@ -77,7 +77,7 @@ def attach_space_ships(source, out, manifest):
         spriteMaximum=[252, 216],
         borgJitter=[list(pair) for pair in struct.iter_unpack('<2h', NE(source/'SPACE.AD').segs[29]['data'][0x100:0x10c])],
         qualifications=[
-            'Eleven original actors are enabled; two pending factories are excluded. The temporary distribution is renormalized over the enabled subset, not the complete original thirteen-factory distribution.',
+            'Twelve original actors are enabled; rolling remains pending. The temporary distribution is renormalized over the enabled subset, not the complete original thirteen-factory distribution.',
             'Original Borg initialization deliberately begins with a zero-size Sprite rectangle. Its three-frame phase and previous rectangle dimensions persist across respawns.',
             'Original Time/Draw ordering, per-actor timers and RNG are retained. Untimed Nomad movement is normalized to20Hz on modern displays; native guest cadence is workload/CPU dependent.',
             'Original padded canvas geometry is retained. Unpainted GDI padding is transparent as a modern compatibility policy; its uninitialized guest memory contents are unqualified.'],
@@ -86,3 +86,5 @@ def attach_space_ships(source, out, manifest):
     attach_space_zoom(source, manifest)
     from adspace_warp import attach_space_warp
     attach_space_warp(source, manifest)
+    from adspace_melt import attach_space_melt
+    attach_space_melt(manifest)

@@ -1,0 +1,158 @@
+{
+  "status": "Twelve original Space factories active; rolling remains pending. Original materialization controller, path, masks and separate DLL RNG are ported.",
+  "sourceHashes": {
+    "SPACE.AD": "2b46e905f5876b410209ec03d2e51487deaeb2eaa6bfec9b462e45189daa2ea0",
+    "AD_MOD.DLL": "dbed8f20d028f94420dba25b34fea97785901f5517911f2a70a8639a0b3f3306",
+    "ST_SVGA.DLL": "7af2aa7584e585d2095b4ef7f197f200fbea109138fb0341506d5f975546b9b9",
+    "ST_RESDB.DLL": "6d877ba1d72b901e1f97ad1d3c95bfb42a4edb7653f0b26539fa4b20a5907656",
+    "ST_MASKS.DLL": "eec4950cdcdd8b53d1ea9ee65963dedb333bcc4a35d8b2ceab204f2873341f82"
+  },
+  "sourceController": {
+    "oracle": "tools/trace_space_ships.py --ship 12 --lifecycle",
+    "generator": "tools/generate_space_melt_fixtures.py",
+    "fixture": "tests/fixtures/space-melt-source.json.gz",
+    "fixtureSha256": "54a438bfbed5a294c98f9d10f2f5e86ec8f7b9764e98232ce1695c189421f646",
+    "profiles": 60,
+    "callbacks": 120060,
+    "grayPrograms": 50700,
+    "grayRectangles": 861900,
+    "seeds": [
+      0,
+      1,
+      42,
+      1992,
+      65535
+    ],
+    "viewports": [
+      [
+        640,
+        480
+      ],
+      [
+        640,
+        360
+      ],
+      [
+        1280,
+        720
+      ]
+    ],
+    "callbackMilliseconds": [
+      20,
+      50
+    ],
+    "forcedInitialCollisionRejections": [
+      0,
+      5
+    ],
+    "source": "SPACE18:0348 resolution16,037f minChange256,05bc Time,07cd Spawn;17:0000/00e9 path;AD_MOD46 shared Melt."
+  },
+  "path": {
+    "speed": 2,
+    "amplitudeRange": [
+      80,
+      119
+    ],
+    "span": 128,
+    "sourceMeaning": "The random80..119 constructor argument is amplitude, not frame count. Speed2 determines abs(dx)/2+1 points; half-cycle1 is shifted to128 sine units. Time uses path mode0 and increments before computing the next point.",
+    "placement": "Top-left starts at -width/2 or viewportRight-width/2; y is rand()%(viewportHeight/4). Endx is viewportRight or viewportLeft-width; endy adds viewportBottom/2."
+  },
+  "shader": {
+    "resolution": 16,
+    "minimumChange": 256,
+    "levelPerMillisecond": 8,
+    "program": "COPY originalColor; outputMask=NOT originalMask AND grayMask; outputColor AND outputMask; invert outputMask.",
+    "consequence": "Final color beneath a white mask is zero. Binary alpha is therefore equivalent for this shader. This does not apply to ordinary indexed sprites.",
+    "levels": "Level0 is transparent and65535 is fully visible. Regenerate on first allocation, changed endpoint level0/65535, or abs(signed16(last-level))>256.",
+    "rng": "Independent AD_MOD1 LCG015a4e35+1,32 draws per regenerated16-ring program. Literal library seed1 is retained; previous whole-module library consumption is not claimed."
+  },
+  "sharedNativeBrushes": {
+    "probe": "tools/reference_gdi_brushes.c",
+    "importer": "tools/mission_gdi.py",
+    "data": "tools/data/mission-gdi-brushes.json",
+    "captureSha256": "4b5c38ff9cc37bf6635fa7b7c670ad2afd941a774abfe385f559f5aa78479c34",
+    "tiles": 16384,
+    "wholeMasks": 50,
+    "pixels": 2560000,
+    "exactMasks": 43,
+    "differingPixels": 10206,
+    "qualification": "Only exactRGB128 checker phase differs by one pixel for some native brush histories; all other gray rings match"
+  },
+  "nativeComposite": {
+    "rect": [
+      3,
+      74,
+      115,
+      169
+    ],
+    "pixels": 10640,
+    "bodyPixels": 6658,
+    "mismatches": 0,
+    "cleanFrame": "ships-ten/take-001/frames/000020.png",
+    "cleanSha256": "55bbef118880255db3e4d9999659fa2cad6694fa21ebe3b262408495cbadf9b7",
+    "shipFrame": "ships-ten/take-001/frames/000400.png",
+    "shipSha256": "a562904b205ce486735b97c49802d7e4781c43e9b9ab3655267a9988530b1fde",
+    "sourceSpriteRect": [
+      3,
+      74,
+      115,
+      169
+    ],
+    "method": "Original3000RGB where its originalMICTmask is opaque; original clean background elsewhere. Every pixel agrees after separately declared bodyRGB-to-nativeDAC mapping.",
+    "scope": "Observed fully visible native appearance; original internal level was not read. Frozen browser comparison uses level65535 to reproduce that appearance; no native clock/seed identity claim."
+  },
+  "compatibility": [
+    "The measured shared brush data have a one-pixel RGB128 checker-phase exception in seven of fifty whole-mask cases.43 masks are exact;10206 of2560000pixels differ. Other gray rings match. No universal Windows driver identity is claimed.",
+    "Host50ms callbacks normalize untimed movement for modern displays. Original elapsed-millisecond materialization and internal minimum-change guards are retained. Native CPU/GDI-dependent movement cadence and audiovisual wall time are not claimed.",
+    "Original weights renormalize over twelve enabled factories; rolling remains pending."
+  ],
+  "reproduce": [
+    "PYTHONPATH=tools python tools/generate_space_melt_fixtures.py ORIGINAL_DIRECTORY --output /tmp/space-melt-source.json.gz",
+    "node tests/startrek-space-melt.mjs",
+    "PYTHONPATH=tools python tools/compare_space_melt_native.py PRIVATE_FRAME20.png PRIVATE_FRAME400.png --image /tmp/melt-browser.png"
+  ],
+  "browserNativeComposite": {
+    "pixels": 10640,
+    "bodyPixels": 6658,
+    "mismatches": 0,
+    "pose": {
+      "ships": [
+        {
+          "factory": 12,
+          "rect": [
+            3,
+            74,
+            115,
+            169
+          ],
+          "meltLevel": 65535,
+          "flip": 0
+        }
+      ]
+    },
+    "browserPngSha256": "8cbe4a12c895e13a42fd10f10abf9fd22e075b39e59a27185559df97a225dfb0",
+    "scope": "Complete observed native rectangle; declared logical-body DAC map, actual clean background preserved; no native internal level/timing identity claim"
+  },
+  "browserMasks": {
+    "poses": 14,
+    "pixels": 327680,
+    "mismatches": 0,
+    "pngSha256": "9c3236f88136182544b9fb1fe7fe529dbe4356a3217d0c578e4a022cfc9a68fd",
+    "scope": "Production Chromium equals independent Python original mask programs plus declared native brush lookup; the shared RGB128 native phase limitation remains."
+  },
+  "runtimeSmoke": {
+    "seconds": 120,
+    "viewport": [
+      1280,
+      720
+    ],
+    "ships": 10,
+    "nebulae": 3,
+    "pngSha256": "5bc540cfca2dd9e790ef2a2d94b4eb34ba4b266caf75a9a615f002ef504ea55f",
+    "scope": "Production Chromium runtime smoke and visual inspection; no native timing/seed identity claim."
+  },
+  "oracleOptimization": {
+    "method": "Exact per-byte allowed-code bitmap replaces repeated range scans; instruction and wall-time budgets, unknown-call/interrupt failures remain. Debug history records linear addresses instead of reading CS/IP every instruction.",
+    "comparison": "501 detailed original states and ordered canvas-command outputs are byte-identical before and after optimization."
+  }
+}
