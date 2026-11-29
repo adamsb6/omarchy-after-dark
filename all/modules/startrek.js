@@ -1753,6 +1753,50 @@
       }
       throw new Error('Spock encounter selection exceeded bounded retry budget');
     }
+    spockLyreStep(state,now,events=[]) {
+      // Original7:1f11. Look/flight and sprite requests are declared contracts.
+      now>>>=0;const word=n=>n<<16>>16,data=this.data.actorData,
+        random=()=>{state.seed=(Math.imul(state.seed,0x015a4e35)+1)>>>0;return(state.seed>>>16)&32767;};
+      if(state.propActive&&!state.blocked&&!state.drawingBlocked&&state.present&&(state.frame!==0||state.phase!==0)){
+        events.push(['prop-step']);if(state.propDone){
+          if(state.phase===0){state.phase=1;state.frame=1;}
+          if(state.phase===4){state.phase=5;state.frame=0;}
+        }
+      }
+      if(now<state.deadline||state.blocked||state.drawingBlocked)return 0;
+      state.deadline=(now+175)>>>0;let selector=-1,depart=false;
+      if(state.phase===0){if(state.frame===0)events.push(['clear']);events.push(['look',...state.propPoint]);state.frame=word(state.frame+1);}
+      else if(state.phase===1){
+        if(state.frame===2&&state.propActive){state.propActive=0;events.push(['prop-update']);}
+        selector=state.frame;state.frame=word(state.frame+1);if(state.frame>8){state.frame=0;state.phase++;}
+      }else if(state.phase===2){
+        events.push(['clear']);for(let part=0;part<6;part++)events.push(['table',1,part,1]);
+        if(state.armSwung){
+          const dx=word(-state.direction);state.armRect=state.armRect.map((v,i)=>word(v+(i%2===0?dx:3)));events.push(['offset-arm',dx,3]);
+        }
+        if(state.headTurn){state.headFrame=3;events.push(['part-center',2,-1,3]);}
+        state.armSwung=+!state.armSwung;state.headTurn=random()%2;
+        const slot=data.lyrePhrases[state.phraseRow][state.phraseIndex];
+        if(slot<0){state.phase++;state.frame=0;}
+        else{state.deadline=(now+word(state.lengths[slot])+random()%150+100)>>>0;if(state.sounds[slot])events.push(['play',state.sounds[slot]]);state.phraseIndex=word(state.phraseIndex+1);}
+      }else if(state.phase===3){
+        selector=word(7-state.frame);state.frame=word(state.frame+1);
+        if(selector<0){
+          if(random()%6===0){depart=true;state.current=13;}
+          else{
+            const margin=Math.trunc(word(state.width)/10),y=word(state.y+margin-random()%(margin*2)),x=random()%2?-40:word(state.width+40),from=[word(state.x-6),word(state.y+85)];
+            events.push(['prop-start',from,[x,y],1]);state.propActive=1;state.frame=0;state.phase++;events.push(['prop-step'],['look',...from]);
+          }
+        }
+      }else if(state.phase===4)events.push(['look',...state.propPoint]);
+      else if(state.phase===5){state.current=13;events.push(['pose',0,0]);depart=random()%6===0;}
+      else throw new Error('Invalid original Spock lyre phase');
+      if(selector>=0)events.push(['clear']);
+      if(selector>=7)for(let part=0;part<6;part++)events.push(['table',0,part,1]);
+      else if(selector>=0){events.push(['pose',data.lyreHandFrames[selector],1]);state.heldBank=7;state.heldFrame=1;events.push(['part-center',9,...data.lyreHandCenters[selector]]);}
+      if(!state.present){events.push(['pose',0,0],['transport']);state.present=1;}
+      if(depart){events.push(['transport-out']);state.present=0;}return 1;
+    }
     spockMeldStep(state,now,events=[]) {
       // Original7:1336, including its independently scheduled Horta and scan.
       now>>>=0;const horta=state.horta,scan=state.scan,word=n=>n<<16>>16,

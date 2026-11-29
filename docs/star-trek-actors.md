@@ -754,3 +754,23 @@ caller's value; the browser helper returns0 on that path. Other state/events
 remain checked. Original constructors, native masked rendering, actual sound
 blocking and module-wide integration are still separate contracts. These
 components remain inactive in the production presentation pending integration.
+
+Spock lyre component
+--------------------
+
+`spockLyreStep` translates original `7:1f11`, checked against3,295 executed-source
+callbacks. Coverage includes six phases, all five phrase rows, every pickup and
+setdown position, three directions, silent slots, pending prop boundaries,
+blocked/clock cases and five complete controlled musical trajectories. The
+source175ms pose cadence, phrase-specific sound durations,100–249ms random
+pause and shared RNG order are preserved. Arm movement and next head-turn coin
+occur before phrase lookup, including the terminating sentinel. Direct head and
+held-instrument edits, six-part table requests and9th-slot prop centers remain
+separate recorded operations. Departure target coordinates and their RNG draws
+come from the source rather than a generic offscreen flight.
+
+Look-at requests, prop completion/flight, transport and raster services remain
+explicit contracts. In particular, this oracle records `5:2ba9` target points;
+it does not claim to execute that helper's floating-point head selection. It
+starts from supplied constructor state and original table copies; constructor
+allocation/resource behavior and whole-scene integration remain pending.
