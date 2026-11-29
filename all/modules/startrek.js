@@ -1753,6 +1753,72 @@
       }
       throw new Error('Spock encounter selection exceeded bounded retry budget');
     }
+    spockMeldStep(state,now,events=[]) {
+      // Original7:1336, including its independently scheduled Horta and scan.
+      now>>>=0;const horta=state.horta,scan=state.scan,word=n=>n<<16>>16,
+        random=()=>{state.seed=(Math.imul(state.seed,0x015a4e35)+1)>>>0;return(state.seed>>>16)&32767;},
+        mode=value=>{events.push(['horta-mode',value]);horta.mode=value;if(value===4){horta.motionDeadline=0;horta.moving=1;}};
+      if(!state.blocked&&!state.drawingBlocked){horta.seed=state.seed;this.spockHortaStep(horta,now,events);state.seed=horta.seed;delete horta.seed;}
+      let scanResult=0;
+      if(state.scanActive){
+        Object.assign(scan,{seed:state.seed,deadline:state.scanDeadline,current:state.current,present:state.present,blocked:state.blocked,drawingBlocked:state.drawingBlocked,
+          asyncCapable:state.asyncCapable,scanSound:state.scanSound,quoteSound:state.quoteSound,soundLength:state.soundLength,propDone:state.propDone});
+        scanResult=this.spockScanStep(scan,now,events);state.scanDeadline=scan.deadline;state.seed=scan.seed;state.current=scan.current;state.present=scan.present;
+      }
+      if(now<state.deadline&&state.current===3)return scanResult;
+      if(state.blocked||state.drawingBlocked)return 0;
+      state.deadline=(now+175)>>>0;let pose,draw=false;
+      if(state.phase===0){
+        if(state.current===13){state.frame=0;state.phase++;state.current=3;state.scanActive=0;}
+        scan.remaining=word(state.x-50)<horta.x&&word(state.x+50)>horta.x?-1:5;
+        if(word(state.x-5)<horta.x&&horta.direction===1||word(state.x+5)>horta.x&&horta.direction===-1){state.departing=0;mode(1);}
+      }else if(state.phase===1){
+        if(state.frame===0)events.push(['clear']);pose=word(state.frame+1);state.frame=word(state.frame+1);
+        if(pose>4){state.phase++;state.frame=0;}else draw=true;
+      }else if(state.phase===2){
+        if(state.frame===0)state.frame=4;pose=state.frame;
+        if(state.frame===4){state.frame=5;state.deadline=(now+random()%500+500)>>>0;mode(1);}
+        else if(state.frame===5){state.frame=4;if(state.meldSound)events.push(['play',state.meldSound]);mode(3);state.deadline=(now+1590)>>>0;}
+        state.remaining=word(state.remaining-1);if(state.remaining<0){state.phase++;state.frame=0;}draw=true;
+      }else if(state.phase===3){
+        pose=word(4-state.frame);state.frame=word(state.frame+1);
+        if(pose<2){state.phase++;state.frame=0;state.departing=1;}else draw=true;
+      }else if(state.phase===4){
+        const outside=radius=>word(state.x+radius)<horta.x||word(state.x-radius)>horta.x;
+        if(state.frame===0){mode(0);events.push(['pose',horta.direction===1?6:5,1]);state.frame++;}
+        else if(state.frame===1&&outside(50)){events.push(['pose',horta.direction===1?3:1,1]);state.frame++;}
+        else if(state.frame===2&&outside(120)){events.push(['pose',horta.direction===1?4:2,1]);state.frame++;}
+        else if(state.frame===3&&outside(190)){events.push(['pose',horta.direction===1?3:1,1]);state.frame++;scan.phase=0;scan.frame=0;state.scanActive=1;}
+        else if(state.frame===4)scan.remaining=5;
+        if(horta.direction===1&&horta.rect[0]>640||horta.direction===-1&&horta.rect[2]<0){
+          if(state.scanActive){state.frame=word(state.frame+1);scan.remaining=-1;}else state.current=13;
+        }
+      }else throw new Error('Invalid original Spock mind-meld phase');
+      if(draw){
+        if(pose===0)events.push(['pose',0,0]);else if(pose===1)events.push(['pose',random()%2?5:6,0]);
+        else for(let part=0;part<7;part++)events.push(['table',pose-1,part,1]);
+      }
+      return 1;
+    }
+    spockHortaStep(state,now,events=[]) {
+      // Original4:0a8b: mode2 freezes the pose; mode3 animates at25ms.
+      now>>>=0;if(now<state.deadline)return;
+      const word=n=>n<<16>>16,random=()=>{state.seed=(Math.imul(state.seed,0x015a4e35)+1)>>>0;return(state.seed>>>16)&32767;};
+      state.deadline=(now+200)>>>0;
+      if(state.mode===0)state.x=word(state.x+state.direction*9);
+      else if(state.mode===2)return;
+      else if(state.mode===3)state.deadline=(now+25)>>>0;
+      else if(state.mode===4){
+        if(state.moving){
+          if(now>state.motionDeadline){state.moving=0;state.motionDeadline=(now+random()%600+1200)>>>0;}
+          state.x=word(state.x+state.direction*9);
+        }else if(now>state.motionDeadline){state.moving=1;state.motionDeadline=(now+random()%2000+4000)>>>0;}
+      }
+      state.frame=word(state.frame+1);if(state.frame===3)state.frame=0;
+      const image=this.data.spockSource.horta.frames[state.frame],w=image.w,h=image.h,rect=[0,0,w,h],left=word(state.x-Math.trunc(w/2));
+      events.push(['frame',state.frame],['image',rect],['mask',rect]);
+      state.rect=[left,state.y,word(left+w),word(state.y+h)];events.push(['destination',state.rect]);
+    }
     spockCommunicatorStep(state,now,events=[]) {
       // Original7:0d3d returns0 for its quote-only and departure callbacks.
       now>>>=0;if(now<state.deadline||state.blocked||state.drawingBlocked)return 0;

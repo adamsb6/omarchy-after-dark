@@ -17,4 +17,4 @@ def spock_source_data(source):
     return dict(sourceHashes=HASHES, path=dict(
         source='SPOCK4:29d9 Initialize / 2ac2 GetPoint; AD_MOD43:00a6 FSINI, data63:030a',
         sineHalf=list(struct.unpack_from('<129H', shared.segs[62]['data'], 0x30a)),
-        spacing=10, amplitude=75))
+        spacing=10, amplitude=75), horta=dict(source='SPOCK4:0a8b; three unscaled Horta frames',frames=[dict(id=1640,w=50,h=24),dict(id=1641,w=46,h=24),dict(id=1642,w=48,h=24)]))

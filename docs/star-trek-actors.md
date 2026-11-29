@@ -727,3 +727,30 @@ plays on either audio path. Quote-only and final departure callbacks return0
 even after changing state, as the original does. This does not imply that a
 modern host should skip the resulting dirty draw. Raster, transport and
 constructor ownership remain explicit integration contracts.
+
+Spock Horta and mind-meld components
+-----------------------------------
+
+`spockHortaStep` translates original `4:0a8b` with2,505 source callbacks across
+all five movement modes and five complete10-second controlled traces. Horta
+moves nine pixels per200ms tick in walking mode, freezes in mode2, animates
+at25ms in mode3, and alternates movement/rest using its original two random
+wait ranges in mode4. Frame bounds are the three original50/46/48×24 images;
+rectangles, signed coordinates, strict motion deadlines and the frame update
+order are preserved under this unscaled sprite contract.
+
+`spockMeldStep` translates `7:1336` while its oracle also executes the original
+Horta and nested scan controllers. The1,497 callbacks include all five phases,
+both approach directions, viewport exits, blocked/clock cases and two complete
+controlled encounters. Horta advances independently of the175ms figure timer;
+the scan retains a separate saved deadline while sharing the module RNG. The
+50/120/190-pixel departure thresholds, nested scan reset, mode changes, pause
+ranges,1590ms response hold and seven-part pose requests follow the source.
+
+One original early return reads an uninitialized stack word when the scan is
+inactive and the figure deadline has not elapsed. The oracle marks that return
+value `null` rather than claiming its cleared private stack reproduces a real
+caller's value; the browser helper returns0 on that path. Other state/events
+remain checked. Original constructors, native masked rendering, actual sound
+blocking and module-wide integration are still separate contracts. These
+components remain inactive in the production presentation pending integration.
