@@ -1,5 +1,5 @@
 {
-  "status": "Twelve original Space factories active; rolling remains pending. Original materialization controller, path, masks and separate DLL RNG are ported.",
+  "status": "All thirteen original Space factories active. Original materialization controller, path, masks and separate DLL RNG are ported.",
   "sourceHashes": {
     "SPACE.AD": "2b46e905f5876b410209ec03d2e51487deaeb2eaa6bfec9b462e45189daa2ea0",
     "AD_MOD.DLL": "dbed8f20d028f94420dba25b34fea97785901f5517911f2a70a8639a0b3f3306",
@@ -104,7 +104,7 @@
   "compatibility": [
     "The measured shared brush data have a one-pixel RGB128 checker-phase exception in seven of fifty whole-mask cases.43 masks are exact;10206 of2560000pixels differ. Other gray rings match. No universal Windows driver identity is claimed.",
     "Host50ms callbacks normalize untimed movement for modern displays. Original elapsed-millisecond materialization and internal minimum-change guards are retained. Native CPU/GDI-dependent movement cadence and audiovisual wall time are not claimed.",
-    "Original weights renormalize over twelve enabled factories; rolling remains pending."
+    "All thirteen original factory weights are active; remaining native raster/composite limits are documented separately."
   ],
   "reproduce": [
     "PYTHONPATH=tools python tools/generate_space_melt_fixtures.py ORIGINAL_DIRECTORY --output /tmp/space-melt-source.json.gz",

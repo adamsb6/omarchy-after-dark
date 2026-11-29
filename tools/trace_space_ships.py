@@ -20,12 +20,13 @@ REPO=Path(__file__).resolve().parents[1]
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('source',type=Path)
 parser.add_argument('--output',type=Path,required=True)
-parser.add_argument('--ship',type=int,choices=[0,1,3,4,5,6,7,8,9,10,11,12],default=4);parser.add_argument('--seed',type=int,default=1992)
+parser.add_argument('--ship',type=int,choices=[0,1,2,3,4,5,6,7,8,9,10,11,12],default=4);parser.add_argument('--seed',type=int,default=1992)
 parser.add_argument('--ticks',type=int,default=1501);parser.add_argument('--width',type=int,default=640);parser.add_argument('--height',type=int,default=480)
-parser.add_argument('--constructors',action='store_true');parser.add_argument('--sine',action='store_true');parser.add_argument('--chooser',action='store_true')
+parser.add_argument('--rolling-math',action='store_true');parser.add_argument('--constructors',action='store_true');parser.add_argument('--sine',action='store_true');parser.add_argument('--chooser',action='store_true')
 parser.add_argument('--draw',action='store_true');parser.add_argument('--maximum',action='store_true');parser.add_argument('--reject',type=int,default=0)
 parser.add_argument('--lifecycle',action='store_true',help='Explicit component Load/Spawn/Time sequence, not the module director')
 parser.add_argument('--memory',type=int,choices=[0,1],default=0)
+parser.add_argument('--rolling-rotation',action='store_true',help='Original20x20 heading grid under an inactive stage0 contract')
 parser.add_argument('--tick-ms',type=int,choices=[20,50,100],default=20)
 options=parser.parse_args()
 from adspace_ships import HASHES
@@ -372,6 +373,26 @@ def call(s,o,ar):
 
 
 
+if options.rolling_math:
+ def rolling_math(offset,values):
+  ar=[part for value in values for part in[value&65535,(value>>16)&65535]]
+  u.mem_write(0xeff00,struct.pack('<'+'H'*(2+len(ar)),0,0xf000,*ar))
+  for reg,value in[(UC_X86_REG_SP,0xff00),(UC_X86_REG_BP,0),(UC_X86_REG_CS,0x4000),(UC_X86_REG_IP,offset)]:u.reg_write(reg,value)
+  u.emu_start(0x40000+offset,0xfffff,count=10000,timeout=1000000)
+  if u.reg_read(UC_X86_REG_CS)!=0xf000:raise RuntimeError('Original rolling math budget exhausted')
+  value=u.reg_read(UC_X86_REG_AX)+(u.reg_read(UC_X86_REG_DX)<<16)
+  return value if value<0x80000000 else value-0x100000000
+ roots=[];divisions=[];seed=1992
+ for value in[0,1,2,3,4,5,25,40,65536,16777215,16777216,16777217,20000000,0x7fffffff,-1,-2147483648]:
+  roots.append([value,rolling_math(652,[value]),rolling_math(927,[value])])
+ for numerator,denominator in[(0,0),(1,0),(-1,0),(1,2),(-1,2),(1,-2),(-1,-2),(65536,65536),(-2147483648,1),(1,-2147483648)]:
+  divisions.append([numerator,denominator,rolling_math(1640,[denominator,numerator])])
+ for i in range(1024):
+  seed=(seed*1664525+1013904223)&0xffffffff;value=seed if seed<0x80000000 else seed-0x100000000
+  roots.append([value,rolling_math(652,[value]),rolling_math(927,[value])])
+  seed=(seed*1664525+1013904223)&0xffffffff;denominator=seed if seed<0x80000000 else seed-0x100000000
+  divisions.append([value,denominator,rolling_math(1640,[denominator,value])])
+ options.output.write_text(json.dumps(dict(roots=roots,divisions=divisions),separators=(',',':'))+'\n');print('Original Rolling math',len(roots),'roots',len(divisions),'divisions');raise SystemExit
 if options.constructors:
  rows=[]
  for factory,segment in enumerate([12,19,20,11,4,7,23,22,5,21,6,16,18]):
@@ -417,6 +438,32 @@ def virtual(slot,args):
  vt=rw(obj)+16*rw(obj+2);address=rw(vt+slot)+16*rw(vt+slot+2)
  sg=next(k for k,v in bases.items()if v<=address<v+len(m.segs[k-1]['data']));return call(sg,address-base(sg),[*ptr(obj),*args])
 virtual(36,[options.memory,*ptr(canvas),*ptr(rect)]);bg=alloc(64);backgrounds[bg]={'canvas':canvas,'rect':[0,0,options.width,options.height],'sprites':[]};virtual(56,ptr(bg))
+if options.lifecycle and options.ship==2:
+ def motion(p):
+  signed=lambda at:struct.unpack('<i',u.mem_read(p+at,4))[0]
+  return [*struct.unpack('<4h',u.mem_read(p+0x28,8)),signed(0x74),signed(0x78),signed(0x7c),*struct.unpack('<2h',u.mem_read(p+0x80,4)),bool(rw(p+0x84)+rw(p+0x86)),rw(p+0x8c),*[signed(at)for at in[0x8e,0x92,0x96,0x9a,0x9e,0xa2,0xa6]]]
+ def rolling_state():
+  child=rw(obj+0x14e)+16*rw(obj+0x150)
+  return [struct.unpack('<I',u.mem_read(base(30)+0x544,4))[0],struct.unpack('<I',u.mem_read(base(30)+0x154,4))[0],rw(obj+0x6c),rw(obj+0x6e),
+   struct.unpack('<h',u.mem_read(obj+0x14a,2))[0],struct.unpack('<h',u.mem_read(obj+0x14c,2))[0],struct.unpack('<h',u.mem_read(obj+0x166,2))[0],
+   *[struct.unpack('<I',u.mem_read(obj+at,4))[0]for at in[0x152,0x156,0x15a,0x168]],rw(obj+0x162),rw(obj+0x164),rw(obj+0x16c),motion(obj),motion(child)]
+ for _ in range(1000):
+  virtual(40,[])
+  if rw(obj+0x6c):break
+ else:raise RuntimeError('Rolling bank did not finish loading')
+ if options.rolling_rotation:
+  rows=[];clock=1000
+  for current in range(20):
+   for wanted in range(20):
+    call(14,0x2c,[1992,0]);ww(obj+0x14a,current);ww(obj+0x166,wanted);ww(obj+0x14c,0)
+    u.mem_write(obj+0x15a,bytes(4));u.mem_write(obj+0x168,bytes(4));virtual(44,[])
+    rows.append([current,wanted,struct.unpack('<h',u.mem_read(obj+0x14a,2))[0],struct.unpack('<I',u.mem_read(base(30)+0x154,4))[0],struct.unpack('<I',u.mem_read(obj+0x168,4))[0],struct.unpack('<I',u.mem_read(obj+0x15a,4))[0]])
+  options.output.write_text(json.dumps(rows,separators=(',',':'))+'\n');print('Original400 Rolling heading/wrap/tie cases');raise SystemExit
+ initial=rolling_state();rows=[]
+ for index in range(options.ticks):
+  clock=index*options.tick_ms;events.clear();attempt=index%50==0;returned=virtual(48,[])if attempt else None;virtual(44,[])
+  rows.append([clock,returned,*rolling_state()])
+ options.output.write_text(json.dumps(dict(seed=options.seed,viewport=[options.width,options.height],period=options.tick_ms,reject=options.reject,initial=initial,rows=rows),separators=(',',':'))+'\n');print('Original Rolling lifecycle',len(rows),'callbacks');raise SystemExit
 if options.lifecycle and options.ship==12:
  def lifecycle_state():
   melt=rw(obj+0x80)+16*rw(obj+0x82);path=rw(obj+0x84)+16*rw(obj+0x86)

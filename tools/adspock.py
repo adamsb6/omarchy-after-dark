@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import struct
 from ne16 import NE
+from admission import sound_lengths
 
 HASHES = {'SPOCK.AD': '080ac3c72daeba2f9e85c38cdf2134e8b1e486688f2df3157ef8dc82cdce469f',
           'AD_MOD.DLL': 'dbed8f20d028f94420dba25b34fea97785901f5517911f2a70a8639a0b3f3306'}
@@ -16,7 +17,9 @@ def spock_source_data(source):
             raise ValueError('Unqualified original ' + name)
     shared = NE(source/'AD_MOD.DLL')
     data = NE(source/'SPOCK.AD').segs[14]['data']
-    return dict(sourceHashes=HASHES, path=dict(
+    sounds=sound_lengths(source/'ST_SND.DLL')
+    return dict(sourceHashes=HASHES, soundMilliseconds=sounds['milliseconds'],
+        soundSourceSha256=sounds['sourceSha256'], path=dict(
         source='SPOCK4:29d9 Initialize / 2ac2 GetPoint; AD_MOD43:00a6 FSINI, data63:030a',
         sineHalf=list(struct.unpack_from('<129H', shared.segs[62]['data'], 0x30a)),
         spacing=10, amplitude=75), horta=dict(source='SPOCK4:038b/0a8b;3:0372 InsetXRect(-25,-12) expands each original frame',frames=[dict(id=1640,w=50,h=24),dict(id=1641,w=46,h=24),dict(id=1642,w=48,h=24)],bankInsets=[-25,-12],bankFrames=[dict(w=100,h=48),dict(w=96,h=48),dict(w=98,h=48)]),

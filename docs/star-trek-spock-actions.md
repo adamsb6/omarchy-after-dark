@@ -223,3 +223,68 @@ node tests/startrek-spock-lyre-graph.mjs
 The corresponding optional Python tests regenerate the comparisons from the
 hash-qualified original media. The graph fixture is compressed JSON; raw guest
 memory, images, executables and disk clones stay outside the repository.
+
+## Communicator and dropped-tricorder construction
+
+`spockCommunicatorCreate` reproduces `7:0a29`: its facing correction precedes
+loading1908/1502, and an absent figure is placed and posed immediately without
+a transporter request. `spockDropCreate` reproduces `7:24fc`, including a second
+placement by its nested scanner when Spock is absent. It loads1909 and the
+async-only1006 reply, constructs/quietens the scanner, then constructs the
+independent flower and Poof. The cloud's80 random draws occur in that order.
+
+The240 constructor cases execute original7/4/5, including real placement,
+mirroring, scanner, flower, Poof and cloud arithmetic. Bitmap bounds, Sprite,
+Background, XDissolve and GDI requests remain explicit construction services.
+`node tests/startrek-spock-remaining-ctors.mjs` checks the JavaScript replay;
+`test_spock_remaining_ctor.py` optionally regenerates it from original media.
+
+## Unified director binding (inactive)
+
+`spockSceneCreate/Tick` bind all11 original selector actions to the recovered
+constructors and controllers. The old public Spock renderer is not switched by
+this change. Initial current/previous13, direction−1, position100/100,
+zero clocks/flags and20 history entries−2 come from direct inspection of
+`5:0a73–0b46`; an executed whole-initializer proof is still separate work.
+The caller supplies the seed and sound/display capabilities.
+
+The binder retains one global random stream and the original shared sound
+slots. `spockSource.soundMilliseconds` comes from the original PCM frames and
+rate with integer truncation, rather than compressed playback duration.
+Constructors run inline at the director's construction event. Figure writes
+run immediately, so later centers and offsets see the earlier table/pose edit.
+The walking-phaser path uses the same qualified arm/held primitives with this
+consumer; it does not apply the existing graph helper's figure edits twice.
+
+Renderer services are explicit:
+
+- `emit(event,scene)` receives the ordered request after body state is applied.
+  It must not apply those body edits again. Argumentless walking `play` requests
+  are resolved to the actual shared sound handle for this service.
+- `transport(scene,operation,now,events)` can implement the source transport
+  helper; the default calls the recovered helper with named canvas requests.
+- `dissolve(scene,now,events)` supplies the actual dissolve's return value.
+- `quantize(rgb,scene)` supplies the original-equivalent palette round trip.
+  Firing without this declared service is rejected, rather than silently
+  choosing an invented color.
+- `savedRect(scene)` supplies the renderer's saved-background coordinates;
+  `validate(scene,events)` commits its retained Sprite/background state.
+  `spockSceneNomadDraw` belongs on actual dirty draws because lamp colors
+  consume the same random stream as the director.
+
+`spockSceneActorCreate/Step` also expose the individual binding boundary for
+source comparisons. The regression checks938 original constructor states
+through the binder, including its shared field aliases, a source-table arm
+rectangle before offset, and a constructor-to-communicator-chirp check.
+A further144,003 integration callbacks cover all11 actions across three seeds
+and20 supplied minutes per seed. Those runs explicitly supply palette,
+dissolve completion and draw schedules. They establish integration consistency,
+not a native whole-scene RNG/pixel/audio/cadence comparison. The individual
+source fixtures retain their declared graphics contracts; greeting constructor
+bank arrays are excluded at this boundary because that older oracle records
+`clear` without executing it. Actual clearing/figure geometry has independent
+source fixtures.
+
+```sh
+node tests/startrek-spock-scene.mjs
+```

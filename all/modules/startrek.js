@@ -1437,6 +1437,104 @@
       }
       g.drawImage(ship.canvas,ship.rect[0],ship.rect[1]);
     }
+    spaceRollingCreate(width,height) {
+      const motion=rect=>({rect,target:[0,0],follow:null,v:[0,0],rem:[0,0],direction:[0,0],distance:0,force:32768,limit:262144,drag:3276,slow:0});
+      const rect=[0,0,68,27],body=motion(rect),target=motion([0,0,0,0]);body.force=16384;body.drag=2048;
+      return {factory:2,ready:1,active:0,weight:15,order:4,rect,body,target,width,height,
+        heading:-1,wanted:-1,stage:-1,nextTick:0,lastTurn:0,targetDeadline:0,deadline:0,removedState:0};
+    }
+    spaceRollingRandom(random) {
+      random.customSeed=(Math.imul(random.customSeed,0x41c64e6d)+12345)>>>0;
+      return random.customSeed<<16>>16;
+    }
+    spaceRollingSquareRoot(value,fixed=false) {
+      // AD_MOD43:028c shifts the integer input left8 in a32-bit register;
+      // its upper byte is genuinely discarded before the restoring root.
+      return value<0?0:Math.round(Math.sqrt(fixed?value:value&0xffffff)*(fixed?256:65536));
+    }
+    spaceRollingDivide(numerator,denominator) {
+      // Literal33-step signed restoring FDIVIF, including zero/overflow
+      // behavior. Ordinary steering arguments take its non-overflow path.
+      const negative=(numerator<0)!==(denominator<0);let remainder=Math.abs(numerator)|0,divisor=Math.abs(denominator)|0,result=0;
+      for(let i=0;i<33;i++){remainder=(remainder*2)|0;result=(result*2)|0;if(remainder>=divisor){remainder=(remainder-divisor)|0;result=(result+1)|0;}}
+      result>>=1;return negative?(-result)|0:result;
+    }
+    spaceRollingMotionTick(body) {
+      // SPACE9:013a uses Q16 acceleration but deliberately multiplies Q8
+      // operands. Fractional remainders survive every move and respawn.
+      const sqrt=(n,fixed=false)=>this.spaceRollingSquareRoot(n,fixed),divide=(n,d)=>this.spaceRollingDivide(n,d);
+      const r=body.rect,center=[r[0]+((r[2]-r[0])>>1),r[1]+((r[3]-r[1])>>1)],
+        target=body.follow?[(body.follow.rect[0]+body.follow.rect[2])>>1,(body.follow.rect[1]+body.follow.rect[3])>>1]:body.target,
+        delta=target.map((n,i)=>(n-center[i])<<16>>16),length=sqrt((Math.imul(delta[0],delta[0])+Math.imul(delta[1],delta[1]))|0),unit=delta.map(n=>divide(n,length));
+      for(let i=0;i<2;i++)body.v[i]=(body.v[i]+Math.imul(unit[i]>>8,body.force>>8))|0;
+      body.direction=[unit[1],unit[0]];body.distance=length;
+      if(body.drag){
+        if(body.slow&&length<40*65536){const damping=divide(1,Math.max(65536,sqrt(length,true)));
+          for(let i=0;i<2;i++)body.v[i]=(body.v[i]-Math.imul(body.v[i]>>8,damping>>8)+(body.follow?Math.imul(body.follow.v[i]>>8,damping>>8):0))|0;
+        }else for(let i=0;i<2;i++)body.v[i]=(body.v[i]-Math.imul(body.v[i]>>8,body.drag>>8))|0;
+      }
+      for(let i=0;i<2;i++)if(!body.v[i])body.rem[i]=0;
+      const speed=sqrt(Math.imul(body.v[0]>>16,body.v[0]>>16)+Math.imul(body.v[1]>>16,body.v[1]>>16));
+      if(speed>body.limit)for(let i=0;i<2;i++){
+        const unit=Math.trunc((body.v[i]<<8)/(speed>>8));body.v[i]=Math.imul(unit>>8,body.limit>>8);
+      }
+      for(let i=0;i<2;i++){body.rem[i]=(body.rem[i]+body.v[i])|0;const change=body.rem[i]>>16;
+        r[i]=(r[i]+change)<<16>>16;r[i+2]=(r[i+2]+change)<<16>>16;body.rem[i]&=65535;}
+    }
+    spaceRollingHeading(ship,heading) {
+      if(heading===ship.heading)return;
+      const source=this.data.spaceSource.ships.rolling,old=source.anchors[ship.heading+1],next=source.anchors[heading+1],size=source.frames[heading].size,r=ship.rect;
+      r[0]=(r[0]+old[0]-next[0])<<16>>16;r[1]=(r[1]+old[1]-next[1])<<16>>16;r[2]=(r[0]+size[0])<<16>>16;r[3]=(r[1]+size[1])<<16>>16;ship.heading=heading;
+    }
+    spaceRollingWanted(ship) {
+      const {asin,angles}=this.data.spaceSource.ships.rolling,[dy,dx]=ship.body.direction,value=Math.abs(dx);let angle;
+      if(value>=65536)angle=64*65536;else{const i=value>>10;angle=asin[i]+(Math.imul(asin[i+1]-asin[i],value&1023)>>10);}
+      if(dx<0)angle=-angle;angle=(64*65536-angle)>>16;if(dy<0)angle=Math.abs(angle-128)+128;
+      const next=angles.findIndex(n=>n>angle);ship.wanted=next<0?0:next;
+    }
+    spaceRollingStage(random,ship,stage,now) {
+      const body=ship.body,target=ship.target,r=ship.rect,w=r[2]-r[0],h=r[3]-r[1],rand=()=>this.spaceRollingRandom(random);
+      if(stage===0||stage===4){
+        body.follow=target;body.target=[0,0];target.limit=body.limit+65536;target.drag=body.drag;
+        if(stage===0){ship.removedState=2;r.splice(0,4,-w,-h,0,0);ship.active=0;}
+        else{const point=[Math.abs(rand())%ship.width,Math.abs(rand())%ship.height],x=point[0]>(ship.width>>1)?ship.width:-w,y=point[1]>(ship.height>>1)?0:-h;
+          r.splice(0,4,x,y,x+w,y+h);ship.deadline=(now+this.spaceRandom(random)%30000+10000)>>>0;stage=5;}
+      }else if(stage===3&&ship.stage!==3){
+        const center=[(r[0]+r[2])>>1,(r[1]+r[3])>>1],offset=[
+          (center[0]<(ship.width>>1)?-1:1)*(Math.abs(rand()%50)+5),(center[1]<(ship.height>>1)?-1:1)*(Math.abs(rand()%50)+5)];
+        let point=center.map((n,i)=>(n+offset[i])<<16>>16);
+        while(point[0]>=-100&&point[0]<ship.width+100&&point[1]>=-100&&point[1]<ship.height+100)
+          point=point.map((n,i)=>(2*n-center[i])<<16>>16);
+        body.target=point;body.follow=null;
+      }
+      ship.stage=stage;
+    }
+    spaceRollingSpawn(random,ship,now) {
+      if(!ship.ready||ship.active)return false;
+      this.spaceRollingStage(random,ship,4,now);ship.nextTick=now>>>0;ship.active=1;return true;
+    }
+    spaceRollingTick(random,ship,now) {
+      if(!ship.ready||now<ship.nextTick)return false;ship.nextTick=(now+50)>>>0;let changed=false;
+      if(ship.heading!==ship.wanted&&now>((ship.lastTurn+100)>>>0)){
+        const difference=ship.heading-ship.wanted;let next;
+        if(difference>10||(difference<0&&difference>-10))next=ship.heading+1;
+        else if((difference>0&&difference<10)||difference< -10)next=ship.heading-1;
+        else next=(ship.heading+Math.abs(this.spaceRollingRandom(random)%2))?1:-1; // Original half-turn expression, including its precedence quirk.
+        this.spaceRollingHeading(ship,next>19?0:next<0?19:next);ship.lastTurn=now>>>0;changed=true;
+      }
+      if(ship.stage===5){
+        this.spaceRollingMotionTick(ship.target);
+        if(now>ship.deadline){this.spaceRollingStage(random,ship,3,now);return changed;}
+        if(ship.target.distance<25*65536||now>ship.targetDeadline){
+          ship.target.target=[40+Math.abs(this.spaceRollingRandom(random))%(ship.width-80),40+Math.abs(this.spaceRollingRandom(random))%(ship.height-80)];ship.target.follow=null;ship.targetDeadline=(now+4000)>>>0;
+        }
+        this.spaceRollingWanted(ship);this.spaceRollingMotionTick(ship.body);changed=true;
+      }else if(ship.stage===3){
+        const r=ship.rect;if(r[0]<ship.width&&r[2]>0&&r[1]<ship.height&&r[3]>0){this.spaceRollingMotionTick(ship.body);this.spaceRollingWanted(ship);}
+        else this.spaceRollingStage(random,ship,0,now);changed=true;
+      }else if(ship.stage===6){this.spaceRollingStage(random,ship,0,now);changed=true;}
+      return changed;
+    }
     spaceShipModels(state) {return state.actors.flatMap(s=>[s,...(s.children||[])]);}
     spaceShipId(ship) {return ship.spriteId??ship.factory;}
     spaceShipCreate(factory,width=this.w||640,height=this.h||480) {
@@ -1444,6 +1542,7 @@
       if(d.zoom)return {...this.spaceZoomCreate(factory,1,width,height),weight:d.weight,order:d.order};
       if(d.warp)return this.spaceWarpCreate(width,height);
       if(d.melt)return this.spaceMeltCreate(width,height);
+      if(d.rolling)return this.spaceRollingCreate(width,height);
       return {factory,ready:+!d.pending,active:0,weight:d.weight,order:d.order??-1,
         rect:[0,0,...size],vx:0,vy:0,ax:0,ay:0,period:d.period||0,deadline:0,
         flip:d.initialFlip||0,verticalFlip:0,cueSent:0,step:0,borgPhase:0,lamps:[0,0,0,0,0],lampDeadline:0,
@@ -1459,6 +1558,7 @@
       if(!ship.ready||ship.active)return false;
       if(ship.factory<2)return this.spaceZoomSpawn(random,ship,now);
       if(ship.factory===3)return this.spaceWarpSpawn(random,ship,now,canPlace);
+      if(ship.factory===2)return this.spaceRollingSpawn(random,ship,now);
       if(ship.factory===12)return this.spaceMeltSpawn(random,ship,now,canPlace);
       if(ship.factory===8)return this.spaceBorgSpawn(random,ship,now,width,height,canPlace);
       const id=ship.factory,w=ship.rect[2]-ship.rect[0],h=ship.rect[3]-ship.rect[1],rand=()=>this.spaceRandom(random);
@@ -1501,6 +1601,10 @@
     spaceShipTick(ship,now,width,height,random=null) {
       now=now>>>0;if(!ship.ready)return false;
       if(ship.factory===3){let moved=false;this.spaceWarpTick(ship,now,(_s,change)=>{moved=moved||change;});return moved;}
+      if(ship.factory===2){
+        if(!random)throw new Error('Rolling actor requires its owning RNG context');
+        return this.spaceRollingTick(random,ship,now);
+      }
       if(!ship.active)return false;
       if(ship.factory===12){
         if(!random)throw new Error('Melting actor requires its owning library RNG context');
@@ -1613,6 +1717,7 @@
       if(d.zoom){this.indexedCanvasRop(g,this.spaceZoomRaster(ship),r[0],r[1],!!ship.direction);return;}
       if(d.warp){this.indexedCanvasRop(g,this.spaceWarpRaster(ship),r[0],r[1],!!(ship.warpPart?ship.paintFlip:ship.flip));return;}
       if(d.melt){this.spaceMeltPaint(g,ship);return;}
+      if(d.rolling){const image=this.images[String(2000+Math.max(0,ship.heading))];if(image)g.drawImage(image,r[0],r[1]);return;}
       if(ship.factory===8&&(r[0]>=r[2]||r[1]>=r[3]))return;
       if(ship.factory===11&&advance)this.spaceNomadLamps(random,ship,now);
       let image;
@@ -2191,7 +2296,7 @@
       if(!width||!height)throw new Error('Original Spock placement requires nonzero usable bounds');
       state.x=word(left+random()%width);state.y=word(top+random()%height);
     }
-    spockScanCreate(state,now,events=[]) {
+    spockScanCreate(state,now,events=[],actors={}) {
       // Original7:0000 with explicit subordinate Flower/Sound services.
       const random=()=>{state.seed=(Math.imul(state.seed,0x015a4e35)+1)>>>0;return(state.seed>>>16)&32767;};
       if(!state.present){this.spockPlace(state);events.push(['clear']);}
@@ -2199,8 +2304,32 @@
       state.phase=0;state.frame=0;state.pose=0;state.pulse=0;state.scanDeadline=0;state.propDeadline=0;state.propReturning=0;
       events.push(['load-sound',1907]);state.scanSound=state.soundAvailable?1907:0;
       const quote=1500+(!(random()%2)&&state.current!==12?1:0);events.push(['load-sound',quote]);state.quoteSound=state.soundAvailable?quote:0;
-      if(state.propActive){events.push(['construct-flower']);state.propDeadline=(now+random()%3000+3000)>>>0;state.propReturning=1;}
+      if(state.propActive){events.push(['construct-flower']);actors.createFlower?.(state,events);state.propDeadline=(now+random()%3000+3000)>>>0;state.propReturning=1;}
       state.quote=1;state.deadline=(now+1500)>>>0;
+    }
+    spockCommunicatorCreate(state,now,events=[],actors={}) {
+      // Original7:0a29 poses absent figures immediately without transport.
+      if(state.direction===1){if(actors.mirror)actors.mirror(state,events);else{for(let bank=0;bank<7;bank++)events.push(['mirror-bank',bank]);state.direction=-1;}}
+      state.phase=0;state.frame=0;
+      for(const[key,cue]of [['scanSound',1908],['quoteSound',1502]]){
+        events.push(['load-sound',cue]);state[key]=actors.loadSound?actors.loadSound(cue,state):(state.soundAvailable?cue:0);
+      }
+      state.chirpSound=state.scanSound;
+      if(!state.present){if(actors.place)actors.place(state,events);else this.spockPlace(state);events.push(['pose',0,0]);state.present=1;}
+      state.deadline=(now+1500)>>>0;
+    }
+    spockDropCreate(state,now,events=[],actors={}) {
+      // Original7:24fc constructs Scan before the independent flower/Poof.
+      // Its second placement when absent is original behavior.
+      state.phase=0;state.frame=0;state.replyDeadline=0;
+      if(!state.present){events.push(['clear']);if(actors.place)actors.place(state,events);else this.spockPlace(state);}
+      const load=cue=>{events.push(['load-sound',cue]);return actors.loadSound?actors.loadSound(cue,state):(state.soundAvailable?cue:0);};
+      state.dropSound=load(1909);state.replySound=state.asyncCapable?load(1006):0;
+      events.push(['construct-scan']);const scan={...state};this.spockScanCreate(scan,now,events);
+      for(const key of ['seed','x','y','scanSound','quoteSound'])state[key]=scan[key];scan.quote=0;state.scan=scan;state.scanActive=1;state.scanDeadline=0;
+      const flower={x:state.x,y:state.y,facing:state.direction};events.push(['construct-flower']);this.spockFlowerCreate(flower,events);state.flower=flower;
+      const poof={x:state.x,y:state.y,facing:state.direction,depth:state.depth,seed:state.seed};events.push(['construct-poof']);this.spockPoofCreate(poof,events);state.seed=poof.seed;delete poof.seed;state.poof=poof;
+      state.deadline=(now+1500)>>>0;
     }
     spockDropStep(state,now,events=[],actors={}) {
       // Original7:2a11, with separate scan and Flower/Poof service boundaries.
@@ -2694,7 +2823,7 @@
       }else throw new Error('Invalid original Spock communicator phase');
       if(pose===0)events.push(['pose',0,0]);else for(let part=0;part<7;part++)events.push(['table','communicator',pose-1,part,force]);return 1;
     }
-    spockScanStep(state,now,events=[]) {
+    spockScanStep(state,now,events=[],actors={}) {
       // Original7:0454. The moving prop and raster requests remain contracts.
       now>>>=0;if(state.blocked||state.drawingBlocked)return 0;
       const word=n=>n<<16>>16,random=()=>{state.seed=(Math.imul(state.seed,0x015a4e35)+1)>>>0;return(state.seed>>>16)&32767;};
@@ -2705,8 +2834,8 @@
         state.remaining=5;
         if(now>state.propDeadline){
           events.push(['prop-step']);
-          if(state.propDone){
-            if(state.propReturning){state.propReturning=0;state.propDeadline=(now+random()%3000+3000)>>>0;events.push(['prop-release']);}
+          if(actors.flowerStep?actors.flowerStep(state,now,events):state.propDone){
+            if(state.propReturning){state.propReturning=0;state.propDeadline=(now+random()%3000+3000)>>>0;events.push(['prop-release']);actors.flowerRelease?.(state);}
             else state.propActive=0;
           }
         }
@@ -2843,6 +2972,134 @@
         carryHeld:(_,out)=>{apply();out.push(['rect',9,this.spockWalkPhaserHeld(figure).slice()]);}
       });
       apply();figure.bounds=this.spockSpriteBounds(figure);return result;
+    }
+    spockSceneCreate(width,height,seed,services={}) {
+      // Source5:0a73–0b46 constants; caller supplies the seed and modern
+      // graphics/sound capabilities. This is not a Windows host-timing claim.
+      const scene={width,height,viewport:[0,0,width,height],seed:seed>>>0,x:100,y:100,direction:-1,
+        current:13,previous:13,history:Array(20).fill(-2),deadline:0,present:0,blocked:0,drawingBlocked:0,
+        drawingDeadline:0,suppress:0,soundEnabled:0,soundPending:0,lastPhaserPoint:[0,0],
+        asyncCapable:services.asyncCapable===false?0:1,soundAvailable:services.soundAvailable!==false,depth:services.depth??8,
+        marginX:88,marginY:123,clock:0,origin:[0,0],bounds:[0,0,0,0],spriteRect:[0,0,0,0],savedRect:[0,0,0,0],
+        transportSound:services.soundAvailable===false?0:1002,scanSound:0,quoteSound:0,thirdSound:0,dropSound:0,replySound:0,nomadSound:0,actor:null};
+      Object.defineProperty(scene,'facing',{enumerable:true,get:()=>scene.direction,set:value=>{scene.direction=value;}});
+      Object.defineProperty(scene,'services',{value:services,writable:true});scene.figure=this.spockSpriteCreate(100,100,-1);return scene;
+    }
+    spockSceneSoundLength(scene,cue,services=scene.services) {
+      if(!cue)return 0;const value=services.soundLength?services.soundLength(cue,scene):this.data.spockSource.soundMilliseconds?.[String(cue)];
+      if(!Number.isFinite(value)||value<0)throw new Error('Missing original Spock cue length '+cue);return Math.trunc(value);
+    }
+    spockSceneActorState(scene,action) {
+      const actor={action,phase:0,frame:0,figure:scene.figure};
+      const keys=['seed','x','y','direction','facing','current','present','deadline','blocked','drawingBlocked','asyncCapable','soundAvailable','depth','viewport','marginX','marginY','lastPhaserPoint','scanSound','quoteSound','dropSound','replySound','nomadSound'];
+      for(const key of keys)Object.defineProperty(actor,key,{enumerable:true,configurable:true,get:()=>scene[key],set:value=>{scene[key]=value;}});
+      for(const key of ['sound','chirpSound','walkSound','phaserSound'])Object.defineProperty(actor,key,{enumerable:true,configurable:true,get:()=>scene.scanSound,set:value=>{scene.scanSound=value;}});
+      Object.defineProperty(actor,'meldSound',{enumerable:true,configurable:true,get:()=>scene.dropSound,set:value=>{scene.dropSound=value;}});
+      actor.images=scene.figure.images;actor.banks=scene.figure.banks;return actor;
+    }
+    spockSceneRefreshFigure(scene) {
+      const figure=scene.figure;figure.x=scene.x;figure.y=scene.y;figure.direction=scene.direction;
+      const actor=scene.actor;if(actor){actor.armRect=figure.rects[4].slice();actor.headFrame=figure.images[2];actor.heldBank=figure.banks[9];actor.heldFrame=figure.images[9];}
+    }
+    spockSceneEvents(scene,now,services=scene.services) {
+      const events=[];
+      events.push=(...incoming)=>{
+        for(const event of incoming){
+          Array.prototype.push.call(events,event);this.spockSceneRefreshFigure(scene);
+          const a=Array.isArray(event)?event:[event],kind=a[0];
+          if(typeof event==='string'&&event==='cleanup'){services.cleanup?.(scene,events);scene.actor=null;}
+          else if(typeof event==='string'&&event==='scan'){
+            for(let bank=0;bank<7;bank++)services.emit?.(['mirror-bank',bank],scene);scene.direction=-scene.direction;
+          }else if(typeof event==='string'&&event.startsWith('construct:'))this.spockSceneActorCreate(scene,scene.current,now,services,events);
+          else {
+            const body=['clear','pose','table','look','part-center','offset-arm'].includes(kind)||
+              (['bank','image'].includes(kind)&&a.length===3&&Number.isInteger(a[1])&&a[1]>=0&&a[1]<10&&Number.isInteger(a[2]))||
+              (kind==='rect'&&Number.isInteger(a[1])&&Array.isArray(a[2]));
+            if(body)this.spockSpriteApply(scene.figure,a);
+          }
+          this.spockSceneRefreshFigure(scene);
+          let emitted=event;
+          if(kind==='play'&&a.length===1)emitted=['play',scene.actor?.walkSound??0];
+          services.emit?.(emitted,scene);
+          if(kind==='transport'||kind==='transport-out'){
+            scene.bounds=this.spockSpriteBounds(scene.figure);
+            if(services.savedRect)scene.savedRect=services.savedRect(scene).slice();
+            if(services.transport)services.transport(scene,kind==='transport'?'in':'out',now,events);
+            else this.spockTransport(scene,kind==='transport'?'in':'out',now,events);
+          }else if(kind==='validate')services.validate?.(scene,events);
+          else if(kind==='move-spock')scene.spriteRect=this.spockSpriteBounds(scene.figure);
+        }
+        return events.length;
+      };
+      return events;
+    }
+    spockSceneActorCreate(scene,action,now,services=scene.services,events=this.spockSceneEvents(scene,now,services)) {
+      if(![0,1,2,3,4,5,6,7,8,11,12].includes(action))throw new Error('Unsupported original Spock action '+action);
+      scene.current=action;const actor=this.spockSceneActorState(scene,action);scene.actor=actor;
+      const mirror=(state,out)=>{for(let bank=0;bank<7;bank++)out.push(['mirror-bank',bank]);state.direction=-state.direction;},
+        place=state=>this.spockPlace(state),loadSound=cue=>scene.soundAvailable?cue:0,
+        flower=state=>{state.flower={x:state.x,y:state.y,facing:state.direction};this.spockFlowerCreate(state.flower,events);},
+        callbacks={mirror,place,loadSound};
+      if(action===0)this.spockGreetingCreate(actor,now,events,callbacks);
+      else if(action===1)this.spockSaluteCreate(actor,now,events,callbacks);
+      else if(action===2)this.spockScanCreate(actor,now,events,{createFlower:flower});
+      else if(action===3)this.spockMeldCreate(actor,now,events);
+      else if(action===4){actor.width=scene.viewport[2];actor.legacyDirection=services.lyreDirection??'toward-target';this.spockLyreGraphCreate(actor,now,events,callbacks);[scene.scanSound,scene.quoteSound,scene.thirdSound]=actor.sounds;actor.propPoint=[actor.prop.x,actor.prop.y];}
+      else if(action===5)this.spockCommunicatorCreate(actor,now,events,callbacks);
+      else if(action===6||action===11)this.spockWalkCreate(actor,now,events);
+      else if(action===7)this.spockPhaserCreate(actor,now,events);
+      else if(action===8)this.spockDropCreate(actor,now,events,callbacks);
+      else if(action===12)this.spockNomadCreate(actor,now,events,{...callbacks,
+        createScan:state=>{const scan={...state};this.spockScanCreate(scan,now,events);for(const key of ['seed','x','y','scanSound','quoteSound'])state[key]=scan[key];state.scan=scan;},
+        createNomad:state=>{
+          const [,,right,bottom]=scene.viewport,[w,h]=this.data.spockSource.nomad.composition.dimensions;
+          state.prop={x:0,y:0,index:0,dx:0,dy:0,offsetX:0,offsetY:0,anchorX:0,anchorY:0,colorDeadline:0,colors:Array.from({length:5},()=>[0,0,0]),rect:[right,bottom,right+w,bottom+h]};events.push(['add-nomad',state.prop.rect.slice()]);
+        },
+        path:(state,start,end)=>{state.prop.start=start.slice();state.prop.end=end.slice();this.spockNomadPathStart(state.prop,start,end);state.propPoint=[state.prop.x,state.prop.y];}
+      });
+      this.spockSceneRefreshFigure(scene);return actor;
+    }
+    spockSceneActorStep(scene,now,services=scene.services,events=this.spockSceneEvents(scene,now,services)) {
+      const actor=scene.actor;if(!actor||actor.action!==scene.current)throw new Error('Original Spock actor/global state mismatch');
+      this.spockSceneRefreshFigure(scene);
+      const length=cue=>this.spockSceneSoundLength(scene,cue,services);
+      if(actor.action===0)return this.spockGreetingStep(actor,now,events,{place:state=>this.spockPlace(state)});
+      if(actor.action===1)return this.spockSaluteStep(actor,now,events);
+      if(actor.action===2){actor.soundLength=length(actor.quoteSound);return this.spockScanStep(actor,now,events,{
+        flowerStep:()=>this.spockFlowerStep(actor.flower,now,events),flowerRelease:()=>this.spockFlowerRelease(actor.flower)
+      });}
+      if(actor.action===3){actor.soundLength=length(actor.quoteSound);return this.spockMeldStep(actor,now,events);}
+      if(actor.action===4)return this.spockLyreGraphStep(actor,now,events);
+      if(actor.action===5)return this.spockCommunicatorStep(actor,now,events);
+      if(actor.action===6||actor.action===11){
+        actor.soundLength=length(actor.walkSound);
+        return this.spockWalkStep(actor,now,events,{
+          carryArm:(_,out)=>out.push(['rect',5,this.spockWalkPhaserArm(scene.figure).slice()]),
+          carryHeld:(_,out)=>out.push(['rect',9,this.spockWalkPhaserHeld(scene.figure).slice()])
+        });
+      }
+      if(actor.action===7){actor.figureBottom=scene.spriteRect[3];return this.spockPhaserStep(actor,now,events,{quantize:rgb=>{if(!services.quantize)throw new Error('Original Spock phaser needs a declared palette service');return services.quantize(rgb,scene);}});}
+      if(actor.action===8){actor.soundLength=length(actor.quoteSound);return this.spockDropGraphStep(actor,now,events);}
+      if(actor.action===12){
+        actor.soundLength=length(actor.nomadSound);actor.scanSoundLength=length(actor.quoteSound);actor.draw=false;
+        return this.spockNomadGraphStep(actor,now,events);
+      }
+    }
+    spockSceneNomadDraw(scene,now,events=this.spockSceneEvents(scene,now)) {
+      // Renderer calls only on original-equivalent dirty draws: lamp RNG is
+      // part of the next actor selection, not an independent frame animation.
+      if(scene.actor?.action!==12)return;
+      const prop=scene.actor.prop;prop.seed=scene.seed;prop.depth=scene.depth;this.spockNomadDrawStep(prop,now,events);scene.seed=prop.seed;delete prop.seed;delete prop.depth;
+    }
+    spockSceneTick(scene,now,services=scene.services) {
+      now>>>=0;scene.services=services;const events=this.spockSceneEvents(scene,now,services);
+      this.spockMasterTick(scene,now,events,{
+        choose:()=>{scene.phaserPositionReady=this.spockPhaserPositionReady(scene);return this.spockDirectorChoose(scene,now,events);},
+        update:()=>this.spockSceneActorStep(scene,now,services,events),
+        dissolve:()=>{if(!services.dissolve)throw new Error('Original Spock transport needs a declared dissolve service');return services.dissolve(scene,now,events);},
+        bounds:()=>this.spockSpriteBounds(scene.figure)
+      });
+      return events;
     }
     spock(g,dt) {
       if(!this.firstSpockPresentation || this.firstSpockPresentation.layer!==this.layer){this.firstSpockPresentation={layer:this.layer,start:0,round:0};this.lastSpockSound=null;this.lastSpockShot=null;}

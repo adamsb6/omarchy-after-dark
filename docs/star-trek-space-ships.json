@@ -1,5 +1,5 @@
 {
-  "status": "Twelve original Space factories active; rolling remains pending. Native Nomad body/path, zoom, Warp and materialized Klingon rectangles are qualified within their separate limits; native cadence remains CPU-dependent.",
+  "status": "All thirteen original Space factories active with original chooser weights. Native body/composite evidence remains scoped per actor family; native cadence is CPU-dependent.",
   "controls": [
     31,
     100,
@@ -4777,6 +4777,7 @@
   "qualifiedSourceActors": [
     0,
     1,
+    2,
     3,
     4,
     5,
@@ -4788,9 +4789,7 @@
     11,
     12
   ],
-  "pendingSourceActors": [
-    2
-  ],
+  "pendingSourceActors": [],
   "browser": {
     "pixels": 7774,
     "sourceMismatches": 0,
@@ -4837,6 +4836,7 @@
     "enabledFactories": [
       0,
       1,
+      2,
       3,
       4,
       5,
@@ -4848,14 +4848,12 @@
       11,
       12
     ],
-    "pendingFactories": [
-      2
-    ],
-    "selection": "Original weights renormalized over twelve enabled factories; rolling remains pending.",
+    "pendingFactories": [],
+    "selection": "All thirteen original factories enabled with their literal source chooser weights.",
     "timing": "Original per-actor strict timers and Time/Draw callback order. Untimed movement normalized to a50ms module callback; CPU-dependent native cadence is not claimed.",
     "art": "Original source RGB and explicit original masks. Original canvas widths rounded to8 retained; unpainted GDI padding made transparent as compatibility policy, not claimed as native uninitialized-memory fidelity.",
     "audio": "Original Comet1007 once after its directional x threshold; no construction-time cue.",
-    "scope": "Generic actors, Borg, Nomad, shared Enterprise33, cached zoom, Warp companions, materialization and chooser components. Rolling remains pending; controller coverage does not imply all native raster/composite paths are exact."
+    "scope": "Generic actors, Borg, Nomad, shared Enterprise33, cached zoom, Warp companions, materialization, Rolling20/base9 and chooser components. Controller coverage does not imply all native raster/composite paths are exact."
   },
   "borg": {
     "source": "SPACE5 ctor/0158Load/01e0Time/0371Spawn; SPACE3 original three-frame atlas loader; jitter literal six signed words SPACE30:0100",
@@ -4943,5 +4941,6 @@
     "2404": 1,
     "3004": 1,
     "scope": "Raw original RGB pixels beneath white MICT masks, dropped by the older ordinary-sprite alpha path. Existing Borg browser proof qualifies masked-art drawing only; full native indexed compositing still needs qualification. Zoom/Warp already preserve their separate indexed planes."
-  }
+  },
+  "rolling": "docs/star-trek-space-rolling.json"
 }

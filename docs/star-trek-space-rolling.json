@@ -1,0 +1,874 @@
+{
+  "status": "All thirteen original Space actor factories active. Rolling20/base9 controller, target actor, original local art and unscaled native composition are qualified; runtime CPU cadence remains distinct.",
+  "sourceHashes": {
+    "SPACE.AD": "2b46e905f5876b410209ec03d2e51487deaeb2eaa6bfec9b462e45189daa2ea0",
+    "AD_MOD.DLL": "dbed8f20d028f94420dba25b34fea97785901f5517911f2a70a8639a0b3f3306",
+    "ST_SVGA.DLL": "7af2aa7584e585d2095b4ef7f197f200fbea109138fb0341506d5f975546b9b9",
+    "ST_RESDB.DLL": "6d877ba1d72b901e1f97ad1d3c95bfb42a4edb7653f0b26539fa4b20a5907656",
+    "ST_MASKS.DLL": "eec4950cdcdd8b53d1ea9ee65963dedb333bcc4a35d8b2ceab204f2873341f82"
+  },
+  "sourceController": {
+    "oracle": "tools/trace_space_ships.py --ship 2 --lifecycle",
+    "generator": "tools/generate_space_rolling_fixtures.py",
+    "fixture": "tests/fixtures/space-rolling-source.json.gz",
+    "fixtureSha256": "d8a21f9f0dc4c843c16168fb4e25a540d9c700b6a4a70e11ff973ebe5e5dd026",
+    "profiles": 8,
+    "callbacks": 29208,
+    "admissions": 48,
+    "removals": 40,
+    "rotationCases": 400,
+    "seeds": [
+      0,
+      1,
+      42,
+      1992,
+      65535
+    ],
+    "viewports": [
+      [
+        640,
+        480
+      ],
+      [
+        640,
+        360
+      ],
+      [
+        1280,
+        720
+      ]
+    ],
+    "periodMilliseconds": [
+      20,
+      50
+    ],
+    "arithmeticCases": 3114
+  },
+  "controller": {
+    "source": "SPACE20 constructor/Init/Load/Spawn/Time and stages; SPACE9:013a original target steering; SPACE14 independent signed-low-word RNG; AD_MOD43 sqrt/divide/asin.",
+    "state": "Retains Q16 velocities/remainders through48admissions/40removals; hidden target pursues its own random waypoints; parent pursues that target; original variable body sizes/anchors and departure policy.",
+    "time": "Inclusive now>=nextTick50ms, strict now>lastTurn+100, strict target4s/departure deadlines. The original untimed main dispatch and CPU/native wall cadence are not claimed identical.",
+    "quirks": [
+      "Original\u00b110half-turn expression returns1 or\u22121 from(current+abs(rand()%2)) truth value, not current\u00b11.",
+      "Initial heading\u22121 reads the preceding anchor words[70,9].",
+      "Invisible target starts as zero-size rect0,0,0,0 and divides zero distance to\u22121Q16 before selecting its first waypoint.",
+      "Stage4 source top/bottom quadrant placement and retained target/velocity/RNG state are literal, not corrected.",
+      "Original integer FSQRT discards the upper input byte; fixed-point FDIVIF retains its literal signed33-step zero/overflow behavior. Both are checked against3114 bounded original arithmetic cases."
+    ]
+  },
+  "art": {
+    "resource": "SPACE.AD SICT2000\u20132019 plus matching MICT; no scaling; each frame body dimensions come from original AINF/DIB.",
+    "nativeObservedPoses": [
+      0,
+      8,
+      9,
+      18,
+      19
+    ],
+    "hiddenNonblackPixels": 0
+  },
+  "nativeComposite": {
+    "profile": "Original normal fullscreen Cirrus256,bitmap-off,640x480,Space ships10/nebula0; prior private take001.",
+    "clean": {
+      "file": "000020.png",
+      "sha256": "55bbef118880255db3e4d9999659fa2cad6694fa21ebe3b262408495cbadf9b7"
+    },
+    "rectangles": [
+      {
+        "file": "000225.png",
+        "sha256": "82e0a7a51616003ba4aeda22e2a239ac549faf20f704513d35e6775f3d8b0eb2",
+        "pose": 9,
+        "xy": [
+          518,
+          0
+        ],
+        "pixels": 1518
+      },
+      {
+        "file": "000230.png",
+        "sha256": "b8f9399b154da14d0bfd8f6c00e52f364e4e524bb7101309b426f8a1b178c3fe",
+        "pose": 9,
+        "xy": [
+          511,
+          1
+        ],
+        "pixels": 1518
+      },
+      {
+        "file": "000235.png",
+        "sha256": "9405c412c10ec8c9a851307d68d85a880523ac9ca28f02d5c3eaadf85bae7368",
+        "pose": 9,
+        "xy": [
+          504,
+          3
+        ],
+        "pixels": 1518
+      },
+      {
+        "file": "000240.png",
+        "sha256": "d4099442e26edb4e7637f29f1d980d5b0c6546c5f11b53efc35e21490b303e98",
+        "pose": 9,
+        "xy": [
+          496,
+          4
+        ],
+        "pixels": 1518
+      },
+      {
+        "file": "000245.png",
+        "sha256": "1090bc9c8a46fedfc7c4b9f737175db2cc57b5fe544bda7f367c70e57b2a5d19",
+        "pose": 9,
+        "xy": [
+          492,
+          5
+        ],
+        "pixels": 1518
+      },
+      {
+        "file": "000250.png",
+        "sha256": "7160a95c52b665e922656e42e0f955849f73441c2ec0abddb303d2cfc9d44d33",
+        "pose": 9,
+        "xy": [
+          486,
+          6
+        ],
+        "pixels": 1518
+      },
+      {
+        "file": "000255.png",
+        "sha256": "bf0eb7c031c276dc02724e889d4b9f31be5bf0bc7b639f0cd254938213b5ee72",
+        "pose": 9,
+        "xy": [
+          482,
+          7
+        ],
+        "pixels": 1518
+      },
+      {
+        "file": "000260.png",
+        "sha256": "5e0699eb2d051b62e54f37f83bfc9bbf3c5dff379f86d2c72429b81370848573",
+        "pose": 9,
+        "xy": [
+          475,
+          8
+        ],
+        "pixels": 1518
+      },
+      {
+        "file": "000265.png",
+        "sha256": "b55ba66861331c4b42194a34a2bb6a6855d9380f8cff8cb08abe8b452a8b8f4f",
+        "pose": 9,
+        "xy": [
+          471,
+          9
+        ],
+        "pixels": 1518
+      },
+      {
+        "file": "000270.png",
+        "sha256": "d0095081c6ff0161164f6bd98d8571058036434579886063fefbbde3a8c00271",
+        "pose": 9,
+        "xy": [
+          467,
+          10
+        ],
+        "pixels": 1518
+      },
+      {
+        "file": "000275.png",
+        "sha256": "cc83c25e831af3ee38cfed0840a26b63c3039052bb83fafaa424f6512d0d6f33",
+        "pose": 9,
+        "xy": [
+          464,
+          11
+        ],
+        "pixels": 1518
+      },
+      {
+        "file": "000280.png",
+        "sha256": "9bf5e45f0538cd0bda64f958ce3d9de6f552b8800ec6a2cea6d4ed47f0ca8757",
+        "pose": 9,
+        "xy": [
+          457,
+          12
+        ],
+        "pixels": 1518
+      },
+      {
+        "file": "000285.png",
+        "sha256": "c0d64a0f0f35d073506ea8c8a1e38e992f6ca07d3de8fb155d0cd897109f24df",
+        "pose": 9,
+        "xy": [
+          454,
+          13
+        ],
+        "pixels": 1518
+      },
+      {
+        "file": "000290.png",
+        "sha256": "a8c5c8bb45a37c827aa70625a7ae7516f4f75caea91c4014c3912824504ce097",
+        "pose": 9,
+        "xy": [
+          450,
+          14
+        ],
+        "pixels": 1518
+      },
+      {
+        "file": "000295.png",
+        "sha256": "517dbdc564bba7925a39700f9c0baf1cf618b53046fd4e49b58eda640fe5be50",
+        "pose": 9,
+        "xy": [
+          446,
+          15
+        ],
+        "pixels": 1518
+      },
+      {
+        "file": "000300.png",
+        "sha256": "aa7890cf26adf29cf8fcf4b576e07e460195588fffff0f2390159cd28eecaf82",
+        "pose": 9,
+        "xy": [
+          439,
+          18
+        ],
+        "pixels": 1518
+      },
+      {
+        "file": "000305.png",
+        "sha256": "da745b0a9836e0359107ec978ddbe97b69ec46cc94b80385f95393ea5f1afca7",
+        "pose": 9,
+        "xy": [
+          435,
+          19
+        ],
+        "pixels": 1518
+      },
+      {
+        "file": "000310.png",
+        "sha256": "74d7db8a97dcda54576d9140e2d528314d62af9d3722e55d5e8c0b8eff2da736",
+        "pose": 9,
+        "xy": [
+          432,
+          20
+        ],
+        "pixels": 1518
+      },
+      {
+        "file": "000315.png",
+        "sha256": "6008c022dcdc0962c014fc712f99e4f1865bfd4eb42e4fa6b70d54c623049005",
+        "pose": 9,
+        "xy": [
+          425,
+          22
+        ],
+        "pixels": 1518
+      },
+      {
+        "file": "000320.png",
+        "sha256": "3e5e228c0be21f9ab048d4d5ba56b19df4d7335655a83d33a50ec51af8aa6a34",
+        "pose": 9,
+        "xy": [
+          421,
+          23
+        ],
+        "pixels": 1518
+      },
+      {
+        "file": "000325.png",
+        "sha256": "7a15efb1ed04ac7d59ab3e4d132dafbd1e4207d660108f2f38e5ef70d91e8b7b",
+        "pose": 8,
+        "xy": [
+          420,
+          24
+        ],
+        "pixels": 1560
+      },
+      {
+        "file": "000330.png",
+        "sha256": "4837de1808a1aa3ba812633c0f503baa28104aa65f4a2cb850e5495674baa436",
+        "pose": 8,
+        "xy": [
+          417,
+          25
+        ],
+        "pixels": 1560
+      },
+      {
+        "file": "000335.png",
+        "sha256": "d55c8f8893277f50b7711ef059750f72333963f4bc1f5d638511a74b9dc26a56",
+        "pose": 8,
+        "xy": [
+          413,
+          26
+        ],
+        "pixels": 1560
+      },
+      {
+        "file": "000340.png",
+        "sha256": "d4169aaf195e66ff4dd918f745e11719789dd9593edfc23809844e8b82816572",
+        "pose": 8,
+        "xy": [
+          406,
+          29
+        ],
+        "pixels": 1560
+      },
+      {
+        "file": "000345.png",
+        "sha256": "8608aa4836c35eb9e418c4135cd7bef588df89af34d5a988e02d7c292cd64e8c",
+        "pose": 8,
+        "xy": [
+          402,
+          30
+        ],
+        "pixels": 1560
+      },
+      {
+        "file": "000350.png",
+        "sha256": "5f3a33bc94ab79f9de8fc3b01ec782982a20f13ffe6632fb1e4b8148c9ea5295",
+        "pose": 8,
+        "xy": [
+          399,
+          32
+        ],
+        "pixels": 1560
+      },
+      {
+        "file": "000355.png",
+        "sha256": "edfdc3eabcc751eab5314c624233de0dd7589b4161997dac44f900d35c2cd3b1",
+        "pose": 8,
+        "xy": [
+          395,
+          34
+        ],
+        "pixels": 1560
+      },
+      {
+        "file": "000360.png",
+        "sha256": "bb802ab7d77bceb32c2e1714f62bdf150166983efb484992e5d53393a431b0ef",
+        "pose": 8,
+        "xy": [
+          388,
+          37
+        ],
+        "pixels": 1560
+      },
+      {
+        "file": "000365.png",
+        "sha256": "3656833906f208bcf698a160d93396d309979391a8304dacfb2e2d9ba7e32e73",
+        "pose": 8,
+        "xy": [
+          385,
+          39
+        ],
+        "pixels": 1560
+      },
+      {
+        "file": "000370.png",
+        "sha256": "864b73da9a8f884be444cfdb68b929eb5b61a1bd1c26a0ca869effd463841186",
+        "pose": 8,
+        "xy": [
+          381,
+          40
+        ],
+        "pixels": 1560
+      },
+      {
+        "file": "000375.png",
+        "sha256": "8c81cbce87912e889d8180237eb3304c6c282589be733c4659a1b95057242253",
+        "pose": 8,
+        "xy": [
+          378,
+          42
+        ],
+        "pixels": 1560
+      },
+      {
+        "file": "000380.png",
+        "sha256": "f7fbe5337ee7d14853d9fc5bcf5b289761f2bdbe91e821b6adf3b2bce11ccb2a",
+        "pose": 8,
+        "xy": [
+          371,
+          46
+        ],
+        "pixels": 1560
+      },
+      {
+        "file": "000385.png",
+        "sha256": "6792e3e825513997e09ce3e60312766b5b392dceff8e753f4539f0b0f571b7c1",
+        "pose": 8,
+        "xy": [
+          368,
+          48
+        ],
+        "pixels": 1560
+      },
+      {
+        "file": "000390.png",
+        "sha256": "3e8786ebf13050439e9b69da305d88d2291d857fbd65c33a1799003245277ab0",
+        "pose": 8,
+        "xy": [
+          362,
+          51
+        ],
+        "pixels": 1560
+      },
+      {
+        "file": "000395.png",
+        "sha256": "69ad4084abf8380423ab17e54fac45e6b2f28f158ef7789543f81dd6fc853f8f",
+        "pose": 8,
+        "xy": [
+          362,
+          51
+        ],
+        "pixels": 1560
+      },
+      {
+        "file": "000400.png",
+        "sha256": "a562904b205ce486735b97c49802d7e4781c43e9b9ab3655267a9988530b1fde",
+        "pose": 8,
+        "xy": [
+          359,
+          53
+        ],
+        "pixels": 1560
+      },
+      {
+        "file": "000405.png",
+        "sha256": "42187bdd1a62aa7cab287849d3eaf28bed4d8b0eb7aa5644d1bed2d929588cac",
+        "pose": 0,
+        "xy": [
+          349,
+          59
+        ],
+        "pixels": 1360
+      },
+      {
+        "file": "000410.png",
+        "sha256": "fab81fbe0d01b0cff240df7025e0996b4fcb161f393adbcee44321d2a7b23aef",
+        "pose": 19,
+        "xy": [
+          347,
+          61
+        ],
+        "pixels": 1360
+      },
+      {
+        "file": "000415.png",
+        "sha256": "bb5c68c74b1b07dc7b663a1b42a9bb568264d75311525c6cc2f0a11f7582bc8f",
+        "pose": 18,
+        "xy": [
+          343,
+          63
+        ],
+        "pixels": 1340
+      },
+      {
+        "file": "000420.png",
+        "sha256": "044baad060a4064c544dbb94d3d663e2c999c12e11e7d1ecbf908b24232f9ed9",
+        "pose": 18,
+        "xy": [
+          342,
+          64
+        ],
+        "pixels": 1340
+      },
+      {
+        "file": "000425.png",
+        "sha256": "1f61d1bb6916198ff3617945aef3258285ef2dbf01143c5cf22fe0e59e31636b",
+        "pose": 18,
+        "xy": [
+          341,
+          65
+        ],
+        "pixels": 1340
+      },
+      {
+        "file": "000430.png",
+        "sha256": "75b3955556017b179bfbdd27fa90509e52576b9ca6e7935f6164c23a2d5ed073",
+        "pose": 18,
+        "xy": [
+          340,
+          65
+        ],
+        "pixels": 1340
+      },
+      {
+        "file": "000435.png",
+        "sha256": "0818ddb789685bc51daee2e70c0d2f03d1a34ab66082f8219e68f8999cdd3606",
+        "pose": 18,
+        "xy": [
+          340,
+          66
+        ],
+        "pixels": 1340
+      },
+      {
+        "file": "000440.png",
+        "sha256": "6fc7cd609c7da69a09c756587dd162b02302906f35e242f72b7e59abc07c5ef5",
+        "pose": 18,
+        "xy": [
+          340,
+          66
+        ],
+        "pixels": 1340
+      },
+      {
+        "file": "000445.png",
+        "sha256": "644f60d75fbe4f7cccf679cc920e4b1dc515e62bdf2d221c6c57293c4bbb69c2",
+        "pose": 18,
+        "xy": [
+          341,
+          65
+        ],
+        "pixels": 1340
+      },
+      {
+        "file": "000450.png",
+        "sha256": "a7ad331246afe6029f42aad91bf0f340a3c6aa1b2056cfda3a990d80e30ab42a",
+        "pose": 18,
+        "xy": [
+          341,
+          65
+        ],
+        "pixels": 1340
+      },
+      {
+        "file": "000455.png",
+        "sha256": "8df89db29ae3155764ee66d02f9af3b2694631169e2d87e2f279298975c628b6",
+        "pose": 18,
+        "xy": [
+          342,
+          65
+        ],
+        "pixels": 1340
+      },
+      {
+        "file": "000460.png",
+        "sha256": "fdcc4689213642f124095f152b20925bbac3d6c4ada72137519d3aef816647af",
+        "pose": 18,
+        "xy": [
+          344,
+          63
+        ],
+        "pixels": 1340
+      },
+      {
+        "file": "000465.png",
+        "sha256": "f9cd48a4d1ecc03d726331d8d235a9c28ff6498b5414299cfef806502092320f",
+        "pose": 18,
+        "xy": [
+          346,
+          63
+        ],
+        "pixels": 1340
+      },
+      {
+        "file": "000470.png",
+        "sha256": "008b739c1db9a18424818bc270b82d648a8818a0814caf4c1ef35fdc9bbab7ab",
+        "pose": 18,
+        "xy": [
+          347,
+          62
+        ],
+        "pixels": 1340
+      },
+      {
+        "file": "000475.png",
+        "sha256": "bebbc11c1eb9b50c660ab89a51c8ace27f67b069a08dc4edac9f912190170e0a",
+        "pose": 18,
+        "xy": [
+          351,
+          60
+        ],
+        "pixels": 1340
+      },
+      {
+        "file": "000480.png",
+        "sha256": "e83de6ac88e8b4ed06ad575fc35d37999c915b476bcca4c83f49e6117111ff76",
+        "pose": 18,
+        "xy": [
+          353,
+          59
+        ],
+        "pixels": 1340
+      },
+      {
+        "file": "000485.png",
+        "sha256": "49fd1292ea88dd8ca9384412cd83d601cb47216cda2ff1297a323ebe060f16a4",
+        "pose": 18,
+        "xy": [
+          355,
+          58
+        ],
+        "pixels": 1340
+      },
+      {
+        "file": "000490.png",
+        "sha256": "0efe09f6badff0755782a890899ea297c1a985ca8d70083e526f38f0fc013bd5",
+        "pose": 18,
+        "xy": [
+          357,
+          56
+        ],
+        "pixels": 1340
+      },
+      {
+        "file": "000495.png",
+        "sha256": "de76054e2e4bd56539d026b36e98626c418a4a36a452845b3ce60b03eb136939",
+        "pose": 18,
+        "xy": [
+          362,
+          54
+        ],
+        "pixels": 1340
+      },
+      {
+        "file": "000500.png",
+        "sha256": "38287a7ca79735ab23356e77d2f46585470ec308df235ca906b4dfae516ddd61",
+        "pose": 18,
+        "xy": [
+          365,
+          52
+        ],
+        "pixels": 1340
+      },
+      {
+        "file": "000505.png",
+        "sha256": "49a9966726c7410dc8a8482de358a987aae8925f67838c2e08f9c97135311f5a",
+        "pose": 18,
+        "xy": [
+          367,
+          50
+        ],
+        "pixels": 1340
+      },
+      {
+        "file": "000510.png",
+        "sha256": "fe7391d804f7aa99b3622650061fee196cb30d09c073563f2f0014c914fa8442",
+        "pose": 18,
+        "xy": [
+          373,
+          47
+        ],
+        "pixels": 1340
+      },
+      {
+        "file": "000515.png",
+        "sha256": "fa79342ceebff5a8d6a24723b9828efcba3e9b8ac9311edaa799404818391faf",
+        "pose": 18,
+        "xy": [
+          377,
+          45
+        ],
+        "pixels": 1340
+      },
+      {
+        "file": "000520.png",
+        "sha256": "bfb622052cc05d55f4e93fc65c02b2ed4087c6c537698c3622a4ec810a4b2334",
+        "pose": 18,
+        "xy": [
+          380,
+          43
+        ],
+        "pixels": 1340
+      },
+      {
+        "file": "000525.png",
+        "sha256": "d9b98ca7732c7bac38a36538acabb71260d4e1c4c54ff9ba44f205ebf65d8146",
+        "pose": 18,
+        "xy": [
+          387,
+          39
+        ],
+        "pixels": 1340
+      },
+      {
+        "file": "000530.png",
+        "sha256": "c59331ae02318372440dfebcc308215ec0f779d3e20e955b863ecaafbdd7927e",
+        "pose": 18,
+        "xy": [
+          390,
+          37
+        ],
+        "pixels": 1340
+      },
+      {
+        "file": "000535.png",
+        "sha256": "db99125340955850f767644b91b15100f3361c22a7873efa64fb92a4b862957a",
+        "pose": 18,
+        "xy": [
+          393,
+          35
+        ],
+        "pixels": 1340
+      },
+      {
+        "file": "000540.png",
+        "sha256": "6a489d2ab6300feb4fc5034233ef99fc7452ff3cd7edcba521c9caa13a9bc473",
+        "pose": 18,
+        "xy": [
+          397,
+          34
+        ],
+        "pixels": 1340
+      },
+      {
+        "file": "000545.png",
+        "sha256": "14ec65281dc3321fc5059ad11d95de39ccef0cad00901996691beb013fd2ada0",
+        "pose": 18,
+        "xy": [
+          403,
+          30
+        ],
+        "pixels": 1340
+      },
+      {
+        "file": "000550.png",
+        "sha256": "d890583e3931eb0b0d54bd7c162e77302e3806adc9cc2cdeab68aadca13062bb",
+        "pose": 18,
+        "xy": [
+          407,
+          28
+        ],
+        "pixels": 1340
+      },
+      {
+        "file": "000555.png",
+        "sha256": "8105ac96b4e52a1c7561ca3e318bd601595a5ec7706b9deda37cf3bb2ffde772",
+        "pose": 18,
+        "xy": [
+          413,
+          24
+        ],
+        "pixels": 1340
+      },
+      {
+        "file": "000560.png",
+        "sha256": "2de8da7400a9393d30ddfc443d80aab56360319f3dfce63dd8594a606f3eea71",
+        "pose": 18,
+        "xy": [
+          417,
+          22
+        ],
+        "pixels": 1340
+      },
+      {
+        "file": "000565.png",
+        "sha256": "6f64ee73bfa5b472cc1187b024089b2b545d81130e4a5ab218444433fb8fee94",
+        "pose": 18,
+        "xy": [
+          420,
+          20
+        ],
+        "pixels": 1340
+      },
+      {
+        "file": "000570.png",
+        "sha256": "119e739dd33c15420aff5657766246ce3cb24e1574923ac91889b4dcbe3d9a67",
+        "pose": 18,
+        "xy": [
+          426,
+          16
+        ],
+        "pixels": 1340
+      },
+      {
+        "file": "000575.png",
+        "sha256": "fc74cecd42dae57283452a7d7121ef98b676a76984342f4fd880a136a718a153",
+        "pose": 18,
+        "xy": [
+          430,
+          14
+        ],
+        "pixels": 1340
+      },
+      {
+        "file": "000580.png",
+        "sha256": "714a413cc27cf588759617702a8cb06c2aa73655f8c96c86012890e6a81a302a",
+        "pose": 18,
+        "xy": [
+          433,
+          12
+        ],
+        "pixels": 1340
+      },
+      {
+        "file": "000585.png",
+        "sha256": "27fd2db284d9f04e2973cf016d94eab829e71b6d55f46ad924b3dde756d07fa0",
+        "pose": 18,
+        "xy": [
+          436,
+          10
+        ],
+        "pixels": 1340
+      },
+      {
+        "file": "000590.png",
+        "sha256": "c205ca8e8de3197df9419f5991e3f89526afc66cf6a044d275d93d1d9706a932",
+        "pose": 18,
+        "xy": [
+          439,
+          8
+        ],
+        "pixels": 1340
+      },
+      {
+        "file": "000595.png",
+        "sha256": "7852d9b24148e293dd59024b5c38ef54846fc3f25dad9fd7df08df91d171b06a",
+        "pose": 18,
+        "xy": [
+          446,
+          4
+        ],
+        "pixels": 1340
+      }
+    ],
+    "bodyPixels": 50119,
+    "pixels": 107620,
+    "mismatches": 0,
+    "scope": "75complete native rectangles reproduced with original local SICT/MICT body, clean frame20 backgrounds and declared guest DAC map; source-state/RNG/capture-time identity is not inferred."
+  },
+  "remaining": [
+    "Ordinary Borg3008/3009/3010 still contain nonblack RGB under white masks; shared Tholian2404/Station3004 each have one such rawpixel. Those existing masked-alpha painters need separate original master/device-palette two-ROP qualification.",
+    "Rolling observed native poses0,8,9,18,19; all20 source poses and400rotation cases are tested, but native full20pose capture is not claimed.",
+    "Actual native callback cadence remains CPU/workload dependent."
+  ],
+  "reproduce": [
+    "node tests/startrek-space-rolling.mjs",
+    "PYTHONPATH=tools python tools/generate_space_rolling_fixtures.py ORIGINAL_DIRECTORY --output /tmp/space-rolling-source.json.gz",
+    "python tools/compare_space_rolling_native.py PRIVATE_FRAMES_DIRECTORY --report /tmp/rolling-native.json"
+  ],
+  "browser": {
+    "sourcePoses": 20,
+    "sourcePixels": 614400,
+    "sourceMismatches": 0,
+    "nativeRectangles": 75,
+    "nativePixels": 107620,
+    "nativeMismatches": 0,
+    "browserPngSha256": [
+      "f7c0d2e23c196ed432c10e4a8f547e30574d2778457bf6e3c533376e387fea3a",
+      "ab2986b7d937198af59677d3f71309dafd779974ab9a72c5c6eeb2209dcd715a",
+      "8dc3c3de6ec849ac5b91c3304c9b684ed6a6bdfd402203c7dc4172cc837fa624",
+      "8d287be5e6bc8c4389d4cfc8b1e0c88f08296d3c85c554bf268c61487934c4e1",
+      "2e9c4df7a58aaff127ac6b78c4536ae2839f5e9480a92fabec08fb069e603944",
+      "1f633616c10a7f04f237af6c6fb0eac41e5c13191ae27e24fcaf5db620eb3a45",
+      "170caa20f5afc524fb4d016a25ba29875243fc4f461a9d4bf21447becc182bac"
+    ],
+    "scope": "Actual Chromium production painter: all20 unscaled source poses in two complete sheets, then75 native rectangles translated onto five sheets retaining each original clean-background crop. Declared DAC conversion applies only to opaque body pixels."
+  },
+  "runtimeSmoke": {
+    "imageSha256": "ba5bbb597df8bf4d4308733987c6e678f474532617941631961d6424cc224c89",
+    "viewport": [
+      1280,
+      720
+    ],
+    "seconds": 180,
+    "settings": {
+      "ships": 10,
+      "nebulae": 3
+    },
+    "scope": "Actual production Chromium controller/painter run; viewed complete screenshot, no exception. This is functional smoke, not native timing proof."
+  }
+}

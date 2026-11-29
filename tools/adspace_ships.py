@@ -1,8 +1,7 @@
 """Original SPACE actor constants and masked, padded bitmap canvases.
 
-The twelve qualified actors retain original image pixels and mask dimensions.
-The remaining factory is recorded explicitly rather than replaced by
-different artwork or guessed flight paths.
+The thirteen qualified actors retain original image pixels and mask dimensions.
+Independent native-raster limits remain documented per artwork family.
 """
 import hashlib
 from pathlib import Path
@@ -28,7 +27,7 @@ def attach_space_ships(source, out, manifest):
     definitions = [
         dict(factory=0, segment=12, name='Klingon zoom', weight=100, order=0, zoom=True),
         dict(factory=1, segment=19, name='Enterprise zoom', weight=100, order=1, zoom=True),
-        dict(factory=2, segment=20, name='Rolling Enterprise', weight=15, pending=True),
+        dict(factory=2, segment=20, name='Rolling Enterprise', weight=15, order=4, rolling=True, size=[68,27]),
         dict(factory=3, segment=11, name='Enterprise warp', weight=100, order=7, warp=True),
         dict(factory=4, segment=4, name='Shuttle', weight=100, order=10, period=32, size=[200, 59], bitmap=3007, initialFlip=0),
         dict(factory=5, segment=7, name='Enterprise side', weight=100, order=6, period=32, size=[242, 75], enterprise=True, initialFlip=0),
@@ -43,7 +42,7 @@ def attach_space_ships(source, out, manifest):
     _, resources = extract(source/'ST_SVGA.DLL'); images = bitmap_data(resources)
     _, mask_resources = extract(source/'ST_MASKS.DLL'); masks = bitmap_data(mask_resources)
     for row in definitions:
-        if row.get('pending') or row.get('enterprise') or row.get('zoom') or row.get('warp'): continue
+        if row.get('rolling') or row.get('enterprise') or row.get('zoom') or row.get('warp'): continue
         if row['factory'] == 8:
             for index, frame in enumerate(row['frames']):
                 rid = frame['bitmap']; resource, image, _ = images[rid][0]; mask_resource, mask, _ = masks[rid][0]
@@ -77,7 +76,7 @@ def attach_space_ships(source, out, manifest):
         spriteMaximum=[252, 216],
         borgJitter=[list(pair) for pair in struct.iter_unpack('<2h', NE(source/'SPACE.AD').segs[29]['data'][0x100:0x10c])],
         qualifications=[
-            'Twelve original actors are enabled; rolling remains pending. The temporary distribution is renormalized over the enabled subset, not the complete original thirteen-factory distribution.',
+            'All thirteen original actor factories are enabled with their original chooser weights. Individual native raster/palette limits remain documented separately.',
             'Original Borg initialization deliberately begins with a zero-size Sprite rectangle. Its three-frame phase and previous rectangle dimensions persist across respawns.',
             'Original Time/Draw ordering, per-actor timers and RNG are retained. Untimed Nomad movement is normalized to20Hz on modern displays; native guest cadence is workload/CPU dependent.',
             'Original padded canvas geometry is retained. Unpainted GDI padding is transparent as a modern compatibility policy; its uninitialized guest memory contents are unqualified.'],
@@ -88,3 +87,5 @@ def attach_space_ships(source, out, manifest):
     attach_space_warp(source, manifest)
     from adspace_melt import attach_space_melt
     attach_space_melt(manifest)
+    from adspace_rolling import attach_space_rolling
+    attach_space_rolling(source, manifest)
