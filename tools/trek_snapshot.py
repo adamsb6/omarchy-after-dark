@@ -117,11 +117,12 @@ def snapshot(module, output, seconds=15, width=640, height=360, seed=1992, optio
     if space_ships_pose is not None and (module!='space' or not isinstance(space_ships_pose,dict)
             or not re.fullmatch(r'#[0-9a-fA-F]{6}',space_ships_pose.get('background','#000000'))
             or not isinstance(space_ships_pose.get('ships'),list) or len(space_ships_pose['ships'])>16
-            or any(not isinstance(s,dict) or s.get('factory') not in [0,1,4,5,6,7,8,9,10,11]
+            or any(not isinstance(s,dict) or s.get('factory') not in [0,1,3,4,5,6,7,8,9,10,11]
                 or not isinstance(s.get('rect'),list) or len(s['rect'])!=4
                 or any(not isinstance(v,int)or not -4096<=v<=4096 for v in s['rect'])
                 or s.get('flip',0) not in [0,1]or s.get('verticalFlip',0)not in [0,1]
                 or len(s.get('lamps',[0]*5))!=5 or any(v not in range(5)for v in s.get('lamps',[0]*5))
+                or s.get('warpPart',0)not in range(3)or s.get('paintFlip',0)not in [0,1]
                 or s.get('frame',0)not in range(14)or s.get('direction',0)not in [0,1]
                 or s.get('phase',0)not in range(3)or s.get('borgPhase',0)not in range(3)for s in space_ships_pose.get('ships',[]))
             or any(v is not None for v in [brain_pose,kirk_pose,tube_pose,tube_effects,clock_pose,kirk_background,m5_pose,spocks_pose,engineering_pose,food_pose,space_sky,enterprise33_pose,comms_pose])):

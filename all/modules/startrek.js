@@ -1322,9 +1322,80 @@
       }
       return this.tints[key];
     }
+    spaceWarpRaster(ship) {
+      const data=this.data.spaceSource.ships.warpRaster,part=ship.warpPart||0,key=`space-warp:${part}`;
+      if(!this.tints[key]){
+        const bank=data.banks[part],decode=hex=>Uint8Array.from(hex.match(/../g)||[],v=>Number.parseInt(v,16)),packed=decode(bank.mask);
+        this.tints[key]={width:bank.w,height:bank.h,indices:decode(bank.indices),
+          mask:Uint8Array.from({length:bank.w*bank.h},(_,i)=>packed[i>>3]&(0x80>>(i&7))?255:0),palette:data.palette,paletteId:data.profile};
+      }
+      return this.tints[key];
+    }
+    spaceWarpCreate(width,height) {
+      const actor=(w,h,period,vx=0)=>({factory:3,rect:[0,0,w,h],bounds:[0,0,width,height],ready:1,active:0,
+        vx,vy:0,ax:0,ay:0,period,deadline:0,flip:0,paintFlip:0});
+      return {...actor(240,50,32,65536),order:7,weight:100,hasChildren:1,
+        children:[actor(80,16,0),actor(160,33,0)].map((s,i)=>({...s,warpPart:i+1,spriteId:301+i,order:5,weight:0}))};
+    }
+    spaceWarpSpawn(random,ship,now,canPlace=()=>true) {
+      if(!ship.ready||ship.active||ship.children.some(s=>s.active))return false;
+      const rand=()=>this.spaceRandom(random);if(rand()%2)this.spaceShipFlip(random,ship);ship.deadline=now>>>0;
+      const warp=ship.hasChildren?rand()%2:0,[small,large]=ship.children,w=ship.rect[2]-ship.rect[0],h=ship.rect[3]-ship.rect[1];
+      let collisionHeight=h;
+      if(warp){
+        collisionHeight+=small.rect[3]-small.rect[1]+large.rect[3]-large.rect[1];
+        if(ship.flip){ship.bounds[0]-=w;large.bounds[0]-=w;}else{ship.bounds[2]+=w;large.bounds[2]+=w;}
+      }
+      let rect;
+      // Literal11:0695/0730: SI holds the49px child-height sum and is then
+      // reused as the retry counter. A warp candidate starts at50, so even a
+      // failed CanPlace is admitted. Ordinary visits retain the fifth-try rule.
+      for(let attempt=(warp?collisionHeight-h:0)+1;;attempt++){
+        const y=rand()%(ship.bounds[3]-ship.bounds[1]-collisionHeight),x=ship.flip?-w:ship.bounds[2];
+        ship.vx=(ship.flip?1:-1)*65536;rect=[x,y,x+w,y+collisionHeight];const accepted=canPlace(rect);
+        if(!accepted&&attempt<5)continue;if(attempt===5)return false;break;
+      }
+      ship.rect=[rect[0],rect[1],rect[0]+w,rect[1]+h];ship.active=1;
+      if(warp){
+        ship.vx*=2;
+        const extent=ship.bounds[2]-ship.bounds[0]+w,ratio=((extent+w)>>1)*(ship.vx<0?-1:1),
+          lw=large.rect[2]-large.rect[0],lh=large.rect[3]-large.rect[1],sw=small.rect[2]-small.rect[0],sh=small.rect[3]-small.rect[1];
+        if(ship.vx>=0)ship.rect=ship.rect.map((v,i)=>v-(i%2?0:w));
+        const lx=ship.flip?-(w>>1)-lw:ship.bounds[2]-(w>>1),ly=ship.rect[3];
+        large.rect=[lx,ly,lx+lw,ly+lh];large.active=1;large.deadline=now>>>0;large.vx=Math.trunc((extent+lw-w)*65536/ratio);
+        const sx=ship.flip?-sw+1:ship.bounds[2]-w-1,sy=large.rect[3];
+        small.rect=[sx,sy,sx+sw,sy+sh];small.active=1;small.deadline=now>>>0;small.vx=Math.trunc((extent+sw-2*w)*65536/ratio);
+      }
+      return true;
+    }
+    spaceWarpTick(ship,now,changed=()=>{}) {
+      if(!ship.ready)return;
+      const advance=s=>{
+        if(!s.ready||!s.active||now<=s.deadline)return false;
+        s.deadline=(now+s.period)>>>0;s.ax=(s.ax+s.vx)|0;s.ay=(s.ay+s.vy)|0;
+        const dx=s.ax>>16,dy=s.ay>>16;s.ax&=65535;s.ay&=65535;s.rect=s.rect.map((v,i)=>(v+(i%2?dy:dx))<<16>>16);
+        const [x,y,r,b]=s.rect,[left,top,right,bottom]=s.bounds;
+        if(x>=right||r<=left||y>=bottom||b<=top)s.active=0;return true;
+      };
+      // Child Time precedes parent Time. Notify removal immediately so dirty
+      // background callbacks occur before the following actor changes state.
+      for(const child of ship.children)changed(child,advance(child));
+      let moved=false;
+      if(ship.active){
+        moved=advance(ship);
+        if(!ship.active&&ship.hasChildren&&ship.children[0].active){
+          const w=ship.rect[2]-ship.rect[0];
+          if(ship.flip){ship.bounds[0]+=w;ship.children[1].bounds[0]+=w;}else{ship.bounds[2]-=w;ship.children[1].bounds[2]-=w;}
+        }
+      }
+      changed(ship,moved);
+    }
+    spaceShipModels(state) {return state.actors.flatMap(s=>[s,...(s.children||[])]);}
+    spaceShipId(ship) {return ship.spriteId??ship.factory;}
     spaceShipCreate(factory,width=this.w||640,height=this.h||480) {
       const d=this.data.spaceSource.ships.definitions[factory],size=d.size||[0,0];
       if(d.zoom)return {...this.spaceZoomCreate(factory,1,width,height),weight:d.weight,order:d.order};
+      if(d.warp)return this.spaceWarpCreate(width,height);
       return {factory,ready:+!d.pending,active:0,weight:d.weight,order:d.order??-1,
         rect:[0,0,...size],vx:0,vy:0,ax:0,ay:0,period:d.period||0,deadline:0,
         flip:d.initialFlip||0,verticalFlip:0,cueSent:0,step:0,borgPhase:0,lamps:[0,0,0,0,0],lampDeadline:0,
@@ -1332,12 +1403,14 @@
     }
     spaceShipFlip(random,ship) {
       if(ship.factory===9)return; // Station21 deliberately overrides Flip with an empty method.
+      if(ship.factory===3){ship.flip^=1;for(const child of ship.children)child.paintFlip^=1;return;}
       ship.flip=1-ship.flip;if(ship.enterprise)this.enterprise33Flip(ship.enterprise);
       if(ship.factory===7&&this.spaceRandom(random)%2)ship.verticalFlip=1-ship.verticalFlip;
     }
     spaceShipSpawn(random,ship,now,width,height,canPlace=()=>true) {
       if(!ship.ready||ship.active)return false;
       if(ship.factory<2)return this.spaceZoomSpawn(random,ship,now);
+      if(ship.factory===3)return this.spaceWarpSpawn(random,ship,now,canPlace);
       if(ship.factory===8)return this.spaceBorgSpawn(random,ship,now,width,height,canPlace);
       const id=ship.factory,w=ship.rect[2]-ship.rect[0],h=ship.rect[3]-ship.rect[1],rand=()=>this.spaceRandom(random);
       if(id!==11){if(rand()%2)this.spaceShipFlip(random,ship);ship.deadline=now>>>0;}
@@ -1377,7 +1450,9 @@
         +((this.spaceFixedSine(Math.trunc(640*index*256/n)<<8)*30)>>8))>>8];
     }
     spaceShipTick(ship,now,width,height) {
-      now=now>>>0;if(!ship.ready||!ship.active)return false;
+      now=now>>>0;if(!ship.ready)return false;
+      if(ship.factory===3){let moved=false;this.spaceWarpTick(ship,now,(_s,change)=>{moved=moved||change;});return moved;}
+      if(!ship.active)return false;
       if(ship.factory<2)return this.spaceZoomTick(ship,now);
       if(ship.factory===8)return this.spaceBorgTick(ship,now,width,height);
       if(ship.factory===11){
@@ -1483,6 +1558,7 @@
       if(!ship.active)return;
       const d=this.data.spaceSource.ships.definitions[ship.factory],r=ship.rect;
       if(d.zoom){this.indexedCanvasRop(g,this.spaceZoomRaster(ship),r[0],r[1],!!ship.direction);return;}
+      if(d.warp){this.indexedCanvasRop(g,this.spaceWarpRaster(ship),r[0],r[1],!!(ship.warpPart?ship.paintFlip:ship.flip));return;}
       if(ship.factory===8&&(r[0]>=r[2]||r[1]>=r[3]))return;
       if(ship.factory===11&&advance)this.spaceNomadLamps(random,ship,now);
       let image;
@@ -1510,9 +1586,16 @@
     spaceShipsValidate(state,now,request=null) {
       return this.tholianBackgroundValidate(state.background,event=>{
         if(event.kind==='sprite'&&(event.slot===8||event.slot===12)){
-          const ship=state.actors.find(s=>s.factory===event.id);if(ship?.active)this.spaceShipDrawTick(state,ship,now);
+          const ship=this.spaceShipModels(state).find(s=>this.spaceShipId(s)===event.id);if(ship?.active)this.spaceShipDrawTick(state,ship,now);
         }
       },request);
+    }
+    spaceShipMovement(state,ship,moved,now) {
+      const background=state.background,index=background.sprites.findIndex(s=>s.id===this.spaceShipId(ship));
+      if(index>=0){
+        if(!ship.active){this.spaceShipsValidate(state,now,{rect:background.sprites[index].rect.slice(),exclude:index,drawExcluded:0});background.sprites.splice(index,1);}
+        else if(moved)this.tholianBackgroundSprite(background,index,'moveTo',ship.rect);
+      }
     }
     spaceShipsTick(state,now,raw) {
       const background=state.background;
@@ -1522,22 +1605,23 @@
       for(const ship of state.actors){
         if(ship.factory<2)this.spaceZoomLoad(ship);
         if(!ship.ready)continue;
-        const moved=this.spaceShipTick(ship,now,state.width,state.height),index=background.sprites.findIndex(s=>s.id===ship.factory);
-        if(index>=0){
-          if(!ship.active){this.spaceShipsValidate(state,now,{rect:background.sprites[index].rect.slice(),exclude:index,drawExcluded:0});background.sprites.splice(index,1);}
-          else if(moved)this.tholianBackgroundSprite(background,index,'moveTo',ship.rect);
-        }
+        if(ship.factory===3)this.spaceWarpTick(ship,now,(s,moved)=>this.spaceShipMovement(state,s,moved,now));
+        else this.spaceShipMovement(state,ship,this.spaceShipTick(ship,now,state.width,state.height),now);
         if(this.spaceCometSound(ship,state.width))this.cue(1007);
         this.spaceShipsValidate(state,now);
       }
       const chosen=this.spaceChooseShip(state,state.actors,raw,now,state.deadline);
       if(chosen>=0){
         const ship=state.actors[chosen],intersects=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];
-        if(this.spaceShipSpawn(state,ship,now,state.width,state.height,r=>state.actors.every(other=>!other.active||!intersects(r,other.rect)))){
-          ship.serial=++state.serial;const rect=ship.rect.slice(),sprite={id:ship.factory,rect,next:rect.slice(),size:[rect[2]-rect[0],rect[3]-rect[1]],
-            image:1,hidden:1,restore:1,saved:1,resize:0,move:1,selected:0};
-          const at=background.sprites.findIndex(s=>state.actors.find(a=>a.factory===s.id).order<=ship.order);
-          background.sprites.splice(at<0?background.sprites.length:at,0,sprite);background.pending=1;
+        if(this.spaceShipSpawn(state,ship,now,state.width,state.height,r=>this.spaceShipModels(state).every(other=>!other.active||!intersects(r,other.rect)))){
+          //11 starts its parent, large child, then small child. Equal-order
+          // insertion reverses those children in the original foreground list.
+          for(const actor of [ship,...(ship.children?[ship.children[1],ship.children[0]]:[])].filter(s=>s.active)){
+            actor.serial=++state.serial;const rect=actor.rect.slice(),sprite={id:this.spaceShipId(actor),rect,next:rect.slice(),size:[rect[2]-rect[0],rect[3]-rect[1]],
+              image:1,hidden:1,restore:1,saved:1,resize:0,move:1,selected:0};
+            const at=background.sprites.findIndex(s=>this.spaceShipModels(state).find(a=>this.spaceShipId(a)===s.id).order<=actor.order);
+            background.sprites.splice(at<0?background.sprites.length:at,0,sprite);background.pending=1;
+          }
         }
         // The original schedules the next opportunity after the attempt,
         // including an unsuccessful collision/reload admission.
@@ -1560,7 +1644,7 @@
       const period=this.data.spaceSource.ships.callbackMilliseconds;
       while(state.accum>=period-1e-8){state.accum-=period;state.clock+=period;this.spaceShipsTick(state,state.clock,raw);}
       const output=this.lastSpaceSky.output.getContext('2d');output.imageSmoothingEnabled=false;output.drawImage(this.lastSpaceSky.canvas,0,0);
-      for(let i=state.background.sprites.length-1;i>=0;i--){const id=state.background.sprites[i].id,ship=state.actors.find(s=>s.factory===id);this.spaceShipPaint(output,ship,state,state.clock);}
+      for(let i=state.background.sprites.length-1;i>=0;i--){const id=state.background.sprites[i].id,ship=this.spaceShipModels(state).find(s=>this.spaceShipId(s)===id);this.spaceShipPaint(output,ship,state,state.clock);}
       g.drawImage(this.lastSpaceSky.output,0,0);
     }
     final_frontier(g,dt) {

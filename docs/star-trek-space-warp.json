@@ -1,0 +1,148 @@
+{
+  "status": "Eleven original Space factories active; Warp parent and two companions use original controllers and native-qualified cached color/mask sampling. Rolling and melt remain pending.",
+  "sourceController": {
+    "oracle": "tools/trace_space_ships.py --ship 3 --lifecycle",
+    "generator": "tools/generate_space_warp_fixtures.py",
+    "fixture": "tests/fixtures/space-warp-source.json.gz",
+    "fixtureSha256": "72e7c2c6d5ace720bf668dd6c74af94ecb8c6d50535b7c285ba37d94dff3b38c",
+    "profiles": 60,
+    "actorStates": 360180,
+    "seeds": [
+      0,
+      1,
+      42,
+      1992,
+      65535
+    ],
+    "viewports": [
+      [
+        640,
+        480
+      ],
+      [
+        640,
+        360
+      ],
+      [
+        1280,
+        720
+      ]
+    ],
+    "callbackPeriods": [
+      20,
+      50
+    ],
+    "forcedInitialCollisionRejections": [
+      0,
+      5
+    ],
+    "source": "SPACE11 Spawn5c9/Time3f0;10 child Init150/Load2bb/Start5cc;13 generic Q16 Time3dd",
+    "behaviors": [
+      "Normal visits retain the main 240x50 Sprite. Warp visits add 80x16 and 160x33 companion sprites.",
+      "Both children update before the parent, including while the parent is inactive. The original 32ms parent guard and untimed child guards are retained.",
+      "11:0695 stores the 49px child-height sum in SI;11:0730 reuses SI as the retry counter. Warp candidates begin at50 and can be admitted after CanPlace returns false. Ordinary visits retain the five-attempt failure behavior.",
+      "Expanded bounds are restored only if the small child is active when the parent leaves. The original can retain expanded bounds across visits; this condition is preserved.",
+      "Full source RNG state, fractional Q16 carry, image flips, bounds, timers, rejected admissions, repeated launches and actor lifetimes are compared."
+    ]
+  },
+  "nativeSampling": {
+    "file": "tools/data/space-warp-sampling.json",
+    "coordinateSource": "tools/reference_space_warp_sampling.c",
+    "coordinateSourceSha256": "82b0df0f389a35ca15add5eb5aa902ee77f1661b5763390079e84eb7a32fef41",
+    "coordinateBinarySha256": "618f8589455ef10646f7cb6ed9a7f59f62e19e9d3223bb02f206369c7c802773",
+    "coordinateRecords": 72,
+    "coordinateGetPixelSamples": 1152,
+    "scope": "Warp238x50 DIB into a240px cached DDB, then source crop[0,0,238,50] reduced to238x50/80x16/160x33. Independent4bpp color and1bpp mask coordinate planes; the same assay also contains separately scoped Spock Nomad geometry."
+  },
+  "nativeBanks": {
+    "source": "tools/reference_space_warp_bank.c",
+    "sourceSha256": "74bcb46458032b6ec2d4eaec3404e96de17af85ea895a0bf84c62224819b434e",
+    "binarySha256": "8aab9656f08479b86daf4f40cfac6f4d1c506121ab0cf3d3fa5af83c3e65d531",
+    "records": 21,
+    "getPixelSamples": 1344,
+    "pixels": 36920,
+    "mismatches": 0,
+    "contract": "Original CreateBitmap with1plane/8bpp color and1bpp mono; COLORONCOLOR. OriginalRLE4 and same-pixelBI_RGB twins match all three color banks. Source crop excludes two unused parent padding columns. Raw DDB indices and system palette are calibrated against GetPixel. No original art is copied from captures."
+  },
+  "nativeComposite": {
+    "rect": [
+      548,
+      322,
+      640,
+      372
+    ],
+    "pixels": 4600,
+    "errors": 0,
+    "hiddenRGB": 0,
+    "examples": [],
+    "cleanSha256": "55bbef118880255db3e4d9999659fa2cad6694fa21ebe3b262408495cbadf9b7",
+    "shipSha256": "a562904b205ce486735b97c49802d7e4781c43e9b9ab3655267a9988530b1fde",
+    "sourceSpriteRect": [
+      548,
+      322,
+      788,
+      372
+    ],
+    "cleanFrame": "ships-ten/take-001/frames/000020.png",
+    "shipFrame": "ships-ten/take-001/frames/000400.png"
+  },
+  "compatibility": [
+    "Production retains original source RGB. The declared reference-profile device palette drives indexed AND/OR; arbitrary off-palette modern target RGB uses the documented nearest-color edge policy.",
+    "The parent Sprite has two additional padding columns. These retain the existing explicit transparent-padding compatibility policy; no native uninitialized-memory equivalence is claimed.",
+    "The native parent is partially outside the viewport. The complete visible92x50 rectangle is qualified; hidden offscreen pixels and whole-companion native module captures are not claimed.",
+    "The three cached color/mask primitives are independently captured in original Windows. Actual full-module palette context is additionally qualified by the visible parent rectangle.",
+    "Full13-factory selection is pending rolling and melt. Original weights temporarily renormalize over eleven enabled factories.",
+    "A50ms host callback is a modern pacing policy. Original internal timer guards remain literal; native CPU/GDI wall-clock cadence is not claimed."
+  ],
+  "probeInputs": {
+    "SPACE.PAL": "78dde94c323061faa3470b87f2f42911a08771ad6a1986f6f0a7d0dcf354ff4d",
+    "Z02.BMP": "511b42a5f19852f7e8e967c3391c871705a3e24df231407cb6fafa98372d372f",
+    "Z01.BMP": "c9c3dd87bb327b2cc2ea93372b1d5e192f4bf5ca3230c1004d54fbb025b5f937",
+    "Z00.BMP": "54c6093d932e482bcad1daf1d76cef846f7712c61ec319cff7b9f774ee59f8f6"
+  },
+  "reproduce": [
+    "PYTHONPATH=tools python tools/prepare_space_zoom_probe.py ORIGINAL_DIRECTORY /tmp/warp-inputs --warp",
+    "Compile tools/reference_space_warp_bank.c and reference_space_warp_sampling.c with Win16 OpenWatcom; use a readonly floppy and fresh isolated qualified8bpp clone, require COMPLETE and clean DOS exit.",
+    "python tools/read_space_zoom.py PRIVATE_WARP_BANK_BIN",
+    "python tools/read_space_sampling.py PRIVATE_WARP_COORDINATE_BIN --frames 3,1",
+    "PYTHONPATH=tools python tools/generate_space_warp_fixtures.py ORIGINAL_DIRECTORY --output /tmp/space-warp-source.json.gz",
+    "node tests/startrek-space-warp.mjs"
+  ],
+  "browserNativeComposite": {
+    "pixels": 4600,
+    "mismatches": 0,
+    "pose": {
+      "ships": [
+        {
+          "factory": 3,
+          "rect": [
+            548,
+            322,
+            788,
+            372
+          ],
+          "flip": 0
+        }
+      ]
+    },
+    "browserPngSha256": "31520339588026739bd26e3055e15000dbc5b2384139c3f2313d10df440c90f2",
+    "scope": "Complete visible original Warp rectangle; declared indexed device palette and DAC mapping, no timing claim"
+  },
+  "browserBanks": {
+    "poses": 6,
+    "pixels": 327680,
+    "mismatches": 0,
+    "pngSha256": "8fede3cc40918993dc24f64e95af0af5088d1110fbae2bcece63e6481fbb430c"
+  },
+  "runtimeSmoke": {
+    "seconds": 120,
+    "viewport": [
+      1280,
+      720
+    ],
+    "ships": 10,
+    "nebulae": 3,
+    "pngSha256": "9425e0239d0bc966f45be45a1f39e8989b8dcdda6ff7a3a428548d12e4afe4b6",
+    "scope": "Production Chromium runtime smoke and visual inspection; no native time/seed identity claim."
+  }
+}

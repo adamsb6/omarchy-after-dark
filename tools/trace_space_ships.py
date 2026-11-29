@@ -20,7 +20,7 @@ REPO=Path(__file__).resolve().parents[1]
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('source',type=Path)
 parser.add_argument('--output',type=Path,required=True)
-parser.add_argument('--ship',type=int,choices=[0,1,4,5,6,7,8,9,10,11],default=4);parser.add_argument('--seed',type=int,default=1992)
+parser.add_argument('--ship',type=int,choices=[0,1,3,4,5,6,7,8,9,10,11],default=4);parser.add_argument('--seed',type=int,default=1992)
 parser.add_argument('--ticks',type=int,default=1501);parser.add_argument('--width',type=int,default=640);parser.add_argument('--height',type=int,default=480)
 parser.add_argument('--constructors',action='store_true');parser.add_argument('--sine',action='store_true');parser.add_argument('--chooser',action='store_true')
 parser.add_argument('--draw',action='store_true');parser.add_argument('--maximum',action='store_true');parser.add_argument('--reject',type=int,default=0)
@@ -32,7 +32,7 @@ from adspace_ships import HASHES
 SOURCE_HASHES={**HASHES,'ST_RESDB.DLL':'6d877ba1d72b901e1f97ad1d3c95bfb42a4edb7653f0b26539fa4b20a5907656'}
 for name,expected in SOURCE_HASHES.items():
  if hashlib.sha256((options.source/name).read_bytes()).hexdigest()!=expected:raise ValueError('Unqualified original '+name)
-if not(0<=options.seed<=65535 and 0<=options.ticks<=2000 and 320<=options.width<=4096 and 320<=options.height<=4096 and 0<=options.reject<=5):raise ValueError('Bounded source controls/viewport required')
+if not(0<=options.seed<=65535 and 0<=options.ticks<=10000 and 320<=options.width<=4096 and 320<=options.height<=4096 and 0<=options.reject<=5):raise ValueError('Bounded source controls/viewport required')
 history=deque(maxlen=20)
 from ne16 import NE, relocated_bytes
 
@@ -403,7 +403,7 @@ if options.chooser:
   rows.append(dict(seed=seed,control=shipControl,before=before,rng=struct.unpack('<I',u.mem_read(base(30)+0x544,4))[0],next=struct.unpack('<I',u.mem_read(main+12,4))[0],events=[e for e in events if e['kind']=='spawn']))
  options.output.write_text(json.dumps(rows,separators=(',',':'))+'\n');print(len(rows),'original weighted chooser decisions under explicit actor contracts');raise SystemExit
 if options.maximum:
- u.mem_write(soundvt+16,struct.pack('<2H',*trap('zero')));main=alloc(120);u.mem_write(main,bytes(120));ww(main+0x36,10);u.mem_write(main+0x28,bytes([0,1,4,5,6,7,8,9,10,11]));call(2,0x120c,[*ptr(main),8,1])
+ u.mem_write(soundvt+16,struct.pack('<2H',*trap('zero')));main=alloc(120);u.mem_write(main,bytes(120));ww(main+0x36,11);u.mem_write(main+0x28,bytes([0,1,3,4,5,6,7,8,9,10,11]));call(2,0x120c,[*ptr(main),8,1])
  options.output.write_text(json.dumps(dict(sourceHashes=SOURCE_HASHES,maximum=[rw(main+0x24),rw(main+0x22)]),separators=(',',':'))+'\n');print('Original ScreenBackground maximum',rw(main+0x24),rw(main+0x22));raise SystemExit
 shipclasses=[12,19,20,11,4,7,23,22,5,21,6,16,18]
 call(1,0x408,[options.seed]);call(1,0x41b,[]);call(14,0x2c,[u.reg_read(UC_X86_REG_AX),0]);ctorSeed=struct.unpack('<I',u.mem_read(base(30)+0x544,4))[0]
@@ -413,6 +413,19 @@ def virtual(slot,args):
  vt=rw(obj)+16*rw(obj+2);address=rw(vt+slot)+16*rw(vt+slot+2)
  sg=next(k for k,v in bases.items()if v<=address<v+len(m.segs[k-1]['data']));return call(sg,address-base(sg),[*ptr(obj),*args])
 virtual(36,[options.memory,*ptr(canvas),*ptr(rect)]);bg=alloc(64);backgrounds[bg]={'canvas':canvas,'rect':[0,0,options.width,options.height],'sprites':[]};virtual(56,ptr(bg))
+if options.lifecycle and options.ship==3:
+ def one(p):
+  signed=lambda at:struct.unpack('<i',u.mem_read(p+at,4))[0]
+  return [*struct.unpack('<4h',u.mem_read(p+0x28,8)),*struct.unpack('<4h',u.mem_read(p+0x62,8)),rw(p+0x6c),rw(p+0x6e),*[signed(o)for o in[0x74,0x78,0x7c,0x80,0x84]],struct.unpack('<I',u.mem_read(p+0x92,4))[0],rw(p+0x88)]
+ def state():return [struct.unpack('<I',u.mem_read(base(30)+0x544,4))[0],one(obj),*[one(rw(obj+o)+16*rw(obj+o+2))for o in[0x98,0x9c]]]
+ for _ in range(1000):
+  virtual(40,[])
+  if rw(obj+0x6c):break
+ else:raise RuntimeError('Warp did not finish loading')
+ initial=state();rows=[]
+ for index in range(options.ticks):
+  clock=index*options.tick_ms;events.clear();returned=virtual(48,[])if index%50==0 else None;virtual(44,[]);rows.append([clock,returned,*state()])
+ options.output.write_text(json.dumps(dict(seed=options.seed,viewport=[options.width,options.height],reject=options.reject,initial=initial,rows=rows),separators=(',',':'))+'\n');print('Original Warp lifecycle',len(rows),'three-actor updates');raise SystemExit
 if options.lifecycle:
  if options.ship not in [0,1,8]:raise ValueError('Lifecycle sequence currently qualifies zoom and Borg components')
  def lifecycle_state():

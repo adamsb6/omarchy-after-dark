@@ -14,14 +14,14 @@ from adstartrek import bitmap_data, dib_to_bmp
 from adspace_ships import HASHES
 
 
-def prepare(source, output):
+def prepare(source, output, warp=False):
     for name, digest in HASHES.items():
         if hashlib.sha256((source/name).read_bytes()).hexdigest() != digest:
             raise ValueError('Expected qualified '+name)
     output.mkdir(parents=True, exist_ok=True)
     _, resources = extract(source/'ST_SVGA.DLL'); images = bitmap_data(resources)
     _, resources = extract(source/'ST_MASKS.DLL'); masks = bitmap_data(resources)
-    for actor, rid in enumerate([3002, 3001]):
+    for actor, rid in enumerate([3003] if warp else [3002, 3001]):
         resource, image, depth = images[rid][0]
         if depth != 4: raise ValueError('Expected original4bppDIB')
         bmp = resource.data if resource.data[:2] == b'BM' else dib_to_bmp(resource.data)
@@ -52,4 +52,5 @@ def prepare(source, output):
 if __name__ == '__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('source',type=Path);parser.add_argument('output',type=Path)
-    args=parser.parse_args();print(prepare(args.source,args.output))
+    parser.add_argument('--warp',action='store_true',help='Prepare the single original3003 Warp bank instead of the two zoom actors')
+    args=parser.parse_args();print(prepare(args.source,args.output,args.warp))
