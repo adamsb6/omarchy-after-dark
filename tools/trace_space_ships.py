@@ -34,7 +34,7 @@ for name,expected in SOURCE_HASHES.items():
  if hashlib.sha256((options.source/name).read_bytes()).hexdigest()!=expected:raise ValueError('Unqualified original '+name)
 if not(0<=options.seed<=65535 and 0<=options.ticks<=2000 and 320<=options.width<=4096 and 320<=options.height<=4096 and 0<=options.reject<=5):raise ValueError('Bounded source controls/viewport required')
 history=deque(maxlen=20)
-from ne16 import NE
+from ne16 import NE, relocated_bytes
 
 from unicorn import *
 from unicorn.x86_const import *
@@ -85,10 +85,7 @@ for i,s in enumerate(m.segs,1):
   while at!=65535:
    if at in seen:raise RuntimeError('Relocation cycle')
    seen.add(at)
-   if width==2:u.mem_write(base(i)+at,struct.pack('<H',target[1]))
-   elif width==3:u.mem_write(base(i)+at,struct.pack('<HH',*target))
-   elif width==5:u.mem_write(base(i)+at,struct.pack('<H',target[0]))
-   else:raise ValueError(width)
+   u.mem_write(base(i)+at,relocated_bytes(width,target,s['data'][at:],bool(kind&4)))
    if kind&4:break
    at=struct.unpack_from('<H',s['data'],at)[0]
 for s,o,name in [(1,3094,'setjmp'),(27,0,'catchptr'),(27,57,'catchpop')]:traps[base(s)+o]=name
@@ -116,10 +113,7 @@ for sg,at in ab.items():
   while off!=65535:
    if off in chain:raise RuntimeError('Math relocation cycle')
    chain.add(off)
-   if width==2:u.mem_write(at+off,struct.pack('<H',target[1]))
-   elif width==3:u.mem_write(at+off,struct.pack('<2H',*target))
-   elif width==5:u.mem_write(at+off,struct.pack('<H',target[0]))
-   else:raise RuntimeError(width)
+   u.mem_write(at+off,relocated_bytes(width,target,data['data'][off:],bool(kind&4)))
    if kind&4:break
    off=struct.unpack_from('<H',data['data'],off)[0]
 

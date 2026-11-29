@@ -44,7 +44,7 @@ for name,expected in SOURCE_HASHES.items():
  if hashlib.sha256((options.source/name).read_bytes()).hexdigest()!=expected:raise ValueError('Unqualified original '+name)
 controller_mode=False;timing_mode=False;control_value=50;helper_result=0;controller_calls=[];ship_ptrs=[]
 history=deque(maxlen=20);seen_services=set();pending=[];random_calls=[]
-from ne16 import NE
+from ne16 import NE, relocated_bytes
 from admission import sound_lengths
 sound_lengths_ms=sound_lengths(options.source/'ST_SND.DLL')['milliseconds'];sound_ids={}
 
@@ -95,10 +95,7 @@ for i,s in enumerate(m.segs,1):
   while at!=65535:
    if at in seen:raise RuntimeError('Relocation cycle')
    seen.add(at)
-   if width==2:u.mem_write(base(i)+at,struct.pack('<H',target[1]))
-   elif width==3:u.mem_write(base(i)+at,struct.pack('<HH',*target))
-   elif width==5:u.mem_write(base(i)+at,struct.pack('<H',target[0]))
-   else:raise ValueError(width)
+   u.mem_write(base(i)+at,relocated_bytes(width,target,s['data'][at:at+4],bool(kind&4)))
    if kind&4:break
    at=struct.unpack_from('<H',s['data'],at)[0]
 for s,o,name in [(1,5758,'setjmp'),(8,0,'catchptr'),(8,57,'catchpop')]:traps[base(s)+o]=name

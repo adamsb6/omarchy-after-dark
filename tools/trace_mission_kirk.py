@@ -14,7 +14,7 @@ import hashlib
 import json
 from pathlib import Path
 import struct
-from ne16 import NE
+from ne16 import NE, relocated_bytes
 from adstartrek_actors import SOURCE_HASHES
 
 
@@ -108,10 +108,7 @@ def probe(source, inputs):
             while offset!=65535:
                 if offset in visited: raise ValueError('Relocation cycle')
                 visited.add(offset)
-                if width==2: word(base(number)+offset,resolved[1])
-                elif width==3: cpu.mem_write(base(number)+offset,struct.pack('<2H',*resolved))
-                elif width==5: word(base(number)+offset,resolved[0])
-                else: raise ValueError(width)
+                cpu.mem_write(base(number)+offset,relocated_bytes(width,resolved,segment['data'][offset:],bool(kind&4)))
                 if kind&4: break
                 offset=struct.unpack_from('<H',segment['data'],offset)[0]
     obj,head,torso,arm,mouth,eyes,nomad,vtable=range(0x90000,0x91000,0x200)

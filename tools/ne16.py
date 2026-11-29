@@ -5,6 +5,23 @@ reader. It never resolves a Windows import or executes an original instruction.
 """
 import struct
 
+def relocated_bytes(width, target, original=b'', additive=False):
+ """Encode a bounded probe relocation, retaining an additive word's addend.
+
+ NE additive records do not contain a relocation chain: their original word is
+ an addend. In particular, imported far-pointer globals use offset addend 2 to
+ address their selector. Reject the unused additive far-pointer form rather
+ than guessing its semantics; the qualified originals use word addends only.
+ """
+ if width not in (2,3,5):raise ValueError('Unsupported NE relocation width '+str(width))
+ if additive and width==3:raise ValueError('Unqualified additive NE far-pointer relocation')
+ addend=struct.unpack_from('<H',original)[0] if additive else 0
+ if width==2:
+  if addend:raise ValueError('Unqualified additive NE selector with nonzero addend')
+  return struct.pack('<H',target[1])
+ if width==5:return struct.pack('<H',(target[0]+addend)&65535)
+ return struct.pack('<HH',*target)
+
 class NE:
  def u16(self,p):return struct.unpack_from('<H',self.b,p)[0]
  def __init__(self,p):

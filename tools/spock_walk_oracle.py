@@ -35,7 +35,7 @@ class SpockWalkOracle(SpockDirectorOracle):
         for s,contents in self.initial.items():self.u.mem_write(self.bases[s],contents)
         self.u.mem_write(0xe0000,bytes(65536));self.u.mem_write(0xa0000,bytes(2048));self.u.mem_write(0x90000,bytes(1024))
         p=self.bases[13];ds=self.bases[15];obj=0xa0000
-        fields={0x7a:6,0x80:state['x'],0x82:120,0x84:state['present'],0x86:state['direction'],0x88:state['repeatSound'],0x8c:int(state['blocked']),0x28:1000,0x58:0,0x5a:0x9000}
+        fields={0x7a:6,0x80:state['x'],0x82:120,0x84:state['present'],0x86:state['direction'],0x88:state['asyncCapable'],0x8c:int(state['blocked']),0x28:1000,0x58:0,0x5a:0x9000}
         for offset,value in fields.items():self.word(p+offset,value)
         self.u.mem_write(p+0x7c,struct.pack('<I',state['deadline']));self.u.mem_write(ds+0x14f2,struct.pack('<I',state['seed']))
         self.u.mem_write(ds+0x16fa,struct.pack('<4h',0,0,state['width'],480))
@@ -62,14 +62,14 @@ def fixture(source):
                 for frame in indices:
                     for remaining in [0,1,4]:
                         state=dict(seed=seed,direction=direction,phase=phase,frame=frame,remaining=remaining,pattern=seed%4,
-                            x=320,width=640,now=10000,deadline=0,present=1,blocked=False,repeatSound=0,quote=1,soundDeadline=0,soundLength=1500)
+                            x=320,width=640,now=10000,deadline=0,present=1,blocked=False,asyncCapable=0,quote=1,soundDeadline=0,soundLength=1500)
                         rows.append(dict(input=state,output=oracle.run(state)))
     base=rows[0]['input']|dict(phase=2,frame=6,remaining=2)
     for now in [9999,10000,10001,0xffffffff]:
         for blocked in [False,True]:
             for repeat in [0,1]:
                 for quote in [0,1]:
-                    state=base|dict(now=now,deadline=10000,blocked=blocked,repeatSound=repeat,quote=quote)
+                    state=base|dict(now=now,deadline=10000,blocked=blocked,asyncCapable=repeat,quote=quote)
                     rows.append(dict(input=state,output=oracle.run(state)))
     for x in [-100,0,39,40,600,601,640,700]:
         for direction in [-1,1]:

@@ -13,6 +13,7 @@ executable bytes, image/audio assets or native captures.
 """
 from pathlib import Path
 import sys,struct,json
+from ne16 import relocated_bytes
 import comms_canvas_oracle as p
 mapped={36:0x1000,39:0x2000,41:0x3000,63:0x4000,1:0x6000,42:0xa000,51:0x50000,62:0x52000,49:0x53000,47:0x54000,50:0x56000}
 for si,addr in mapped.items():
@@ -36,10 +37,7 @@ for si,addr in mapped.items():
   while at!=65535:
    if at in seen:raise RuntimeError('cyclelib')
    seen.add(at)
-   if w==2:p.u.mem_write(addr+at,struct.pack('<H',d[1]))
-   elif w==3:p.u.mem_write(addr+at,struct.pack('<HH',*d))
-   elif w==5:p.u.mem_write(addr+at,struct.pack('<H',d[0]))
-   else:raise RuntimeError(w)
+   p.u.mem_write(addr+at,relocated_bytes(w,d,s['data'][at:at+4],bool(kind&4)))
    if kind&4:break
    at=struct.unpack_from('<H',s['data'],at)[0]
 arrays={};threadStates={};states={};fid='101'

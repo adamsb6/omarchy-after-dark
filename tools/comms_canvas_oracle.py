@@ -40,7 +40,7 @@ for name,expected in SOURCE_HASHES.items():
  if hashlib.sha256((options.source/name).read_bytes()).hexdigest()!=expected:
   raise ValueError('Offsets are qualified only for supplied1992 '+name)
 history=deque(maxlen=20)
-from ne16 import NE
+from ne16 import NE, relocated_bytes
 
 from unicorn import *
 from unicorn.x86_const import *
@@ -85,10 +85,7 @@ for i,s in enumerate(m.segs,1):
   while at!=65535:
    if at in seen:raise RuntimeError('Relocation cycle')
    seen.add(at)
-   if width==2:u.mem_write(base(i)+at,struct.pack('<H',target[1]))
-   elif width==3:u.mem_write(base(i)+at,struct.pack('<HH',*target))
-   elif width==5:u.mem_write(base(i)+at,struct.pack('<H',target[0]))
-   else:raise ValueError(width)
+   u.mem_write(base(i)+at,relocated_bytes(width,target,s['data'][at:at+4],bool(kind&4)))
    if kind&4:break
    at=struct.unpack_from('<H',s['data'],at)[0]
 for s,o,name in [(1,0x17b4,'setjmp'),(13,0,'catchptr'),(13,57,'catchpop')]:traps[base(s)+o]=name

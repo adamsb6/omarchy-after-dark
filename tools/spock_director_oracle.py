@@ -11,7 +11,7 @@ import hashlib
 import json
 from pathlib import Path
 import struct
-from ne16 import NE
+from ne16 import NE,relocated_bytes
 
 HASHES={'SPOCK.AD':'080ac3c72daeba2f9e85c38cdf2134e8b1e486688f2df3157ef8dc82cdce469f',
         'AD_MOD.DLL':'dbed8f20d028f94420dba25b34fea97785901f5517911f2a70a8639a0b3f3306'}
@@ -47,8 +47,7 @@ class SpockDirectorOracle:
                 while at!=65535:
                     if at in visited:raise ValueError('Relocation cycle')
                     visited.add(at)
-                    data={2:struct.pack('<H',destination[1]),3:struct.pack('<HH',*destination),5:struct.pack('<H',destination[0])}.get(width)
-                    if data is None:raise ValueError(width)
+                    data=relocated_bytes(width,destination,segment['data'][at:at+4],bool(flags&4))
                     self.u.mem_write(address+at,data)
                     if flags&4:break
                     at=struct.unpack_from('<H',segment['data'],at)[0]

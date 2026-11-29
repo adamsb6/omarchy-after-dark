@@ -15,7 +15,7 @@ import hashlib
 import json
 from pathlib import Path
 import struct
-from ne16 import NE
+from ne16 import NE, relocated_bytes
 from unicorn import Uc,UC_ARCH_X86,UC_MODE_16,UC_HOOK_CODE,UC_HOOK_INTR
 from unicorn.x86_const import *
 
@@ -60,10 +60,7 @@ for segment,data in enumerate(m.segs,1):
         while offset!=65535:
             if offset in chain:raise RuntimeError('Relocation cycle')
             chain.add(offset)
-            if width==2:word(base(segment)+offset,resolved[1])
-            elif width==3:u.mem_write(base(segment)+offset,struct.pack('<2H',*resolved))
-            elif width==5:word(base(segment)+offset,resolved[0])
-            else:raise ValueError(width)
+            u.mem_write(base(segment)+offset,relocated_bytes(width,resolved,data['data'][offset:],bool(kind&4)))
             if kind&4:break
             offset=struct.unpack_from('<H',data['data'],offset)[0]
 u.mem_write(0x60000,a.segs[41]['data'])

@@ -1576,7 +1576,7 @@
         if(state.frame===0)move(44);column=state.frame+6;state.frame++;
         if(state.frame===7){
           state.frame=0;state.remaining=word(state.remaining-1);
-          if(now>state.soundDeadline&&state.quote&&state.repeatSound){
+          if(now>state.soundDeadline&&state.quote&&state.asyncCapable){
             state.soundDeadline=(now+state.soundLength+random()%1000+1000)>>>0;events.push(['play']);
           }
           if(state.remaining<=0)state.phase++;

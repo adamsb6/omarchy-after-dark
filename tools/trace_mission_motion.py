@@ -13,7 +13,7 @@ parser.add_argument('--output',type=__import__('pathlib').Path,required=True)
 options=parser.parse_args()
 from pathlib import Path
 import hashlib,struct,sys,json
-from ne16 import NE
+from ne16 import NE, relocated_bytes
 from unicorn import Uc,UC_ARCH_X86,UC_MODE_16,UC_HOOK_CODE,UC_HOOK_INTR
 from unicorn.x86_const import *
 p=options.source/'MISSION.AD'
@@ -38,10 +38,7 @@ for i,base in bases.items():
   if t[0]=='entry':t=('internal',*m.entries[t[1]])
   target=(t[2],bases[t[1]]//16) if t[0]=='internal' and t[1] in bases else trap(t)
   while True:
-   if width==2:u.mem_write(base+off,struct.pack('<H',target[1]))
-   elif width==3:u.mem_write(base+off,struct.pack('<HH',*target))
-   elif width==5:u.mem_write(base+off,struct.pack('<H',target[0]))
-   else:raise RuntimeError(width)
+   u.mem_write(base+off,relocated_bytes(width,target,s['data'][off:off+4],bool(flags&4)))
    if flags&4:break
    off=struct.unpack_from('<H',s['data'],off)[0]
    if off==65535:break

@@ -11,7 +11,7 @@ qualifies call order rather than natural RNG seeds, pixels or native AV clocks.
 """
 import sys,json,struct,hashlib
 from pathlib import Path
-from ne16 import NE
+from ne16 import NE, relocated_bytes
 from admission import sound_lengths
 from unicorn import *
 from unicorn.x86_const import *
@@ -42,10 +42,7 @@ for si,s in enumerate(m.segs,1):
   while at!=65535:
    if at in seen:raise ValueError('reloccycle')
    seen.add(at)
-   if width==2:u.mem_write(base(si)+at,struct.pack('<H',dest[1]))
-   elif width==3:u.mem_write(base(si)+at,struct.pack('<HH',*dest))
-   elif width==5:u.mem_write(base(si)+at,struct.pack('<H',dest[0]))
-   else:raise ValueError(width)
+   u.mem_write(base(si)+at,relocated_bytes(width,dest,s['data'][at:],bool(kind&4)))
    if kind&4:break
    at=struct.unpack_from('<H',s['data'],at)[0]
 def w(p,v):u.mem_write(p,struct.pack('<H',v&65535))

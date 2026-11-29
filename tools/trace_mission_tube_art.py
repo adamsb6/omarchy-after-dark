@@ -25,7 +25,7 @@ if not 160<=options.width<=4096 or not 120<=options.height<=4096:parser.error('I
 for name,expected in [('MISSION.AD','12cdbcc9f6142095be64f4859a1c4d6eb969464e4540be49e2609c17b6622e04'),('AD_MOD.DLL','dbed8f20d028f94420dba25b34fea97785901f5517911f2a70a8639a0b3f3306')]:
  if hashlib.sha256((options.source/name).read_bytes()).hexdigest()!=expected:raise ValueError('Unqualified original '+name)
 from pathlib import Path
-from ne16 import NE
+from ne16 import NE, relocated_bytes
 from unicorn import *
 from unicorn.x86_const import *
 root=options.source;m=NE(root/'MISSION.AD');a=NE(root/'AD_MOD.DLL')
@@ -57,10 +57,7 @@ for i,s in enumerate(m.segs,1):
   while o!=65535:
    if o in seen:raise RuntimeError('cycle')
    seen.add(o)
-   if width==2:word(base(i)+o,target[1])
-   elif width==3:u.mem_write(base(i)+o,struct.pack('<2H',*target))
-   elif width==5:word(base(i)+o,target[0])
-   else:raise RuntimeError(width)
+   u.mem_write(base(i)+o,relocated_bytes(width,target,s['data'][o:],bool(kind&4)))
    if kind&4:break
    o=struct.unpack_from('<H',s['data'],o)[0]
 for s,o,name in [(55,0,'context'),(55,0x40,'context'),(1,0xcdc,'context'),(51,0,'sprite-ctor'),(51,0x99,'sprite-init'),(51,0x197,'sprite-invalidate'),(29,0x1d1,'background-init'),(34,0x1ee,'shape-ctor'),(34,0x3bb,'shape-load'),(34,0x295,'shape-draw')]:traps[base(s)+o]=name

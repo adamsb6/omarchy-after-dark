@@ -13,7 +13,7 @@ import json
 from pathlib import Path
 import struct
 
-from ne16 import NE
+from ne16 import NE, relocated_bytes
 
 SOURCE_SHA256='dbed8f20d028f94420dba25b34fea97785901f5517911f2a70a8639a0b3f3306'
 
@@ -48,9 +48,7 @@ class BackgroundOracle:
                 while at!=65535:
                     if at in visited:raise ValueError('Relocation cycle')
                     visited.add(at)
-                    data={2:struct.pack('<H',destination[1]),3:struct.pack('<HH',*destination),5:struct.pack('<H',destination[0])}.get(width)
-                    if data is None:raise ValueError(width)
-                    self.u.mem_write(address+at,data)
+                    self.u.mem_write(address+at,relocated_bytes(width,destination,s['data'][at:at+4],bool(kind&4)))
                     if kind&4:break
                     at=struct.unpack_from('<H',s['data'],at)[0]
         self.canvas=self.alloc(4);self.canvas_table=self.alloc(256)

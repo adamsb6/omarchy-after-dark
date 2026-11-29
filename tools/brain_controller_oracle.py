@@ -9,6 +9,7 @@ and disk images are never included in fixture output or the repository.
 """
 import sys,struct,math,json,hashlib
 from pathlib import Path
+from ne16 import relocated_bytes
 class NE:
  def u16(self,p):return struct.unpack_from('<H',self.b,p)[0]
  def __init__(self,p):
@@ -33,9 +34,9 @@ class NE:
   it=n+self.u16(n+0x2a);self.imports=[]
   for i in range(self.u16(n+0x1e)):
    p=it+self.u16(n+self.u16(n+0x28)+2*i);self.imports.append(self.b[p+1:p+1+self.b[p]].decode('ascii'))
-  self.relocs=[]
+  self.relocs=[];self.relocation_types=[]
   for si,s in enumerate(self.segs,1):
-   rs={}
+   rs={};types={}
    if s['flags']&0x100:
     p=s['offset']+s['size'];cnt=self.u16(p);p+=2
     for j in range(cnt):
@@ -45,14 +46,14 @@ class NE:
      elif kind==2:
       q=it+b;target=('name',self.imports[a-1],self.b[q+1:q+1+self.b[q]].decode('ascii'))
      else:target=('osfixup',a,b)
-     rs[off]=target
+     rs[off]=target;types[off]=(src,flags)
      if not flags&4:
       seen={off}
       while off+2<=s['size']:
        off=self.u16(s['offset']+off)
        if off==65535 or off in seen:break
-       seen.add(off);rs[off]=target
-   self.relocs.append(rs)
+       seen.add(off);rs[off]=target;types[off]=(src,flags)
+   self.relocs.append(rs);self.relocation_types.append(types)
  def label(self,target):return str(target)
 
 from unicorn import Uc,UC_ARCH_X86,UC_MODE_16,UC_HOOK_CODE
@@ -67,12 +68,13 @@ for seg in [1,4]:
  c=bytearray(m.segs[seg-1]['data'])
  for off,target in m.relocs[seg-1].items():
   if target[0]=='osfixup':continue
+  width,flags=m.relocation_types[seg-1][off]
   if target[0]=='internal' and target[1] in [1,4,8,9,10]:
    tseg={1:0x1000,4:0x4000,8:0x8800,9:0x9000,10:0x8000}[target[1]]
-   if target[1] in [8,9,10]:struct.pack_into('<H',c,off,tseg)
-   else:struct.pack_into('<HH',c,off,target[2],tseg)
+   resolved=(target[2],tseg)
   else:
-   addr=0xf0000+stubid*16;stubid+=1;stubs[addr]=target;struct.pack_into('<HH',c,off,addr-0xf0000,0xf000);u.mem_write(addr,b'\xcb')
+   addr=0xf0000+stubid*16;stubid+=1;stubs[addr]=target;resolved=(addr-0xf0000,0xf000);u.mem_write(addr,b'\xcb')
+  c[off:off+(4 if width==3 else 2)]=relocated_bytes(width,resolved,m.segs[seg-1]['data'][off:],bool(flags&4))
  u.mem_write(seg*0x10000,bytes(c))
 u.mem_write(0x80000,m.segs[9]['data']);u.mem_write(0xf1000,b'\xf4');u.mem_write(0x4458f,b'\xcb');u.mem_write(0x447db,b'\xcb');u.mem_write(0x11305,b'\xcb')
 def word(p):return struct.unpack('<H',u.mem_read(p,2))[0]

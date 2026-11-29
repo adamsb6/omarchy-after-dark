@@ -651,7 +651,8 @@ next draw, as in the original; it is not a generic walking speed approximation.
 
 The664 original-code cases cover phase boundaries, three remaining-cycle
 counts, two directions, five seeds, due/blocked calls, viewport exits and sound
-request guards. Sound duration is an injected1500ms contract; drawing emits all
+request guards. The flag comes from original5:0a82 XSoundDevice.AsynchCapable,
+not a user repeat preference. Sound duration is an injected1500ms contract; drawing emits all
 eight original part-table requests in order. Transport callbacks declare their
 presence flag changes while leaving native raster and blocking duration outside
 this proof. Constructor resource selection, masked walking caches and action11's

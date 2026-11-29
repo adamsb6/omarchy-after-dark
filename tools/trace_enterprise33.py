@@ -59,8 +59,8 @@ class Enterprise33:
                 while off != 65535:
                     if off in seen: raise RuntimeError('Relocation cycle')
                     seen.add(off)
-                    value = {2: (resolved[1],), 3: resolved, 5: (resolved[0],)}[width]
-                    self.u.mem_write(at+off, struct.pack('<'+'H'*len(value), *value))
+                    from ne16 import relocated_bytes
+                    self.u.mem_write(at+off, relocated_bytes(width, resolved, record['data'][off:], bool(flags & 4)))
                     if flags & 4: break
                     off = struct.unpack_from('<H', record['data'], off)[0]
         self.traps[0x30000+11147] = 'setjmp'

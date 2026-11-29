@@ -15,6 +15,7 @@ from pathlib import Path
 import struct
 
 from adstartrek_actors import SOURCE_HASHES
+from ne16 import relocated_bytes
 
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('source',type=Path)
@@ -109,10 +110,7 @@ for i,s in enumerate(m.segs,1):
    if kind&4:break
    at=struct.unpack_from('<H',s['data'],at)[0]
   for at in chain:
-   if width==2:u.mem_write(base(i)+at,struct.pack('<H',target[1]))
-   elif width==3:u.mem_write(base(i)+at,struct.pack('<HH',*target))
-   elif width==5:u.mem_write(base(i)+at,struct.pack('<H',target[0]))
-   else:raise ValueError(width)
+   u.mem_write(base(i)+at,relocated_bytes(width,target,s['data'][at:at+4],bool(kind&4)))
 # only non-drawing original controller; every rendering/prop service is trapped
 for s,o,name in [(5,0x24a4,'pose-table'),(5,0x267d,'pose'),(5,0x232b,'part-center'),(5,0x2ba9,'bounds'),(4,0,'clear-parts'),(4,0x11c0,'prop-done'),(4,0x13af,'prop-update'),(4,0x10c2,'prop-start')]:traps[base(s)+o]=name
 for off,name in [(0xfa9,'rand'),(0x1e9e,'setjmp')]:traps[base(1)+off]=name

@@ -22,6 +22,7 @@ import time
 import wave
 from adstartrek_actors import SOURCE_HASHES
 from adextract import extract
+from ne16 import relocated_bytes
 
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('source',type=Path)
@@ -163,10 +164,7 @@ for i,s in enumerate(m.segs,1):
    if kind&4:break
    at=struct.unpack_from('<H',s['data'],at)[0]
   for at in chain:
-   if width==2:u.mem_write(base(i)+at,struct.pack('<H',target[1]))
-   elif width==3:u.mem_write(base(i)+at,struct.pack('<HH',*target))
-   elif width==5:w(base(i)+at,target[0])
-   else:raise ValueError(width)
+   u.mem_write(base(i)+at,relocated_bytes(width,target,s['data'][at:at+4],bool(kind&4)))
 aux={46:0x60000,42:0x63000,1:0x65000,63:0x68000};aux_makes=[];aux_jumps=set();aux_sizes={i:len(a.segs[i-1]["data"])for i in aux}
 if options.enterprise:
  reverse={entry:name for ordinal,name in a.names.items() if (entry:=a.entries.get(ordinal))}
@@ -191,10 +189,7 @@ if options.enterprise:
     if flags&4:break
     off=struct.unpack_from('<H',source['data'],off)[0]
    for off in offsets:
-    if width==2:w(b+off,target[1])
-    elif width==3:u.mem_write(b+off,struct.pack('<HH',*target))
-    elif width==5:w(b+off,target[0])
-    else:raise RuntimeError(width)
+    u.mem_write(b+off,relocated_bytes(width,target,source['data'][off:off+4],bool(flags&4)))
  #Map the original imported Melt API to its own code and state. MakeMeltImage
  #is the only raster boundary: record arguments then execute original Reset.
  for addr,name in list(traps.items()):

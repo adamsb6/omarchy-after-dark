@@ -172,8 +172,7 @@ node tests/startrek-tholian-raster.mjs
 
 Full-resolution color conversion uses a packed32-bit palette and reuses the
 existing ImageData buffer. This preserves all logical RGB/alpha bytes, including
-transparent desktop pixels, without per-pixel tiny TypedArray allocations or
-copies. An unaligned caller retains a byte-wise fallback. The production640×480
+transparent desktop pixels, without per-pixel TypedArray.set calls or a second full-frame copy. An unaligned caller retains a byte-wise fallback. The production640×480
 Chromium12-second frame is byte-identical before/after this optimization
 (PNG SHA256 `d8f0c5607a4b70941784f0d75930f920301ffe4d1ee2a5d8bca80b411e46f785`).
 A local warmed Node benchmark reduced1920×1080 conversion from176.12ms to1.37ms,

@@ -30,7 +30,7 @@ for name,expected in SOURCE_HASHES.items():
  if hashlib.sha256((options.source/name).read_bytes()).hexdigest()!=expected:raise ValueError('Unqualified original '+name)
 history=deque(maxlen=20);seen_services=set()
 QUALIFIED_SERVICES=set(['@FSINI$QS', '@POPFARCATCH$QV', '@PUSHFARCATCH$QNQL$V', '@WinOffScreenCanvas@0$bctr$qv', '@WinOffScreenCanvas@0IOffScreenCanvas$qnx5XRectnx7XCanvass', '@XCanvas@0CopyPixels$qn7XCanvasnx5XRectt2', '@XCanvas@0GetDepth$qv', '@XObject@0$bctr$qv', '@XObject@0$bnew$qui', '@XPalette@0$bctr$qv', '@XPalette@0Copy$qnx8XPalette', '@XPalette@0GetNearestPaletteIndex$qnx9XRGBColor', '@XPalette@0LoadById$qs', '@XPalette@0SetPaletteEntry$qsnx9XRGBColor', '@XPolygon@0$bctr$qv', '@XPolygon@0AddPoints$qsnx6XPoint', '@XPolygon@0Close$qv', '@XPolygon@0Open$qv', '@XRegion@0$bctr$qv', '@XRegion@0EllipseRegion$qnx5XRect', '@XSound@0$bctr$qv', '@XSound@0GetSoundLength$qv', '@XSound@0LoadSound$qss', '@XSoundDevice@0Play$qnx6XSound', '@XTimer@0GetMilliseconds$qv', '_OffsetXRect', '_SetXPoint', '_SetXRGBColor', '_SetXRect', 'canvas-100', 'canvas-104', 'canvas-112', 'canvas-12', 'canvas-152', 'canvas-156', 'canvas-160', 'canvas-20', 'canvas-24', 'canvas-36', 'canvas-64', 'canvas-68', 'canvas-72', 'canvas-80', 'canvas-88', 'canvas-92', 'canvas-96', 'catchpop', 'catchptr', 'service-XPolygon-0', 'setjmp'])
-from ne16 import NE
+from ne16 import NE, relocated_bytes
 from admission import sound_lengths
 sound_lengths_ms=sound_lengths(options.source/'ST_SND.DLL')['milliseconds'];sound_ids={}
 
@@ -74,10 +74,7 @@ for i,s in enumerate(m.segs,1):
   while at!=65535:
    if at in seen:raise RuntimeError('Relocation cycle')
    seen.add(at)
-   if width==2:u.mem_write(base(i)+at,struct.pack('<H',target[1]))
-   elif width==3:u.mem_write(base(i)+at,struct.pack('<HH',*target))
-   elif width==5:u.mem_write(base(i)+at,struct.pack('<H',target[0]))
-   else:raise ValueError(width)
+   u.mem_write(base(i)+at,relocated_bytes(width,target,s['data'][at:],bool(kind&4)))
    if kind&4:break
    at=struct.unpack_from('<H',s['data'],at)[0]
 for s,o,name in [(1,0xc7a,'date'),(1,0xc8f,'time'),(1,12585,'setjmp'),(15,0,'catchptr'),(15,57,'catchpop')]:traps[base(s)+o]=name

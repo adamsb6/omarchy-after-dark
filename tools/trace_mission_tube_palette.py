@@ -19,7 +19,7 @@ options=parser.parse_args()
 for name,expected in [('MISSION.AD','12cdbcc9f6142095be64f4859a1c4d6eb969464e4540be49e2609c17b6622e04'),('AD_MOD.DLL','dbed8f20d028f94420dba25b34fea97785901f5517911f2a70a8639a0b3f3306')]:
  if hashlib.sha256((options.source/name).read_bytes()).hexdigest()!=expected:raise ValueError('Unqualified original '+name)
 from pathlib import Path
-from ne16 import NE
+from ne16 import NE, relocated_bytes
 from adextract import extract
 from unicorn import *
 from unicorn.x86_const import *
@@ -52,10 +52,7 @@ for (owner,seg),base in where.items():
   while o!=65535:
    if o in seen:raise RuntimeError('cycle')
    seen.add(o)
-   if width==2:word(base+o,target[1])
-   elif width==3:u.mem_write(base+o,struct.pack('<2H',*target))
-   elif width==5:word(base+o,target[0])
-   else:raise RuntimeError(width)
+   u.mem_write(base+o,relocated_bytes(width,target,s['data'][o:],bool(kind&4)))
    if kind&4:break
    o=struct.unpack_from('<H',s['data'],o)[0]
 obj=0x90000;canvas=0x91000;vtable=0x91200;current=0x92000;owned=0x93000
