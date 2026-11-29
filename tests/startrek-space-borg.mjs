@@ -18,7 +18,8 @@ for(const profile of fixture.profiles){const s=sim.spaceShipCreate(8),random={se
 // The empty initial Sprite rectangle must not reveal the first cube before
 // the first original Time selects an image rectangle.
 const painted=[],g=new Proxy({drawImage:(image,...args)=>painted.push([image,...args])},{get:(o,k)=>o[k]??(()=>{})});
-sim.images=Object.fromEntries(data.spaceSource.ships.definitions[8].frames.map(f=>[f.art,{id:f.art}]));
+sim.indexedCanvasRop=(g,source,x,y)=>painted.push([source,x,y]);
 const ship=sim.spaceShipCreate(8);Object.assign(ship,{active:1,rect:[0,100,0,100]});sim.spaceShipPaint(g,ship,{seed:0},0);assert.equal(painted.length,0);
-for(let phase=0;phase<3;phase++){ship.borgPhase=phase;ship.rect=[20,30,80,84];sim.spaceShipPaint(g,ship,{seed:0},0);assert.equal(painted.at(-1)[0].id,`space-ship-8-${phase}`);}
+for(let phase=0;phase<3;phase++){ship.borgPhase=phase;ship.rect=[20,30,80,84];sim.spaceShipPaint(g,ship,{seed:0},0);
+ assert.equal(painted.at(-1)[0],sim.spaceBorgRaster(ship));assert.deepEqual(painted.at(-1).slice(1),[20,30]);}
 console.log(`ok —${fixture.profiles.length} original Borg profiles,${updates} updates,${spawns} admissions; retained phase/empty initial Sprite and exact source artwork selection`);

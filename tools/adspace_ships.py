@@ -85,6 +85,8 @@ def attach_space_ships(source, out, manifest):
     attach_space_zoom(source, manifest)
     from adspace_warp import attach_space_warp
     attach_space_warp(source, manifest)
+    from adspace_borg import attach_space_borg
+    attach_space_borg(source, manifest)
     from adspace_melt import attach_space_melt
     attach_space_melt(manifest)
     from adspace_rolling import attach_space_rolling

@@ -1335,6 +1335,15 @@
       }
       return this.tints[key];
     }
+    spaceBorgRaster(ship) {
+      const data=this.data.spaceSource.ships.borgRaster,key=`space-borg:${ship.borgPhase}`;
+      if(!this.tints[key]){
+        const bank=data.banks[ship.borgPhase],decode=hex=>Uint8Array.from(hex.match(/../g)||[],v=>Number.parseInt(v,16)),packed=decode(bank.mask);
+        this.tints[key]={width:bank.w,height:bank.h,indices:decode(bank.indices),
+          mask:Uint8Array.from({length:bank.w*bank.h},(_,i)=>packed[i>>3]&(0x80>>(i&7))?255:0),palette:data.palette,paletteId:data.profile};
+      }
+      return this.tints[key];
+    }
     spaceWarpCreate(width,height) {
       const actor=(w,h,period,vx=0)=>({factory:3,rect:[0,0,w,h],bounds:[0,0,width,height],ready:1,active:0,
         vx,vy:0,ax:0,ay:0,period,deadline:0,flip:0,paintFlip:0});
@@ -1723,12 +1732,13 @@
       if(d.melt){this.spaceMeltPaint(g,ship);return;}
       if(d.rolling){const image=this.images[String(2000+Math.max(0,ship.heading))];if(image)g.drawImage(image,r[0],r[1]);return;}
       if(ship.factory===8&&(r[0]>=r[2]||r[1]>=r[3]))return;
+      if(ship.factory===8){this.indexedCanvasRop(g,this.spaceBorgRaster(ship),r[0],r[1]);return;}
       if(ship.factory===11&&advance)this.spaceNomadLamps(random,ship,now);
       let image;
       if(ship.enterprise){
         if(advance)this.enterprise33Commands(ship.enterprise,now,0,0,0);
         image=this.enterprise33Frame('side',ship.enterprise.phase,!!ship.flip,true);
-      }else image=this.images[ship.factory===8?d.frames[ship.borgPhase].art:d.art];
+      }else image=this.images[d.art];
       if(!image)return;
       g.save();g.imageSmoothingEnabled=false;g.translate(r[0],r[1]);
       if(!ship.enterprise){if(ship.flip!==(d.initialFlip||0)){g.translate(d.size[0],0);g.scale(-1,1);}if(ship.verticalFlip){g.translate(0,d.size[1]);g.scale(1,-1);}}

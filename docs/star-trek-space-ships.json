@@ -4861,7 +4861,7 @@
     "reproducer": "PYTHONPATH=tools python tools/generate_space_borg_fixtures.py ORIGINAL_DIRECTORY --output /tmp/space-borg-source.json",
     "profiles": 30,
     "updates": 60000,
-    "scope": "Original instructions with declared image/canvas/Background services, three viewports, five seeds, collision retries and repeated respawns. Raw RGB/masks retained; no independent native Borg timing/pixel identity claim.",
+    "scope": "Original instructions with declared image/canvas/Background services, three viewports, five seeds, collision retries and repeated respawns. Static native cached planes and nine native GDI composites now qualified separately in docs/star-trek-space-borg.md; native whole-module timing remains unqualified.",
     "quirks": [
       "First Sprite rectangle and image rectangle are zero-size, until first Time selects frame1.",
       "Three-frame index and previous rectangle dimensions persist through respawns.",
@@ -4908,8 +4908,18 @@
           }
         ]
       },
-      "scope": "Three original masked source frames composited on declared solid background, actual production Chromium painter; source-art identity, not a native Windows frame claim."
-    }
+      "scope": "Three original masked source frames composited on declared solid background, actual production Chromium painter; source-art identity, not a native Windows frame claim.",
+      "status": "Historical alpha-painter source-art proof; superseded for current Borg compositing by nativeIndexedBrowser."
+    },
+    "nativeIndexedBrowser": {
+      "pixels": 25584,
+      "composites": 9,
+      "mismatches": 0,
+      "browserPngSha256": "e81645e1d54bc8472c09b02616402bcf9de1741533fc460a010667dce0de8764",
+      "scope": "All nine native offscreen GDI SRCAND/SRCPAINT results in actual original Borg cache palette; not a full native module frame/cadence claim."
+    },
+    "nativeIndexedProfile": "tools/data/space-borg-native.json",
+    "nativeIndexedDocumentation": "docs/star-trek-space-borg.md"
   },
   "zoomController": {
     "enabled": false,
@@ -4935,12 +4945,9 @@
   "warp": "docs/star-trek-space-warp.json",
   "melt": "docs/star-trek-space-melt.json",
   "rawIndexedEdgesPending": {
-    "3008": 598,
-    "3009": 298,
-    "3010": 276,
     "2404": 1,
     "3004": 1,
-    "scope": "Raw original RGB pixels beneath white MICT masks, dropped by the older ordinary-sprite alpha path. Existing Borg browser proof qualifies masked-art drawing only; full native indexed compositing still needs qualification. Zoom/Warp already preserve their separate indexed planes."
+    "scope": "Remaining ordinary-sprite source RGB beneath white masks. Borg now preserves separate native-qualified indexed planes; its layered target-index compatibility limits are documented in docs/star-trek-space-borg.md. Zoom/Warp have separate probe-context profiles and are not implicitly relabeled as this actual Borg palette."
   },
   "rolling": "docs/star-trek-space-rolling.json"
 }
