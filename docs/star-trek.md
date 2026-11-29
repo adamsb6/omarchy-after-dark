@@ -4,7 +4,7 @@ Version 0.4 adds all **16 modules** from the user's two 1992 Windows Star Trek
 Edition floppies. Search for **Star Trek** in the native panel or tray picker.
 They participate in the normal preview, idle, shuffle, lock and privacy controls.
 Playback does not load Windows programs. Artwork, bitmap fonts, text, questions,
-planet records, palettes and sounds are recovered resources. Version 0.4.1 checks
+planet records, palettes and sounds are recovered resources. Version 0.4.2 checks
 the staging against [recordings of all sixteen originals](star-trek-references.md)
 and recovers additional drawing behavior from the original code. Browser animation
 and scene layout remain JavaScript translations.
@@ -20,7 +20,7 @@ show Macintosh After Dark 4.03, a different release from these Windows floppies.
 | Brain Cells | Original multipart creatures and resized breathing poses; stationary holds between trips, population and clearing controls. |
 | Communications | Original messages and six bitmap fonts; distinct transmission mastheads, footer, Horta/redshirt drawing and beam effects. |
 | Final Exam | Original 224 questions and interactive scoring, native Windows console artwork and original FONT105 glyphs. |
-| Final Frontier | Original randomized scene chooser, timed approach/recede frames, title and planet scenes; CIRC projection remains approximate. |
+| Final Frontier | Original randomized scenes, flyby and discrete CIRC planet projection; red and blue planet projections verified against native Windows pixels. |
 | Horta | Original actors and textures on persistent horizontal green tubes/platforms, replacing the invented brown cavern. |
 | Ion Storm | Original signed fixed-point complex-orbit math, scan order, bounded point history and color-speed steps; palette generation remains approximate. |
 | The Mission | Separate Kirk, main viewscreen and Jefferies-tube camera scenes using original components. |
@@ -44,13 +44,29 @@ every original sequence. Atlas uses the original projection tables, with a remai
 source border/last-row ambiguity. See the
 [per-module evidence and remaining gaps](star-trek-references.md).
 
+Brain Cells now uses the original command and breathing controller, including
+its two moving-cell limit, integer curved paths, population formula and purge
+state machine. Six complete poses and a palette-flash pose match native Windows
+pixels after the documented VGA display transform; fifteen recorded trajectory
+centers match the original integer commands. Some clipped edge fragments still
+require qualification. See the [Windows comparison record](star-trek-windows-comparison.json).
+
+Its **Max # Cells** and **Clear Every** controls expose the original continuous
+sliders. Old named preferences remain readable and migrate when Apply is clicked.
+Clear Every displays the actual source interval: its original default position14
+means84seconds, although the old annotation says “1 min.” The exported slider
+metadata retains the original labels, annotations and raw defaults.
+
 Final Exam's console is procedural artwork rendered by the original program.
 `tools/export_final_console.py` removes the live text from a native reference
 frame; the resulting hardware art keeps its original asset copyright. The
 production renderer reproduces every hardware pixel at the 640×480 reference
 size, while its questions and answers remain live. FONT105 also matches the
-native glyph pixels. Original lamp animation and typing cadence remain
-unimplemented; see [the comparison record](star-trek-final-exam-reference.json).
+native glyph pixels. Native off/on lamp artwork and all seventeen countdown
+states are preserved. The quiz now has the original instruction step, typed
+questions/answers, answer timer, three-second selection blink, verdict zoom and
+result-sound wait. Complete indicator scheduling and intro construction/fade
+remain unqualified; see [the comparison record](star-trek-final-exam-reference.json).
 
 ## Interaction and audio
 

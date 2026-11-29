@@ -1,6 +1,6 @@
 {
-  "formatVersion": 2,
-  "scope": "Brain Cells multipart geometry and observed motion phases compared with the original Windows application running in a real Windows 3.11 guest. Source-backed geometry is distinguished from approximate motion policy, palette and audio validation.",
+  "formatVersion": 3,
+  "scope": "Brain Cells source-recovered controller, original art-bank rasterization and individually verified native Windows frames. Exact per-pose/palette/trajectory comparisons are distinguished from unqualified guest clock synchronization and edge-fragment behavior.",
   "originalProgram": {
     "title": "Star Trek: The Screen Saver",
     "module": "BRAINCEL.AD",
@@ -279,19 +279,28 @@
     "renderer": "all/modules/startrek.js:brainCellParts/drawBrainCell",
     "tests": [
       "tests/test_brain_composition.py",
-      "tests/startrek-brain-composition.mjs"
+      "tests/startrek-brain-composition.mjs",
+      "tests/startrek-brain-controller.mjs"
     ],
     "geometryCoverage": "43 unique poses covering22 states and4 left/right variants, including normal-memory resized art banks; original forced-zero flip-bank configuration and zero auxiliary offsets.",
-    "motionPolicy": "Stationary breathing alternates source states7/8 with sampled intervals; holds12..24s interior or6..10s edge, brief travel250..420logicalpx/s with source transition poses. These random ranges/path choices reconstruct observed behavior; they are not a decoded original controller.",
-    "purgePolicy": "A20-step50ms cell-color triangle preserves transparency/background. A reconstructed4s pre-detach hold and0.65s travel replace the former immediate drop; exact original cell scheduling is unresolved. Purge sound replay follows original3:1746..17ac:1902, then2*soundLength+random%3500ms."
+    "motionPolicy": "Direct source state machine4:1c77..2131:75ms command ticks, at most2 moving cells, stateA300+rand%300ms/stateB1000+rand%1000ms,1/5 departure trials per breath, source target/collision rejection and reverse integer command lists with sin(3*i/n) curvature. Borland32-bit rand is reproduced; no fixed synthetic hold, speed range, arrival gap or detach delay.",
+    "purgePolicy": "Original palette20-step50ms triangle and sound replay deadline; existing cells finish/replan their source commands toward near-bottom targets at step40, with source2-motion-slot admission, then reset only when all controllers are detached/hidden at the end of a flash cycle.",
+    "rasterPolicy": "Original normal-memory resized body banks are generated reproducibly before browser drawing. Reduction uses integer-run scanline deletion; enlargement uses exact integer center sampling, avoiding floating-point boundary rounding in generic resizers. Raw source PNGs remain unchanged.",
+    "controllerFixtures": {
+      "file": "tests/fixtures/startrek-brain-paths.json",
+      "sha256": "bb6737f8dc04ed14098fc51a0741663250e0dc81284d088fd0305b35a65476b4",
+      "cases": 102,
+      "commands": 2134,
+      "generator": "tools/brain_controller_oracle.py",
+      "generatorCommand": "python tools/brain_controller_oracle.py ORIGINAL/BRAINCEL.AD OUTPUT.json",
+      "scope": "Original isolated path arithmetic plus math helpers; fixed target points/raw random words and explicit target/collision stubs. No Windows/OS code executes. Native Windows independently qualifies15 trajectory centers."
+    }
   },
   "unresolved": {
-    "motion": "The fixed-center holds and fast trips are recorded. Exact original command scripts, random distributions, edge transitions and detach deadlines are not fully ported; implementation ranges remain reconstruction.",
-    "clearCycle": "The65-second recording covers visible whitening and a clear/restart, but launch offset and audio/frame timing differences are not qualified. The4s detach delay is approximate.",
-    "palette": "Native fullscreen SICT states1/4/7 match every opaque pixel under a bijective14-or-fewer-color mapping with VGA DAC differences at most3RGB units. Browser dynamic palette behavior is approximate; the Demo uses another QICT palette. This does not establish exact RGB/dynamic-palette fidelity.",
-    "resizedState8": "Source-backed smaller geometry97x92 agrees. Pillow nearest resampling matches6551/6762opaque pixels(96.88%);211differ. Original GDI nearest-neighbor rounding remains unresolved and no pixel-perfect claim is made for scaled poses. Chromium separately matches6607/6771pixels over the union of nonblack pixels;164differ, with the same97x92bounds.",
-    "audio": "Visual comparisons do not establish audio; independent native playback evidence is recorded in docs/star-trek-audio-references.json.",
-    "otherStates": "Native unscaled states1,4,7 are fully matched. Other states have original-code/bounds tests, but are not all guest-frame validated."
+    "nativeClock": "The capture launch offset, guest timer vs host-wall-clock rate, and original random seed are not recorded. Exact source timer constants and individual trajectories do not claim replay of the entire65-second random run.",
+    "edgeFragments": "The persisted native controls are truly raw[0,14,1,1], confirming One/ClearScreenFirst. Later frames retain multiple separated flat fragments. Some clipped transition frames are not yet pixel-matched; original dirty-background/clip behavior or non-atomic capture requires further qualification. Six complete poses and one flashing pose are individually exact as recorded above.",
+    "displayPalette": "Native exactRGB comparisons explicitly apply the observed VGA DAC transform. Browser rawRGB uses original logical palette values, suitable for modern full-color display; no undocumented hardware palette equivalence is implied.",
+    "audio": "Original playback identification is independent in docs/star-trek-audio-references.json; source cue/cadence policy is ported but guest-WAV/frame timestamps are not synchronized."
   },
   "controlledNativeCapture": {
     "directory": "brain-cells/vga16/one-cleared/take-001",
@@ -325,6 +334,8 @@
           279,
           234
         ],
+        "whiteStep": 0,
+        "vgaDac": true,
         "bounds": [
           228,
           219,
@@ -334,13 +345,13 @@
         "comparedOpaquePixels": 2119,
         "bijectivePaletteClasses": true,
         "paletteClassMatchedPixels": 2119,
-        "exactRgbPixels": 26,
+        "exactRgbPixels": 2119,
         "rgbWithinThreePixels": 2119,
-        "maxRgbDifference": 3,
+        "maxRgbDifference": 0,
         "paletteMapping": [
           {
             "sourceRGB": [
-              85,
+              87,
               0,
               0
             ],
@@ -353,8 +364,8 @@
           },
           {
             "sourceRGB": [
-              102,
-              51,
+              103,
+              48,
               0
             ],
             "guestRGB": [
@@ -366,8 +377,8 @@
           },
           {
             "sourceRGB": [
-              153,
-              51,
+              152,
+              48,
               0
             ],
             "guestRGB": [
@@ -379,9 +390,9 @@
           },
           {
             "sourceRGB": [
-              153,
-              51,
-              51
+              152,
+              48,
+              48
             ],
             "guestRGB": [
               152,
@@ -392,8 +403,8 @@
           },
           {
             "sourceRGB": [
-              153,
-              102,
+              152,
+              103,
               0
             ],
             "guestRGB": [
@@ -405,9 +416,9 @@
           },
           {
             "sourceRGB": [
-              153,
-              102,
-              51
+              152,
+              103,
+              48
             ],
             "guestRGB": [
               152,
@@ -418,7 +429,7 @@
           },
           {
             "sourceRGB": [
-              170,
+              168,
               0,
               0
             ],
@@ -431,9 +442,9 @@
           },
           {
             "sourceRGB": [
-              204,
-              102,
-              51
+              207,
+              103,
+              48
             ],
             "guestRGB": [
               207,
@@ -444,9 +455,9 @@
           },
           {
             "sourceRGB": [
-              204,
-              153,
-              102
+              207,
+              152,
+              103
             ],
             "guestRGB": [
               207,
@@ -458,8 +469,8 @@
           {
             "sourceRGB": [
               255,
-              102,
-              51
+              103,
+              48
             ],
             "guestRGB": [
               255,
@@ -471,8 +482,8 @@
           {
             "sourceRGB": [
               255,
-              102,
-              102
+              103,
+              103
             ],
             "guestRGB": [
               255,
@@ -484,8 +495,8 @@
           {
             "sourceRGB": [
               255,
-              153,
-              51
+              152,
+              48
             ],
             "guestRGB": [
               255,
@@ -497,8 +508,8 @@
           {
             "sourceRGB": [
               255,
-              153,
-              102
+              152,
+              103
             ],
             "guestRGB": [
               255,
@@ -510,8 +521,8 @@
           {
             "sourceRGB": [
               255,
-              204,
-              102
+              207,
+              103
             ],
             "guestRGB": [
               255,
@@ -547,7 +558,7 @@
           }
         ],
         "file": "000025.png",
-        "reproduce": "python tools/compare_brain_guest.py ORIGINAL/BRAINCEL.AD CAPTURE/000025.png --variant SICT --state 1 --center 279 234"
+        "reproduce": "python tools/compare_brain_guest.py ORIGINAL/BRAINCEL.AD CAPTURE/000025.png --variant SICT --state 1 --center 279 234 --vga-dac"
       },
       {
         "moduleSha256": "010ed3eab534fc10b05190e163fd4aad88acd5aa3c9bdfb3b288958e851501d8",
@@ -559,6 +570,8 @@
           216,
           328
         ],
+        "whiteStep": 0,
+        "vgaDac": true,
         "bounds": [
           170,
           288,
@@ -568,13 +581,13 @@
         "comparedOpaquePixels": 5280,
         "bijectivePaletteClasses": true,
         "paletteClassMatchedPixels": 5280,
-        "exactRgbPixels": 0,
+        "exactRgbPixels": 5280,
         "rgbWithinThreePixels": 5280,
-        "maxRgbDifference": 3,
+        "maxRgbDifference": 0,
         "paletteMapping": [
           {
             "sourceRGB": [
-              85,
+              87,
               0,
               0
             ],
@@ -587,8 +600,8 @@
           },
           {
             "sourceRGB": [
-              102,
-              51,
+              103,
+              48,
               0
             ],
             "guestRGB": [
@@ -600,8 +613,8 @@
           },
           {
             "sourceRGB": [
-              153,
-              51,
+              152,
+              48,
               0
             ],
             "guestRGB": [
@@ -613,9 +626,9 @@
           },
           {
             "sourceRGB": [
-              153,
-              51,
-              51
+              152,
+              48,
+              48
             ],
             "guestRGB": [
               152,
@@ -626,8 +639,8 @@
           },
           {
             "sourceRGB": [
-              153,
-              102,
+              152,
+              103,
               0
             ],
             "guestRGB": [
@@ -639,9 +652,9 @@
           },
           {
             "sourceRGB": [
-              153,
-              102,
-              51
+              152,
+              103,
+              48
             ],
             "guestRGB": [
               152,
@@ -652,7 +665,7 @@
           },
           {
             "sourceRGB": [
-              170,
+              168,
               0,
               0
             ],
@@ -665,9 +678,9 @@
           },
           {
             "sourceRGB": [
-              204,
-              102,
-              51
+              207,
+              103,
+              48
             ],
             "guestRGB": [
               207,
@@ -678,9 +691,9 @@
           },
           {
             "sourceRGB": [
-              204,
-              153,
-              102
+              207,
+              152,
+              103
             ],
             "guestRGB": [
               207,
@@ -692,8 +705,8 @@
           {
             "sourceRGB": [
               255,
-              102,
-              51
+              103,
+              48
             ],
             "guestRGB": [
               255,
@@ -705,8 +718,8 @@
           {
             "sourceRGB": [
               255,
-              102,
-              102
+              103,
+              103
             ],
             "guestRGB": [
               255,
@@ -718,8 +731,8 @@
           {
             "sourceRGB": [
               255,
-              153,
-              51
+              152,
+              48
             ],
             "guestRGB": [
               255,
@@ -731,8 +744,8 @@
           {
             "sourceRGB": [
               255,
-              153,
-              102
+              152,
+              103
             ],
             "guestRGB": [
               255,
@@ -765,34 +778,36 @@
           }
         ],
         "file": "000100.png",
-        "reproduce": "python tools/compare_brain_guest.py ORIGINAL/BRAINCEL.AD CAPTURE/000100.png --variant SICT --state 4 --center 216 328"
+        "reproduce": "python tools/compare_brain_guest.py ORIGINAL/BRAINCEL.AD CAPTURE/000100.png --variant SICT --state 4 --center 216 328 --vga-dac"
       },
       {
         "moduleSha256": "010ed3eab534fc10b05190e163fd4aad88acd5aa3c9bdfb3b288958e851501d8",
-        "frameSha256": "90dbbc0aba3cce448ea0d67e2da915089386581ebcd8f32b8236c45b7752aa4a",
+        "frameSha256": "e2a578bb1eedb40f47c0b73ebb001d185e32852770202bb77b63cea526073fc5",
         "resourceType": 32517,
-        "state": 7,
+        "state": 5,
         "halves": "0:0",
         "center": [
           247,
           290
         ],
+        "whiteStep": 0,
+        "vgaDac": true,
         "bounds": [
-          191,
-          242,
+          195,
+          244,
           292,
-          338
+          337
         ],
-        "comparedOpaquePixels": 7388,
+        "comparedOpaquePixels": 6984,
         "bijectivePaletteClasses": true,
-        "paletteClassMatchedPixels": 7388,
-        "exactRgbPixels": 0,
-        "rgbWithinThreePixels": 7388,
-        "maxRgbDifference": 3,
+        "paletteClassMatchedPixels": 6984,
+        "exactRgbPixels": 6984,
+        "rgbWithinThreePixels": 6984,
+        "maxRgbDifference": 0,
         "paletteMapping": [
           {
             "sourceRGB": [
-              85,
+              87,
               0,
               0
             ],
@@ -801,12 +816,12 @@
               0,
               0
             ],
-            "support": 224
+            "support": 366
           },
           {
             "sourceRGB": [
-              102,
-              51,
+              103,
+              48,
               0
             ],
             "guestRGB": [
@@ -814,12 +829,12 @@
               48,
               0
             ],
-            "support": 187
+            "support": 248
           },
           {
             "sourceRGB": [
-              153,
-              51,
+              152,
+              48,
               0
             ],
             "guestRGB": [
@@ -827,25 +842,25 @@
               48,
               0
             ],
-            "support": 144
+            "support": 412
           },
           {
             "sourceRGB": [
-              153,
-              51,
-              51
+              152,
+              48,
+              48
             ],
             "guestRGB": [
               152,
               48,
               48
             ],
-            "support": 162
+            "support": 587
           },
           {
             "sourceRGB": [
-              153,
-              102,
+              152,
+              103,
               0
             ],
             "guestRGB": [
@@ -853,24 +868,277 @@
               103,
               0
             ],
-            "support": 79
+            "support": 425
           },
           {
             "sourceRGB": [
-              153,
-              102,
-              51
+              152,
+              103,
+              48
             ],
             "guestRGB": [
               152,
               103,
               48
             ],
-            "support": 441
+            "support": 1449
           },
           {
             "sourceRGB": [
-              170,
+              168,
+              0,
+              0
+            ],
+            "guestRGB": [
+              168,
+              0,
+              0
+            ],
+            "support": 15
+          },
+          {
+            "sourceRGB": [
+              207,
+              103,
+              48
+            ],
+            "guestRGB": [
+              207,
+              103,
+              48
+            ],
+            "support": 1492
+          },
+          {
+            "sourceRGB": [
+              207,
+              152,
+              103
+            ],
+            "guestRGB": [
+              207,
+              152,
+              103
+            ],
+            "support": 896
+          },
+          {
+            "sourceRGB": [
+              255,
+              103,
+              48
+            ],
+            "guestRGB": [
+              255,
+              103,
+              48
+            ],
+            "support": 290
+          },
+          {
+            "sourceRGB": [
+              255,
+              103,
+              103
+            ],
+            "guestRGB": [
+              255,
+              103,
+              103
+            ],
+            "support": 21
+          },
+          {
+            "sourceRGB": [
+              255,
+              152,
+              48
+            ],
+            "guestRGB": [
+              255,
+              152,
+              48
+            ],
+            "support": 387
+          },
+          {
+            "sourceRGB": [
+              255,
+              152,
+              103
+            ],
+            "guestRGB": [
+              255,
+              152,
+              103
+            ],
+            "support": 346
+          },
+          {
+            "sourceRGB": [
+              255,
+              207,
+              103
+            ],
+            "guestRGB": [
+              255,
+              207,
+              103
+            ],
+            "support": 50
+          }
+        ],
+        "resources": [
+          {
+            "id": 1400,
+            "type": 32517,
+            "sha256": "e777c491c578d43a48e2103c748a4ca3ac65f90dc24c8083ed927ba7e93e4379"
+          },
+          {
+            "id": 1400,
+            "type": 32514,
+            "sha256": "27b1e70e15539a453e5ce6fb3cd572b280f62e5f7d85fe8093bd8a44dbb3e370"
+          },
+          {
+            "id": 1402,
+            "type": 32517,
+            "sha256": "353f3b3513834e4ebdbb18841a19a527e4cfe0710aa3d2e54db10827b11b4b18"
+          },
+          {
+            "id": 1402,
+            "type": 32514,
+            "sha256": "be62fb818960b5b0780437d9fd46f46f299c094838800f327b710c34fa295c3e"
+          },
+          {
+            "id": 1408,
+            "type": 32517,
+            "sha256": "e854b6494324b9bfa4cb35e164cb0b63d5d1dcd4ca3b3f599806f631fa67e555"
+          },
+          {
+            "id": 1408,
+            "type": 32514,
+            "sha256": "43cbaaf103fffc65ddd05fcb5696702263b609142b16fdedaaad5a05052488db"
+          },
+          {
+            "id": 1410,
+            "type": 32517,
+            "sha256": "cfe079453f6c85c6d4d00a5caa50f0ad3125f6460c13191b95b7abd8a52cdd49"
+          },
+          {
+            "id": 1410,
+            "type": 32514,
+            "sha256": "56c9a62fd0c7eb9d806740eb0d7ac4b76e0fea25bd7a96c690e3f06d17ea8a7f"
+          }
+        ],
+        "file": "000028.png",
+        "reproduce": "python tools/compare_brain_guest.py ORIGINAL/BRAINCEL.AD CAPTURE/000028.png --variant SICT --state 5 --center 247 290 --vga-dac"
+      },
+      {
+        "moduleSha256": "010ed3eab534fc10b05190e163fd4aad88acd5aa3c9bdfb3b288958e851501d8",
+        "frameSha256": "34402c1fd8b36bd035f49c9740de7443bff50f291986f053db6119e6f38f055c",
+        "resourceType": 32517,
+        "state": 6,
+        "halves": "0:0",
+        "center": [
+          145,
+          226
+        ],
+        "whiteStep": 0,
+        "vgaDac": true,
+        "bounds": [
+          87,
+          174,
+          196,
+          279
+        ],
+        "comparedOpaquePixels": 8889,
+        "bijectivePaletteClasses": true,
+        "paletteClassMatchedPixels": 8889,
+        "exactRgbPixels": 8889,
+        "rgbWithinThreePixels": 8889,
+        "maxRgbDifference": 0,
+        "paletteMapping": [
+          {
+            "sourceRGB": [
+              87,
+              0,
+              0
+            ],
+            "guestRGB": [
+              87,
+              0,
+              0
+            ],
+            "support": 569
+          },
+          {
+            "sourceRGB": [
+              103,
+              48,
+              0
+            ],
+            "guestRGB": [
+              103,
+              48,
+              0
+            ],
+            "support": 304
+          },
+          {
+            "sourceRGB": [
+              152,
+              48,
+              0
+            ],
+            "guestRGB": [
+              152,
+              48,
+              0
+            ],
+            "support": 329
+          },
+          {
+            "sourceRGB": [
+              152,
+              48,
+              48
+            ],
+            "guestRGB": [
+              152,
+              48,
+              48
+            ],
+            "support": 626
+          },
+          {
+            "sourceRGB": [
+              152,
+              103,
+              0
+            ],
+            "guestRGB": [
+              152,
+              103,
+              0
+            ],
+            "support": 360
+          },
+          {
+            "sourceRGB": [
+              152,
+              103,
+              48
+            ],
+            "guestRGB": [
+              152,
+              103,
+              48
+            ],
+            "support": 1243
+          },
+          {
+            "sourceRGB": [
+              168,
               0,
               0
             ],
@@ -883,9 +1151,262 @@
           },
           {
             "sourceRGB": [
-              204,
-              102,
-              51
+              207,
+              103,
+              48
+            ],
+            "guestRGB": [
+              207,
+              103,
+              48
+            ],
+            "support": 1537
+          },
+          {
+            "sourceRGB": [
+              207,
+              152,
+              103
+            ],
+            "guestRGB": [
+              207,
+              152,
+              103
+            ],
+            "support": 1829
+          },
+          {
+            "sourceRGB": [
+              255,
+              103,
+              48
+            ],
+            "guestRGB": [
+              255,
+              103,
+              48
+            ],
+            "support": 354
+          },
+          {
+            "sourceRGB": [
+              255,
+              103,
+              103
+            ],
+            "guestRGB": [
+              255,
+              103,
+              103
+            ],
+            "support": 77
+          },
+          {
+            "sourceRGB": [
+              255,
+              152,
+              48
+            ],
+            "guestRGB": [
+              255,
+              152,
+              48
+            ],
+            "support": 778
+          },
+          {
+            "sourceRGB": [
+              255,
+              152,
+              103
+            ],
+            "guestRGB": [
+              255,
+              152,
+              103
+            ],
+            "support": 813
+          },
+          {
+            "sourceRGB": [
+              255,
+              207,
+              103
+            ],
+            "guestRGB": [
+              255,
+              207,
+              103
+            ],
+            "support": 62
+          }
+        ],
+        "resources": [
+          {
+            "id": 1400,
+            "type": 32517,
+            "sha256": "e777c491c578d43a48e2103c748a4ca3ac65f90dc24c8083ed927ba7e93e4379"
+          },
+          {
+            "id": 1400,
+            "type": 32514,
+            "sha256": "27b1e70e15539a453e5ce6fb3cd572b280f62e5f7d85fe8093bd8a44dbb3e370"
+          },
+          {
+            "id": 1402,
+            "type": 32517,
+            "sha256": "353f3b3513834e4ebdbb18841a19a527e4cfe0710aa3d2e54db10827b11b4b18"
+          },
+          {
+            "id": 1402,
+            "type": 32514,
+            "sha256": "be62fb818960b5b0780437d9fd46f46f299c094838800f327b710c34fa295c3e"
+          },
+          {
+            "id": 1409,
+            "type": 32517,
+            "sha256": "39b14a866ba1d11fc38cbb21739ab18737305b555a7a07f6f443560071e9e06a"
+          },
+          {
+            "id": 1409,
+            "type": 32514,
+            "sha256": "f938d1f414900ca0ee54642ff1a0688c1cf3bea6c013d4f8d77f064e1d14586d"
+          },
+          {
+            "id": 1411,
+            "type": 32517,
+            "sha256": "3e5ccba67a15b6a27cd8b8d1716241e0776689414a4517587cea7fc4a5948641"
+          },
+          {
+            "id": 1411,
+            "type": 32514,
+            "sha256": "490c8e1461c0ac640de34b6e1d0f26c3aa2cc6019d7b90a1a109bec8bf56a6f4"
+          }
+        ],
+        "file": "000208.png",
+        "reproduce": "python tools/compare_brain_guest.py ORIGINAL/BRAINCEL.AD CAPTURE/000208.png --variant SICT --state 6 --center 145 226 --vga-dac"
+      },
+      {
+        "moduleSha256": "010ed3eab534fc10b05190e163fd4aad88acd5aa3c9bdfb3b288958e851501d8",
+        "frameSha256": "90dbbc0aba3cce448ea0d67e2da915089386581ebcd8f32b8236c45b7752aa4a",
+        "resourceType": 32517,
+        "state": 7,
+        "halves": "0:0",
+        "center": [
+          247,
+          290
+        ],
+        "whiteStep": 0,
+        "vgaDac": true,
+        "bounds": [
+          191,
+          242,
+          292,
+          338
+        ],
+        "comparedOpaquePixels": 7388,
+        "bijectivePaletteClasses": true,
+        "paletteClassMatchedPixels": 7388,
+        "exactRgbPixels": 7388,
+        "rgbWithinThreePixels": 7388,
+        "maxRgbDifference": 0,
+        "paletteMapping": [
+          {
+            "sourceRGB": [
+              87,
+              0,
+              0
+            ],
+            "guestRGB": [
+              87,
+              0,
+              0
+            ],
+            "support": 224
+          },
+          {
+            "sourceRGB": [
+              103,
+              48,
+              0
+            ],
+            "guestRGB": [
+              103,
+              48,
+              0
+            ],
+            "support": 187
+          },
+          {
+            "sourceRGB": [
+              152,
+              48,
+              0
+            ],
+            "guestRGB": [
+              152,
+              48,
+              0
+            ],
+            "support": 144
+          },
+          {
+            "sourceRGB": [
+              152,
+              48,
+              48
+            ],
+            "guestRGB": [
+              152,
+              48,
+              48
+            ],
+            "support": 162
+          },
+          {
+            "sourceRGB": [
+              152,
+              103,
+              0
+            ],
+            "guestRGB": [
+              152,
+              103,
+              0
+            ],
+            "support": 79
+          },
+          {
+            "sourceRGB": [
+              152,
+              103,
+              48
+            ],
+            "guestRGB": [
+              152,
+              103,
+              48
+            ],
+            "support": 441
+          },
+          {
+            "sourceRGB": [
+              168,
+              0,
+              0
+            ],
+            "guestRGB": [
+              168,
+              0,
+              0
+            ],
+            "support": 8
+          },
+          {
+            "sourceRGB": [
+              207,
+              103,
+              48
             ],
             "guestRGB": [
               207,
@@ -896,9 +1417,9 @@
           },
           {
             "sourceRGB": [
-              204,
-              153,
-              102
+              207,
+              152,
+              103
             ],
             "guestRGB": [
               207,
@@ -910,8 +1431,8 @@
           {
             "sourceRGB": [
               255,
-              102,
-              51
+              103,
+              48
             ],
             "guestRGB": [
               255,
@@ -923,8 +1444,8 @@
           {
             "sourceRGB": [
               255,
-              102,
-              102
+              103,
+              103
             ],
             "guestRGB": [
               255,
@@ -936,8 +1457,8 @@
           {
             "sourceRGB": [
               255,
-              153,
-              51
+              152,
+              48
             ],
             "guestRGB": [
               255,
@@ -949,8 +1470,8 @@
           {
             "sourceRGB": [
               255,
-              153,
-              102
+              152,
+              103
             ],
             "guestRGB": [
               255,
@@ -962,8 +1483,8 @@
           {
             "sourceRGB": [
               255,
-              204,
-              102
+              207,
+              103
             ],
             "guestRGB": [
               255,
@@ -996,7 +1517,7 @@
           }
         ],
         "file": "000035.png",
-        "reproduce": "python tools/compare_brain_guest.py ORIGINAL/BRAINCEL.AD CAPTURE/000035.png --variant SICT --state 7 --center 247 290"
+        "reproduce": "python tools/compare_brain_guest.py ORIGINAL/BRAINCEL.AD CAPTURE/000035.png --variant SICT --state 7 --center 247 290 --vga-dac"
       },
       {
         "moduleSha256": "010ed3eab534fc10b05190e163fd4aad88acd5aa3c9bdfb3b288958e851501d8",
@@ -1008,22 +1529,24 @@
           247,
           290
         ],
+        "whiteStep": 0,
+        "vgaDac": true,
         "bounds": [
           193,
           244,
           290,
           336
         ],
-        "comparedOpaquePixels": 6762,
-        "bijectivePaletteClasses": false,
-        "paletteClassMatchedPixels": 6551,
-        "exactRgbPixels": 0,
-        "rgbWithinThreePixels": 6551,
-        "maxRgbDifference": 255,
+        "comparedOpaquePixels": 6766,
+        "bijectivePaletteClasses": true,
+        "paletteClassMatchedPixels": 6766,
+        "exactRgbPixels": 6766,
+        "rgbWithinThreePixels": 6766,
+        "maxRgbDifference": 0,
         "paletteMapping": [
           {
             "sourceRGB": [
-              85,
+              87,
               0,
               0
             ],
@@ -1032,12 +1555,12 @@
               0,
               0
             ],
-            "support": 275
+            "support": 284
           },
           {
             "sourceRGB": [
-              102,
-              51,
+              103,
+              48,
               0
             ],
             "guestRGB": [
@@ -1045,12 +1568,12 @@
               48,
               0
             ],
-            "support": 172
+            "support": 178
           },
           {
             "sourceRGB": [
-              153,
-              51,
+              152,
+              48,
               0
             ],
             "guestRGB": [
@@ -1058,25 +1581,25 @@
               48,
               0
             ],
-            "support": 121
+            "support": 124
           },
           {
             "sourceRGB": [
-              153,
-              51,
-              51
+              152,
+              48,
+              48
             ],
             "guestRGB": [
               152,
               48,
               48
             ],
-            "support": 213
+            "support": 214
           },
           {
             "sourceRGB": [
-              153,
-              102,
+              152,
+              103,
               0
             ],
             "guestRGB": [
@@ -1088,20 +1611,20 @@
           },
           {
             "sourceRGB": [
-              153,
-              102,
-              51
+              152,
+              103,
+              48
             ],
             "guestRGB": [
               152,
               103,
               48
             ],
-            "support": 391
+            "support": 397
           },
           {
             "sourceRGB": [
-              170,
+              168,
               0,
               0
             ],
@@ -1110,98 +1633,98 @@
               0,
               0
             ],
-            "support": 7
+            "support": 8
           },
           {
             "sourceRGB": [
-              204,
-              102,
-              51
+              207,
+              103,
+              48
             ],
             "guestRGB": [
               207,
               103,
               48
             ],
-            "support": 679
+            "support": 695
           },
           {
             "sourceRGB": [
-              204,
-              153,
-              102
+              207,
+              152,
+              103
             ],
             "guestRGB": [
               207,
               152,
               103
             ],
-            "support": 2241
+            "support": 2312
           },
           {
             "sourceRGB": [
               255,
-              102,
-              51
+              103,
+              48
             ],
             "guestRGB": [
               255,
               103,
               48
             ],
-            "support": 163
+            "support": 168
           },
           {
             "sourceRGB": [
               255,
-              102,
-              102
+              103,
+              103
             ],
             "guestRGB": [
               255,
               103,
               103
             ],
-            "support": 52
+            "support": 55
           },
           {
             "sourceRGB": [
               255,
-              153,
-              51
+              152,
+              48
             ],
             "guestRGB": [
               255,
               152,
               48
             ],
-            "support": 575
+            "support": 614
           },
           {
             "sourceRGB": [
               255,
-              153,
-              102
+              152,
+              103
             ],
             "guestRGB": [
               255,
               152,
               103
             ],
-            "support": 1382
+            "support": 1424
           },
           {
             "sourceRGB": [
               255,
-              204,
-              102
+              207,
+              103
             ],
             "guestRGB": [
               255,
               207,
               103
             ],
-            "support": 198
+            "support": 211
           }
         ],
         "resources": [
@@ -1237,7 +1760,7 @@
           }
         ],
         "file": "000030.png",
-        "reproduce": "python tools/compare_brain_guest.py ORIGINAL/BRAINCEL.AD CAPTURE/000030.png --variant SICT --state 8 --center 247 290"
+        "reproduce": "python tools/compare_brain_guest.py ORIGINAL/BRAINCEL.AD CAPTURE/000030.png --variant SICT --state 8 --center 247 290 --vga-dac"
       },
       {
         "moduleSha256": "010ed3eab534fc10b05190e163fd4aad88acd5aa3c9bdfb3b288958e851501d8",
@@ -1249,6 +1772,8 @@
           205,
           171
         ],
+        "whiteStep": 4,
+        "vgaDac": true,
         "bounds": [
           154,
           163,
@@ -1258,15 +1783,15 @@
         "comparedOpaquePixels": 1068,
         "bijectivePaletteClasses": true,
         "paletteClassMatchedPixels": 1068,
-        "exactRgbPixels": 9,
-        "rgbWithinThreePixels": 9,
-        "maxRgbDifference": 95,
+        "exactRgbPixels": 1068,
+        "rgbWithinThreePixels": 1068,
+        "maxRgbDifference": 0,
         "paletteMapping": [
           {
             "sourceRGB": [
-              85,
-              0,
-              0
+              144,
+              95,
+              95
             ],
             "guestRGB": [
               144,
@@ -1277,9 +1802,9 @@
           },
           {
             "sourceRGB": [
-              102,
-              51,
-              0
+              159,
+              127,
+              95
             ],
             "guestRGB": [
               159,
@@ -1290,9 +1815,9 @@
           },
           {
             "sourceRGB": [
-              153,
-              51,
-              0
+              191,
+              127,
+              95
             ],
             "guestRGB": [
               191,
@@ -1303,9 +1828,9 @@
           },
           {
             "sourceRGB": [
-              153,
-              51,
-              51
+              191,
+              127,
+              127
             ],
             "guestRGB": [
               191,
@@ -1316,9 +1841,9 @@
           },
           {
             "sourceRGB": [
-              153,
-              102,
-              0
+              191,
+              159,
+              95
             ],
             "guestRGB": [
               191,
@@ -1329,9 +1854,9 @@
           },
           {
             "sourceRGB": [
-              153,
-              102,
-              51
+              191,
+              159,
+              127
             ],
             "guestRGB": [
               191,
@@ -1342,9 +1867,9 @@
           },
           {
             "sourceRGB": [
-              170,
-              0,
-              0
+              200,
+              95,
+              95
             ],
             "guestRGB": [
               200,
@@ -1355,9 +1880,9 @@
           },
           {
             "sourceRGB": [
-              204,
-              102,
-              51
+              223,
+              159,
+              127
             ],
             "guestRGB": [
               223,
@@ -1368,9 +1893,9 @@
           },
           {
             "sourceRGB": [
-              204,
-              153,
-              102
+              223,
+              191,
+              159
             ],
             "guestRGB": [
               223,
@@ -1382,8 +1907,8 @@
           {
             "sourceRGB": [
               255,
-              102,
-              51
+              159,
+              127
             ],
             "guestRGB": [
               255,
@@ -1395,8 +1920,8 @@
           {
             "sourceRGB": [
               255,
-              153,
-              51
+              191,
+              127
             ],
             "guestRGB": [
               255,
@@ -1408,8 +1933,8 @@
           {
             "sourceRGB": [
               255,
-              153,
-              102
+              191,
+              159
             ],
             "guestRGB": [
               255,
@@ -1421,8 +1946,8 @@
           {
             "sourceRGB": [
               255,
-              204,
-              102
+              223,
+              159
             ],
             "guestRGB": [
               255,
@@ -1458,8 +1983,8 @@
           }
         ],
         "file": "000250.png",
-        "reproduce": "python tools/compare_brain_guest.py ORIGINAL/BRAINCEL.AD CAPTURE/000250.png --variant SICT --state 2 --center 205 171",
-        "interpretation": "During native whitening, all1068opaque source pixels retain a bijective14-class palette correspondence, but only9retain original RGB. Background(0,0) stays black. This proves a cell-palette change rather than a screen-wide white overlay."
+        "reproduce": "python tools/compare_brain_guest.py ORIGINAL/BRAINCEL.AD CAPTURE/000250.png --state 2 --center 205 171 --white 4 --vga-dac",
+        "interpretation": "All1068opaque pixels match exact native RGB after the original16-bit XColor ramp and observed VGA DAC mapping. The background remains black."
       }
     ],
     "observations": {
@@ -1537,24 +2062,236 @@
     },
     "distribution": "Guest recordings, screenshots and duplicate original artwork are not committed.",
     "browserSamplingCheck": {
-      "pose": 8,
-      "halves": "0:0",
-      "center": [
-        247,
-        290
-      ],
-      "viewport": [
-        640,
-        480
-      ],
-      "method": "Render production drawBrainCell in headless Chromium with imageSmoothingEnabled=false at the same center/state as native000030.png; compare RGB within3 over the union of nonblack browser/native pixels. This differs from the opaque-source count used above because screenshot black pixels have no alpha information.",
-      "browserPngSha256": "250b24741501e3472ae3765dbe8c782c8c90ed96698e756721b13de62b40b0db",
-      "browserNonblackPixels": 6769,
-      "guestNonblackPixels": 6766,
-      "unionNonblackPixels": 6771,
-      "rgbWithinThreePixels": 6607,
-      "differentPixels": 164,
-      "conclusion": "Production-browser pose bounds agree at97x92. Sampling/color differences remain; neither Pillow nor browser nearest-neighbor scaling is claimed identical to original GDI."
-    }
+      "method": "Render production drawBrainCell in headless Chromium at the same center/state, with imageSmoothingEnabled=false. Apply the observed native VGA6\u21928 DAC mapping to browser logical RGB before comparison; exclude only common black background pixels.",
+      "breathing": {
+        "state": 8,
+        "center": [
+          247,
+          290
+        ],
+        "fileSha256": "be05b8d2a28dc6257198069329353e04dd5b5e77238cafad4a84520576a67585",
+        "comparedPixels": 6766,
+        "exactRgbPixels": 6766,
+        "differentPixels": 0
+      },
+      "flash": {
+        "state": 2,
+        "center": [
+          205,
+          171
+        ],
+        "white": 4,
+        "fileSha256": "661daadaf39db769f163fe1d891c99fd18b72dac38cc7a07e1b5ca48361fe32c",
+        "comparedPixels": 1068,
+        "exactRgbPixels": 1068,
+        "differentPixels": 0
+      },
+      "qualification": "These production-browser results are exact after the stated display-DAC transform. Untransformed RGB is the original program logical color, not VGA DAC output."
+    },
+    "persistedControls": {
+      "source": "Read-only mtools inspection of installed reference guest C:\\WINDOWS\\ADMODULE.ADS",
+      "sha256": "be5d030fa062c4de11112d73e232c38bbdfd25f3acdaeeb104f78a6f63bab7c0",
+      "recordOffset": 490,
+      "recordLength": 49,
+      "controlOffset": 33,
+      "recordHex": "425241494e43454c2e4144000320427261696e2043656c6c7300617300068c0e8800000e00010001000500000000000001",
+      "controls": [
+        0,
+        14,
+        1,
+        1
+      ]
+    },
+    "nativeTrajectories": [
+      {
+        "fixture": 100,
+        "sourceInputs": {
+          "start": [
+            7,
+            212
+          ],
+          "end": [
+            486,
+            7
+          ],
+          "old": 1,
+          "new": 0,
+          "values": [
+            2,
+            10,
+            0,
+            0
+          ],
+          "step": 30,
+          "purge": false
+        },
+        "observations": [
+          {
+            "file": "000247.png",
+            "sha256": "d70a37bc3880bd3cd84d7bae86ca7d03916755ea8e4ea38e1f02db2d5c789606",
+            "captureSeconds": 49.4,
+            "center": [
+              64,
+              187
+            ]
+          },
+          {
+            "file": "000248.png",
+            "sha256": "0e60b367c971e51983fc2fcc2bf62f32f455f642b9a12fc32c334771e7f45ee6",
+            "captureSeconds": 49.6,
+            "center": [
+              120,
+              181
+            ]
+          },
+          {
+            "file": "000249.png",
+            "sha256": "69a741fdbe4b41a42afdda07684a2689b0b39bdc63c28fd12ad1256c258d3731",
+            "captureSeconds": 49.8,
+            "center": [
+              177,
+              176
+            ]
+          },
+          {
+            "file": "000250.png",
+            "sha256": "8634241e475d26929720215bd5486c373afb4e1e0578d30b5ad3936d044b65ad",
+            "captureSeconds": 50.0,
+            "center": [
+              205,
+              171
+            ]
+          },
+          {
+            "file": "000251.png",
+            "sha256": "f4fc5f5e354c11524e57c88e418b46e1231c9426ea704f84fceebf6f8452e7bb",
+            "captureSeconds": 50.2,
+            "center": [
+              261,
+              158
+            ]
+          },
+          {
+            "file": "000252.png",
+            "sha256": "f847423572b17f1748abb7e82570ea19bee08637d192a33715a13eabce3ec801",
+            "captureSeconds": 50.4,
+            "center": [
+              317,
+              138
+            ]
+          },
+          {
+            "file": "000253.png",
+            "sha256": "a1bd08394e68c7594f3a6f0abd80a7b15f4b3968cb308663233bb7bf5f58ebc5",
+            "captureSeconds": 50.6,
+            "center": [
+              374,
+              111
+            ]
+          },
+          {
+            "file": "000254.png",
+            "sha256": "ea6c07fe4a94aa9933d14686ecfd2b5364b0e21bb8a5ab5a3b396cef68cab609",
+            "captureSeconds": 50.8,
+            "center": [
+              430,
+              77
+            ]
+          },
+          {
+            "file": "000255.png",
+            "sha256": "6843f213fae1743de52462db9a25abbb4e706e0d8b88e86a28e63bd83f3db46a",
+            "captureSeconds": 51.0,
+            "center": [
+              458,
+              57
+            ]
+          }
+        ],
+        "matchingCenters": 9,
+        "positionDisagreementPixels": 0
+      },
+      {
+        "fixture": 101,
+        "sourceInputs": {
+          "start": [
+            486,
+            7
+          ],
+          "end": [
+            496,
+            472
+          ],
+          "old": 0,
+          "new": 0,
+          "values": [
+            1,
+            38,
+            0,
+            0
+          ],
+          "step": 30,
+          "purge": true
+        },
+        "observations": [
+          {
+            "file": "000260.png",
+            "sha256": "dc4ff1e8624d7f0836a95c5122e85028268ce4d41410b7699c103a58c69a9687",
+            "captureSeconds": 52.0,
+            "center": [
+              487,
+              50
+            ]
+          },
+          {
+            "file": "000261.png",
+            "sha256": "14df4f14eafa1a7a87fe2139db1f6e9c31ce927871cfaf41eb14a7eb3deed73b",
+            "captureSeconds": 52.2,
+            "center": [
+              488,
+              92
+            ]
+          },
+          {
+            "file": "000262.png",
+            "sha256": "127c44f90189e6979d747ca965b3e71392c2c63379572c9f8c0ac57afb8db3ce",
+            "captureSeconds": 52.4,
+            "center": [
+              498,
+              177
+            ]
+          },
+          {
+            "file": "000263.png",
+            "sha256": "7ca76f0bde7417a7fd9f46a136f29b94d21272e44ab850b55709f926690880a7",
+            "captureSeconds": 52.6,
+            "center": [
+              510,
+              261
+            ]
+          },
+          {
+            "file": "000264.png",
+            "sha256": "769e72990470e340b4b20529a781cb78f8b972561c5862ad82036735f5fe7178",
+            "captureSeconds": 52.8,
+            "center": [
+              515,
+              346
+            ]
+          },
+          {
+            "file": "000265.png",
+            "sha256": "996723e54b7958f70d4d3dfd1dea2ccedd53f3e89eec0cd74f8d53bed185117a",
+            "captureSeconds": 53.0,
+            "center": [
+              515,
+              430
+            ]
+          }
+        ],
+        "matchingCenters": 6,
+        "positionDisagreementPixels": 0
+      }
+    ]
   }
 }

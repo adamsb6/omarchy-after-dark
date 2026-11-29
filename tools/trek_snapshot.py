@@ -18,7 +18,7 @@ from threading import Thread
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def snapshot(module, output, seconds=15, width=640, height=360, seed=1992, options=None):
+def snapshot(module, output, seconds=15, width=640, height=360, seed=1992, options=None, actions=None):
     from PIL import Image
     chromium = shutil.which('chromium') or shutil.which('chromium-browser')
     if not chromium:
@@ -26,6 +26,12 @@ def snapshot(module, output, seconds=15, width=640, height=360, seed=1992, optio
     if not (ROOT / 'all/art/startrek' / module / 'index.json').is_file():
         raise ValueError('Unknown Star Trek module: ' + module)
     settings = dict(options or {}, module=module)
+    actions = list(actions or [])
+    if any(not isinstance(action, dict) or not isinstance(action.get('at'), (int, float))
+           or not 0 <= action['at'] <= seconds or not isinstance(action.get('key'), str)
+           for action in actions):
+        raise ValueError('Actions must contain a numeric at time and a key string')
+    actions.sort(key=lambda action: action['at'])
     script = '''<!doctype html><meta charset="utf-8"><style>
 html,body{margin:0;background:black;overflow:hidden}canvas{display:block}
 </style><canvas id="frame" width="WIDTH" height="HEIGHT"></canvas>
@@ -45,14 +51,25 @@ AfterDark.setting=(_,name)=>setting[name]??null;
   await Promise.all(Object.entries(data.bitmaps).map(([id,meta])=>new Promise((resolve,reject)=>{
    const image=new Image(); image.onload=()=>{images[id]=image;resolve()};image.onerror=reject;image.src=base+'/'+meta.file;
   })));
-  const sim=new AfterDarkStarTrek({});sim.loaded(data,images);sim.resize(WIDTH,HEIGHT);
+  const audio=(await (await fetch('/desktop/audio-manifests.json')).json()).modules['star-trek-'+setting.module]?.cues||{};
+  let sim;const playing=new Map();
+  // Preserve original clip durations in state transitions without emitting
+  // any sound. A missing catalogue incorrectly shortened result screens.
+  window.AfterDarkAudio={catalog:()=>Object.entries(audio).map(([id,cue])=>({id,...cue})),
+   effect:(id)=>{playing.set(String(id),(sim?.t||0)+(audio[id]?.duration||0));return Promise.resolve(true)},
+   isPlaying:id=>(playing.get(String(id))||0)>(sim?.t||0)};
+  sim=new AfterDarkStarTrek({});sim.loaded(data,images);sim.resize(WIDTH,HEIGHT);
   const ctx=document.getElementById('frame').getContext('2d');
-  for(let frame=0;frame<Math.max(1,Math.round(SECONDS*30));frame++)sim.step(1/30,ctx,WIDTH,HEIGHT);
+  const actions=ACTIONS;let action=0;
+  for(let frame=0;frame<Math.max(1,Math.round(SECONDS*30));frame++){
+   while(action<actions.length && actions[action].at<=sim.t){sim.key({key:actions[action++].key,preventDefault(){}});}
+   sim.step(1/30,ctx,WIDTH,HEIGHT);
+  }
   document.title='trek-snapshot-ready';
  } catch(error) {document.title='trek-snapshot-error';document.body.append(String(error));}
 })();</script>'''
     for key, value in {'WIDTH': width, 'HEIGHT': height, 'SEED': seed,
-                       'SECONDS': seconds, 'SETTINGS': settings}.items():
+                       'SECONDS': seconds, 'SETTINGS': settings, 'ACTIONS': actions}.items():
         script = script.replace(key, json.dumps(value).replace('<', '\\u003c').replace('&', '\\u0026'))
 
     class QuietHandler(SimpleHTTPRequestHandler):
@@ -116,10 +133,12 @@ if __name__ == '__main__':
     parser.add_argument('--height', type=int, default=360)
     parser.add_argument('--seed', type=int, default=1992)
     parser.add_argument('--option', action='append', default=[], metavar='NAME=VALUE')
+    parser.add_argument('--actions', type=Path, help='JSON array of timed {at: seconds, key: name} inputs')
     args = parser.parse_args()
     if not 0 <= args.seconds <= 600 or not 160 <= args.width <= 4096 or not 120 <= args.height <= 4096:
         parser.error('Time must be 0–600 seconds and dimensions 160–4096 by 120–4096')
     if any('=' not in option for option in args.option):
         parser.error('Options must use NAME=VALUE')
     print(snapshot(args.module, args.output, args.seconds, args.width, args.height,
-                   args.seed, dict(option.split('=', 1) for option in args.option)))
+                   args.seed, dict(option.split('=', 1) for option in args.option),
+                   json.loads(args.actions.read_text()) if args.actions else None))

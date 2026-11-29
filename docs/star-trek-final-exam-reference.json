@@ -1,5 +1,5 @@
 {
-  "scope": "Original Windows Final Exam console artwork and bitmap font; not a full behavioral-equivalence claim",
+  "scope": "Original Windows Final Exam native hardware art, recovered fonts and source-backed quiz phases; remaining gaps listed explicitly",
   "originalModuleSha256": "723dacbf2e579958073fcbf060381cd000d44f3b4a771fbee1b4f13615484c6d",
   "sourceFrame": "final-exam/vga16/default/take-001/frames/000149.png",
   "sourceFrameSha256": "d9a813c49e1e1db1ba877d8ea8885cb24098d829bfab4e11f2f94a0aa03c6b26",
@@ -18,10 +18,490 @@
       488,
       356
     ],
+    "removedHeadingRectangle": [
+      158,
+      84,
+      175,
+      104
+    ],
     "file": "console.png",
     "sha256": "24e29d19fc6e7aef1120c560c6f6940972d31e004cb9edb6ad3acbf6699a0a1f",
     "scope": "Static console hardware artwork; lamp animation remains separate",
-    "copyright": "TM, ® & ©1992 Paramount Pictures. Berkeley Systems Authorized User. See NOTICE."
+    "copyright": "TM, \u00ae & \u00a91992 Paramount Pictures. Berkeley Systems Authorized User. See NOTICE.",
+    "interactive": {
+      "file": "console-exam.png",
+      "sha256": "9a9d92c6b2a5d578779edd65a0974599d5efb9d7ce2ef9cd3adb81fae872df10",
+      "sourceFrameSha256": "a43081c35e7d1f3b8aa19c7c042d544eeba7f7ff29415f1ec7e0468d3811462b"
+    },
+    "indicators": {
+      "file": "indicators.png",
+      "w": 98,
+      "h": 1176,
+      "sha256": "75c71138d2be0e1c92d068b7181dd423e5c0e198985197595be2d6f2e6daf087",
+      "lamps": [
+        {
+          "rect": [
+            528,
+            83,
+            24,
+            24
+          ],
+          "atlasY": 0,
+          "sources": [
+            "000000.png",
+            "000005.png"
+          ]
+        },
+        {
+          "rect": [
+            528,
+            110,
+            24,
+            24
+          ],
+          "atlasY": 49,
+          "sources": [
+            "000000.png",
+            "000001.png"
+          ]
+        },
+        {
+          "rect": [
+            528,
+            137,
+            24,
+            24
+          ],
+          "atlasY": 98,
+          "sources": [
+            "000000.png",
+            "000020.png"
+          ]
+        },
+        {
+          "rect": [
+            528,
+            164,
+            24,
+            24
+          ],
+          "atlasY": 147,
+          "sources": [
+            "000000.png",
+            "000003.png"
+          ]
+        },
+        {
+          "rect": [
+            528,
+            191,
+            24,
+            24
+          ],
+          "atlasY": 196,
+          "sources": [
+            "000000.png",
+            "000001.png"
+          ]
+        },
+        {
+          "rect": [
+            528,
+            218,
+            24,
+            24
+          ],
+          "atlasY": 245,
+          "sources": [
+            "000000.png",
+            "000013.png"
+          ]
+        },
+        {
+          "rect": [
+            528,
+            245,
+            24,
+            24
+          ],
+          "atlasY": 294,
+          "sources": [
+            "000000.png",
+            "000007.png"
+          ]
+        },
+        {
+          "rect": [
+            528,
+            272,
+            24,
+            24
+          ],
+          "atlasY": 343,
+          "sources": [
+            "000000.png",
+            "000012.png"
+          ]
+        },
+        {
+          "rect": [
+            528,
+            299,
+            24,
+            24
+          ],
+          "atlasY": 392,
+          "sources": [
+            "000001.png",
+            "000000.png"
+          ]
+        },
+        {
+          "rect": [
+            528,
+            326,
+            24,
+            24
+          ],
+          "atlasY": 441,
+          "sources": [
+            "000001.png",
+            "000000.png"
+          ]
+        },
+        {
+          "rect": [
+            553,
+            83,
+            24,
+            24
+          ],
+          "atlasY": 490,
+          "sources": [
+            "000001.png",
+            "000000.png"
+          ]
+        },
+        {
+          "rect": [
+            553,
+            110,
+            24,
+            24
+          ],
+          "atlasY": 539,
+          "sources": [
+            "000000.png",
+            "000006.png"
+          ]
+        },
+        {
+          "rect": [
+            553,
+            137,
+            24,
+            24
+          ],
+          "atlasY": 588,
+          "sources": [
+            "000007.png",
+            "000000.png"
+          ]
+        },
+        {
+          "rect": [
+            553,
+            164,
+            24,
+            24
+          ],
+          "atlasY": 637,
+          "sources": [
+            "000000.png",
+            "000003.png"
+          ]
+        },
+        {
+          "rect": [
+            553,
+            191,
+            24,
+            24
+          ],
+          "atlasY": 686,
+          "sources": [
+            "000000.png",
+            "000016.png"
+          ]
+        },
+        {
+          "rect": [
+            553,
+            218,
+            24,
+            24
+          ],
+          "atlasY": 735,
+          "sources": [
+            "000000.png",
+            "000010.png"
+          ]
+        },
+        {
+          "rect": [
+            553,
+            245,
+            24,
+            24
+          ],
+          "atlasY": 784,
+          "sources": [
+            "000000.png",
+            "000015.png"
+          ]
+        },
+        {
+          "rect": [
+            553,
+            272,
+            24,
+            24
+          ],
+          "atlasY": 833,
+          "sources": [
+            "000003.png",
+            "000000.png"
+          ]
+        },
+        {
+          "rect": [
+            553,
+            299,
+            24,
+            24
+          ],
+          "atlasY": 882,
+          "sources": [
+            "000000.png",
+            "000011.png"
+          ]
+        },
+        {
+          "rect": [
+            553,
+            326,
+            24,
+            24
+          ],
+          "atlasY": 931,
+          "sources": [
+            "000000.png",
+            "000006.png"
+          ]
+        },
+        {
+          "rect": [
+            64,
+            152,
+            49,
+            49
+          ],
+          "atlasY": 980,
+          "sources": [
+            "000000.png",
+            "000076.png"
+          ]
+        },
+        {
+          "rect": [
+            64,
+            201,
+            49,
+            49
+          ],
+          "atlasY": 1029,
+          "sources": [
+            "000000.png",
+            "000161.png"
+          ]
+        },
+        {
+          "rect": [
+            64,
+            250,
+            49,
+            49
+          ],
+          "atlasY": 1078,
+          "sources": [
+            "000000.png",
+            "000164.png"
+          ]
+        },
+        {
+          "rect": [
+            64,
+            299,
+            49,
+            49
+          ],
+          "atlasY": 1127,
+          "sources": [
+            "000000.png",
+            "000113.png"
+          ]
+        }
+      ],
+      "sourceFrames": {
+        "000000.png": "3cc34c8c765129c961f5c7c7366f2984c7840e7189dbf7d56ecaa07fcdfcff6d",
+        "000001.png": "1cc88840613cc95818dd5186c394426c370669df796d68747d290ef6bacd3a5e",
+        "000003.png": "c0b9da66dee84a0d2c7b30a4ef96d1c424795319d5a518250efeb12fa8f6d729",
+        "000005.png": "00e4fcc54340f5956c7a2649f1434f6d3faad95653cfea96f968ff79cc509960",
+        "000006.png": "5f21f72b2669a9658710d587990ec315729406a640b68c1ec90f768e4c10dae5",
+        "000007.png": "a9b88ba6e119bb5cc0ef96d1721f2ab3b7df66202930631ce79132cd8128abcd",
+        "000010.png": "54de35d6f78313515d649c75ee29359804a41797e4e3191b37bda18d3a6da486",
+        "000011.png": "846149280a3f199b1d34e420b30de0b829b2fde5ae6fb2af3ac6aa898a31aed0",
+        "000012.png": "d491eb48d7bec00861dbfded10af4ee94b06dfbb54510a214aa248479dad7162",
+        "000013.png": "9fb33643f87539dc15e6e7547ebfc77096b44fefc2d6302fa72c02d71a83e814",
+        "000015.png": "9284d986c76b3e761776f2576fc2c7bdc7ab397ce32e41e24c30dcfd60be5010",
+        "000016.png": "2092f10fcc660117cc3b6b28c68ee70d0b8d92259a91ac4afd3b0770deb0b56d",
+        "000020.png": "35fe735d6c4ad5ee5893f0b0206a2e9701c94b151ab388944312500d3f0d335b",
+        "000076.png": "d0c42360b8d103ab81ce3eace6e8712607b35c344c6397189af13c277af0cbdd",
+        "000113.png": "6f28556d4d8af5c132b836b735d75fd2888ef13ffdd21500b9c80548fd06847b",
+        "000161.png": "6ec0a0329d44299164aa9eee264a84ed7cc16bbf3aaa0aceffc4e33274321cfb",
+        "000164.png": "ef7b05a632b3f9aea75582cb073beaca9fe865f85f286dfa93d395925e560bd3"
+      },
+      "scope": "Native off/on rasters. Twenty right-column lamps, then four answer buttons."
+    },
+    "intro": {
+      "file": "intro.png",
+      "rect": [
+        175,
+        76,
+        488,
+        337
+      ],
+      "sha256": "51261dbd436d9e58b0b7adf4bfe393381e360844b7eb0754c1d6c8130da54a9b",
+      "sourceFrameSha256": "3254fddee1f2f98bd20c9ed0de15bad8d69d6e85c68fff6bcb284f4ad4dde7fd",
+      "scope": "Original completed title, Starfleet delta and title border; footer is rendered live."
+    },
+    "gauge": {
+      "file": "gauge.png",
+      "rect": [
+        56,
+        70,
+        66,
+        66
+      ],
+      "frames": [
+        {
+          "tick": 0,
+          "magentaPixels": 0,
+          "source": "000059.png"
+        },
+        {
+          "tick": 1,
+          "magentaPixels": 187,
+          "source": "000089.png"
+        },
+        {
+          "tick": 2,
+          "magentaPixels": 309,
+          "source": "000092.png"
+        },
+        {
+          "tick": 3,
+          "magentaPixels": 440,
+          "source": "000096.png"
+        },
+        {
+          "tick": 4,
+          "magentaPixels": 625,
+          "source": "000099.png"
+        },
+        {
+          "tick": 5,
+          "magentaPixels": 841,
+          "source": "000198.png"
+        },
+        {
+          "tick": 6,
+          "magentaPixels": 970,
+          "source": "000202.png"
+        },
+        {
+          "tick": 7,
+          "magentaPixels": 1094,
+          "source": "000205.png"
+        },
+        {
+          "tick": 8,
+          "magentaPixels": 1275,
+          "source": "000210.png"
+        },
+        {
+          "tick": 9,
+          "magentaPixels": 1447,
+          "source": "000214.png"
+        },
+        {
+          "tick": 10,
+          "magentaPixels": 1573,
+          "source": "000218.png"
+        },
+        {
+          "tick": 11,
+          "magentaPixels": 1698,
+          "source": "000222.png"
+        },
+        {
+          "tick": 12,
+          "magentaPixels": 1905,
+          "source": "000227.png"
+        },
+        {
+          "tick": 13,
+          "magentaPixels": 2090,
+          "source": "000232.png"
+        },
+        {
+          "tick": 14,
+          "magentaPixels": 2209,
+          "source": "000235.png"
+        },
+        {
+          "tick": 15,
+          "magentaPixels": 2322,
+          "source": "000240.png"
+        },
+        {
+          "tick": 16,
+          "magentaPixels": 2509,
+          "source": "000244.png"
+        }
+      ],
+      "sha256": "6ab0fbb6366d699cb64e1f6765e8d290c47f09f38dca6fbae547ea0dc2c59af4",
+      "sourceFrames": {
+        "000059.png": "b8384aaea6eb17c54e83ab5fd6aa9c0679e413169e6d0685b31844011fde4db5",
+        "000089.png": "799a770581e79326fd4677c25df2640ba061e427bd55e324cd8862a3064d4c5e",
+        "000092.png": "988b14cc20b4994f3c093ff3792392bc6e215d655b3469762fe6eccae2dbd9ed",
+        "000096.png": "409c744f67d421e2eb884b9a0cfef2257d9f25ebab119975ffac56fae9c762c2",
+        "000099.png": "d0bd788d364b832d1aede05fdfce4d17ea23d3552fac8dff895ed7d624e95025",
+        "000198.png": "e7312a92efc9eda429fe420d4b5a33f62241384d00a56a85e32a5dbe0b1d24b9",
+        "000202.png": "fc25037d9b92d3feaeb1f25b424ce07b542a242dc90d87cd37f26361ae24a5d8",
+        "000205.png": "c14d77da68705517fb004188ed9f24d0d941da3f3c843ef98ca690a900290f7a",
+        "000210.png": "58cee65d24691502501058058504889ff6c271bb057d3b839a2f508d8eeb399f",
+        "000214.png": "6bd994dfc1127e48f15bea802504a069941e8db7992a492ede40d95fafa2403f",
+        "000218.png": "726037f14de41ff62f36a554f2201893667b04144907a4be0c1a207b041aabd1",
+        "000222.png": "a96db3320864d19ac0ac302894a8079755aade68ece71cc86eabf890aab2ecd0",
+        "000227.png": "1dbd43d8e4aab659648bd5372828fe2d044b8ae09d78fd0648f4622e4d262187",
+        "000232.png": "bece7d2a5c914ddd0efcb387fa4a4ff8ac383bf64d44421c67361af70d918b64",
+        "000235.png": "6c43873235b2033b482ff91ae1c60cfc909dd8be1cea49426da292105931b085",
+        "000240.png": "a173cd7160fd06ce45cddfdb1d0b8725ebc32c768aa1d7e6d3a683ce47570e1c",
+        "000244.png": "53f4dafd2895b72bb5ffc12aa4a9b7eb8d323d4e54a1ec66303f85d56f257fc1"
+      },
+      "scope": "Seventeen native rasters from an interactive five-second timeout. Review dial remains blue and stationary."
+    }
   },
   "fontProof": {
     "resource": "ST_RESDB.DLL FONT105",
@@ -35,7 +515,16 @@
     "glyphPixels": 352,
     "matchingOpaquePixels": 352,
     "nativeHeight": 13,
-    "nativeAdvance": 82
+    "nativeAdvance": 82,
+    "spaces": {
+      "100": 5,
+      "101": 7,
+      "102": 15,
+      "103": 16,
+      "104": 10,
+      "105": 8
+    },
+    "spaceSource": "AD_MOD34:028f-02b6 copies STFT header;34:05c3-05cd measures nonprinting characters with third header word/2. FONT105 According(82px) then8px space matches native next word at273."
   },
   "nativeLayout": {
     "questionOrigin": [
@@ -52,7 +541,8 @@
     "canonicalSize": [
       640,
       480
-    ]
+    ],
+    "wideScreens": "Uniform fit of canonical640x480, centered; circles and glyphs retain their aspect ratio instead of independently stretchingX/Y."
   },
   "productionComparison": {
     "stage": [
@@ -64,8 +554,94 @@
     "note": "Production browser screenshot compared against curated native hardware art outside the live text rectangle"
   },
   "limitations": [
-    "Console lamps are currently static; their original changing colors are not reproduced.",
-    "Original question/answer typing and exact reveal timing remain reconstructed.",
-    "The status prompt names the configured interactive key rather than hard-coding Num Lock."
-  ]
+    "Intro fade and procedural console construction are not yet reproduced; completed native title/hardware artwork is preserved.",
+    "Complete original phase-specific indicator cadence is still pending; lamp rasters and all seventeen countdown rasters are native.",
+    "Quiz callback rate follows the browser rather than Windows3.1 timer granularity.",
+    "Text-only layout and end-of-deck transition still require separate native checks.",
+    "The status prompt names the configured interactive key."
+  ],
+  "originalPhases": {
+    "intro": {
+      "cue": 1002,
+      "source": "3:253c-2667",
+      "minimumSoundSeconds": 3.5759
+    },
+    "typing": {
+      "questionCharacterMilliseconds": 20,
+      "answerCharacterMilliseconds": 0,
+      "cursorMilliseconds": 500,
+      "source": "3:0da4-0db6;3:2745-275b;3:2c21-2c89;AD_MOD39:00d2,41:05c9-0606",
+      "note": "One character per callback; zero delay does not draw an entire answer at once. Timer begins only after all answers finish."
+    },
+    "selected": {
+      "milliseconds": 3000,
+      "blinkMilliseconds": 500,
+      "source": "3:2faf-31d6",
+      "note": "Only chosen answer remains visible. Correct/wrong judgement and its sound follow this pause."
+    },
+    "verdict": {
+      "source": "3:3f39-4084;3:31d9-335b;3:33a1-3497",
+      "sourceRectangle": [
+        0,
+        0,
+        84,
+        12
+      ],
+      "font": 105,
+      "growth": "Inset rectangle by -(width>>3),-(height>>3) each callback",
+      "wait": "Selected sound length plus500ms;666ms transition minimum"
+    },
+    "deck": {
+      "questions": 224,
+      "source": "3:4140-4190",
+      "note": "Shuffled without replacement"
+    },
+    "rightLamps": {
+      "source": "3:5912;3:7295-734c",
+      "note": "Two stable intensities. Serpentine two-column chase; full original per-phase update schedule not yet qualified."
+    },
+    "countdown": {
+      "source": "3:2d90-2df7;3:5e1d-6109;3:610a-62d5",
+      "ticks": 16,
+      "tickMilliseconds": "timer duration divided by16",
+      "nativeTake": "final-exam-gauge-001,640x480VGA16,five-second timer,600frames at10fps",
+      "note": "Painted only in interactive mode. The original review dial remains blue and stationary."
+    }
+  },
+  "nativeInteractiveTake": {
+    "source": "Original installed FINAL.AD in isolated Windows3.11 guest",
+    "actions": [
+      {
+        "seconds": 5,
+        "key": "NumLock"
+      },
+      {
+        "seconds": 10,
+        "key": "Space"
+      },
+      {
+        "seconds": 20,
+        "key": "1"
+      }
+    ],
+    "frames": {
+      "instructions": {
+        "frame": "final-exam-interaction-001/frames/000040.png",
+        "sha256": "a43081c35e7d1f3b8aa19c7c042d544eeba7f7ff29415f1ec7e0468d3811462b"
+      },
+      "typedQuestion": {
+        "frame": "final-exam-interaction-001/frames/000075.png",
+        "sha256": "bfa8c46595e988c24c777add0fd5957ef5aeecfcfa33de4029bd96d9c8c1f6bf"
+      },
+      "selectedAnswer": {
+        "frame": "final-exam-interaction-001/frames/000105.png",
+        "sha256": "d38711cda676e5dbbaea3487501063318a10c02dba43460bd62ef6533bff728d"
+      },
+      "verdict": {
+        "frame": "final-exam-interaction-001/frames/000130.png",
+        "sha256": "8923e8581e2bfb38e9b19f89debc99eabd040a6baf407d795dc5fa628b2c539c"
+      }
+    },
+    "note": "Wall/monotonic event timestamps and raw captures stay outside git; the WAV sink elides silence and is not an audiovisual clock."
+  }
 }

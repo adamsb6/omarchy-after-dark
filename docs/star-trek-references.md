@@ -51,7 +51,7 @@ and globe lookup tables are recovered from the original code; no synthetic
 sine textures, guessed bump normals or added Lambert lighting remain.
 
 This is still a translation. Full Mission/Spock state machines and audio
-synchronization, Frontier's CIRC projection and star motion, Shuttle
+synchronization, Frontier's historical frame cadence, Shuttle
 Panel's layout, Space's cloud generator, Sickbay profile semantics and Tribble
 visit/clearing timing are not fully reproduced. The audit calls out these gaps.
 Recovered 1992 palettes also differ visibly from the later recording in places.
@@ -95,3 +95,27 @@ python tools/trek_snapshot.py tholian-web /tmp/web-120.png --seconds 120
 Use several timestamps and control choices per module. A successful render is
 not an assertion that a frame matches the original; inspect it alongside the
 linked recording and record any unverified behavior explicitly.
+
+## Original Windows follow-up
+
+The isolated installed Windows3.11 reference now has full-screen startup takes
+for all sixteen modules. Those captures are indexed in
+[the native baseline manifest](star-trek-native-baselines.json). The original
+Windows binaries supersede the later Macintosh recording for source geometry,
+control arithmetic and cue identity. VGA16 palette realization still differs
+from the original8-bit banks used on modern canvases.
+
+Subsequent checks recover Brain Cells' literal controller/path records,
+Windows stretch rasterization and palette flash, Final Frontier's complete
+CIRC texture projection, and Mission/Spock component/phase tables. See
+[Brain comparisons](star-trek-windows-comparison.json),
+[Frontier native checks](star-trek-frontier-native.json),
+[Mission/Spock source notes](star-trek-actors.md), and
+[Final Exam phases/artwork](star-trek-final-exam-reference.json). The quiz
+snapshot helper accepts `--actions /path/to/inputs.json` with timed entries
+such as `[{"at":5,"key":"NumLock"},{"at":10,"key":" "}]`. Its silent audio
+catalogue retains clip durations so result screens do not end prematurely.
+
+These checks qualify the listed states only. The renderer still has original
+behavior to recover; a completed startup recording or passing smoke test does
+not establish a complete native match.

@@ -14,6 +14,8 @@ import struct
 
 from PIL import Image
 from adextract import extract, dib_to_bmp
+from adstartrek_actors import actor_data
+from adfrontier import projection_data as frontier_projection_data
 
 ROOT = Path(__file__).resolve().parents[1]
 MODULES = {
@@ -89,6 +91,94 @@ def brain_composition_data(bitmaps):
     return data
 
 
+def brain_sample_axis(source, destination):
+    """VGA stretch reduction: discard evenly spaced integer-run scanlines.
+
+    Original Windows native state8 establishes all four reduced dimensions:
+    56→54,96→92,45→43,84→80. Center-nearest differs at the deletion boundaries.
+    Enlargement retains the nearest sampling independently matched in states5/6.
+    """
+    if source == destination:
+        return list(range(source))
+    if destination > source:
+        return [((2 * i + 1) * source) // (2 * destination) for i in range(destination)]
+    missing = source - destination
+    period = source // missing
+    first = (period - 1) // 2
+    discarded = {first + i * period for i in range(missing)}
+    return [i for i in range(source) if i not in discarded]
+
+
+def brain_resample(image, size):
+    image = image.convert('RGBA')
+    xx, yy = brain_sample_axis(image.width, size[0]), brain_sample_axis(image.height, size[1])
+    pixels = image.load()
+    result = Image.new('RGBA', size)
+    result.putdata([pixels[x, y] for y in yy for x in xx])
+    return result
+
+
+def brain_flash_rgb(rgb, step):
+    """Original XColor16 palette triangle, before display-DAC quantization."""
+    return tuple(((value << 8) + (65535 - (value << 8)) * step // 11) >> 8 for value in rgb)
+
+
+def attach_brain_banks(out, manifest):
+    """Reproduce the source loader's resized copies; preserve all raw PNGs."""
+    recipe = manifest['cellComposition']
+    manifest['cellBanks'] = {}
+    for sequence in recipe['variants'].values():
+        for state in (5, 6, 8):
+            for rid, sx, sy, sw, sh, x, y, w, h, flip in recipe['poses'][sequence[state]]:
+                if (sw, sh) == (w, h):
+                    continue
+                key = f'{rid}:{w}x{h}'
+                if key in manifest['cellBanks']:
+                    continue
+                name = f'brain-bank-{rid}-{w}x{h}'
+                with Image.open(out / manifest['bitmaps'][str(rid)]['file']) as image:
+                    brain_resample(image, (w, h)).save(out / (name + '.png'))
+                manifest['cellBanks'][key] = name
+                manifest['bitmaps'][name] = dict(file=name + '.png', w=w, h=h, monochrome=False, derivedFrom=str(rid))
+
+
+def brain_controller_data(resources):
+    """Keep raw original slider values, labels and annotations losslessly."""
+    sliders = {}
+    for rid, name in ((1, 'max-cells'), (2, 'clear-every')):
+        resource = next(r for r in resources if r.type == 1000 and r.id == rid)
+        data = resource.data
+        count, default = struct.unpack_from('<HH', data, 22)
+        labels = [data[32 + i * 16:48 + i * 16].split(b'\0')[0].decode('cp1252') for i in range(count)]
+        cuts = list(struct.unpack_from('<' + 'H' * count, data, 32 + count * 16))
+        selected = next((i for i, cut in enumerate(cuts) if default <= cut), count - 1)
+        positions = [min(100, 0 if i == 0 else cuts[i - 1] + 1) for i in range(count)]
+        if name == 'clear-every':
+            positions = []
+            for label in labels:
+                match = re.fullmatch(r'(\d+)\s+(sec|min)', label)
+                seconds = int(match[1]) * (60 if match[2] == 'min' else 1)
+                positions.append(0 if seconds <= 15 else round(seconds / 6))
+        positions[selected] = default
+        sliders[name] = dict(labels=labels, annotations=cuts, default=default, defaultLabel=selected, legacyPositions=positions)
+    return dict(version=1, source='BRAINCEL.AD:3:04ad..0554 population;4:1c77..2131 controller;4:3c83..48be paths',
+        tickMs=75, movingLimit=2, normalStep=30, purgeStep=40, cellWidth=85, cellHeight=81, edgeThickness=17, sliders=sliders)
+
+
+def brain_control_fields(resources):
+    fields = controls(resources)
+    for field in fields:
+        slider = brain_controller_data(resources)['sliders'].get(field['name'])
+        if not slider:
+            continue
+        field.update(type='range', default=str(slider['default']), values=[], minimum=0, maximum=100, step=1,
+            annotations=[dict(value=value, label=label) for value, label in zip(slider['annotations'], slider['labels'])],
+            legacyValues={label: str(value) for label, value in zip(slider['labels'], slider['legacyPositions'])})
+        if field['name'] == 'clear-every':
+            field.update(displayUnit='seconds', displayScale=6, displayMinimum=15)
+    return fields
+
+
 def sickbay_data(resources, classes):
     """Decode the two original Sickbay record formats without assigning units.
 
@@ -151,7 +241,7 @@ def export_fonts(resources, images, out, manifest, ids):
     for resource in resources:
         if resource.type != 32515 or resource.id not in images or resource.id not in ids: continue
         image = images[resource.id][0][1]
-        ascent, descent = struct.unpack_from('<2H', resource.data)
+        ascent, descent, max_width = struct.unpack_from('<3H', resource.data)
         if ascent + descent != image.height - 2: raise ValueError('Unexpected bitmap font registration footer')
         offsets = list(struct.unpack_from('<94H', resource.data, 8))
         if offsets != sorted(offsets) or offsets[-1] >= image.width: raise ValueError('Invalid bitmap font offsets')
@@ -163,11 +253,11 @@ def export_fonts(resources, images, out, manifest, ids):
         rgba.putalpha(glyphs.convert('L').point(lambda value: 255-value))
         rgba.save(out / (key + '.png'))
         manifest['bitmaps'][key] = dict(file=key+'.png', w=rgba.width, h=rgba.height, monochrome=False)
-        # The original atlas has no space glyph. The renderer's space advance
-        # is still an explicit approximation until the font code is traced.
+        # XFont::Load copies the STFT header to object+0c; MeasureText at
+        # AD_MOD34:05c3..05cd uses object+10 / 2 for nonprinting characters.
         manifest['fonts'][str(resource.id)] = dict(bitmap=key, offsets=offsets, first=33,
             ascent=ascent, descent=descent, sourceHeight=image.height, registrationRows=2,
-            space=max(3,round(rgba.height*.35)))
+            maxWidth=max_width, space=max_width//2)
 
 
 def attach_final_console(out, manifest):
@@ -177,6 +267,13 @@ def attach_final_console(out, manifest):
     if hashlib.sha256(image.read_bytes()).hexdigest() != provenance['sha256']:
         raise ValueError('Final Exam console differs from its recorded native extraction')
     manifest['bitmaps']['console'] = dict(file=provenance['file'], w=640, h=480, monochrome=False)
+    for field, key in [('interactive', 'console-exam'), ('indicators', 'indicators'), ('intro', 'exam-intro'), ('gauge', 'exam-gauge')]:
+        if field not in provenance: continue
+        asset = provenance[field]
+        if hashlib.sha256((out / asset['file']).read_bytes()).hexdigest() != asset['sha256']:
+            raise ValueError('Final Exam ' + field + ' differs from its recorded native extraction')
+        with Image.open(out / asset['file']) as image:
+            manifest['bitmaps'][key] = dict(file=asset['file'], w=image.width, h=image.height, monochrome=False)
     manifest['console'] = provenance
 
 
@@ -208,10 +305,15 @@ def export_metadata(source):
         path = ROOT / 'all/art/startrek' / slug / 'index.json'
         manifest = json.loads(path.read_text())
         manifest['groups'] = animation_groups(resources, classes, manifest['bitmaps'])
-        if original == 'BRAINCEL': manifest['cellComposition'] = brain_composition_data(manifest['bitmaps'])
+        if original == 'BRAINCEL':
+            manifest['cellComposition'] = brain_composition_data(manifest['bitmaps'])
+            manifest['cellController'] = brain_controller_data(resources)
+            attach_brain_banks(path.parent, manifest)
         export_fonts(font_resources, font_images, path.parent, manifest,
             range(100, 106) if original in ('COMMS', 'FINAL') else range(100, 103))
         if original == 'FINAL': attach_final_console(path.parent, manifest)
+        if original in ('MISSION', 'SPOCK'): manifest['actorData'] = actor_data(source / (original+'.AD'))
+        if original == 'FRONTIER': manifest['frontierProjection'] = frontier_projection_data(resources, classes)
         if original == 'SICKBAY': manifest.update(sickbay_data(resources, classes))
         if original == 'PLANETS':
             records = planet_metadata(resources, classes)
@@ -266,10 +368,15 @@ def export(source):
                 count = struct.unpack_from('<H',data,2)[0]
                 if 0 < count <= 256 and 4+count*4 <= len(data): manifest['palettes'][rid] = [list(data[4+i*4:7+i*4]) for i in range(count)]
         manifest['groups'] = animation_groups(resources, classes, manifest['bitmaps'])
-        if original == 'BRAINCEL': manifest['cellComposition'] = brain_composition_data(manifest['bitmaps'])
+        if original == 'BRAINCEL':
+            manifest['cellComposition'] = brain_composition_data(manifest['bitmaps'])
+            manifest['cellController'] = brain_controller_data(resources)
+            attach_brain_banks(out, manifest)
         export_fonts(font_resources, font_images, out, manifest,
             range(100, 106) if original in ('COMMS', 'FINAL') else range(100, 103))
         if original == 'FINAL': attach_final_console(out, manifest)
+        if original in ('MISSION', 'SPOCK'): manifest['actorData'] = actor_data(source / (original+'.AD'))
+        if original == 'FRONTIER': manifest['frontierProjection'] = frontier_projection_data(resources, classes)
         if original == 'PLANETS':
             records = planet_metadata(resources, classes)
             texts = {r.id: r.data.split(b'\0')[0].decode('cp1252', 'replace') for r in resources if classes.get(r.type) == 'TEXT'}
@@ -283,7 +390,7 @@ def export(source):
                     **records[resource.id]})
         if original == 'SICKBAY': manifest.update(sickbay_data(resources, classes))
         (out / 'index.json').write_text(json.dumps(manifest, ensure_ascii=False, separators=(',', ':')) + '\n')
-        fields = controls(resources)
+        fields = brain_control_fields(resources) if original == 'BRAINCEL' else controls(resources)
         def choice(name, label, values, default, editable=False): fields.append(dict(name=name,label=label,type='choice',values=values,default=default,editable=editable))
         if original == 'COMMS': choice('custom-message', 'Custom message', ['Live long and prosper.'], 'Live long and prosper.', True)
         if original == 'SOUNDER':

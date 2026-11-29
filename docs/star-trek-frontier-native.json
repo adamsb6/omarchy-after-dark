@@ -1,0 +1,239 @@
+{
+  "scope": "Full original partial-planet spatial/index correspondence; VGA palette assignment is normalized globally, not RGB equality.",
+  "sourceSha256": "0f73ec0fedfd072212593624be594071b6816a459dee6e2bd580f7aa292c7663",
+  "planetOrigin": [
+    57,
+    430
+  ],
+  "samples": [
+    {
+      "frame": 50,
+      "captureSha256": "c4ef06bffa870e3857e403c9f1ea0836705ebbb5bc70b61d026d2e7fea7173ca",
+      "comparedPixels": 6896,
+      "matchedPixels": 6896,
+      "fraction": 1.0,
+      "bitmapResourceType": 32517,
+      "textureColumnOffset": 179,
+      "paletteIndexToNativeRgb": {
+        "0": [
+          255,
+          255,
+          255
+        ],
+        "2": [
+          255,
+          0,
+          255
+        ],
+        "4": [
+          192,
+          199,
+          200
+        ],
+        "5": [
+          87,
+          168,
+          168
+        ],
+        "6": [
+          168,
+          87,
+          168
+        ],
+        "7": [
+          0,
+          0,
+          168
+        ],
+        "8": [
+          135,
+          136,
+          143
+        ],
+        "9": [
+          255,
+          255,
+          0
+        ],
+        "11": [
+          168,
+          168,
+          87
+        ],
+        "13": [
+          255,
+          0,
+          0
+        ],
+        "14": [
+          168,
+          0,
+          87
+        ],
+        "15": [
+          0,
+          0,
+          0
+        ]
+      },
+      "runnerUp": {
+        "matchedPixels": 3055,
+        "bitmapResourceType": 32518,
+        "textureColumnOffset": 179
+      }
+    },
+    {
+      "frame": 100,
+      "captureSha256": "6a8f862beb879a631f3c1707cb8d48345f89e4fe3311421c6dc1fa11c7b84140",
+      "comparedPixels": 6896,
+      "matchedPixels": 6896,
+      "fraction": 1.0,
+      "bitmapResourceType": 32517,
+      "textureColumnOffset": 179,
+      "paletteIndexToNativeRgb": {
+        "0": [
+          255,
+          255,
+          255
+        ],
+        "2": [
+          255,
+          0,
+          255
+        ],
+        "4": [
+          192,
+          199,
+          200
+        ],
+        "5": [
+          87,
+          168,
+          168
+        ],
+        "6": [
+          168,
+          87,
+          168
+        ],
+        "7": [
+          0,
+          0,
+          168
+        ],
+        "8": [
+          135,
+          136,
+          143
+        ],
+        "9": [
+          255,
+          255,
+          0
+        ],
+        "11": [
+          168,
+          168,
+          87
+        ],
+        "13": [
+          255,
+          0,
+          0
+        ],
+        "14": [
+          168,
+          0,
+          87
+        ],
+        "15": [
+          0,
+          0,
+          0
+        ]
+      },
+      "runnerUp": {
+        "matchedPixels": 3055,
+        "bitmapResourceType": 32518,
+        "textureColumnOffset": 179
+      }
+    },
+    {
+      "frame": 174,
+      "captureSha256": "391ff261b9649aa9013003a04d4c8cae298ecc2c22d8fc1b147a2b2425c5314d",
+      "comparedPixels": 6896,
+      "matchedPixels": 6896,
+      "fraction": 1.0,
+      "bitmapResourceType": 32517,
+      "textureColumnOffset": 179,
+      "paletteIndexToNativeRgb": {
+        "0": [
+          255,
+          255,
+          255
+        ],
+        "2": [
+          255,
+          0,
+          255
+        ],
+        "4": [
+          192,
+          199,
+          200
+        ],
+        "5": [
+          87,
+          168,
+          168
+        ],
+        "6": [
+          168,
+          87,
+          168
+        ],
+        "7": [
+          0,
+          0,
+          168
+        ],
+        "8": [
+          135,
+          136,
+          143
+        ],
+        "9": [
+          255,
+          255,
+          0
+        ],
+        "11": [
+          168,
+          168,
+          87
+        ],
+        "13": [
+          255,
+          0,
+          0
+        ],
+        "14": [
+          168,
+          0,
+          87
+        ],
+        "15": [
+          0,
+          0,
+          0
+        ]
+      },
+      "runnerUp": {
+        "matchedPixels": 3055,
+        "bitmapResourceType": 32518,
+        "textureColumnOffset": 179
+      }
+    }
+  ],
+  "samePaletteAssignmentAcrossFrames": true
+}

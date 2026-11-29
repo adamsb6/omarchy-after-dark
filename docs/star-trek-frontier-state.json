@@ -1,7 +1,7 @@
 {
   "source": "Original1992 Windows FRONTIER.AD from supplied floppy edition.",
   "sha256": "0f73ec0fedfd072212593624be594071b6816a459dee6e2bd580f7aa292c7663",
-  "status": "Original chooser, startup/scene clocks, Q16 frame sizes and setup geometry ported. Full visual/frame timing equivalence is not qualified.",
+  "status": "Original Windows chooser/PRNG, scene clocks, Q16 flyby geometry, CIRC pixel projection, scene-specific star arithmetic and ship lateness ported. Native pixel-index projection qualified; universal historical frame cadence is not qualified.",
   "initialization": {
     "state": 0,
     "target": 1,
@@ -10,7 +10,7 @@
   },
   "chooser": {
     "evidence": "9:139b-15b9, exported Flyby::ChooseNextState",
-    "selection": "rand()%5, retry if equal to previous state. Title-off rejects4 in8:0010. Browser selects uniformly from this eligible set.",
+    "selection": "Original Borland32-bit LCG state=state*0x015a4e35+1, return(high16&32767);rand()%5 rejects previous state and title4 when disabled. Browser seed is fresh16-bit randomness, not a claimed historical seed.",
     "modes": {
       "0": "Moving-star preparation wrapper;6150ms then rechoose.",
       "1": "6150ms star preparation then30-frame approach/recede flyby at28ms/frame. Startup uses11150ms instead.",
@@ -76,7 +76,7 @@
     "sidePaddingLeft": 5,
     "shipInitialX": "mirrored?viewportWidth:-247",
     "shipY": "half=(planetTop-75)>>1;half+rand()%half",
-    "nominalMotion": "1pixel/50ms, direction follows mirror. Original lateness adaptation can raise speed to3; not reproduced."
+    "nominalMotion": "One pixel/update only when timer>previous+50ms. Late threshold=(speed+1)*50ms; ten consecutive late updates increase speed up to3. A timely update resets lateness; no catch-up teleport."
   },
   "crescent": {
     "evidence": "5:02d8-0400 setup;5:0579 deadline;5:06ee-0720 spin sign.",
@@ -86,18 +86,17 @@
       256
     ],
     "planetY": 200,
-    "planetX": "rand()%(viewportWidth-(256+205-80)) + (mirrored?0:80)",
-    "shipX": "mirrored?planetX+176:planetX-125",
-    "shipY": 110,
+    "planetX": "rand()%(viewportWidth-(256+180-80)) + (mirrored?0:80)",
+    "shipX": "mirrored?planetX+176:planetX-100",
+    "shipY": 138,
     "durationMilliseconds": 15000,
-    "spinSign": "mirrored?+1:-1"
+    "spinSign": "mirrored?+1:-1",
+    "shipArt": "Shared group1810/frame1=1811,180x82. FRONTIER5:0475/0610 calls DrawFront;5:1100 initializes IPaddedFront with zero margins. AD_MOD33:0354 loads1810/frame1. Rear1803 is solely the flyby receding sequence."
   },
   "remainingGaps": [
-    "Original compressed CIRC planet projection remains approximated analytically.",
-    "Original3D starfield projection and loading-time/resource-memory fallbacks are not ported; browser art is predecoded.",
-    "Original frame-dependent globe spin uses nominal20 updates/second in browser.",
-    "Partial-scene lateness-dependent speed adaptation is not ported.",
-    "Native opening footage confirms rear asset1803 followed by side1810/redcap; it is not global asset1811. Guest VGA16 dithering differs from retained original indexed PNG palette.",
+    "Historical CPU-specific frame cadence cannot be reproduced universally. Explicit20Hz modern normalization prevents high-refresh acceleration; source-dependent geometry/arithmetic and independent native timers remain retained.",
+    "Original loading-time/resource-memory fallback behavior is not ported; browser art is predecoded.",
+    "Guest VGA16 dithering/palette realization differs from retained original256-palette variant; native projection qualification normalizes one global palette mapping rather than claiming RGB equality.",
     "QEMU WAV silence elision prevents using audio-stream positions for frame synchronization."
   ],
   "witnesses": [
@@ -189,6 +188,19 @@
       "#ff9966"
     ],
     "evidence": "9:0957 allocates1200bytes;9:0970 supplies24byte stride;12:010c divides handle size by stride. Four original RGB16 triples at data15:00bc..00d3.",
-    "motion": "Original3D projection not ported; retained static points are an explicit remaining gap."
+    "motion": "States0/1/4: integer perspective x=dx*maxZ/z+center, y=dy*maxZ/z+center, z decreases by1or3 per callback; maxZ800 or400 for title. State2: stationary stars excluding the globe circle. State3: Q16 horizontal speed2*FSINI(floor(y*64/H))+32768 with direction following mirror. Exact65-entry original FSINI data retained.",
+    "validation": "tests/fixtures/frontier-original-motion.json:60 radial arithmetic cases,36 lateness boundaries and32 PRNG outputs independently produced by bounded original code; tools/adfrontier_motion.py reproduces them."
+  },
+  "projection": {
+    "evidence": "PartialGlobe6:0155/049e and CrescentGlobe2:03d0/0ada; AD_MOD XGlobe row/equator builders and FSINI; original CIRC1001,1000,1002 in their constructor order.",
+    "method": "Import exact discrete quarter-circle UVs and original CIRC run tables; original sampler comparisons at offsets0,1,127,511 on both4bit and8bit paths. Crescent lower128 source rows mirror both axes.",
+    "validation": "16 complete original sampler comparisons;6896partial and12650crescent pixels per image. Native default and SpinPlanets profiles independently match100% of projected source indices after global VGA palette normalization. See star-trek-frontier-native.json and star-trek-frontier-spin-native.json."
+  },
+  "spin": {
+    "evidence": "AD_MOD35:0c66 subtracts argument from texture-column offset modulo512; FRONTIER11:0897 passes+1;5:0700 uses mirror?+1:-1.",
+    "behavior": "One original texture column per rendered callback when enabled. This is not degrees/second.",
+    "nativeObservation": "QEMU icount shift7 recording resolves decreasing phases for both captured mirror directions: partial about5.3callbacks/wallsecond, crescent about1.1. This is scene-dependent CPU/render cost, not a universal original hardware rate.",
+    "compatibilityPolicy": "Frame-dependent spin and star callbacks use a20Hz logical motion clock, independent of display refresh. This is an explicit modern normalization, not historical CPU speed. Catch-up is capped to250ms/five callbacks after a stalled frame. Original11.15/6.15/15/20s scene clocks and28ms flyby raster selection remain wall-timer based.",
+    "schedulerEvidence": "AD.EXE1:013b-0212 calls internalentry28=>13:0376 from the PeekMessage idle branch;13:0414-0420 calls MODULE2 directly; FRONTIER4:01cd-0219 forwards to DoDrawFrame. No frame interval/sleep guard exists in this path."
   }
 }

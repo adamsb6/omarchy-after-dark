@@ -1,0 +1,1496 @@
+{
+  "partial": {
+    "scope": "Full original partial-planet spatial/index correspondence; VGA palette assignment is normalized globally, not RGB equality.",
+    "sourceSha256": "0f73ec0fedfd072212593624be594071b6816a459dee6e2bd580f7aa292c7663",
+    "planetOrigin": [
+      25,
+      430
+    ],
+    "samples": [
+      {
+        "frame": 180,
+        "captureSha256": "ec22f7152c508cfb0dc32f1b5d07f2b50e984f137f6ec3ba5162cf6868616ebe",
+        "comparedPixels": 6896,
+        "matchedPixels": 6896,
+        "fraction": 1.0,
+        "bitmapResourceType": 32517,
+        "textureColumnOffset": 144,
+        "paletteIndexToNativeRgb": {
+          "2": [
+            255,
+            0,
+            255
+          ],
+          "4": [
+            192,
+            199,
+            200
+          ],
+          "5": [
+            87,
+            168,
+            168
+          ],
+          "6": [
+            168,
+            87,
+            168
+          ],
+          "7": [
+            0,
+            0,
+            168
+          ],
+          "8": [
+            135,
+            136,
+            143
+          ],
+          "9": [
+            255,
+            255,
+            0
+          ],
+          "11": [
+            168,
+            168,
+            87
+          ],
+          "13": [
+            255,
+            0,
+            0
+          ],
+          "14": [
+            168,
+            0,
+            87
+          ],
+          "15": [
+            0,
+            0,
+            0
+          ]
+        },
+        "runnerUp": {
+          "matchedPixels": 3020,
+          "bitmapResourceType": 32518,
+          "textureColumnOffset": 144
+        }
+      },
+      {
+        "frame": 181,
+        "captureSha256": "01bcac02e7061349dc4edb2a6352ace2a8e68f5a712ffed5da9519b8d7b34c20",
+        "comparedPixels": 6896,
+        "matchedPixels": 6896,
+        "fraction": 1.0,
+        "bitmapResourceType": 32517,
+        "textureColumnOffset": 143,
+        "paletteIndexToNativeRgb": {
+          "0": [
+            255,
+            255,
+            255
+          ],
+          "4": [
+            192,
+            199,
+            200
+          ],
+          "5": [
+            87,
+            168,
+            168
+          ],
+          "6": [
+            168,
+            87,
+            168
+          ],
+          "7": [
+            0,
+            0,
+            168
+          ],
+          "8": [
+            135,
+            136,
+            143
+          ],
+          "9": [
+            255,
+            255,
+            0
+          ],
+          "11": [
+            168,
+            168,
+            87
+          ],
+          "13": [
+            255,
+            0,
+            0
+          ],
+          "14": [
+            168,
+            0,
+            87
+          ],
+          "15": [
+            0,
+            0,
+            0
+          ]
+        },
+        "runnerUp": {
+          "matchedPixels": 3049,
+          "bitmapResourceType": 32518,
+          "textureColumnOffset": 143
+        }
+      },
+      {
+        "frame": 190,
+        "captureSha256": "19140b74b2e740618e7194f1428c77f62e3ba00db764caf35b1f92ced71f7f8d",
+        "comparedPixels": 6896,
+        "matchedPixels": 6896,
+        "fraction": 1.0,
+        "bitmapResourceType": 32517,
+        "textureColumnOffset": 138,
+        "paletteIndexToNativeRgb": {
+          "0": [
+            255,
+            255,
+            255
+          ],
+          "2": [
+            255,
+            0,
+            255
+          ],
+          "4": [
+            192,
+            199,
+            200
+          ],
+          "5": [
+            87,
+            168,
+            168
+          ],
+          "6": [
+            168,
+            87,
+            168
+          ],
+          "7": [
+            0,
+            0,
+            168
+          ],
+          "8": [
+            135,
+            136,
+            143
+          ],
+          "9": [
+            255,
+            255,
+            0
+          ],
+          "11": [
+            168,
+            168,
+            87
+          ],
+          "13": [
+            255,
+            0,
+            0
+          ],
+          "14": [
+            168,
+            0,
+            87
+          ],
+          "15": [
+            0,
+            0,
+            0
+          ]
+        },
+        "runnerUp": {
+          "matchedPixels": 3042,
+          "bitmapResourceType": 32518,
+          "textureColumnOffset": 138
+        }
+      },
+      {
+        "frame": 200,
+        "captureSha256": "faba8177c35af1398dd5fb254b46744ddc7f679ed2c427cd0a796d78a1dba36e",
+        "comparedPixels": 6896,
+        "matchedPixels": 6896,
+        "fraction": 1.0,
+        "bitmapResourceType": 32517,
+        "textureColumnOffset": 133,
+        "paletteIndexToNativeRgb": {
+          "0": [
+            255,
+            255,
+            255
+          ],
+          "4": [
+            192,
+            199,
+            200
+          ],
+          "5": [
+            87,
+            168,
+            168
+          ],
+          "6": [
+            168,
+            87,
+            168
+          ],
+          "7": [
+            0,
+            0,
+            168
+          ],
+          "8": [
+            135,
+            136,
+            143
+          ],
+          "9": [
+            255,
+            255,
+            0
+          ],
+          "11": [
+            168,
+            168,
+            87
+          ],
+          "13": [
+            255,
+            0,
+            0
+          ],
+          "14": [
+            168,
+            0,
+            87
+          ],
+          "15": [
+            0,
+            0,
+            0
+          ]
+        },
+        "runnerUp": {
+          "matchedPixels": 3054,
+          "bitmapResourceType": 32518,
+          "textureColumnOffset": 133
+        }
+      },
+      {
+        "frame": 300,
+        "captureSha256": "5b0425446720951b2e51c74c5e1027b6e8c92454f369b029071cb2601f633fc0",
+        "comparedPixels": 6896,
+        "matchedPixels": 6896,
+        "fraction": 1.0,
+        "bitmapResourceType": 32517,
+        "textureColumnOffset": 79,
+        "paletteIndexToNativeRgb": {
+          "0": [
+            255,
+            255,
+            255
+          ],
+          "2": [
+            255,
+            0,
+            255
+          ],
+          "4": [
+            192,
+            199,
+            200
+          ],
+          "5": [
+            87,
+            168,
+            168
+          ],
+          "6": [
+            168,
+            87,
+            168
+          ],
+          "7": [
+            0,
+            0,
+            168
+          ],
+          "8": [
+            135,
+            136,
+            143
+          ],
+          "9": [
+            255,
+            255,
+            0
+          ],
+          "11": [
+            168,
+            168,
+            87
+          ],
+          "13": [
+            255,
+            0,
+            0
+          ],
+          "14": [
+            168,
+            0,
+            87
+          ],
+          "15": [
+            0,
+            0,
+            0
+          ]
+        },
+        "runnerUp": {
+          "matchedPixels": 3028,
+          "bitmapResourceType": 32518,
+          "textureColumnOffset": 79
+        }
+      },
+      {
+        "frame": 400,
+        "captureSha256": "93315eb31d960ecc8961c3992a3aac5f7d8f4a883410ca01e89186fe0be307b6",
+        "comparedPixels": 6896,
+        "matchedPixels": 6896,
+        "fraction": 1.0,
+        "bitmapResourceType": 32517,
+        "textureColumnOffset": 26,
+        "paletteIndexToNativeRgb": {
+          "0": [
+            255,
+            255,
+            255
+          ],
+          "2": [
+            255,
+            0,
+            255
+          ],
+          "4": [
+            192,
+            199,
+            200
+          ],
+          "5": [
+            87,
+            168,
+            168
+          ],
+          "6": [
+            168,
+            87,
+            168
+          ],
+          "7": [
+            0,
+            0,
+            168
+          ],
+          "8": [
+            135,
+            136,
+            143
+          ],
+          "9": [
+            255,
+            255,
+            0
+          ],
+          "11": [
+            168,
+            168,
+            87
+          ],
+          "13": [
+            255,
+            0,
+            0
+          ],
+          "14": [
+            168,
+            0,
+            87
+          ],
+          "15": [
+            0,
+            0,
+            0
+          ]
+        },
+        "runnerUp": {
+          "matchedPixels": 3047,
+          "bitmapResourceType": 32518,
+          "textureColumnOffset": 26
+        }
+      },
+      {
+        "frame": 500,
+        "captureSha256": "1167918810e6f4e6117e17cb57ea8c22b1a14b12c8cdeafbe68cd31911e6e647",
+        "comparedPixels": 6896,
+        "matchedPixels": 6896,
+        "fraction": 1.0,
+        "bitmapResourceType": 32517,
+        "textureColumnOffset": 485,
+        "paletteIndexToNativeRgb": {
+          "0": [
+            255,
+            255,
+            255
+          ],
+          "2": [
+            255,
+            0,
+            255
+          ],
+          "4": [
+            192,
+            199,
+            200
+          ],
+          "6": [
+            168,
+            87,
+            168
+          ],
+          "7": [
+            0,
+            0,
+            168
+          ],
+          "8": [
+            135,
+            136,
+            143
+          ],
+          "9": [
+            255,
+            255,
+            0
+          ],
+          "11": [
+            168,
+            168,
+            87
+          ],
+          "13": [
+            255,
+            0,
+            0
+          ],
+          "14": [
+            168,
+            0,
+            87
+          ],
+          "15": [
+            0,
+            0,
+            0
+          ]
+        },
+        "runnerUp": {
+          "matchedPixels": 3102,
+          "bitmapResourceType": 32518,
+          "textureColumnOffset": 485
+        }
+      },
+      {
+        "frame": 600,
+        "captureSha256": "dc2d4bc0da667b81c5bcfdf0328217e400c5b3799874c785bd94b48d29645f8a",
+        "comparedPixels": 6896,
+        "matchedPixels": 6896,
+        "fraction": 1.0,
+        "bitmapResourceType": 32517,
+        "textureColumnOffset": 432,
+        "paletteIndexToNativeRgb": {
+          "0": [
+            255,
+            255,
+            255
+          ],
+          "4": [
+            192,
+            199,
+            200
+          ],
+          "6": [
+            168,
+            87,
+            168
+          ],
+          "7": [
+            0,
+            0,
+            168
+          ],
+          "8": [
+            135,
+            136,
+            143
+          ],
+          "9": [
+            255,
+            255,
+            0
+          ],
+          "11": [
+            168,
+            168,
+            87
+          ],
+          "13": [
+            255,
+            0,
+            0
+          ],
+          "14": [
+            168,
+            0,
+            87
+          ],
+          "15": [
+            0,
+            0,
+            0
+          ]
+        },
+        "runnerUp": {
+          "matchedPixels": 3114,
+          "bitmapResourceType": 32518,
+          "textureColumnOffset": 432
+        }
+      },
+      {
+        "frame": 1000,
+        "captureSha256": "11757cd519d3016f143134d2f1d778dc413b83b0e458ad03135dd162321ccfd2",
+        "comparedPixels": 6896,
+        "matchedPixels": 6896,
+        "fraction": 1.0,
+        "bitmapResourceType": 32517,
+        "textureColumnOffset": 221,
+        "paletteIndexToNativeRgb": {
+          "0": [
+            255,
+            255,
+            255
+          ],
+          "2": [
+            255,
+            0,
+            255
+          ],
+          "4": [
+            192,
+            199,
+            200
+          ],
+          "5": [
+            87,
+            168,
+            168
+          ],
+          "6": [
+            168,
+            87,
+            168
+          ],
+          "7": [
+            0,
+            0,
+            168
+          ],
+          "8": [
+            135,
+            136,
+            143
+          ],
+          "9": [
+            255,
+            255,
+            0
+          ],
+          "11": [
+            168,
+            168,
+            87
+          ],
+          "13": [
+            255,
+            0,
+            0
+          ],
+          "14": [
+            168,
+            0,
+            87
+          ],
+          "15": [
+            0,
+            0,
+            0
+          ]
+        },
+        "runnerUp": {
+          "matchedPixels": 3078,
+          "bitmapResourceType": 32518,
+          "textureColumnOffset": 221
+        }
+      },
+      {
+        "frame": 1300,
+        "captureSha256": "fb8e5e8d7bea90d76713372a173592bb23fe505480a6a7fc3abbe47c3f87365d",
+        "comparedPixels": 6896,
+        "matchedPixels": 6896,
+        "fraction": 1.0,
+        "bitmapResourceType": 32517,
+        "textureColumnOffset": 63,
+        "paletteIndexToNativeRgb": {
+          "0": [
+            255,
+            255,
+            255
+          ],
+          "2": [
+            255,
+            0,
+            255
+          ],
+          "4": [
+            192,
+            199,
+            200
+          ],
+          "5": [
+            87,
+            168,
+            168
+          ],
+          "6": [
+            168,
+            87,
+            168
+          ],
+          "7": [
+            0,
+            0,
+            168
+          ],
+          "8": [
+            135,
+            136,
+            143
+          ],
+          "9": [
+            255,
+            255,
+            0
+          ],
+          "11": [
+            168,
+            168,
+            87
+          ],
+          "13": [
+            255,
+            0,
+            0
+          ],
+          "14": [
+            168,
+            0,
+            87
+          ],
+          "15": [
+            0,
+            0,
+            0
+          ]
+        },
+        "runnerUp": {
+          "matchedPixels": 2998,
+          "bitmapResourceType": 32518,
+          "textureColumnOffset": 63
+        }
+      }
+    ],
+    "samePaletteAssignmentAcrossFrames": false
+  },
+  "crescent": {
+    "scope": "Full original crescent-planet spatial/index correspondence; VGA palette assignment is normalized globally, not RGB equality.",
+    "sourceSha256": "0f73ec0fedfd072212593624be594071b6816a459dee6e2bd580f7aa292c7663",
+    "planetOrigin": [
+      219,
+      200
+    ],
+    "samples": [
+      {
+        "frame": 1400,
+        "captureSha256": "f91dfc6632d42499f0a314b1decc7063a3629cc8444733edaaf5fba90c5bf8d3",
+        "comparedPixels": 12650,
+        "matchedPixels": 12650,
+        "fraction": 1.0,
+        "bitmapResourceType": 32517,
+        "textureColumnOffset": 205,
+        "paletteIndexToNativeRgb": {
+          "0": [
+            255,
+            255,
+            255
+          ],
+          "1": [
+            0,
+            255,
+            255
+          ],
+          "2": [
+            255,
+            0,
+            255
+          ],
+          "3": [
+            0,
+            0,
+            255
+          ],
+          "4": [
+            192,
+            199,
+            200
+          ],
+          "5": [
+            87,
+            168,
+            168
+          ],
+          "6": [
+            168,
+            87,
+            168
+          ],
+          "7": [
+            0,
+            0,
+            168
+          ],
+          "8": [
+            135,
+            136,
+            143
+          ],
+          "12": [
+            0,
+            168,
+            87
+          ],
+          "15": [
+            0,
+            0,
+            0
+          ]
+        },
+        "runnerUp": {
+          "matchedPixels": 6175,
+          "bitmapResourceType": 32518,
+          "textureColumnOffset": 205
+        }
+      },
+      {
+        "frame": 1401,
+        "captureSha256": "f91dfc6632d42499f0a314b1decc7063a3629cc8444733edaaf5fba90c5bf8d3",
+        "comparedPixels": 12650,
+        "matchedPixels": 12650,
+        "fraction": 1.0,
+        "bitmapResourceType": 32517,
+        "textureColumnOffset": 205,
+        "paletteIndexToNativeRgb": {
+          "0": [
+            255,
+            255,
+            255
+          ],
+          "1": [
+            0,
+            255,
+            255
+          ],
+          "2": [
+            255,
+            0,
+            255
+          ],
+          "3": [
+            0,
+            0,
+            255
+          ],
+          "4": [
+            192,
+            199,
+            200
+          ],
+          "5": [
+            87,
+            168,
+            168
+          ],
+          "6": [
+            168,
+            87,
+            168
+          ],
+          "7": [
+            0,
+            0,
+            168
+          ],
+          "8": [
+            135,
+            136,
+            143
+          ],
+          "12": [
+            0,
+            168,
+            87
+          ],
+          "15": [
+            0,
+            0,
+            0
+          ]
+        },
+        "runnerUp": {
+          "matchedPixels": 6175,
+          "bitmapResourceType": 32518,
+          "textureColumnOffset": 205
+        }
+      },
+      {
+        "frame": 1410,
+        "captureSha256": "78f2b0d0756ce5bd546fc72e5f5ad9a73aeae0e31ffc11a03de99350fbb4b124",
+        "comparedPixels": 12650,
+        "matchedPixels": 12650,
+        "fraction": 1.0,
+        "bitmapResourceType": 32517,
+        "textureColumnOffset": 204,
+        "paletteIndexToNativeRgb": {
+          "0": [
+            255,
+            255,
+            255
+          ],
+          "1": [
+            0,
+            255,
+            255
+          ],
+          "2": [
+            255,
+            0,
+            255
+          ],
+          "3": [
+            0,
+            0,
+            255
+          ],
+          "4": [
+            192,
+            199,
+            200
+          ],
+          "5": [
+            87,
+            168,
+            168
+          ],
+          "6": [
+            168,
+            87,
+            168
+          ],
+          "7": [
+            0,
+            0,
+            168
+          ],
+          "8": [
+            135,
+            136,
+            143
+          ],
+          "12": [
+            0,
+            168,
+            87
+          ],
+          "15": [
+            0,
+            0,
+            0
+          ]
+        },
+        "runnerUp": {
+          "matchedPixels": 6146,
+          "bitmapResourceType": 32518,
+          "textureColumnOffset": 204
+        }
+      },
+      {
+        "frame": 1420,
+        "captureSha256": "e984e68a427ea2f4c9c370256b093da6e145c5a9e44949ff7e3352d09268ffe3",
+        "comparedPixels": 12650,
+        "matchedPixels": 12650,
+        "fraction": 1.0,
+        "bitmapResourceType": 32517,
+        "textureColumnOffset": 203,
+        "paletteIndexToNativeRgb": {
+          "0": [
+            255,
+            255,
+            255
+          ],
+          "1": [
+            0,
+            255,
+            255
+          ],
+          "2": [
+            255,
+            0,
+            255
+          ],
+          "3": [
+            0,
+            0,
+            255
+          ],
+          "4": [
+            192,
+            199,
+            200
+          ],
+          "5": [
+            87,
+            168,
+            168
+          ],
+          "6": [
+            168,
+            87,
+            168
+          ],
+          "7": [
+            0,
+            0,
+            168
+          ],
+          "8": [
+            135,
+            136,
+            143
+          ],
+          "12": [
+            0,
+            168,
+            87
+          ],
+          "15": [
+            0,
+            0,
+            0
+          ]
+        },
+        "runnerUp": {
+          "matchedPixels": 6141,
+          "bitmapResourceType": 32518,
+          "textureColumnOffset": 203
+        }
+      },
+      {
+        "frame": 1440,
+        "captureSha256": "1764f2180269d6b5f8f16a1a4a9ece8089af3da49f44c629cf1a7140c01ee1de",
+        "comparedPixels": 12650,
+        "matchedPixels": 12650,
+        "fraction": 1.0,
+        "bitmapResourceType": 32517,
+        "textureColumnOffset": 201,
+        "paletteIndexToNativeRgb": {
+          "0": [
+            255,
+            255,
+            255
+          ],
+          "1": [
+            0,
+            255,
+            255
+          ],
+          "2": [
+            255,
+            0,
+            255
+          ],
+          "3": [
+            0,
+            0,
+            255
+          ],
+          "4": [
+            192,
+            199,
+            200
+          ],
+          "5": [
+            87,
+            168,
+            168
+          ],
+          "6": [
+            168,
+            87,
+            168
+          ],
+          "7": [
+            0,
+            0,
+            168
+          ],
+          "8": [
+            135,
+            136,
+            143
+          ],
+          "12": [
+            0,
+            168,
+            87
+          ],
+          "15": [
+            0,
+            0,
+            0
+          ]
+        },
+        "runnerUp": {
+          "matchedPixels": 6184,
+          "bitmapResourceType": 32518,
+          "textureColumnOffset": 201
+        }
+      },
+      {
+        "frame": 1460,
+        "captureSha256": "2ddf9c294bdea30f6b5558993b911b9c70d1e07a4e0942803edc40548e2c0feb",
+        "comparedPixels": 12650,
+        "matchedPixels": 12650,
+        "fraction": 1.0,
+        "bitmapResourceType": 32517,
+        "textureColumnOffset": 198,
+        "paletteIndexToNativeRgb": {
+          "0": [
+            255,
+            255,
+            255
+          ],
+          "1": [
+            0,
+            255,
+            255
+          ],
+          "2": [
+            255,
+            0,
+            255
+          ],
+          "3": [
+            0,
+            0,
+            255
+          ],
+          "4": [
+            192,
+            199,
+            200
+          ],
+          "5": [
+            87,
+            168,
+            168
+          ],
+          "6": [
+            168,
+            87,
+            168
+          ],
+          "7": [
+            0,
+            0,
+            168
+          ],
+          "8": [
+            135,
+            136,
+            143
+          ],
+          "12": [
+            0,
+            168,
+            87
+          ],
+          "15": [
+            0,
+            0,
+            0
+          ]
+        },
+        "runnerUp": {
+          "matchedPixels": 6283,
+          "bitmapResourceType": 32518,
+          "textureColumnOffset": 198
+        }
+      },
+      {
+        "frame": 1480,
+        "captureSha256": "450b480287bdfe58242e1fc42b52797db47e4e266f6136a5bf20ad7cffa592a9",
+        "comparedPixels": 12650,
+        "matchedPixels": 12650,
+        "fraction": 1.0,
+        "bitmapResourceType": 32517,
+        "textureColumnOffset": 196,
+        "paletteIndexToNativeRgb": {
+          "0": [
+            255,
+            255,
+            255
+          ],
+          "1": [
+            0,
+            255,
+            255
+          ],
+          "2": [
+            255,
+            0,
+            255
+          ],
+          "3": [
+            0,
+            0,
+            255
+          ],
+          "4": [
+            192,
+            199,
+            200
+          ],
+          "5": [
+            87,
+            168,
+            168
+          ],
+          "6": [
+            168,
+            87,
+            168
+          ],
+          "7": [
+            0,
+            0,
+            168
+          ],
+          "8": [
+            135,
+            136,
+            143
+          ],
+          "12": [
+            0,
+            168,
+            87
+          ],
+          "15": [
+            0,
+            0,
+            0
+          ]
+        },
+        "runnerUp": {
+          "matchedPixels": 6205,
+          "bitmapResourceType": 32518,
+          "textureColumnOffset": 196
+        }
+      },
+      {
+        "frame": 1500,
+        "captureSha256": "1513058d8119263325ec1af18e33068c18626d3174a35cc624d547bf4a18123a",
+        "comparedPixels": 12650,
+        "matchedPixels": 12650,
+        "fraction": 1.0,
+        "bitmapResourceType": 32517,
+        "textureColumnOffset": 194,
+        "paletteIndexToNativeRgb": {
+          "0": [
+            255,
+            255,
+            255
+          ],
+          "1": [
+            0,
+            255,
+            255
+          ],
+          "2": [
+            255,
+            0,
+            255
+          ],
+          "3": [
+            0,
+            0,
+            255
+          ],
+          "4": [
+            192,
+            199,
+            200
+          ],
+          "5": [
+            87,
+            168,
+            168
+          ],
+          "6": [
+            168,
+            87,
+            168
+          ],
+          "7": [
+            0,
+            0,
+            168
+          ],
+          "8": [
+            135,
+            136,
+            143
+          ],
+          "12": [
+            0,
+            168,
+            87
+          ],
+          "15": [
+            0,
+            0,
+            0
+          ]
+        },
+        "runnerUp": {
+          "matchedPixels": 6226,
+          "bitmapResourceType": 32518,
+          "textureColumnOffset": 194
+        }
+      },
+      {
+        "frame": 1520,
+        "captureSha256": "ba87ba9cdc7793932fe572026d064e1c4b35040e863cd7b8edf932478bb03536",
+        "comparedPixels": 12650,
+        "matchedPixels": 12650,
+        "fraction": 1.0,
+        "bitmapResourceType": 32517,
+        "textureColumnOffset": 192,
+        "paletteIndexToNativeRgb": {
+          "0": [
+            255,
+            255,
+            255
+          ],
+          "1": [
+            0,
+            255,
+            255
+          ],
+          "2": [
+            255,
+            0,
+            255
+          ],
+          "3": [
+            0,
+            0,
+            255
+          ],
+          "4": [
+            192,
+            199,
+            200
+          ],
+          "5": [
+            87,
+            168,
+            168
+          ],
+          "6": [
+            168,
+            87,
+            168
+          ],
+          "7": [
+            0,
+            0,
+            168
+          ],
+          "8": [
+            135,
+            136,
+            143
+          ],
+          "12": [
+            0,
+            168,
+            87
+          ],
+          "15": [
+            0,
+            0,
+            0
+          ]
+        },
+        "runnerUp": {
+          "matchedPixels": 6221,
+          "bitmapResourceType": 32518,
+          "textureColumnOffset": 192
+        }
+      },
+      {
+        "frame": 1530,
+        "captureSha256": "c24aa24857ae41ec1fc7d6939f7fe39d6d99d7bcd0144e64faa5e160cf59a7c8",
+        "comparedPixels": 12650,
+        "matchedPixels": 12650,
+        "fraction": 1.0,
+        "bitmapResourceType": 32517,
+        "textureColumnOffset": 191,
+        "paletteIndexToNativeRgb": {
+          "0": [
+            255,
+            255,
+            255
+          ],
+          "1": [
+            0,
+            255,
+            255
+          ],
+          "2": [
+            255,
+            0,
+            255
+          ],
+          "3": [
+            0,
+            0,
+            255
+          ],
+          "4": [
+            192,
+            199,
+            200
+          ],
+          "5": [
+            87,
+            168,
+            168
+          ],
+          "6": [
+            168,
+            87,
+            168
+          ],
+          "7": [
+            0,
+            0,
+            168
+          ],
+          "8": [
+            135,
+            136,
+            143
+          ],
+          "12": [
+            0,
+            168,
+            87
+          ],
+          "15": [
+            0,
+            0,
+            0
+          ]
+        },
+        "runnerUp": {
+          "matchedPixels": 6250,
+          "bitmapResourceType": 32518,
+          "textureColumnOffset": 191
+        }
+      }
+    ],
+    "samePaletteAssignmentAcrossFrames": true
+  },
+  "captureManifest": {
+    "module": "final-frontier",
+    "display": [
+      640,
+      480,
+      16
+    ],
+    "profile": {
+      "show-title": true,
+      "spin-planets": true
+    },
+    "controlsEvidence": "controls.png",
+    "sourceFrontierSha256": "0f73ec0fedfd072212593624be594071b6816a459dee6e2bd580f7aa292c7663",
+    "captureClock": "monotonic wall seconds,10fps; QEMU icount shift7. Not proof of historical hardware frame rate.",
+    "events": [
+      {
+        "event": "nativeSleepKey",
+        "relativeMonotonic": 0.0008707360830157995,
+        "wallNs": 1795956946364328708
+      },
+      {
+        "event": "wakeEsc",
+        "relativeMonotonic": 180.00085972202942,
+        "wallNs": 1795957126364318167
+      }
+    ],
+    "frames": 1800
+  },
+  "limits": [
+    "WAV offsets are excluded: silence is elided.",
+    "Frame-dependent original renderer runs under QEMU icount shift7, not historical hardware. Capture cadence is not a universal original frame rate."
+  ]
+}

@@ -110,6 +110,38 @@ private slots:
         config = backend.config(); config["audio"] = QJsonObject{{"muted", false}, {"volume", 2}};
         QVERIFY(!backend.replaceConfig(config));
     }
+    void originalSliderValuesMigrateOnlyOnApply() {
+        QTemporaryDir dir; const auto path = dir.filePath("settings.json");
+        Backend initial(root, path); initial.select("star-trek-brain-cells");
+        auto legacy = initial.config();
+        legacy["settings"] = QJsonObject{{"star-trek-brain-cells", QJsonObject{{"max-cells", "Many"}, {"clear-every", "1 min"}}}};
+        const auto originalBytes = QJsonDocument(legacy).toJson();
+        { QFile file(path); QVERIFY(file.open(QIODevice::WriteOnly)); file.write(originalBytes); }
+        Backend backend(root, path);
+        QVERIFY2(backend.valid(), qPrintable(backend.error())); QVERIFY(!backend.dirty());
+        QCOMPARE(backend.value("max-cells"), QString("51")); QCOMPARE(backend.value("clear-every"), QString("14"));
+        QCOMPARE(QUrlQuery(backend.previewUrl()).queryItemValue("clear-every"), QString("14"));
+        { QFile file(path); QVERIFY(file.open(QIODevice::ReadOnly)); QCOMPARE(file.readAll(), originalBytes); }
+        for (const auto &name : {"max-cells", "clear-every"}) {
+            for (int value = 0; value <= 100; ++value) {
+                backend.setValue(name, QString::number(value)); QCOMPARE(backend.value(name), QString::number(value));
+            }
+            for (const auto &invalid : {"-1", "101", "1.5", "nan", "", "$(touch nope)"}) {
+                backend.setValue(name, invalid); QCOMPARE(backend.value(name), QString("100"));
+            }
+        }
+        backend.revert(); QCOMPARE(backend.value("max-cells"), QString("51")); QVERIFY(!backend.dirty());
+        backend.setValue("max-cells", "One"); QCOMPARE(backend.value("max-cells"), QString("0"));
+        QVERIFY(backend.save());
+        { QFile file(path); QVERIFY(file.open(QIODevice::ReadOnly));
+          const auto values = QJsonDocument::fromJson(file.readAll()).object()["settings"].toObject()["star-trek-brain-cells"].toObject();
+          QCOMPARE(values["max-cells"].toString(), QString("0")); QCOMPARE(values["clear-every"].toString(), QString("14")); }
+        QCOMPARE(backend.rangeDescription("max-cells", "100"), QString("Swarms"));
+        QCOMPARE(backend.rangeDescription("clear-every", "14"), QString("1 min 24 sec"));
+        auto numeric = backend.config(); numeric["settings"] = QJsonObject{{"star-trek-brain-cells", QJsonObject{{"max-cells", 37}}}};
+        QVERIFY(backend.replaceConfig(numeric)); QCOMPARE(backend.value("max-cells"), QString("37"));
+        backend.resetModule(); QCOMPARE(backend.value("max-cells"), QString("51"));
+    }
     void customTextIsEncodedAndRoundTrips() {
         QTemporaryDir dir; Backend backend(root, dir.filePath("settings.json"));
         for (const auto &m : backend.modules()) for (const auto &f : m.toMap()["fields"].toList()) {

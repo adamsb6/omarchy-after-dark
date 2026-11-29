@@ -96,6 +96,8 @@ private slots:
             auto win=qobject_cast<QQuickWindow *>(engine.rootObjects().first()); QVERIFY(win);
             QTRY_VERIFY_WITH_TIMEOUT(win->property("ready").toBool(),10000);
             QTest::keyClick(win,Qt::Key_F10); QTRY_VERIFY(win->property("interactive").toBool());
+            QTest::keyClick(win,Qt::Key_Space);
+            QTRY_VERIFY_WITH_TIMEOUT(win->property("answering").toBool(),20000);
             const int answer=win->property("answer").toInt(); QVERIFY(answer>=1 && answer<=4);
             QTest::keyClick(win,Qt::Key(Qt::Key_0+answer)); QTRY_VERIFY(win->property("correct").toBool());
             QTRY_VERIFY(win->property("decoded").toInt()>0);
@@ -134,9 +136,11 @@ private slots:
         Content content(root); auto profile = QQuickWebEngineProfile::defaultProfile();
         profile->installUrlSchemeHandler("afterdark", &content);
         for (const auto &id : {"hula", "points", "toasters-40", "star-trek-brain-cells", "star-trek-communications", "star-trek-final-frontier", "star-trek-horta", "star-trek-mission", "star-trek-sickbay", "star-trek-sounder", "star-trek-spock", "star-trek-tribbles", "star-trek-ship-panels"}) {
+            qInfo().noquote() << "OFFLINE_AUDIO_PROBE" << id;
             backend.select(id);
             if (QString(id)=="star-trek-ship-panels") backend.setValue("redraw-every","10 sec.");
             QQmlApplicationEngine engine;
+            engine.setInitialProperties({{"musicOnly", QStringList{"hula", "points", "toasters-40"}.contains(id)}});
             engine.rootContext()->setContextProperty("backend", &backend);
             engine.load(QUrl::fromLocalFile(root + "/tests/AudioProbe.qml"));
             QVERIFY(!engine.rootObjects().isEmpty());
@@ -144,10 +148,58 @@ private slots:
             QTRY_VERIFY_WITH_TIMEOUT(window->property("finished").toBool(), 15000);
             auto status = QJsonDocument::fromJson(window->property("audioStatus").toString().toUtf8()).object();
             QVERIFY2(status.value("error").toString().isEmpty(), id);
+            QVERIFY2(status.value("probe").toObject().value("started").toBool(), id);
             // A long track may exceed the cache budget and play without being retained.
             QVERIFY2(status.value("active").toInt() > 0, id);
         }
         profile->removeUrlSchemeHandler(&content);
+    }
+    void originalSlidersDragCommitAndKeepKeyboardFocus() {
+        const auto root = qEnvironmentVariable("AFTER_DARK_TEST_ROOT"); QTemporaryDir dir;
+        Backend backend(root, dir.filePath("settings.json"), nullptr,
+            {"python3", root + "/tests/fake_integration.py", "--state", dir.filePath("idle.json")});
+        backend.select("star-trek-brain-cells");
+        Theme theme(dir.path()); Translator translator(dir.filePath("language")); Content content(root);
+        qApp->installTranslator(&translator);
+        auto profile = QQuickWebEngineProfile::defaultProfile(); profile->installUrlSchemeHandler("afterdark", &content);
+        {
+            QQmlApplicationEngine engine;
+            connect(&translator, &Translator::changed, &engine, &QQmlEngine::retranslate);
+            engine.rootContext()->setContextProperty("backend", &backend);
+            engine.rootContext()->setContextProperty("theme", &theme);
+            engine.rootContext()->setContextProperty("translator", &translator);
+            engine.load(QUrl("qrc:/Main.qml")); QVERIFY(!engine.rootObjects().isEmpty());
+            auto win = qobject_cast<QQuickWindow *>(engine.rootObjects().first()); QVERIFY(win); QTest::qWait(300);
+            QPointer<QQuickItem> slider = findItem(win->contentItem(), "option-max-cells-slider"); QVERIFY(slider);
+            auto clear = findItem(win->contentItem(), "option-clear-every-slider"); QVERIFY(clear);
+            QCOMPARE(slider->property("value").toInt(), 51); QCOMPARE(clear->property("value").toInt(), 14);
+            QSignalSpy edits(&backend, &Backend::changed);
+            const qreal padding = slider->property("leftPadding").toReal(), width = slider->property("availableWidth").toReal();
+            const QPoint start = slider->mapToScene(QPointF(padding + width * .51, slider->height() / 2)).toPoint();
+            const QPoint finish = slider->mapToScene(QPointF(padding + width * .75, slider->height() / 2)).toPoint();
+            QTest::mousePress(win, Qt::LeftButton, Qt::NoModifier, start);
+            QTest::mouseMove(win, finish, 60); QCoreApplication::processEvents();
+            QCOMPARE(backend.value("max-cells"), QString("51"));
+            QCOMPARE(edits.count(), 0);
+            QTest::mouseRelease(win, Qt::LeftButton, Qt::NoModifier, finish);
+            QTRY_VERIFY(backend.value("max-cells").toInt() >= 70); QVERIFY(slider);
+            slider->forceActiveFocus(); QTest::keyClick(win, Qt::Key_Home); QTRY_COMPARE(backend.value("max-cells"), QString("0"));
+            QTest::keyClick(win, Qt::Key_Right); QTRY_COMPARE(backend.value("max-cells"), QString("1"));
+            QTest::keyClick(win, Qt::Key_Right); QTRY_COMPARE(backend.value("max-cells"), QString("2"));
+            QTest::keyClick(win, Qt::Key_End); QTRY_COMPARE(backend.value("max-cells"), QString("100"));
+            backend.setValue("clear-every", "98"); QTRY_COMPARE(clear->property("value").toInt(), 98);
+            QTest::qWait(400);
+            QVERIFY(win->grabWindow().save("/tmp/after-dark-original-sliders.png"));
+            { QFile language(dir.filePath("language")); QVERIFY(language.open(QIODevice::WriteOnly)); language.write("da\n"); }
+            QTRY_COMPARE(translator.language(), QString("da"));
+            auto description = findItem(win->contentItem(), "option-clear-every-description"); QVERIFY(description);
+            QTRY_COMPARE(description->property("text").toString(), QString("9 min 48 sek"));
+            QVERIFY(win->grabWindow().save("/tmp/after-dark-original-sliders-da.png"));
+            backend.resetModule(); QTRY_COMPARE(slider->property("value").toInt(), 51);
+            QTRY_COMPARE(clear->property("value").toInt(), 14); QVERIFY(backend.error().isEmpty());
+        }
+        profile->removeUrlSchemeHandler(&content);
+        qApp->removeTranslator(&translator);
     }
     void searchConfigureApplyAndTranslate() {
         const auto root = qEnvironmentVariable("AFTER_DARK_TEST_ROOT");

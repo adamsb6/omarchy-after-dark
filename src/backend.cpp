@@ -19,6 +19,21 @@
 #include <algorithm>
 #include <cmath>
 
+namespace {
+QString rangeValue(const QJsonObject &field, const QJsonValue &input) {
+    if (!input.isString() && !input.isDouble()) return {};
+    auto text = input.isDouble() ? QString::number(input.toDouble(), 'g', 15) : input.toString();
+    const auto legacy = field.value("legacyValues").toObject();
+    if (legacy.contains(text)) text = legacy.value(text).toString();
+    bool ok = false; const double value = text.toDouble(&ok);
+    const double minimum = field.value("minimum").toDouble(), maximum = field.value("maximum").toDouble();
+    const double step = field.value("step").toDouble(1), ticks = (value - minimum) / step;
+    if (!ok || !std::isfinite(value) || value < minimum || value > maximum || step <= 0
+        || std::abs(ticks - std::round(ticks)) > 1e-9) return {};
+    return QString::number(value, 'g', 15);
+}
+}
+
 Backend::Backend(const QString &root, const QString &configPath, QObject *parent, const QStringList &integrationCommand)
     : QObject(parent), m_root(root), m_configPath(configPath.isEmpty()
           ? QStandardPaths::writableLocation(QStandardPaths::ConfigLocation) + "/omarchy-after-dark/settings.json" : configPath) {
@@ -128,9 +143,33 @@ void Backend::setAllMonitors(bool value) {
 }
 QString Backend::value(const QString &name) const {
     const auto values = m_draft.value("settings").toObject().value(selected()).toObject();
-    if (values.contains(name)) return values.value(name).toString();
-    for (const auto &field : fields()) if (field.toMap().value("name").toString() == name)
-        return field.toMap().value("default").toString();
+    for (const auto &item : module().value("fields").toArray()) {
+        const auto field = item.toObject();
+        if (field.value("name").toString() != name) continue;
+        const auto stored = values.contains(name) ? values.value(name) : field.value("default");
+        return field.value("type") == "range" ? rangeValue(field, stored) : stored.toString();
+    }
+    return {};
+}
+QString Backend::rangeDescription(const QString &name, const QString &value) const {
+    for (const auto &item : module().value("fields").toArray()) {
+        const auto field = item.toObject();
+        if (field.value("name").toString() != name || field.value("type") != "range") continue;
+        const auto normalized = rangeValue(field, value); if (normalized.isEmpty()) return {};
+        const double number = normalized.toDouble();
+        if (field.value("displayUnit") == "seconds") {
+            const int seconds = qMax(field.value("displayMinimum").toInt(), qRound(number * field.value("displayScale").toDouble(1)));
+            if (seconds < 60) return tr("%1 sec").arg(QLocale().toString(seconds));
+            if (!(seconds % 60)) return tr("%1 min").arg(QLocale().toString(seconds / 60));
+            return tr("%1 min %2 sec").arg(QLocale().toString(seconds / 60), QLocale().toString(seconds % 60));
+        }
+        const auto annotations = field.value("annotations").toArray();
+        if (number >= field.value("maximum").toDouble() && !annotations.isEmpty())
+            return tr(annotations.last().toObject().value("label").toString().toUtf8().constData());
+        for (const auto &annotation : annotations) if (number <= annotation.toObject().value("value").toDouble())
+            return tr(annotation.toObject().value("label").toString().toUtf8().constData());
+        return normalized;
+    }
     return {};
 }
 void Backend::setValue(const QString &name, const QString &value) {
@@ -162,7 +201,9 @@ bool Backend::validate(const QJsonObject &config, QString &error) const {
             bool valid = false;
             for (const auto &field : known[module.key()].value("fields").toArray()) {
                 const auto f = field.toObject();
-                if (f.value("name").toString() != option.key() || !option.value().isString()) continue;
+                if (f.value("name").toString() != option.key()) continue;
+                if (f.value("type") == "range") { valid = !rangeValue(f, option.value()).isEmpty(); continue; }
+                if (!option.value().isString()) continue;
                 const auto v = option.value().toString();
                 valid = f.value("type") == "boolean" ? (v == "yes" || v == "no")
                     : f.value("editable").toBool() ? v.size() <= 1000 : f.value("values").toArray().contains(v);
@@ -201,11 +242,23 @@ bool Backend::save() {
         m_error = tr("Settings changed in another window. Reopen settings before applying this draft."); emit changed(); return false;
     }
     QSaveFile file(m_configPath);
-    const auto bytes = QJsonDocument(m_draft).toJson();
+    // Read legacy annotations without modifying disk; migrate only on Apply.
+    auto normalized = m_draft; auto moduleSettings = normalized.value("settings").toObject();
+    for (const auto &module : m_catalog) {
+        const auto id = module.value("id").toString(); if (!moduleSettings.contains(id)) continue;
+        auto values = moduleSettings.value(id).toObject();
+        for (const auto &item : module.value("fields").toArray()) {
+            const auto field = item.toObject(); const auto name = field.value("name").toString();
+            if (field.value("type") == "range" && values.contains(name)) values[name] = rangeValue(field, values.value(name));
+        }
+        moduleSettings[id] = values;
+    }
+    normalized["settings"] = moduleSettings;
+    const auto bytes = QJsonDocument(normalized).toJson();
     if (!file.open(QIODevice::WriteOnly) || file.write(bytes) != bytes.size() || !file.commit()) {
         m_error = tr("Cannot save settings: %1").arg(file.errorString()); emit changed(); return false;
     }
-    m_saved = m_draft; m_error.clear(); emit changed(); return true;
+    m_draft = normalized; m_saved = normalized; m_error.clear(); emit changed(); return true;
 }
 QUrl Backend::previewUrl() const {
     QUrl url("afterdark://bundle/" + module().value("file").toString()); QUrlQuery query;

@@ -58,8 +58,10 @@ function fixture(slug,settings={}) {
 }
 {
   const {sim,draws,g}=fixture('spock');
+  const ids=new Map(Object.entries(sim.images).map(([id,image])=>[image,Number(id)]));
+  g.drawImage=image=>draws.push({id:ids.get(image)});
   sim.stateTime=4;sim.spock(g,0);
-  for(const id of [3200,3220,3247,3248,3280])assert.ok(draws.some(draw=>draw.id===id),`Standing body join ${id}`);
+  for(const id of [3202,3220,3247,3259,3280,3235,3300])assert.ok(draws.some(draw=>draw.id===id),`Standing body join ${id}`);
   assert.ok(!draws.some(draw=>draw.id===3215),'Bending pose is not used as standing body');
   draws.length=0;sim.stateTime=10;sim.spock(g,0);assert.ok(draws.some(draw=>draw.id===3301),'Lyrette encounter');
   draws.length=0;sim.stateTime=90;sim.spock(g,0);assert.ok(draws.some(draw=>draw.id===3310),'Original Nomad encounter');

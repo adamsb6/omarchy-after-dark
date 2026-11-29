@@ -48,6 +48,7 @@
       this.data=data;this.images=images;
       if(this.mode==='final-exam')this.questions=Object.entries(data.strings).filter(([id,items])=>Number(id)>=2001 && items.length>=5 && items[0]).map(([,items])=>items.slice(0,5));
       this.resetQuestion();
+      if(this.mode==='final-exam')this.exam={phase:'intro',at:this.t,cue:false,lamps:Array(20).fill(false),lampAt:this.t};
     }
     image(id,tint='#50d7ff') {
       id=String(id);const image=this.images[id],meta=this.data?.bitmaps[id];
@@ -129,18 +130,30 @@
     }
     resetQuestion() {
       if(!this.questions?.length)return;
-      this.q=pick(this.questions);this.answers=shuffled(this.q.slice(1));this.answer=-1;this.outcome='';this.questionTime=0;
+      // FINAL 3:4140 shuffles a deck of all224 questions. Each is used once
+      // before the next deck, rather than drawing a repeat on every reset.
+      if(!this.examDeck?.length)this.examDeck=shuffled(this.questions);
+      this.q=this.examDeck.pop();this.answers=shuffled(this.q.slice(1));this.answer=-1;this.outcome='';this.questionTime=0;
+      this.exam={...this.exam,phase:'typing',at:this.t,line:0,chars:0,lastChar:this.t};
     }
     key(event) {
       if(!this.data)return;
       if(this.mode==='final-exam') {
         if(event.key==='NumLock' || event.key==='CapsLock') {
           this.interactive=event.getModifierState?.(event.key==='NumLock'?'NumLock':'CapsLock')??!this.interactive;
-          this.score=0;this.resetQuestion();event.preventDefault();
-        } else if(this.interactive && /^[1-4]$/.test(event.key) && !this.outcome) {
-          this.answer=Number(event.key)-1;const correct=this.answers[this.answer]===this.q[1];
-          this.outcome=correct?'CORRECT':'WRONG';if(correct)this.score++;
-          this.resultTime=0;this.cue(1105);this.cue(this.firstExamResultCue(this.outcome));event.preventDefault();
+          this.score=0;this.examDeck=null;this.resetQuestion();
+          this.exam.phase=this.interactive?'instructions':'intro';this.exam.at=this.t;this.exam.cue=false;
+          event.preventDefault();
+        } else if(this.interactive && this.exam?.phase==='instructions') {
+          // The original consumes the first key to start the exam; a number
+          // used here must not accidentally answer the first question too.
+          this.resetQuestion();event.preventDefault();
+        } else if(this.interactive && /^[1-4]$/.test(event.key) && ['typing','answering'].includes(this.exam?.phase)) {
+          this.answer=Number(event.key)-1;
+          // The native thread accepts an early answer while typing, then
+          // finishes its text before entering the three-second selection.
+          if(this.exam.phase==='answering'){this.exam.phase='selected';this.exam.at=this.t;}
+          this.cue(1105);event.preventDefault();
         }
       } else if(event.key==='CapsLock') {
         if(this.mode==='planetary-atlas'){this.index++;this.stateTime=0;}
@@ -158,78 +171,152 @@
       g.restore();
     }
     brain_cells(g,dt) {
-      const labels=['One','Very Few','Few','Some','More','Many','Much','Schools','Herds','Flocks','Swarms'];
-      const max=Math.max(1,1+labels.indexOf(this.setting('max-cells','Many'))*2);
-      if(this.brainPurge?.layer!==this.layer)this.brainPurge=null;
-      if(!this.brainPurge && this.stateTime>this.duration('clear-every',60)){
-        this.brainPurge={start:this.t,layer:this.layer,nextSound:this.t+1.776326+rand(0,3.5)};
-        this.cue(1902);
-        this.people.forEach((cell,i)=>{cell.detach={x:cell.x,y:cell.y,dx:rand(-10,10),delay:i*.35};});
+      if(this.brainController?.layer!==this.layer){
+        this.brainSeed=Math.floor(Math.random()*65536);this.brainPurge=null;
+        this.brainController={layer:this.layer,active:0,lastClear:this.t,nextSound:0,lastAmbient:-1};
+        this.people=Array.from({length:this.brainPopulation()},()=>{
+          this.brainRandom();const right=this.brainRandom()%2,left=this.brainRandom()%2;
+          return {phase:0,poseState:-1,a:0,brainVariant:left*2+right,nextTick:this.t,orientation:0};
+        });
       }
-      // Native Windows One/Cleared footage holds a breathing cell in place
-      // for 12–20s, then makes a brief fast trip. The random path distribution
-      // is reconstructed; constant slow drifting contradicts that recording.
-      if(this.brainArrival===undefined)this.brainArrival=this.t+6;
-      if(!this.brainPurge && this.people.length<max && this.t>=this.brainArrival){
-        const right=Math.random()<.5,cell={x:right?this.w+35:-35,y:rand(50,this.h-50),a:0,brainVariant:Math.floor(rand(0,4))};
-        this.startBrainTrip(cell,true);this.people.push(cell);
-        this.brainArrival=this.t+rand(4,8);
+      const controller=this.brainController,now=this.t;
+      const count=this.brainPopulation();
+      while(this.people.length<count){
+        this.brainRandom();const right=this.brainRandom()%2,left=this.brainRandom()%2;
+        this.people.push({phase:0,poseState:-1,a:0,brainVariant:left*2+right,nextTick:now,orientation:0});
       }
-      for(const cell of this.people){cell.a+=dt*4;
-        if(this.brainPurge){
-          const elapsed=this.t-this.brainPurge.start-cell.detach.delay,p=clamp((elapsed-4)/.65,0,1);
-          // BRAINCEL 4:45da sends detached cells toward the bottom with small
-          // horizontal jitter. Exact detach deadlines remain reconstructed.
-          cell.x=cell.detach.x+cell.detach.dx*p;cell.y=cell.detach.y+(this.h+65-cell.detach.y)*p;
-          cell.dropped=p>=1;
-        } else this.advanceBrainCell(cell);
-        const step=this.brainPurge?Math.floor((this.t-this.brainPurge.start)*20)%20:0;
-        cell.whiten=Math.min(step,20-step);
-        if(!cell.dropped)this.drawBrainCell(g,cell);}
+      if(this.people.length>count){
+        for(const cell of this.people.splice(count))if(cell.phase===1||cell.phase===4)controller.active--;
+      }
+      if(!this.brainPurge&&now-controller.lastClear>this.brainClearInterval()){
+        this.brainPurge={start:now,layer:this.layer};
+      }
+      for(const cell of this.people){
+        // Source4:1cca schedules75ms commands independently of display frames.
+        for(let ticks=0;cell.nextTick<=now&&ticks<10000;ticks++){
+          const at=cell.nextTick;cell.nextTick=at+.075;this.advanceBrainCell(cell,at);
+        }
+      }
       if(this.brainPurge){
-        // Original 3:1746..17ac repeats 1902 after 2*soundLength+random%3500ms,
-        // independently of the 20-step palette flash. 1902 is 0.888163s long.
-        if(this.t>=this.brainPurge.nextSound){this.cue(1902);this.brainPurge.nextSound=this.t+1.776326+rand(0,3.5);}
-        this.people=this.people.filter(cell=>!cell.dropped);
-        if(!this.people.length){this.brainPurge=null;this.stateTime=0;this.brainArrival=this.t+4;}
+        const purge=this.brainPurge,step=Math.floor((now-purge.start)/.05);
+        purge.white=Math.min(step%20,20-step%20);
+        // Source3:1746..17ac: repeat independently of the palette triangle.
+        if(now>controller.nextSound){this.cue(1902);controller.nextSound=now+1.776326+(this.brainRandom()%3500)/1000;}
+        if(this.people.every(cell=>cell.phase===0||cell.phase===6)&&step>0&&step%20===0){
+          this.brainPurge=null;controller.lastClear=now;controller.active=0;
+          for(const cell of this.people){cell.phase=0;cell.poseState=-1;cell.nextTick=now+.075;}
+          this.stateTime=0;
+        }
       }
-      if(!this.brainPurge && this.people.length && this.t>this.speech){this.cue(1800+this.soundIndex++%3);this.speech=this.t+rand(1.5,2.5);}
-    }
-    startBrainTrip(cell,entering=false) {
-      const edge=!entering&&Math.random()<.25,side=Math.floor(rand(0,4));
-      let x=rand(65,this.w-65),y=rand(55,this.h-55),edgePose=null;
-      if(edge){
-        if(side===0){x=0;edgePose=15;}else if(side===1){x=this.w;edgePose=12;}
-        else if(side===2){y=0;edgePose=9;}else {y=this.h;edgePose=19;}
+      for(const cell of this.people){cell.whiten=this.brainPurge?.white??0;if(cell.poseState>=0)this.drawBrainCell(g,cell);}
+      // Original3:12f7..139c: random ambient clips never repeat immediately;
+      // the shared sound deadline is700+rand%1000ms, not a clip-length loop.
+      if(!this.brainPurge&&now>controller.nextSound){
+        let choice;do{choice=this.brainRandom()%3;}while(choice===controller.lastAmbient);
+        controller.lastAmbient=choice;this.cue(1800+choice);
+        controller.nextSound=now+.7+(this.brainRandom()%1000)/1000;
       }
-      const travel=clamp(Math.hypot(x-cell.x,y-cell.y)/rand(250,420),.4,3);
-      cell.trip={start:this.t,fromX:cell.x,fromY:cell.y,x,y,travel,edgePose,entering};
-      cell.vx=x-cell.x;cell.phase='travel';cell.poseState=entering?2:7;
-      this.cue(1803,{cooldown:3});
     }
-    advanceBrainCell(cell) {
-      if(!cell.phase)this.startBrainTrip(cell);
-      if(cell.phase==='hold'){
-        if(this.t>=cell.holdUntil){this.startBrainTrip(cell);return;}
-        if(cell.edgePose!==null){cell.poseState=cell.edgePose;return;}
-        if(this.t>=cell.breatheAt){
-          cell.poseState=cell.poseState===8?7:8;
-          cell.breatheAt=this.t+(cell.poseState===8?rand(.2,.5):rand(.8,1.8));
+    brainRandom() {
+      // Borland rand, original1:1305: state=state*0x015a4e35+1 (uint32).
+      this.brainSeed=(Math.imul(this.brainSeed??1,0x15a4e35)+1)>>>0;
+      return (this.brainSeed>>>16)&32767;
+    }
+    brainSliderPosition(name,fallback) {
+      const raw=this.setting(name+'-percent',null);
+      if(raw!==null&&Number.isFinite(Number(raw)))return clamp(Math.trunc(Number(raw)),0,100);
+      const value=this.setting(name,null);
+      if(value!==null&&String(value).trim()!==''&&Number.isFinite(Number(value)))return clamp(Math.trunc(Number(value)),0,100);
+      const control=this.data.cellController?.sliders?.[name];
+      if(!control)return fallback;
+      const index=control.labels.indexOf(this.setting(name,control.labels[control.defaultLabel]));
+      return control.legacyPositions[Math.max(0,index)];
+    }
+    brainPopulation() {
+      const cap=clamp(Math.trunc(this.w*this.h/38000),1,25),percent=this.brainSliderPosition('max-cells',51);
+      return Math.min(cap,Math.trunc(percent/Math.trunc(100/cap))+1);
+    }
+    brainClearInterval() {
+      if(String(this.setting('clear-every','')).toLowerCase()==='never')return Infinity;
+      return Math.max(15,this.brainSliderPosition('clear-every',14)*6);
+    }
+    brainTarget(cell,purge=false) {
+      const r=n=>this.brainRandom()%Math.max(1,n),width=Math.trunc(this.w),height=Math.trunc(this.h);
+      const insetX=28,insetY=27,flatHalf=8;
+      if(purge)return {x:cell.targetX+10-r(20),y:height-flatHalf-r(flatHalf),orientation:r(3)?3:0};
+      if(r(2)){
+        let x=insetX+r(width-2*insetX),y=insetY+r(height-2*insetY);
+        if(!r(12))x=r(2)?-85:width+85;
+        return {x,y,orientation:4};
+      }
+      const bottom=Math.max(insetY+81,height-insetY-Math.trunc((height-2*insetY)/3));
+      const orientation=r(3);
+      if(orientation===0)return {x:insetX+r(width-2*insetX),y:flatHalf-1,orientation};
+      return {x:orientation===1?flatHalf-1:width-flatHalf+1,y:insetY+r(bottom-insetY),orientation};
+    }
+    brainCommands(start,end,oldOrientation,newOrientation,rolls,purge=false,entering=false,step=30) {
+      // Direct port of4:3c83..44dc. Records are consumed in reverse. Keep the
+      // source's +3 curve index even when the arrival prefix has4–6 records.
+      const choice=rolls[0]%4,travelPose=choice===3?4:choice;
+      const prefixes=[[9,11,9,10,9,3],[12,14,12,13,12,18],[15,17,15,16,15,18],[19,21,19,20,19]];
+      const prefix=newOrientation===4?[7,6,5,3,2,1].slice(0,6-choice):prefixes[newOrientation];
+      const holding=newOrientation===4?[8,7]:[[10,9],[13,12],[16,15],[20,19]][newOrientation];
+      const commands=prefix.map(pose=>[pose,end[0],end[1]]);
+      const dx=start[0]-end[0],dy=start[1]-end[1];
+      const n=Math.trunc(Math.trunc(Math.hypot(dx,dy))/(purge?step+Math.trunc(step/3):step));
+      let amplitude=50+rolls[1]%50;if(purge)amplitude=Math.trunc(amplitude/4);if(rolls[2]%2)amplitude=-amplitude;
+      for(let i=0;i<n;i++){
+        commands.push([travelPose,end[0]+Math.trunc(i*dx/n),end[1]+Math.trunc(i*dy/n)]);
+        const axis=dx*dx>dy*dy?2:1,record=commands[i+3];
+        record[axis]=Math.trunc(record[axis]+amplitude*Math.sin(3*i/n));
+      }
+      if(!entering){
+        if(oldOrientation===4){
+          const departure=[[3,2,1,5,6,7],[3,2,5,6,7],[3,5,6,7],[5,6,7]][choice];
+          commands.push(...departure.map(pose=>[pose,...start]));
+        } else commands.push([18,...start]);
+      }
+      return {commands,holding};
+    }
+    startBrainTrip(cell,entering=false,at=this.t) {
+      const controller=this.brainController;
+      let start=[cell.x,cell.y];
+      if(entering){
+        const corner=this.brainRandom()%4;
+        start=[corner===0||corner===3?-85:Math.trunc(this.w)+85,corner<2?Math.trunc(this.h)+81:-81];
+      }
+      let target=null;
+      for(let attempt=1;attempt<50;attempt++){
+        const candidate=this.brainTarget(cell,!!this.brainPurge);
+        const clear=this.people.every(other=>other.phase===0||other.phase===6||Math.abs(candidate.x-other.targetX)>=85||Math.abs(candidate.y-other.targetY)>=81);
+        if(clear||this.brainPurge){target=candidate;break;}
+      }
+      if(!target)return false;
+      const rolls=Array.from({length:4},()=>this.brainRandom());
+      const path=this.brainCommands(start,[target.x,target.y],cell.orientation,target.orientation,rolls,!!this.brainPurge,entering);
+      cell.targetX=target.x;cell.targetY=target.y;cell.orientation=target.orientation;
+      cell.commands=path.commands;cell.commandIndex=path.commands.length-1;cell.holding=path.holding;
+      cell.phase=this.brainPurge?4:1;cell.poseState=-1;cell.nextTick=at+.075;controller.active++;
+      return true;
+    }
+    advanceBrainCell(cell,at=this.t) {
+      const controller=this.brainController;
+      if(cell.phase===0){if(controller.active<2&&!this.brainPurge)this.startBrainTrip(cell,true,at);return;}
+      if(cell.phase===1||cell.phase===4){
+        if(cell.commandIndex<0){cell.phase=cell.phase===4?6:2;cell.poseState=cell.phase===6?cell.holding[1]:cell.holding[0];cell.x=cell.targetX;cell.y=cell.targetY;controller.active--;return;}
+        const command=cell.commands[cell.commandIndex--];[cell.poseState,cell.x,cell.y]=command;
+        if(cell.phase===1&&cell.commandIndex===0&&cell.x>0&&cell.x<this.w&&cell.y>0&&cell.y<this.h)this.cue(1803);
+        return;
+      }
+      cell.x=cell.targetX;cell.y=cell.targetY;
+      if(cell.phase===2){
+        cell.poseState=cell.holding[0];cell.phase=3;cell.nextTick=at+(.3+this.brainRandom()%300/1000);
+        if((this.brainRandom()%5===0||this.brainPurge)&&controller.active<2&&this.startBrainTrip(cell,false,at)){
+          const command=cell.commands[cell.commandIndex--];[cell.poseState,cell.x,cell.y]=command;
         }
         return;
       }
-      const trip=cell.trip,elapsed=this.t-trip.start,depart=trip.entering?0:.55;
-      const arrival=elapsed-depart-trip.travel;
-      const p=clamp((elapsed-depart)/trip.travel,0,1);
-      cell.x=trip.fromX+(trip.x-trip.fromX)*p;cell.y=trip.fromY+(trip.y-trip.fromY)*p;
-      if(elapsed<depart)cell.poseState=[7,6,5,4,3,0,1,2][Math.min(7,Math.floor(elapsed/depart*8))];
-      else if(arrival<0)cell.poseState=2;
-      else if(arrival<.55)cell.poseState=[1,0,3,4,5,6,7][Math.min(6,Math.floor(arrival/.55*7))];
-      else {
-        cell.phase='hold';cell.edgePose=trip.edgePose;cell.poseState=trip.edgePose??7;
-        cell.holdUntil=this.t+(trip.edgePose===null?rand(12,24):rand(6,10));
-        cell.breatheAt=this.t+rand(.8,1.8);
-      }
+      if(cell.phase===3){cell.poseState=cell.holding[1];cell.phase=2;cell.nextTick=at+(1+this.brainRandom()%1000/1000);}
     }
     brainCellParts(cell,state) {
       const composition=this.data.cellComposition;
@@ -241,25 +328,33 @@
       const pose=state??cell.poseState??7;
       return composition.poses[sequence[pose]]||[];
     }
-    brainCellImage(id,white=0) {
-      const image=this.images[String(id)];if(!image||!white)return image;
+    brainCellImage(id,white=0,w=0,h=0) {
+      id=this.data.cellBanks?.[id+':'+w+'x'+h]??String(id);
+      const image=this.images[id];if(!image||!white)return image;
       this.brainFlashImages??={};const key=id+':'+white;
       if(!this.brainFlashImages[key]){
         const canvas=document.createElement('canvas');canvas.width=image.width;canvas.height=image.height;
         const g=canvas.getContext('2d');g.drawImage(image,0,0);
         // Preserve mask transparency and the background. Native fullscreen
         // keeps black black throughout its purge; only cell colors flash.
-        g.globalCompositeOperation='source-atop';g.fillStyle='rgba(255,255,255,'+(white/11)+')';
-        g.fillRect(0,0,canvas.width,canvas.height);this.brainFlashImages[key]=canvas;
+        const pixels=g.getImageData(0,0,canvas.width,canvas.height);
+        // XColor stores16-bit components with the source byte in the high
+        // byte. Truncate the integer palette ramp before converting to RGB8.
+        for(let i=0;i<pixels.data.length;i+=4)for(let c=0;c<3;c++){
+          const channel=pixels.data[i+c]<<8;
+          pixels.data[i+c]=(channel+Math.trunc((65535-channel)*white/11))>>>8;
+        }
+        g.putImageData(pixels,0,0);this.brainFlashImages[key]=canvas;
       }
       return this.brainFlashImages[key];
     }
     drawBrainCell(g,cell,state) {
-      g.save();g.translate(cell.x,cell.y);if(cell.vx<0)g.scale(-1,1);
+      g.save();g.translate(cell.x,cell.y);
       for(const [id,sx,sy,sw,sh,x,y,w,h,flip] of this.brainCellParts(cell,state)){
-        const image=this.brainCellImage(id,cell.whiten);if(!image)continue;
+        const image=this.brainCellImage(id,cell.whiten,w,h);if(!image)continue;
+        const bank=this.data.cellBanks?.[id+':'+w+'x'+h];
         g.save();g.translate(x+(flip&1?w:0),y+(flip&2?h:0));g.scale(flip&1?-1:1,flip&2?-1:1);
-        g.drawImage(image,sx,sy,sw,sh,0,0,w,h);g.restore();
+        g.drawImage(image,bank?0:sx,bank?0:sy,bank?w:sw,bank?h:sh,0,0,w,h);g.restore();
       }
       g.restore();
     }
@@ -485,7 +580,20 @@
         if(remaining<=0)break;
       }
       const state=this.firstFrontierState;
-      this.firstFrontierStarfield(g);
+      // Original MODULE2 ran on the CPU-bound Win16 idle loop, with no frame
+      // budget. Normalize frame-dependent motion to20Hz on modern displays;
+      // this is a compatibility policy, not a claimed historical hardwareHz.
+      // Scene clocks and the28ms flyby below still use their original timers.
+      state.motionPending=(state.motionPending||0)+clamp(dt,0,.25);
+      const ticks=Math.floor((state.motionPending+1e-9)/.05);
+      state.motionPending-=ticks*.05;
+      for(let tick=0;tick<ticks;tick++){
+        state.motionClock=(state.motionClock||0)+.05;
+        if(state.kind==='partial'){
+          const age=state.age;state.age=state.motionClock;this.firstFrontierMoveSide(state);state.age=age;
+        }
+      }
+      this.firstFrontierStarfield(g,ticks);
       if(state.kind==='flyby'){
         const index=Math.min(29,Math.floor(state.age/.028)),frame=this.firstFrontierFlybyFrames()[index];
         const start=index<15?this.w/2:state.flip?this.w:0;
@@ -498,52 +606,113 @@
         if(this.flag('show-title',true))this.draw(g,1880,this.w/2,this.h*.75);
       } else if(state.kind==='partial' || state.kind==='crescent'){
         const crescent=state.kind==='crescent';
-        // SpinGlobe's sign follows the mirrored front view (5:0700). A
-        // nominal 20 updates/second preserves the existing browser cadence;
-        // original frame-rate-dependent spin and CIRC projection remain gaps.
-        if(this.flag('spin-planets'))state.angle=(state.angle+dt*20*(crescent&&!state.flip?-1:1)+360)%360;
+        // XGlobe::SpinGlobe subtracts one texture column per DrawFrame,
+        // not degrees/second. Preserve that frame-dependent original behavior.
+        if(this.flag('spin-planets'))state.angle=(state.angle+ticks*(crescent&&!state.flip?1:-1)+512)%512;
         const id=crescent?2011:2010,key=id+':'+Math.floor(state.angle);
         if(state.key!==key){state.key=key;state.canvas=this.firstFrontierGlobe(id,Math.floor(state.angle),crescent);}
         if(state.canvas)g.drawImage(state.canvas,state.x,state.y);
-        if(crescent)this.draw(g,1803,state.shipX+102.5,state.shipY+55,{flip:state.flip});
+        //5:0475/0610 uses XEnterprise::DrawFront, whose shared1810/frame1
+        // is1811. The blurry1803 belongs only to the flyby receding sequence.
+        if(crescent)this.draw(g,1811,state.shipX+90,state.shipY+41,{flip:state.flip});
         else {
-          const x=state.flip?this.w-Math.floor(state.age/.05):-247+Math.floor(state.age/.05);
+          const x=state.shipLeft;
           this.draw(g,1810,x+(state.flip?0:5)+121,state.shipY+37.5,{flip:state.flip});
+          if(x>this.w || x+247<0)this.firstFrontierEnter(this.firstFrontierChoose(2));
         }
       }
       // FRONTIER 9:0a52 loads (1000,5) and plays it once during startup.
       if(!this.frontierSoundStarted){this.frontierSoundStarted=true;this.cue(1005);}
     }
-    firstFrontierChoose(previous,draw=Math.random) {
-      // Equivalent to retrying rand()%5 until it differs from the previous
-      // selection; control0 also rejects title state4 (FRONTIER 8:0010).
-      const choices=[0,1,2,3,4].filter(mode=>mode!==previous&&(mode!==4||this.flag('show-title',true)));
-      return choices[Math.min(choices.length-1,Math.floor(draw()*choices.length))];
+    firstFrontierChoose(previous) {
+      // Preserve the original Borland sequence and rejection draws. Control0
+      // also rejects title state4 (FRONTIER8:0010).
+      let choice;
+      do{choice=this.firstFrontierRandom()%5;}while(choice===previous || choice===4&&!this.flag('show-title',true));
+      return choice;
     }
-    firstFrontierStarfield(g) {
-      //9:0957 allocates1200 bytes;9:0970/12:010c divide by24=>50 stars.
-      //Four RGB colors are literal words at data15:00bc, not a blue gradient.
+    firstFrontierRandom() {
+      // FRONTIER1:03e8/03fb seeds with a16-bit timer then uses Borland rand.
+      // A fresh browser seed preserves stochastic starts; tests may set it.
+      this.firstFrontierSeed=(Math.imul(this.firstFrontierSeed??Math.floor(Math.random()*65536),0x15a4e35)+1)>>>0;
+      return this.firstFrontierSeed>>>16&32767;
+    }
+    firstFrontierStarfield(g,ticks=1) {
+      // Original callbacks7:0298/035f move stars in integer perspective;
+      // partial mode retains a stationary backdrop. Crescent5:0780/0ad0
+      // instead scrolls Q16 stars horizontally at a latitude-dependent speed.
       g.fillStyle='#000';g.fillRect(0,0,this.w,this.h);
       const colours=['#ffff66','#aaaaaa','#ffffff','#ff9966'];
-      this.stars.slice(0,50).forEach((star,index)=>{g.fillStyle=colours[index%4];g.fillRect(Math.floor(star.x*this.w),Math.floor(star.y*this.h),1,1);});
+      const state=this.firstFrontierState,kind=state?.kind||'stars';
+      if(this.firstFrontierStarLayer!==this.layer){this.firstFrontierStarLayer=this.layer;this.firstFrontierStars=null;}
+      if(!this.firstFrontierStars)this.firstFrontierStars=Array.from({length:50},()=>this.firstFrontierNewStar(kind));
+      for(let tick=0;tick<ticks;tick++){
+        for(let index=0;index<this.firstFrontierStars.length;index++){
+          const star=this.firstFrontierStars[index];
+          if(kind==='crescent'){
+            star.fixedX+=star.velocity;star.x=Math.floor(star.fixedX/65536);
+            if(star.x<0 || star.x>=this.w)this.firstFrontierStars[index]=this.firstFrontierNewStar(kind,true);
+          } else if(kind!=='partial')this.firstFrontierMoveStar(star,kind==='title'?400:800);
+        }
+      }
+      for(const point of this.firstFrontierStars){g.fillStyle=colours[point.colour];g.fillRect(point.x,point.y,1,1);}
     }
-    firstFrontierEnter(selection,ready=false,draw=Math.random) {
-      const integer=max=>Math.floor(draw()*Math.max(1,Math.floor(max)));
-      const state={layer:this.layer,selection,age:0,flip:draw()<.5};
+    firstFrontierNewStar(kind,atEdge=false,draw) {
+      const random=draw?()=>Math.floor(draw()*32768):()=>this.firstFrontierRandom();
+      const integer=max=>random()%Math.max(1,Math.floor(max));
+      let x=integer(this.w),y=integer(this.h);
+      if(kind==='partial')while((x-(this.firstFrontierState.x+128))**2+(y-(this.firstFrontierState.y+128))**2<128**2){x=integer(this.w);y=integer(this.h);}
+      if(kind==='crescent')y=clamp(Math.floor(this.h)-y,0,Math.floor(this.h)-1);
+      const star={x,y,dx:x-Math.floor(this.w/2),dy:y-Math.floor(this.h/2),z:kind==='title'?400:800,speed:(integer(32768)&2)+1,colour:integer(4)};
+      if(kind==='crescent'){
+        const sine=this.data.frontierProjection?.sineQ16;
+        const velocity=(sine?.[Math.floor(y*64/this.h)]??0)*2+32768;
+        const flip=this.firstFrontierState?.flip;
+        if(atEdge)star.x=flip?0:Math.floor(this.w)-1;
+        star.fixedX=star.x*65536;star.velocity=flip?velocity:-velocity;
+      }
+      return star;
+    }
+    firstFrontierMoveStar(star,maxZ) {
+      star.z-=star.speed;
+      if(star.z!==0){
+        star.x=Math.trunc(star.dx*maxZ/star.z)+Math.floor(this.w/2);
+        star.y=Math.trunc(star.dy*maxZ/star.z)+Math.floor(this.h/2);
+      }
+      if(star.z===0 || star.x<0 || star.x>=this.w || star.y<0 || star.y>=this.h)Object.assign(star,this.firstFrontierNewStar(this.firstFrontierState?.kind||'stars'));
+    }
+    firstFrontierMoveSide(state) {
+      //11:08ec-09af: one move after50ms. Ten repeatedly late updates raise
+      // speed by one, capped at3; a timely update clears the late counter.
+      const now=Math.floor(state.age*1000+1e-6),last=Math.floor(state.lastMove*1000+1e-6);
+      if(now<=last+50)return;
+      if(now>last+(state.sideSpeed+1)*50){if(state.lateMoves++>8){state.lateMoves=0;state.sideSpeed=Math.min(3,state.sideSpeed+1);}}
+      else state.lateMoves=0;
+      state.shipLeft+=(state.flip?-1:1)*state.sideSpeed;state.lastMove=state.age;
+    }
+    firstFrontierEnter(selection,ready=false,draw) {
+      const random=draw?()=>Math.floor(draw()*32768):()=>this.firstFrontierRandom();
+      const integer=max=>random()%Math.max(1,Math.floor(max));
+      this.firstFrontierFlips ||= {flyby:false,partial:false,crescent:false};
+      const family=selection===2?'partial':selection===3?'crescent':'flyby';
+      if((selection>1 || ready) && integer(2))this.firstFrontierFlips[family]=!this.firstFrontierFlips[family];
+      const state={layer:this.layer,selection,age:0,flip:this.firstFrontierFlips[family]};
       if(selection<2 && !ready){state.kind='stars';state.target=selection;state.duration=6.15;}
       else if(selection===1){state.kind='flyby';state.duration=30*.028;}
       else if(selection===2){
-        state.kind='partial';state.duration=(this.w+247)*.05;
+        state.kind='partial';state.duration=Infinity;state.shipLeft=state.flip?this.w:-247;
+        state.sideSpeed=1;state.lateMoves=0;state.lastMove=-.051;
         state.x=integer(Math.floor(this.w/2)-128)>>1;state.y=this.h-50;
         const half=Math.floor((state.y-75)/2);state.shipY=half+integer(half);
         state.angle=integer(360);
       } else if(selection===3){
         state.kind='crescent';state.duration=15;
-        state.x=integer(this.w-(256+205-80))+(state.flip?0:80);state.y=200;
-        state.shipX=state.flip?state.x+256-80:state.x-205+80;state.shipY=200-110+20;
+        state.x=integer(this.w-(256+180-80))+(state.flip?0:80);state.y=200;
+        state.shipX=state.flip?state.x+256-80:state.x-180+80;state.shipY=200-82+20;
         state.angle=integer(360);
       } else {state.kind='title';state.duration=20;}
       this.firstFrontierState=state;
+      if(state.kind!=='flyby')this.firstFrontierStars=null;
       return state;
     }
     firstFrontierFlybyFrames() {
@@ -566,38 +735,46 @@
     }
     firstFrontierGlobe(id,angle,crescent) {
       const image=this.images[String(id)];if(!image)return null;
+      const projection=this.data.frontierProjection?.[crescent?'crescent':'partial'];
+      if(!projection)return null;
       this.firstFrontierTextures ||= {};
       if(!this.firstFrontierTextures[id]){
         const canvas=document.createElement('canvas');canvas.width=image.width;canvas.height=image.height;
         const ctx=canvas.getContext('2d');ctx.drawImage(image,0,0);this.firstFrontierTextures[id]=ctx.getImageData(0,0,image.width,image.height);
       }
       const source=this.firstFrontierTextures[id],canvas=document.createElement('canvas');
-      canvas.width=256;canvas.height=crescent?256:50;
+      canvas.width=projection.w;canvas.height=projection.h;
       const ctx=canvas.getContext('2d'),pixels=ctx.createImageData(canvas.width,canvas.height);
-      // Sizes and source frames come from FRONTIER 6:1149, 11:00c6 and the
-      // crescent setup. This analytic projection approximates the original
-      // CIRC lookup tables; retain the original texture's colors/shading.
-      for(let y=0;y<canvas.height;y++)for(let x=0;x<256;x++){
-        const nx=(x-127.5)/128,ny=(y-127.5)/128,r=nx*nx+ny*ny;if(r>=1)continue;
-        const z=Math.sqrt(1-r),to=(y*256+x)*4;pixels.data[to+3]=255;
-        if(crescent && -.8*nx-.6*z<=0)continue;
-        const longitude=Math.atan2(nx,z)/(Math.PI*2)+.5+angle/360;
-        const tx=((Math.floor(longitude*source.width)%source.width)+source.width)%source.width;
-        const ty=crescent?clamp(Math.floor((Math.asin(ny)/Math.PI+.5)*source.height),0,source.height-1):Math.min(y,source.height-1);
+      // The original star callbacks hide points inside the planet's circle,
+      // including its unlit side, while retaining stars beyond its limb.
+      if(crescent)for(let y=0;y<256;y++)for(let x=0;x<256;x++)if((x-128)**2+(y-128)**2<128**2)pixels.data[(y*256+x)*4+3]=255;
+      const spin=((Math.trunc(angle)%512)+512)%512;
+      // Exact discrete sampling from original XGlobe UV tables and the three
+      // CIRC masks. No trigonometric reprojection or invented light direction.
+      for(let i=0;i<projection.pixels.length;i+=3){
+        const to=projection.pixels[i]*4;
+        let tx=(projection.pixels[i+1]+spin)%512,ty=projection.pixels[i+2];
+        //5:0f8a-1058 duplicates the128-row original then flips its lower
+        // half in both axes to construct the512x256 source map.
+        if(crescent && ty>=128){tx=511-tx;ty=255-ty;}
         const from=(ty*source.width+tx)*4;
         pixels.data[to]=source.data[from];pixels.data[to+1]=source.data[from+1];pixels.data[to+2]=source.data[from+2];pixels.data[to+3]=255;
       }
       ctx.putImageData(pixels,0,0);return canvas;
     }
     spock(g,dt) {
-      const cycle=this.stateTime%170,feet=this.h*.853;
+      if(!this.firstSpockPresentation || this.firstSpockPresentation.layer!==this.layer){this.firstSpockPresentation={layer:this.layer,start:0,round:0};this.lastSpockSound=null;this.lastSpockShot=null;}
+      const presentation=this.firstSpockPresentation;let age=this.stateTime-presentation.start;
+      let music=this.firstSpockLyre(age),extension=Math.max(0,7+music.duration+3-24);
+      if(age>=170+extension){presentation.start+=170+extension;presentation.round++;age=this.stateTime-presentation.start;this.firstSpockMusic=null;this.lastSpockShot=null;music=this.firstSpockLyre(age);extension=Math.max(0,7+music.duration+3-24);}
+      const opening=age<24+extension,cycle=opening?age:age-extension,feet=this.h*.853;
       let x=this.w*.272,pose='standing',walk=0,flip=false,lyre=false;
       // Separate encounters and walking match the recording. Resource 3215 is
       // a bending pose, not the idle standing sprite.
-      if(cycle<24){
+      if(opening){
         if(cycle>=4 && cycle<7)this.draw(g,3301,x+(7-cycle)*55,feet-25-(7-cycle)*30);
-        lyre=cycle>=7 && cycle<19;
-        if(cycle>=19 && cycle<22)this.draw(g,3301,x+(cycle-19)*75,feet-35+(cycle-19)*15);
+        lyre=cycle>=7 && cycle<7+music.duration;
+        if(cycle>=7+music.duration && cycle<10+music.duration)this.draw(g,3301,x+(cycle-7-music.duration)*75,feet-35+(cycle-7-music.duration)*15);
       } else if(cycle<36){x=this.w*.272-(cycle-24)*45;pose='walking';walk=cycle*8;flip=true;}
       else if(cycle<70){
         const phase=cycle-36;x=Math.min(this.w*.34,-40+phase*42);pose=phase<7?'walking':'scanning';walk=cycle*8;
@@ -608,7 +785,7 @@
       } else if(cycle<120){x=this.w*.65;this.draw(g,3302,x-55,feet-30);pose=cycle>105?'scanning':'standing';}
       else if(cycle<150){
         x=this.w*.72;pose='phaser';const shot=Math.floor((cycle-120)/6);
-        if(this.lastSpockShot!==shot){this.lastSpockShot=shot;this.marks.push({x:rand(this.w*.1,this.w*.5),y:rand(this.h*.25,this.h*.7),rx:rand(40,70),ry:rand(55,90),colour:pick(['#292820','#30201b','#310d23','#15182d']),seed:rand(0,20)});if(this.marks.length>24)this.marks.shift();}
+        if((cycle-120)%6>=.45 && this.lastSpockShot!==shot){this.lastSpockShot=shot;if(this.flag('sound',true))this.cue(this.data.actorData.sequenceSounds.phaser.cue);this.marks.push({x:rand(this.w*.1,this.w*.5),y:rand(this.h*.25,this.h*.7),rx:rand(40,70),ry:rand(55,90),colour:pick(['#292820','#30201b','#310d23','#15182d']),seed:rand(0,20)});if(this.marks.length>24)this.marks.shift();}
       } else {x=this.w*.72+(cycle-150)*40;pose='walking';walk=cycle*8;}
       for(const mark of this.marks){
         g.fillStyle=mark.colour;g.beginPath();
@@ -616,28 +793,95 @@
         g.closePath();g.fill();
       }
       const alpha=cycle<3?clamp((cycle-.5)/2.5,0,1):1;
-      this.lastSpockFigure(g,x,feet,{pose,walk,flip,lyre,alpha});
+      this.lastSpockFigure(g,x,feet,{pose,walk:pose==='walking'?walk:cycle*5,flip,lyre,alpha,actionTime:cycle-120,lyreTime:cycle-7});
       if(cycle<3){g.fillStyle='#000';for(let i=0;i<180;i++){const px=x-25+((i*37)%51),py=feet-120+((i*59)%121);if((i+this.frame)%10>alpha*10)g.fillRect(px,py,2,2);}}
-      if(pose==='phaser' && (cycle-120)%6<.18 && this.marks.length){const target=this.marks.at(-1);g.strokeStyle='#efb3b5';g.lineWidth=1;g.beginPath();g.moveTo(x-31,feet-80);g.lineTo(target.x,target.y);g.stroke();}
+      if(pose==='phaser' && (cycle-120)%6>=.45 && (cycle-120)%6<.63 && this.marks.length){const target=this.marks.at(-1);g.strokeStyle='#efb3b5';g.lineWidth=1;g.beginPath();g.moveTo(x-31,feet-80);g.lineTo(target.x,target.y);g.stroke();}
       // Bind identified effects to their visible actions. Unmapped dialogue
       // remains quiet instead of cycling through every available Spock quote.
-      const soundEvent=cycle<3?'beam':cycle>=100 && cycle<120?'flower':null;
-      const soundKey=Math.floor(this.stateTime/170)+':'+soundEvent;
-      if(this.flag('sound',true) && soundEvent && this.lastSpockSound!==soundKey){this.lastSpockSound=soundKey;this.cue(soundEvent==='flower'?1909:1900);}
+      const soundEvent=cycle<3?'beam':null;
+      const soundKey=presentation.round+':'+soundEvent;
+      if(this.flag('sound',true) && soundEvent && this.lastSpockSound!==soundKey){this.lastSpockSound=soundKey;this.cue(1900);}
     }
-    lastSpockFigure(g,x,feet,{pose='standing',walk=0,flip=false,lyre=false,alpha=1}={}) {
-      g.save();g.translate(x,feet);if(flip)g.scale(-1,1);
-      const paint=(id,px,py)=>this.draw(g,id,px,py,{alpha});
-      if(pose==='mindmeld'){paint(3218,5,-47);paint(3203,1,-83);}
+    firstSpockLyre(cycle,draw=Math.random) {
+      const generation=this.firstSpockPresentation?.round??Math.floor(this.stateTime/170),data=this.data.actorData;
+      if(this.firstSpockMusic?.generation!==generation || this.firstSpockMusic.layer!==this.layer){
+        const row=data.lyrePhrases[Math.floor(draw()*data.lyrePhrases.length)],events=[],cadence=data.lyreCadenceMilliseconds/1000;let time=9*cadence;
+        for(const slot of row){if(slot<0)break;events.push({time,id:data.lyreSounds.cues[slot],headTurn:draw()<.5});time+=(data.lyreSounds.milliseconds[slot]+100+Math.floor(draw()*150))/1000;}
+        this.firstSpockMusic={layer:this.layer,generation,events,phraseEnd:time,duration:time+9*cadence,next:0};
+      }
+      const music=this.firstSpockMusic;
+      if(cycle>=7+music.phraseEnd){music.next=music.events.length;return music;}
+      while(music.next<music.events.length && cycle>=7+music.events[music.next].time){
+        const event=music.events[music.next++];if(this.flag('sound',true))this.cue(event.id);
+      }
+      return music;
+    }
+    firstSpockPose(selector) {
+      const data=this.data.actorData;
+      if(selector>=9)return this.firstSpockParts(data.bending,selector-9);
+      const parts=this.firstSpockParts(data.pose,0);parts[2]=this.firstSpockParts(data.heads,selector)[0];return parts;
+    }
+    firstSpockLyreParts(age) {
+      const data=this.data.actorData,music=this.firstSpockMusic,cadence=data.lyreCadenceMilliseconds/1000;
+      let selector,prop,parts;
+      if(age<9*cadence){
+        const step=Math.floor(age/cadence);
+        if(step<7){selector=data.lyreHandFrames[step];prop=data.lyreHandCenters[step];}
+        else parts=this.firstSpockParts(data.sequences.lyre,0);
+      } else if(age>=music.phraseEnd){
+        const step=Math.min(8,Math.floor((age-music.phraseEnd)/cadence));
+        if(step<2)parts=this.firstSpockParts(data.sequences.lyre,step?0:1);
+        else {const n=8-step;selector=data.lyreHandFrames[n];prop=data.lyreHandCenters[n];}
+      } else {
+        parts=this.firstSpockParts(data.sequences.lyre,1);
+        const n=Math.max(0,music.next-1),event=music.events[n];
+        if(n%2)parts[4].y+=3;
+        if(event?.headTurn)parts[2]={bank:0,frame:3,x:-1,y:3};
+      }
+      if(selector!==undefined)parts=this.firstSpockPose(selector);
+      if(prop)parts.push({bank:7,frame:1,x:prop[0],y:prop[1]});
+      return parts;
+    }
+    firstSpockParts(table,column) {
+      // 5:24a4: -1 preserves the previous value, -2 hides a slot;
+      // (-100,-100) preserves its center. Tables are slot-major, not movies
+      // containing one complete character bitmap per column.
+      const parts=Array.from({length:table.parts},()=>({bank:-1,frame:0,x:0,y:0}));
+      const last=Math.min(table.frames-1,Math.max(0,column));
+      for(let frame=table.independentColumns?last:0;frame<=last;frame++){
+        for(let slot=0;slot<table.parts;slot++){
+          const n=slot*table.frames+frame,part=parts[slot],bank=table.groups[n],image=table.images[n],xy=table.centers[n];
+          if(bank===-2 || table.independentColumns&&bank<0)part.bank=-1;else if(bank>=0)part.bank=bank;
+          if(image>=0)part.frame=image;
+          if(xy[0]!==-100 || xy[1]!==-100){part.x=xy[0];part.y=xy[1];}
+        }
+      }
+      return parts;
+    }
+    lastSpockFigure(g,x,feet,{pose='standing',walk=0,flip=false,lyre=false,alpha=1,actionTime=Math.max(0,(this.stateTime%170)-120),lyreTime=0}={}) {
+      const data=this.data.actorData;if(!data)return;
+      let parts;
+      if(pose==='mindmeld')parts=this.firstSpockParts(data.sequences['mind-meld'],3);
+      else if(pose==='walking')parts=this.firstSpockParts(data.sequences.walk,6+Math.floor(walk)%6);
+      else if(pose==='phaser'){
+        const phase=actionTime%6,aim=data.phaserAimRows[Math.floor(actionTime/6)%4];
+        const image=phase<.45?Math.min(2,Math.floor(phase/.15)):aim[Math.min(6,Math.floor((phase-.45)/.25))];
+        parts=this.firstSpockParts(data.sequences.phaser,image<0?2:image);
+      }
+      else if(lyre)parts=this.firstSpockLyreParts(lyreTime);
       else {
-        const walking=pose==='walking',shirt=walking?3222:3220;
-        paint(walking?3270+Math.floor(walk)%9:3280,0,-29);
-        paint(shirt,walking?-2:0,-75);paint(walking?3201:lyre?3203:3200,walking?0:1,lyre?-100:-102.5);
-        if(lyre){paint(3301,-3,-78);paint(3262,-20,-88);paint(3255,0,-78);}
-        else if(pose==='scanning'){paint(3251,20,-77);paint(3300,31,-82);paint(3247,-12,-67);}
-        else if(pose==='phaser'){paint(3252,-26,-83);paint(3234,-39,-82);paint(3248,12,-67);}
-        else if(walking){paint(3249,-12,-67);paint(3250,12,-67);}
-        else {paint(3247,-12,-67);paint(3248,12,-67);}
+        parts=this.firstSpockParts(data.pose,0);
+        const head=this.firstSpockParts(data.heads,pose==='scanning'?Math.floor(walk)%7:0)[0];parts[2]=head;
+      }
+      // The original anchor is the head CENTER. 5:232b computes each raster
+      // destination as center + table offset - integer(width/2,height/2).
+      const headY=Math.round(feet)-107;
+      g.save();g.translate(Math.round(x),headY);if(flip)g.scale(-1,1);g.globalAlpha=alpha;
+      for(const part of parts){
+        if(part.bank<0)continue;
+        const id=data.banks[part.bank]+part.frame,image=this.images[String(id)];if(!image)continue;
+        g.save();g.translate(part.x,part.y);if(data.mirroredBanks.includes(part.bank))g.scale(-1,1);
+        g.drawImage(image,-Math.trunc(image.width/2),-Math.trunc(image.height/2));g.restore();
       }
       g.restore();
     }
@@ -736,30 +980,135 @@
       if(outcome==='WRONG')return random()&7?1001:[1501,1505,1507,1504][random()%4];
       return random()&3?1003:1106;
     }
+    firstExamSoundLength(id) {
+      return window.AfterDarkAudio?.catalog?.().find(cue=>String(cue.id)===String(id))?.duration||0;
+    }
+    firstExamLimit() {
+      const raw=this.setting('timer','20 Seconds');
+      return /^\d{1,3}$/.test(String(raw))?clamp((Number(raw)>>2)+5,5,30):Number.parseFloat(raw)||20;
+    }
+    firstExamUpdate() {
+      const state=this.exam,now=this.t;
+      if(state.phase==='intro'){
+        if(!state.cue){state.cue=true;this.cue(1002);}
+        if(now-state.at>Math.max(3.5759,this.firstExamSoundLength(1002)))this.resetQuestion();
+      } else if(state.phase==='typing'){
+        const lines=[this.q[0],...this.answers.map((text,i)=>(i+1)+'. '+text)];
+        // XSlowTextThread(20,500). Answers use a zero character delay,
+        // which still emits one character per callback rather than all text.
+        if(now-state.lastChar>=(state.line===0?.020:0)){
+          state.lastChar=now;state.chars++;
+          if(state.chars>lines[state.line].length){state.line++;state.chars=0;}
+          if(state.line===5){state.phase=this.answer>=0?'selected':'answering';state.at=now;this.questionTime=0;}
+        }
+      } else if(state.phase==='answering'){
+        this.questionTime=now-state.at;
+        const limit=this.firstExamLimit();
+        if(this.questionTime>=limit){
+          this.answer=this.interactive?-1:this.flag('show-answer',true)?this.answers.indexOf(this.q[1]):-1;
+          state.phase='selected';state.at=now;
+        }
+      } else if(state.phase==='selected' && now-state.at>3){
+        if(!this.interactive){this.resetQuestion();return;}
+        this.outcome=this.answer<0?'TIME UP':this.answers[this.answer]===this.q[1]?'CORRECT':'WRONG';
+        if(this.outcome==='CORRECT')this.score++;
+        state.resultCue=this.firstExamResultCue(this.outcome);this.cue(state.resultCue);
+        state.phase='verdict';state.at=now;state.zoom=0;this.examVerdict=null;
+      } else if(state.phase==='verdict'){
+        state.zoom=Math.min(6,state.zoom+1);
+        // 3:33a1 waits for the chosen sound's duration, then another500ms.
+        if(now-state.at>Math.max(.666,this.firstExamSoundLength(state.resultCue)+.5))this.resetQuestion();
+      }
+    }
+    firstExamLamps(g) {
+      const state=this.exam,atlas=this.images.indicators,data=this.data.console?.indicators;
+      if(!atlas || !data)return;
+      state.lamps ||= Array(20).fill(false);
+      if(this.t-(state.lampAt??-1)>.5){
+        state.lampAt=this.t;
+        // FINAL 3:7295 traverses the two columns in opposite directions,
+        // turns the previous lamp off and the next one on. Never random hues.
+        let row=Math.floor(Math.random()*10),col=Math.floor(Math.random()*2);
+        for(let i=0;i<5;i++){
+          state.lamps[col*10+row]=false;
+          if(col===0){if(row===0)col=1;else row--;}
+          else if(row===9)col=0;else row++;
+          state.lamps[col*10+row]=true;
+        }
+      }
+      data.lamps.forEach((lamp,n)=>{
+        const [x,y,w,h]=lamp.rect;
+        const on=n<20?state.lamps[n]:state.phase==='selected'&&this.answer===n-20&&Math.floor((this.t-state.at)*2)%2===0;
+        g.drawImage(atlas,on?49:0,lamp.atlasY,w,h,x,y,w,h);
+      });
+    }
+    firstExamText(g,text,visible,x,y,width,colour='#ffffff') {
+      // Layout the full text first. Revealing a prefix must never reflow a
+      // word which the original line-breaking thread has already positioned.
+      const rows=[];let line='',offset=0;
+      for(const word of text.split(/\s+/)){
+        const candidate=line+(line?' ':'')+word;
+        if(line&&this.technicalMeasure(candidate,13,true)>width){rows.push({line,offset});offset+=line.length+1;line=word;}
+        else line=candidate;
+      }
+      rows.push({line,offset});
+      for(let n=0;n<rows.length;n++){
+        const row=rows[n],shown=row.line.slice(0,Math.max(0,visible-row.offset));
+        if(shown)this.technicalText(g,shown,x,y+n*13,13,colour,'left',true);
+      }
+    }
+    firstExamVerdict(g) {
+      if(!this.examVerdict){
+        const canvas=document.createElement('canvas');canvas.width=84;canvas.height=12;
+        const ctx=canvas.getContext('2d');ctx.fillStyle='#000';ctx.fillRect(0,0,84,12);
+        this.technicalText(ctx,this.outcome,42,0,13,this.outcome==='CORRECT'?'#ffff00':this.outcome==='WRONG'?'#ff0000':'#ffffff','center',true);
+        this.examVerdict=canvas;
+      }
+      // Original offscreen RECT(0,0,84,12), then Inset(-width>>3,
+      // -height>>3) each draw until the next width exceeds the display.
+      let w=84,h=12;for(let n=0;n<this.exam.zoom;n++){w+=2*(w>>3);h+=2*(h>>3);}
+      g.drawImage(this.examVerdict,Math.floor(321-w/2),Math.floor(218-h/2),w,h);
+    }
     final_exam(g,dt) {
       if(!this.q)return;
-      this.questionTime+=dt;const limit=Number.parseFloat(this.setting('timer','20 Seconds'))||20;
-      if(this.outcome){this.resultTime+=dt;if(this.resultTime>3)this.resetQuestion();}
-      else if(this.questionTime>=limit){
-        this.outcome=this.interactive?'TIME UP':this.flag('show-answer',true)?'ANSWER':'';
-        this.resultTime=0;
-        if(this.interactive)this.cue(this.firstExamResultCue(this.outcome));
-        if(!this.interactive && !this.outcome)this.resetQuestion();
+      this.firstExamUpdate();
+      const state=this.exam,textOnly=this.flag('text-only');
+      const fit=Math.min(this.w/640,this.h/480);
+      g.save();g.translate((this.w-640*fit)/2,(this.h-480*fit)/2);g.scale(fit,fit);
+      if(!textOnly){
+        const hardware=this.interactive&&this.images['console-exam']||this.images.console;
+        if(hardware)g.drawImage(hardware,0,0,640,480);
+        this.firstExamLamps(g);
+        if(this.interactive && this.images['exam-gauge']){
+          const tick=['answering','selected'].includes(state.phase)?clamp(Math.floor(this.questionTime/this.firstExamLimit()*16),0,16):0;
+          g.drawImage(this.images['exam-gauge'],tick*66,0,66,66,56,70,66,66);
+        }
       }
-      const textOnly=this.flag('text-only');
-      // Native Windows framebuffer and recovered FONT105 establish this
-      // console's 640x480 coordinates. Its question display is separate from
-      // the original hardware artwork, so text remains live and interactive.
-      g.save();g.scale(this.w/640,this.h/480);
-      if(!textOnly && this.images.console)g.drawImage(this.images.console,0,0,640,480);
-      const tx=textOnly?45:182,ty=textOnly?41:82,tw=textOnly?550:300,size=textOnly?17:13;
-      this.firstTechnicalWrap(g,this.q[0],tx,ty,tw,size,4,'#ffffff');
-      for(let i=0;i<this.answers.length;i++){
-        const correct=this.answers[i]===this.q[1],reveal=this.outcome && this.flag('show-answer',true);
-        this.firstTechnicalWrap(g,(i+1)+'. '+this.answers[i],tx,(textOnly?120:165)+i*(textOnly?60:49),tw,size,3,reveal&&correct?'#7fe488':this.answer===i?'#ff8a76':'#ffffff');
+      const key=String(window.AfterDarkInteraction?.keyName||'Num Lock').toUpperCase();
+      const hint=this.interactive?'EXAM IN PROGRESS':window.AfterDarkInteraction?.available===false?'CANNOT BEGIN IN PASSWORD MODE':'PRESS '+key+' TO BEGIN EXAM';
+      this.technicalText(g,hint,321,346,9,'#ffffff','center');
+      if(state.phase==='intro'){
+        const intro=this.images['exam-intro'];if(intro)g.drawImage(intro,175,76);
+      } else if(state.phase==='instructions'){
+        const strings=this.data.strings['1500'];
+        this.technicalText(g,strings[0]+' '+strings[1]+' '+strings[2],321,88,13,'#ff0000','center',true);
+        this.technicalText(g,strings[9],321,106,13,'#ffffff','center',true);
+        let remaining=Math.floor((this.t-state.at)/.020);
+        [strings[10],strings[11],strings[12].replace('NUM LOCK',key)].forEach((text,i)=>{
+          this.firstExamText(g,text,remaining,188,145+i*69,274);remaining-=text.length;
+        });
+      } else if(state.phase==='verdict'){
+        this.firstExamVerdict(g);
+      } else {
+        const tx=textOnly?45:182,ty=textOnly?41:82,tw=textOnly?550:300;
+        this.firstExamText(g,this.q[0],state.phase==='typing'&&state.line===0?state.chars:Infinity,tx,ty,tw);
+        for(let i=0;i<this.answers.length;i++){
+          if(state.phase==='typing'&&state.line<i+1)continue;
+          if(state.phase==='selected' && (i!==this.answer||Math.floor((this.t-state.at)*2)%2))continue;
+          const text=(i+1)+'. '+this.answers[i];
+          this.firstExamText(g,text,state.phase==='typing'&&state.line===i+1?state.chars:Infinity,tx,(textOnly?120:165)+i*49,tw);
+        }
       }
-      const hint=this.interactive?'1–4: answer · Score '+this.score:window.AfterDarkInteraction?.available===false?'Review mode':'Press '+(window.AfterDarkInteraction?.keyName||'NumLock')+' to take the exam';
-      this.technicalText(g,this.outcome||hint,320,textOnly?450:345,textOnly?12:7,'#ffffff','center');
       g.restore();
     }
     firstConsoleLamp(g,x,y,r,colour) {
@@ -1043,20 +1392,9 @@
       // The original cuts between three cameras. Kirk, Scotty, and the main
       // viewscreen never occupy a fabricated composite bridge simultaneously.
       if(camera==='kirk'){
-        rect(0,0,W*.82,39,'#514a44');rect(0,H*.23,W*.82,56,'#514a44');rect(0,H*.44,W*.82,8,'#001458');rect(0,H*.81,W,39,'#2d2926');
-        for(let i=0;i<2;i++){rect(W*(.22+i*.27),0,88,25,'#030303');rect(W*(.22+i*.27),24,88,3,'#00144f');}
-        for(let i=0;i<4;i++){const x=W*(.28+i*.13);rect(x,H*.25,42,37,'#0b0a08');for(let r=0;r<4;r++)for(let c=0;c<5;c++)rect(x+4+c*7,H*.26+r*6,3,2,(r+c+i+Math.floor(this.t))%7?'#5a4b34':'#a24f2d');}
-        this.draw(g,3490,W*.92,18,{scale:.6});
-        const cx=W*.52,cy=H*.59;
-        rect(cx-112,cy-4,43,71,'#57504c');rect(cx+71,cy-4,43,71,'#57504c');
-        this.group(g,3430,Math.floor(this.t/8)%2,cx,cy,{scale:1.4});
-        this.group(g,3450,Math.floor(this.t/4)%9,cx-24,cy-111,{scale:1.4});
-        this.group(g,3400,cycle<8?Math.floor(this.t*2)%4:4,cx-69,cy-17,{scale:1.4});
+        this.firstMissionKirk(g,cycle);
       } else if(camera==='tube'){
-        g.fillStyle='#2c2927';g.beginPath();g.moveTo(W*.42,H*.52);g.lineTo(W*.29,H*.88);g.lineTo(W*.69,H*.88);g.lineTo(W*.57,H*.52);g.fill();
-        rect(W*.37,H*.17,W*.24,40,'#514b46');for(let i=0;i<5;i++)rect(W*.39+i*27,H*.19,12,7,'#8a8173');
-        g.strokeStyle='#45413c';g.lineWidth=3;for(let i=0;i<6;i++){const a=i*Math.PI/3;g.beginPath();g.moveTo(W*.5+Math.cos(a)*50,H*.49+Math.sin(a)*50);g.lineTo(W*.5+Math.cos(a)*180,H*.49+Math.sin(a)*180);g.stroke();}
-        this.group(g,3330,0,W*.5,H*.49,{scale:1.2});this.group(g,3360,Math.floor(this.t*2)%5,W*.5+43,H*.49+28,{scale:1.2});this.group(g,3350,Math.floor(this.t*3)%2,W*.5-49,H*.49-7,{scale:1.2});
+        this.firstMissionTube(g);
       } else {
         this.starfield(g);
         const left=W*.16,top=H*.05,right=W*.84,bottom=H*.79;
@@ -1071,11 +1409,67 @@
         else if(cycle<98)this.draw(g,1810,left+((cycle-58)/40)*(right-left),H*.61,{flip:true,scale:.75});
         else this.draw(g,[4232,4230,4239,4243,4249,3002,3004,3000][episode],W*.5,H*.47,{scale:1.1});
       }
-      // MISSION 22:080a..0846 loads bridge console effects from table slots
-      // 20..27. Dialogue-to-scene associations are not yet qualified, so do
-      // not play a random voice from the entire imported sound catalog.
-      if(camera==='kirk' && this.lastMissionAudioCamera!==camera)this.cue(1107);
-      this.lastMissionAudioCamera=camera;
+      this.firstMissionAmbient();
+    }
+    firstMissionAmbient(draw=Math.random) {
+      const data=this.data.actorData.bridgeSounds;
+      if(!this.firstMissionSound || this.firstMissionSound.layer!==this.layer){
+        this.firstMissionSound={layer:this.layer,next:this.t+(data.initialMilliseconds[0]+draw()*(data.initialMilliseconds[1]-data.initialMilliseconds[0]))/1000,phase:0,playing:null};
+      }
+      const state=this.firstMissionSound;
+      if(!this.flag('sound',true) || this.t<=state.next || state.playing&&window.AfterDarkAudio?.isPlaying(state.playing))return;
+      // 22:304d uses a long pause at phase0, then short bursts gated by the
+      // sound device's busy state. These are eight console effects, not a
+      // fixed cue at every camera cut or randomly associated dialogue.
+      if(state.phase===0)state.next=this.t+(data.pauseMilliseconds[0]+draw()*(data.pauseMilliseconds[1]-data.pauseMilliseconds[0]))/1000;
+      const id=data.cues[Math.floor(draw()*data.cues.length)];state.playing=String(id);this.cue(id);
+      state.phase+=1+Math.floor(draw()*4);if(state.phase>3)state.phase=0;
+    }
+    firstMissionKirk(g,cycle) {
+      const data=this.data.actorData;if(!data)return;
+      const cx=Math.trunc(this.w/2),cy=Math.trunc(this.h/2);
+      // MISSION 17:090e selects the eight-bit bank for a colour canvas.
+      // Geometry is offset from the screen center, never proportional bars.
+      for(const polygon of data.polygons[0]){
+        g.fillStyle='rgb('+polygon.rgb.join(',')+')';g.beginPath();
+        polygon.points.forEach(([x,y],i)=>i?g.lineTo(cx+x,cy+y):g.moveTo(cx+x,cy+y));g.closePath();g.fill();
+      }
+      const paint=(id,xy)=>{const image=this.images[String(id)];if(image)g.drawImage(image,cx+xy[0],cy+xy[1]);};
+      for(const display of data.bridgeDisplays)paint(display.bitmap,display.xy);
+      const display=data.enterpriseDisplay,displayFrame=display.default;
+      paint(display.bitmap+display.frames[displayFrame],display.positions[displayFrame]);
+      // Console raster cells are eight by five; original 17:155c/169e
+      // repeats them on a seven-by-four pitch, six columns and seven rows.
+      for(let panel=0;panel<4;panel++){
+        const [left,top]=data.consolePositions[panel];
+        g.fillStyle='#000';g.fillRect(cx+left,cy+top,43,29);
+        g.strokeStyle='#1f1f1f';g.lineWidth=1;
+        for(let col=0;col<=6;col++){g.beginPath();g.moveTo(cx+left+col*7+.5,cy+top);g.lineTo(cx+left+col*7+.5,cy+top+29);g.stroke();}
+        for(let row=0;row<=7;row++){g.beginPath();g.moveTo(cx+left,cy+top+row*4+.5);g.lineTo(cx+left+43,cy+top+row*4+.5);g.stroke();}
+        const phase=Math.floor(this.t*.7)+panel;
+        for(let light=0;light<3;light++)paint(3500+(light+phase)%3,[left+1+((phase+light*3)%6)*7,top+1+((phase*2+light)%7)*4]);
+      }
+      const kirk=data.kirk,body=Math.floor(this.t/8)%2,head=Math.floor(this.t/4)%9,arm=cycle<8?Math.floor(this.t*2)%4:4;
+      paint(kirk.legs.bitmap,kirk.legs.xy);
+      paint(kirk.torso.bitmap+kirk.torso.frames[body],kirk.torso.positions[body]);
+      paint(kirk.head.bitmap+kirk.head.frames[head],kirk.head.positions[head]);
+      paint(kirk.arm.bitmap+kirk.arm.frames[arm],kirk.arm.positions[arm]);
+    }
+    firstMissionTube(g) {
+      const data=this.data.actorData?.tube;if(!data)return;
+      const cx=Math.trunc(this.w/2),cy=Math.trunc(this.h/2);
+      for(const polygon of data.polygons[1]){
+        g.fillStyle='rgb('+polygon.rgb.join(',')+')';g.beginPath();
+        polygon.points.forEach(([x,y],i)=>i?g.lineTo(cx+x,cy+y):g.moveTo(cx+x,cy+y));g.closePath();g.fill();
+      }
+      const paint=(id,xy)=>{const image=this.images[String(id)];if(image)g.drawImage(image,cx+xy[0],cy+xy[1]);};
+      // 42:0099/00d6,43:0099/00d6,44/45 load these independent parts.
+      // Positions are original data99,101,103,105; no oversized cutout actor.
+      paint(data.torso.bitmap,data.torso.xy);
+      const sleeve=Math.floor(this.t*2)%2,arm=Math.floor(this.t*2)%4,head=Math.floor(this.t*2)%5;
+      paint(data.sleeve.bitmap+data.sleeve.frames[sleeve],data.sleeve.positions[sleeve]);
+      paint(data.arm.bitmap+data.arm.frames[arm],data.arm.positions[arm]);
+      paint(data.head.bitmap+data.head.frames[head],data.head.positions[head]);
     }
     sounder(g,dt) {
       const audio=window.AfterDarkAudio;

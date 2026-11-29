@@ -3,6 +3,7 @@
     <file alias="Player.qml">Player.qml</file>
     <file alias="Render.qml">Render.qml</file>
     <file alias="SmoothList.qml">SmoothList.qml</file>
+    <file alias="OriginalSlider.qml">OriginalSlider.qml</file>
     <file alias="audio.js">../desktop/audio.js</file>
     <file alias="desktop.js">../desktop/desktop.js</file>
     <file alias="interaction.js">../desktop/interaction.js</file>

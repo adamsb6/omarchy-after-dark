@@ -116,21 +116,23 @@
         "Title appears toward bottom, drifts left between 90 and120s. No actor credits observed anywhere in recording."
       ],
       "implementation_and_uncertainty": [
-        "Original Windows chooser, startup/scene clocks, 30-frame Q16 approach/recede flyby, planet/Enterprise setup geometry and title placement now follow FRONTIER.AD code. Native Windows opening footage confirms rear asset1803 followed by side1810 and the red partial globe. See star-trek-frontier-state.json.",
-        "The earlier Macintosh recording describes another host/release. It no longer supplies a fixed270-second Windows sequence. CIRC projection, 3D star motion, frame-dependent spin cadence, resource-loading fallbacks and lateness speed adaptation remain gaps."
+        "Original Windows randomized chooser and Borland RNG, clock-based scene transitions, Q16 flyby scaling, exact CIRC projection, integer3D stars, crescent Q16 star drift and side-ship lateness now replace the Macintosh fixed-timeline reconstruction.",
+        "Both original4/8bit sampler paths independently verify at four offsets. Native Windows spinning partial/crescent projections match100% of6896/12650 source-index pixels after global palette normalization.",
+        "Explicit20Hz compatibility motion clock removes modern refresh-dependent acceleration; historical CPU-limited frame cadence and guestVGA16 palette realization remain unqualified."
       ],
       "code_audit": {
         "input": "FRONTIER.AD, original 1992 Windows NE executable",
         "findings": [
-          "Segment 11:00c6 loads AINF 2010 frame 0 (red, 512x50). PartialGlobe.PrepareWorld at 6:1149 derives radius 128 and a 256x50 output.",
-          "Segment 11:0555-057a: OffsetXRect argument order anchors the red cap at y=screenHeight-50, x=(random() % (screenWidth-128))/2.",
-          "Segment 5 mode 3 uses AINF 2010 frame 1 (blue, 512x128), with a 256x256 CrescentGlobe. Its y=200 offset is at 5:0320; the scene expires after 15000ms at 5:0579.",
-          "GetControlValue(1) gates SpinGlobe only: red at 11:088b-08e4 (+1 degree), blue at 5:06ee-071b (+1 or -1 degree according to the front-view flip). Both initializers call SpinGlobeTo(random()%360) and DrawGlobe regardless of the setting.",
-          "Main chooser at 9:147d selects five modes randomly while avoiding an immediate repeat. Browser scene sequencing and pacing remain approximate.",
-          "Original projection uses compressed CIRC resources 1000, 1001 and 1002. Analytic projection preserves the supplied texture pixels, but the original CIRC tables and pixel projection have not been ported."
+          "11:00c6 loads AINF2010/frame0(red512x50);6:1149 derives radius128/output256x50. Setup11:041c-0878 anchors y=H-50,x=(rand()%(W/2-128))>>1.",
+          "Crescent5 mode3 uses AINF2010/frame1(blue512x128), mirrored into512x256 source. Output256x256 at y200; duration15000ms. Shared XEnterprise1810/frame1=1811 is180x82 with zero front padding; ship top138.",
+          "SpinGlobe subtracts raw texture columns modulo512, not degrees. Spin Planets gates these updates only; initial SpinGlobeTo(rand()%360) still draws when disabled.",
+          "9:139b-15b9 rejects immediate repeats among five modes. Original Borland LCG and rejection draws are ported; constructor startup11150ms, wrapper6150ms, flyby30bounds/28ms, title20000ms.",
+          "Exact CIRC1001,1000,1002 order, row/equator lookup UVs and65-entry FSINI data now match both4/8bit original samplers. Native default and spin profiles match all6896red/12650blue projected index pixels after global palette normalization.",
+          "Original stars use mode-specific integerperspective, stationary backdrop or Q16 horizontal drift. Partialship speed adjustment uses50ms movement guard and(speed+1)*50ms lateness threshold; independent original arithmetic fixtures verify boundaries.",
+          "AD.EXE1:013b-0212 idle branch calls13:0376 then MODULE2 without frame throttle. Modern20Hz normalization is explicit compatibility behavior;250ms catch-up limit avoids pause jumps."
         ],
-        "implementation": "Restored red partial and blue crescent phases using original textures and source dimensions. Spin Planets gates rotation and responds live. Existing flypast/title timeline extended to 270 seconds; the original random state machine remains unported.",
-        "validation": "Both Node suites pass; production snapshots at 640x480 and 640x360 render the red cap and blue crescent successfully."
+        "implementation": "Original discrete projection, random scene controller, clocks, artwork composition, integer star arithmetic and lateness replace previous analytic globes/fixed270-second movie.",
+        "validation": "Frontier state and projection Node suites, independent original sampler/motion Python verification,100%-matching registered native planet index pixels, and production640x480/640x360 visual checks. See star-trek-frontier-state.json and the two native proof JSON files."
       }
     },
     {

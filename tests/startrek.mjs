@@ -58,6 +58,11 @@ for (const module of catalog) {
   assert.deepEqual(inventory.find(row => row.id === module.id).fields, module.fields);
   for (const field of module.fields) {
     if (field.type === 'boolean') assert.ok(['yes', 'no'].includes(field.default));
+    else if (field.type === 'range') {
+      assert.ok(Number.isInteger(Number(field.default)) && Number(field.default) >= field.minimum && Number(field.default) <= field.maximum);
+      assert.ok(field.step > 0 && field.annotations.length && !field.values.length);
+      for (const value of Object.values(field.legacyValues)) assert.ok(Number(value) >= field.minimum && Number(value) <= field.maximum);
+    }
     else assert.ok(field.editable || field.values.includes(field.default));
   }
   settings.module = slug;
@@ -98,16 +103,37 @@ for (const module of catalog) {
     }
     sim.key({key: 'NumLock', getModifierState: () => true, preventDefault() {}});
     assert.equal(sim.interactive, true);
+    assert.equal(sim.exam.phase, 'instructions');
+    sim.key({key: '1', preventDefault() {}});
+    assert.equal(sim.exam.phase, 'typing'); assert.equal(sim.answer, -1);
+    const reveal=()=>{for(let i=0;i<2000 && sim.exam.phase==='typing';i++)sim.step(.025,context(),1024,768);assert.equal(sim.exam.phase,'answering');};
+    reveal();
     const answer = sim.answers.indexOf(sim.q[1]);
     sim.key({key: String(answer + 1), preventDefault() {}});
+    assert.equal(sim.exam.phase, 'selected'); assert.equal(sim.outcome, '');
+    assert.equal(fixture.events.at(-1).id,'1105');
+    sim.step(2.9,context(),1024,768);assert.equal(sim.outcome,'');
+    sim.step(.2,context(),1024,768);
     assert.equal(sim.outcome, 'CORRECT'); assert.equal(sim.score, 1);
-    assert.equal(fixture.events.at(-2).id,'1105');
     assert.ok(['1000','1202','1308'].includes(fixture.events.at(-1).id));
-    sim.resetQuestion();
+    sim.resetQuestion(); reveal();
     const wrong = (sim.answers.indexOf(sim.q[1]) + 1) % 4;
     sim.key({key: String(wrong + 1), preventDefault() {}});
+    sim.step(3.1,context(),1024,768);
     assert.equal(sim.outcome, 'WRONG'); assert.equal(sim.score, 1);
     assert.ok(['1001','1501','1505','1507','1504'].includes(fixture.events.at(-1).id));
+    // Typewriter time never consumes answer time, and an early number is
+    // retained until the original text thread finishes.
+    sim.resetQuestion();sim.step(.5,context(),1024,768);
+    assert.equal(sim.exam.phase,'typing');assert.equal(sim.questionTime,0);
+    const early=sim.answers.indexOf(sim.q[1]);
+    sim.key({key:String(early+1),preventDefault(){}});
+    assert.equal(sim.exam.phase,'typing');assert.equal(sim.answer,early);
+    for(let i=0;i<2000&&sim.exam.phase==='typing';i++)sim.step(.025,context(),1024,768);
+    assert.equal(sim.exam.phase,'selected');
+    sim.examDeck=null;const deck=new Set();
+    for(let i=0;i<224;i++){sim.resetQuestion();deck.add(sim.q[0]);}
+    assert.equal(deck.size,224,'A complete original deck must not repeat a question');
     // Exercise every original selector branch without depending on chance.
     const draw=(...values)=>()=>values.shift()/32768;
     assert.equal(sim.firstExamResultCue('CORRECT',draw(1)),1000);
@@ -117,12 +143,17 @@ for (const module of catalog) {
     [1501,1505,1507,1504].forEach((id,index)=>assert.equal(sim.firstExamResultCue('WRONG',draw(0,index)),id));
     assert.equal(sim.firstExamResultCue('TIME UP',draw(1)),1003);
     assert.equal(sim.firstExamResultCue('TIME UP',draw(0)),1106);
-    sim.interactive = false; sim.resetQuestion(); sim.questionTime = 21;
-    sim.step(0, context(), 1024, 768); assert.equal(sim.outcome, 'ANSWER');
-    sim.step(1, context(), 1024, 768); assert.equal(sim.outcome, 'ANSWER');
-    sim.step(2.1, context(), 1024, 768); assert.equal(sim.outcome, '');
-    settings['show-answer'] = 'no'; sim.questionTime = 21;
-    sim.step(0, context(), 1024, 768); assert.equal(sim.outcome, ''); assert.equal(sim.questionTime, 0);
+    sim.interactive = false; sim.resetQuestion(); reveal();
+    sim.step(20.1, context(), 1024, 768); assert.equal(sim.exam.phase, 'selected');
+    assert.equal(sim.answer, sim.answers.indexOf(sim.q[1]));
+    sim.step(3.1, context(), 1024, 768); assert.equal(sim.exam.phase, 'typing');
+    settings['show-answer'] = 'no'; reveal();
+    sim.step(20.1, context(), 1024, 768); assert.equal(sim.answer, -1);
+    sim.step(3.1, context(), 1024, 768); assert.equal(sim.exam.phase, 'typing');
+    const scales=[],wide=context();wide.scale=(x,y)=>scales.push([x,y]);
+    sim.resize(640,360);sim.final_exam(wide,0);
+    assert.deepEqual(scales[0],[.75,.75],'Wide screens preserve native console and circular gauge proportions');
+    sim.resize(1024,768);
   }
   if (slug === 'planetary-atlas') {
     const before = sim.index; sim.key({key: 'CapsLock'}); assert.equal(sim.index, before + 1);

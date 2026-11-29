@@ -11,37 +11,120 @@
         {
           "name": "max-cells",
           "label": "Max # Cells",
-          "type": "choice",
-          "default": "Many",
-          "values": [
-            "One",
-            "Very Few",
-            "Few",
-            "Some",
-            "More",
-            "Many",
-            "Much",
-            "Schools",
-            "Herds",
-            "Flocks",
-            "Swarms"
+          "type": "range",
+          "default": "51",
+          "values": [],
+          "editable": false,
+          "minimum": 0,
+          "maximum": 100,
+          "step": 1,
+          "annotations": [
+            {
+              "value": 10,
+              "label": "One"
+            },
+            {
+              "value": 20,
+              "label": "Very Few"
+            },
+            {
+              "value": 30,
+              "label": "Few"
+            },
+            {
+              "value": 40,
+              "label": "Some"
+            },
+            {
+              "value": 50,
+              "label": "More"
+            },
+            {
+              "value": 60,
+              "label": "Many"
+            },
+            {
+              "value": 70,
+              "label": "Much"
+            },
+            {
+              "value": 80,
+              "label": "Schools"
+            },
+            {
+              "value": 90,
+              "label": "Herds"
+            },
+            {
+              "value": 100,
+              "label": "Flocks"
+            },
+            {
+              "value": 100,
+              "label": "Swarms"
+            }
           ],
-          "editable": false
+          "legacyValues": {
+            "One": "0",
+            "Very Few": "11",
+            "Few": "21",
+            "Some": "31",
+            "More": "41",
+            "Many": "51",
+            "Much": "61",
+            "Schools": "71",
+            "Herds": "81",
+            "Flocks": "91",
+            "Swarms": "100"
+          }
         },
         {
           "name": "clear-every",
           "label": "Clear Every",
-          "type": "choice",
-          "default": "1 min",
-          "values": [
-            "15 sec",
-            "30 sec",
-            "1 min",
-            "2 min",
-            "5 min",
-            "10 min"
+          "type": "range",
+          "default": "14",
+          "values": [],
+          "editable": false,
+          "minimum": 0,
+          "maximum": 100,
+          "step": 1,
+          "annotations": [
+            {
+              "value": 7,
+              "label": "15 sec"
+            },
+            {
+              "value": 10,
+              "label": "30 sec"
+            },
+            {
+              "value": 19,
+              "label": "1 min"
+            },
+            {
+              "value": 49,
+              "label": "2 min"
+            },
+            {
+              "value": 100,
+              "label": "5 min"
+            },
+            {
+              "value": 100,
+              "label": "10 min"
+            }
           ],
-          "editable": false
+          "legacyValues": {
+            "15 sec": "0",
+            "30 sec": "5",
+            "1 min": "14",
+            "2 min": "20",
+            "5 min": "50",
+            "10 min": "100"
+          },
+          "displayUnit": "seconds",
+          "displayScale": 6,
+          "displayMinimum": 15
         },
         {
           "name": "clear-screen-first",

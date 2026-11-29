@@ -8,7 +8,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
-from adstartrek import brain_composition_data
+from adstartrek import brain_composition_data, brain_resample, brain_sample_axis, brain_flash_rgb
 
 
 class BrainCompositionTests(unittest.TestCase):
@@ -70,9 +70,32 @@ class BrainCompositionTests(unittest.TestCase):
         canvas = Image.new('RGBA', (160, 160))
         for rid, sx, sy, sw, sh, x, y, w, h, flip in pose:
             with Image.open(self.root / f'{rid}.png') as image:
-                image = image.resize((w, h), Image.Resampling.NEAREST)
+                image = brain_resample(image, (w, h))
                 canvas.alpha_composite(image, (x + 80, y + 80))
         self.assertEqual(canvas.getchannel('A').getbbox(), (26, 34, 123, 126))
+
+    def test_windows_integer_run_reduction_and_reproducible_bank_exports(self):
+        # Native state8 proves these discarded columns/rows. Center-nearest
+        # drops11/33 for45→43, which disagrees with the original guest.
+        for source, destination, missing in [(56, 54, [13, 41]), (96, 92, [11, 35, 59, 83]),
+                (45, 43, [10, 32]), (84, 80, [10, 31, 52, 73])]:
+            axis = brain_sample_axis(source, destination)
+            self.assertEqual(len(axis), destination)
+            self.assertEqual(sorted(set(range(source)) - set(axis)), missing)
+        for key, name in self.manifest['cellBanks'].items():
+            rid, size = key.split(':');w, h = map(int, size.split('x'))
+            with Image.open(self.root / f'{rid}.png') as raw, Image.open(self.root / f'{name}.png') as bank:
+                self.assertEqual(brain_resample(raw, (w, h)).tobytes(), bank.tobytes())
+
+    def test_palette_flash_matches_native_windows_color_classes(self):
+        # Measured in native000250.png. The guest VGA DAC expands the low bit;
+        # this distinguishes the source16-bit ramp from CSS alpha blending.
+        samples = [((85, 0, 0), (144, 95, 95)), ((102, 51, 0), (159, 127, 95)),
+            ((153, 51, 51), (191, 127, 127)), ((255, 204, 102), (255, 223, 159))]
+        for source, native in samples:
+            logical = brain_flash_rgb(source, 4)
+            dac = tuple((v >> 2 << 2) | (3 if v & 4 else 0) for v in logical)
+            self.assertEqual(dac, native)
 
 
 if __name__ == '__main__':

@@ -77,6 +77,7 @@ public:
     void setShuffle(bool value);
     void setAllMonitors(bool value);
     Q_INVOKABLE QString value(const QString &name) const;
+    Q_INVOKABLE QString rangeDescription(const QString &name, const QString &value) const;
     Q_INVOKABLE void setValue(const QString &name, const QString &value);
     Q_INVOKABLE void resetModule();
     Q_INVOKABLE void revert();

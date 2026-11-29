@@ -239,8 +239,8 @@ ApplicationWindow {
                                         onToggled: backend.setValue(fieldRow.modelData.name, checked ? "yes" : "no")
                                     }
                                     ComboBox {
-                                        objectName: "option-" + fieldRow.modelData.name
-                                        visible: fieldRow.modelData.type !== "boolean"; Layout.fillWidth: true
+                                        objectName: fieldRow.modelData.type === "choice" ? "option-" + fieldRow.modelData.name : ""
+                                        visible: fieldRow.modelData.type === "choice"; Layout.fillWidth: true
                                         model: fieldRow.modelData.values; editable: fieldRow.modelData.editable
                                         currentIndex: model.indexOf(backend.value(fieldRow.modelData.name))
                                         editText: backend.value(fieldRow.modelData.name)
@@ -248,6 +248,17 @@ ApplicationWindow {
                                         onAccepted: backend.setValue(fieldRow.modelData.name, editText)
                                         onActiveFocusChanged: if (editable && !activeFocus && editText !== backend.value(fieldRow.modelData.name))
                                             backend.setValue(fieldRow.modelData.name, editText)
+                                    }
+                                    Loader {
+                                        active: fieldRow.modelData.type === "range"
+                                        visible: active
+                                        Layout.fillWidth: true
+                                        sourceComponent: Component {
+                                            OriginalSlider {
+                                                objectName: "option-" + fieldRow.modelData.name
+                                                field: fieldRow.modelData
+                                            }
+                                        }
                                     }
                                 }
                             }
