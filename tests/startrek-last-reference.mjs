@@ -84,6 +84,9 @@ function fixture(slug,settings={}) {
 }
 {
   const {sim,g}=fixture('tribbles',{reproduce:'Never',klingon:'Never'});
+  // Pin the source seed: the final pile depends on random trajectories
+  // and source clears, so this bounded rendering regression must be repeatable.
+  const create=sim.tribblesCreate.bind(sim);sim.tribblesCreate=options=>create({...options,seed:1234});
   for(let i=0;i<200;i++){sim.t+=.1;sim.stateTime+=.1;sim.tribbles(g,.1);}
   const state=sim.tribblesScene;
   assert.equal(state.actors.length,7,'Original allocates five adults and two child slots');
