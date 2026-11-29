@@ -604,3 +604,38 @@ Library random state begins at the original literal seed1 and persists between
 Enterprise encounters; exact whole-module consumption before its first use is
 not yet qualified. Whole-module Windows callback and AV timing remain separate
 from the source-controlled fixtures.
+
+Spock encounter selector recovery
+--------------------------------
+
+`spockDirectorChoose` is a separately qualified helper for the normal automatic
+selection path of `SPOCK5:1203`. It is not yet wired into the production Spock
+scene; the existing170-second presentation remains until individual actor
+controllers, arrival/departure, dirty drawing and sound lifetimes can supply the
+remaining contracts. The helper must not be mistaken for a completed director.
+
+The source draws eleven choices, maps them to eleven action IDs and rejects them
+using different lengths of a persistent20-action history. Choices also depend
+on whether Spock is on screen, facing, the flower controller's readiness and an
+additional coin flip. A first random draw can scan before selection when absent.
+The original `previous` comparison for actions6/7 is overwritten before use;
+there is no invented previous-action rejection. The500ms selection deadline and
+unsigned32-bit comparison are preserved. The source's blocked-object guard runs
+before either random draw or cleanup. The bounded browser helper also prevents
+an invalid external history from monopolizing the lock's event loop.
+
+The221 executed-source cases cover nine full RNG seeds, both presence/facing
+flags, both flower-query results, three history profiles, blocked/deadline cases
+and32-bit clock boundaries. Original constructors are recorded as exact
+segment/entry requests; their drawing/random effects are separate contracts.
+The two original segment2 input helpers are forced false for this automatic
+branch: the first reads Caps Lock (`GetKeyState(20)&1`), while the other checks
+usable viewport dimensions. Mouse-following mode is not claimed by this helper.
+Catch/setjmp retains its Pascal four-byte cleanup and every source call checks
+stack/SI/DI preservation. The source oracle never calls a Windows or host API.
+
+```sh
+PYTHONPATH=tools:/path/to/unicorn python tools/spock_director_oracle.py ORIGINAL \
+  --output /tmp/spock-director.json
+node tests/startrek-spock-director.mjs
+```

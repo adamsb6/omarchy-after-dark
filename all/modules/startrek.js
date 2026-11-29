@@ -1147,6 +1147,152 @@
       while(state.starCount<count)this.spaceSkyStar(state);
       return state;
     }
+    spaceShipCreate(factory) {
+      const d=this.data.spaceSource.ships.definitions[factory],size=d.size||[0,0];
+      return {factory,ready:+!d.pending,active:0,weight:d.weight,order:d.order??-1,
+        rect:[0,0,...size],vx:0,vy:0,ax:0,ay:0,period:d.period||0,deadline:0,
+        flip:d.initialFlip||0,verticalFlip:0,cueSent:0,step:0,lamps:[0,0,0,0,0],lampDeadline:0,
+        enterprise:d.enterprise?this.enterprise33Create('side'):null};
+    }
+    spaceShipFlip(random,ship) {
+      if(ship.factory===9)return; // Station21 deliberately overrides Flip with an empty method.
+      ship.flip=1-ship.flip;if(ship.enterprise)this.enterprise33Flip(ship.enterprise);
+      if(ship.factory===7&&this.spaceRandom(random)%2)ship.verticalFlip=1-ship.verticalFlip;
+    }
+    spaceShipSpawn(random,ship,now,width,height,canPlace=()=>true) {
+      if(!ship.ready||ship.active)return false;
+      const id=ship.factory,w=ship.rect[2]-ship.rect[0],h=ship.rect[3]-ship.rect[1],rand=()=>this.spaceRandom(random);
+      if(id!==11){if(rand()%2)this.spaceShipFlip(random,ship);ship.deadline=now>>>0;}
+      for(let attempt=1;attempt<=5;attempt++){
+        let x,y;
+        if(id===4){y=rand()%Math.max(1,height-h);x=ship.flip?width:-w;ship.vx=(ship.flip?-2:2)*65536;}
+        else if(id===5){y=rand()%Math.max(1,(height-h)>>1);x=ship.flip?width:-w;ship.vx=(ship.flip?-1:1)*65536;}
+        else if(id===6){y=rand()%Math.max(1,height-h);x=ship.flip?-w:width;ship.vx=(ship.flip?1:-1)*65536;}
+        else if(id===7){if(rand()%2){y=rand()%Math.max(1,height-h);x=ship.flip?-w:width;}
+          else{y=ship.verticalFlip?-h:height;x=rand()%Math.max(1,width-w);}}
+        else if(id===9){const left=rand()%2;y=rand()%Math.max(1,(height-h)>>1)+(height>>1);x=left?-w:width;
+          ship.vx=(16+rand()%16)*(left?4096:-4096);const positive=rand()%2;ship.vy=(rand()%16)*(positive?4096:-4096);}
+        else if(id===10){y=rand()%Math.max(1,height-h);x=ship.flip?-w:width;ship.vx=(16+rand()%16)*(ship.flip?4096:-4096);}
+        else if(id===11){const left=rand()%2;y=rand()%Math.max(1,height-h-30)+(h>>1)+30;x=left?-w:width+w;ship.pathDirection=left;}
+        else return false;
+        const rect=[x,y,x+w,y+h],accepted=canPlace(rect);
+        // Original tests the attempt counter after CanPlace; even an accepted
+        // fifth candidate is rejected. Rejected candidates still consume RNG.
+        if(attempt===5)return false;if(!accepted)continue;
+        if(id===4)ship.vy=Math.trunc(65536/(1+rand()%10))*(height>=y*2+h?1:-1);
+        if(id===7){ship.vx=(ship.flip?1:-1)*65536;ship.vy=(ship.verticalFlip?1:-1)*65536;}
+        if(id===10){const positive=rand()%2;ship.vy=(rand()%16)*(positive?1024:-1024);ship.cueSent=0;}
+        if(id===11){const end=ship.pathDirection?width+w:-w;ship.path={start:[x,y],end:[end,y],steps:Math.trunc(Math.abs(end-x)/2)+1};ship.step=0;}
+        ship.vx|=0;ship.vy|=0;ship.rect=rect;ship.active=1;return true;
+      }
+      return false;
+    }
+    spaceFixedSine(angle) {
+      const integer=n=>{n=n<<16>>16;let negative=n<0;if(negative)n=-n;n&=255;
+        if(n>128){n-=128;negative=!negative;}const value=n===64?65536:this.data.spaceSource.ships.sineHalf[n];return negative?-value:value;};
+      const value=integer(angle>>16),difference=(integer((angle>>16)+1)-value)>>8;
+      return value+((difference*((angle&65535)>>>8))<<16>>16);
+    }
+    spaceNomadPoint(path,index) {
+      const [x,y]=path.start,[ex,ey]=path.end,n=path.steps;
+      return [x+Math.trunc((ex-x)*index/n),((y<<8)+Math.trunc((ey-y)*index*256/n)
+        +((this.spaceFixedSine(Math.trunc(640*index*256/n)<<8)*30)>>8))>>8];
+    }
+    spaceShipTick(ship,now,width,height) {
+      now=now>>>0;if(!ship.ready||!ship.active)return false;
+      if(ship.factory===11){
+        if(ship.step>ship.path.steps){ship.active=0;return true;}
+        const [x,y]=this.spaceNomadPoint(ship.path,ship.step++),w=ship.rect[2]-ship.rect[0],h=ship.rect[3]-ship.rect[1];
+        ship.rect=[x-(w>>1),y-(h>>1),x-(w>>1)+w,y-(h>>1)+h];return true;
+      }
+      if(now<=ship.deadline)return false;
+      ship.deadline=(now+ship.period)>>>0;ship.ax=(ship.ax+ship.vx)|0;ship.ay=(ship.ay+ship.vy)|0;
+      const dx=ship.ax>>16,dy=ship.ay>>16;ship.ax&=65535;ship.ay&=65535;
+      ship.rect=ship.rect.map((v,i)=>(v+(i%2?dy:dx))<<16>>16);
+      const r=ship.rect;if(!(r[0]<width&&r[2]>0&&r[1]<height&&r[3]>0))ship.active=0;
+      return true;
+    }
+    spaceCometSound(ship,width) {
+      if(ship.factory!==10||!ship.active||ship.cueSent)return false;
+      if(ship.flip?ship.rect[2]>120:ship.rect[0]<width-120){ship.cueSent=1;return true;}
+      return false;
+    }
+    spaceNomadLamps(random,ship,now) {
+      if(now<=ship.lampDeadline)return;
+      ship.lampDeadline=(now+300)>>>0;
+      ship.lamps=ship.lamps.map(()=>this.spaceRandom(random)%2?1+this.spaceRandom(random)%4:0);
+    }
+    spaceChooseShip(random,actors,raw,now,deadline) {
+      if(!raw||now<=deadline)return -1;
+      const active=actors.filter(s=>s.active).length,ready=actors.filter(s=>s.ready).length;
+      if(Math.trunc(raw/10)<=active||ready<=active)return -1;
+      const weight=s=>s.ready&&!s.active?s.weight:0,total=actors.reduce((n,s)=>n+weight(s),0);if(!total)return -1;
+      let choice=this.spaceRandom(random)%total;
+      for(let i=0;i<actors.length;i++){const w=weight(actors[i]);if(w>choice)return i;choice-=w;}
+      return -1;
+    }
+    spaceShipPaint(g,ship,random,now,advance=false) {
+      if(!ship.active)return;
+      const d=this.data.spaceSource.ships.definitions[ship.factory],r=ship.rect;
+      if(ship.factory===11&&advance)this.spaceNomadLamps(random,ship,now);
+      let image;
+      if(ship.enterprise){
+        if(advance)this.enterprise33Commands(ship.enterprise,now,0,0,0);
+        image=this.enterprise33Frame('side',ship.enterprise.phase,!!ship.flip,true);
+      }else image=this.images[d.art];
+      if(!image)return;
+      g.save();g.imageSmoothingEnabled=false;g.translate(r[0],r[1]);
+      if(!ship.enterprise){if(ship.flip!==(d.initialFlip||0)){g.translate(d.size[0],0);g.scale(-1,1);}if(ship.verticalFlip){g.translate(0,d.size[1]);g.scale(1,-1);}}
+      g.drawImage(image,0,0);g.restore();
+      if(ship.factory===11)for(let i=0;i<5;i++){
+        const lamp=this.data.spaceSource.ships.nomadLamps[i].rect,c=this.data.spaceSource.ships.nomadColours[ship.lamps[i]];
+        g.fillStyle=`rgb(${c[0]},${c[1]},${c[2]})`;g.fillRect(r[0]+lamp[0],r[1]+lamp[1],lamp[2]-lamp[0],lamp[3]-lamp[1]);
+      }
+    }
+    spaceShipsCreate(sky) {
+      return {seed:sky.seed,customSeed:sky.customSeed,width:sky.width,height:sky.height,clock:0,accum:0,deadline:0,serial:0,
+        actors:sky.order.map(id=>this.spaceShipCreate(id)),background:{maximum:this.data.spaceSource.ships.spriteMaximum.slice(),pending:0,restore:1,sprites:[]}};
+    }
+    spaceShipDrawTick(state,ship,now) {
+      if(ship.factory===11)this.spaceNomadLamps(state,ship,now);
+      if(ship.enterprise)this.enterprise33Commands(ship.enterprise,now,0,0,0);
+    }
+    spaceShipsValidate(state,now,request=null) {
+      return this.tholianBackgroundValidate(state.background,event=>{
+        if(event.kind==='sprite'&&(event.slot===8||event.slot===12)){
+          const ship=state.actors.find(s=>s.factory===event.id);if(ship?.active)this.spaceShipDrawTick(state,ship,now);
+        }
+      },request);
+    }
+    spaceShipsTick(state,now,raw) {
+      const background=state.background;
+      // Original main2 updates each constructor slot, then validates the
+      // background immediately. Draw-side RNG therefore follows dirty merges,
+      // clipped callbacks and source list order, not a separate render loop.
+      for(const ship of state.actors){
+        if(!ship.ready)continue;
+        const moved=this.spaceShipTick(ship,now,state.width,state.height),index=background.sprites.findIndex(s=>s.id===ship.factory);
+        if(index>=0){
+          if(!ship.active){this.spaceShipsValidate(state,now,{rect:background.sprites[index].rect.slice(),exclude:index,drawExcluded:0});background.sprites.splice(index,1);}
+          else if(moved)this.tholianBackgroundSprite(background,index,'moveTo',ship.rect);
+        }
+        if(this.spaceCometSound(ship,state.width))this.cue(1007);
+        this.spaceShipsValidate(state,now);
+      }
+      const chosen=this.spaceChooseShip(state,state.actors,raw,now,state.deadline);
+      if(chosen>=0){
+        const ship=state.actors[chosen],intersects=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];
+        if(this.spaceShipSpawn(state,ship,now,state.width,state.height,r=>state.actors.every(other=>!other.active||!intersects(r,other.rect)))){
+          ship.serial=++state.serial;const rect=ship.rect.slice(),sprite={id:ship.factory,rect,next:rect.slice(),size:[rect[2]-rect[0],rect[3]-rect[1]],
+            image:1,hidden:1,restore:1,saved:1,resize:0,move:1,selected:0};
+          const at=background.sprites.findIndex(s=>state.actors.find(a=>a.factory===s.id).order<=ship.order);
+          background.sprites.splice(at<0?background.sprites.length:at,0,sprite);background.pending=1;
+        }
+        // The original schedules the next opportunity after the attempt,
+        // including an unsuccessful collision/reload admission.
+        state.deadline=raw<40?(now+5000+this.spaceRandom(state)%20000)>>>0:now>>>0;
+      }
+    }
     space(g,dt) {
       if(this.stateTime>this.duration('redraw-every',600)){this.people=[];this.lastSpaceSky=null;this.stateTime=0;}
       const nebulae=clamp(Number(this.setting('nebulae','3'))||0,0,10),width=Math.round(this.w),height=Math.round(this.h);
@@ -1155,21 +1301,14 @@
         const state=this.spaceGenerateSky(Math.floor(Math.random()*65536),width,height,nebulae);
         const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
         const sky=canvas.getContext('2d');sky.imageSmoothingEnabled=false;this.spacePaintSky(sky,state);
-        this.lastSpaceSky={key,canvas,state};
+        this.lastSpaceSky={key,canvas,state,ships:this.spaceShipsCreate(state)};
       }
+      const state=this.lastSpaceSky.ships,raw=clamp(Number(this.setting('ships','3'))||0,0,10)*10;
+      state.accum+=clamp(dt,0,.25)*1000;
+      const period=this.data.spaceSource.ships.callbackMilliseconds;
+      while(state.accum>=period-1e-8){state.accum-=period;state.clock+=period;this.spaceShipsTick(state,state.clock,raw);}
       g.drawImage(this.lastSpaceSky.canvas,0,0);
-      // Ship motion remains the earlier reconstruction pending the separately
-      // executed thirteen original controllers. The sky above is source-backed.
-      const count=clamp(Number(this.setting('ships','3'))||0,0,10);
-      while(this.people.length<count){const direction=Math.random()<.5?-1:1;const ship={x:rand(-100,this.w+100),y:rand(35,this.h-35),vx:direction*rand(15,40),vy:rand(-4,4),id:pick([2000,2005,2010,2015,2405,3000,3001,3002,3003,3004,3005,3006,3007,3008]),flip:direction<0};this.people.push(ship);if(ship.id===3005)this.cue(1007);}
-      for(const ship of this.people.slice(0,count)){
-        ship.x+=ship.vx*dt;ship.y+=ship.vy*dt;
-        if(ship.x>this.w+250 || ship.x< -250){ship.x=ship.vx>0?-240:this.w+240;ship.y=rand(35,this.h-35);}
-        if(ship.y< -120)ship.y=this.h+100;if(ship.y>this.h+120)ship.y=-100;
-        // The coloured cube rotates through its three original views.
-        const id=ship.id===3008?3008+Math.floor(this.t*3)%3:ship.id;
-        this.draw(g,id,ship.x,ship.y,{flip:ship.flip});
-      }
+      for(let i=state.background.sprites.length-1;i>=0;i--){const id=state.background.sprites[i].id,ship=state.actors.find(s=>s.factory===id);this.spaceShipPaint(g,ship,state,state.clock);}
     }
     final_frontier(g,dt) {
       if(this.firstFrontierState?.layer!==this.layer){
@@ -1368,6 +1507,32 @@
         pixels.data[to]=source.data[from];pixels.data[to+1]=source.data[from+1];pixels.data[to+2]=source.data[from+2];pixels.data[to+3]=255;
       }
       ctx.putImageData(pixels,0,0);return canvas;
+    }
+    spockDirectorChoose(state,now,events=[]) {
+      // SPOCK5:1203 normal selection branch. Actor construction/readiness
+      // remain explicit contracts until their individual controllers land.
+      now>>>=0;if(state.blocked||now<state.deadline)return 0;
+      events.push('cleanup');
+      const random=()=>{state.seed=(Math.imul(state.seed,0x015a4e35)+1)>>>0;return(state.seed>>>16)&32767;};
+      if(random()%2&&!state.present)events.push('scan');
+      state.deadline=(now+500)>>>0;if(!state.present)events.push('clear');
+      const actions=[1,0,6,7,2,5,3,4,8,11,12],historyLengths=[7,13,0,2,8,1,10,7,18,15,18],
+        constructors={0:'8:0e05',1:'8:12a1',2:'7:0000',3:'7:0f56',4:'7:19a5',5:'7:0a29',6:'8:0168',7:'8:16cd',8:'7:24fc',11:'8:0168',12:'7:2f44'};
+      let seen=0;
+      for(let attempts=0;attempts<1024;attempts++){
+        let choice=random()%11;if(!state.present&&random()%2)choice=2;
+        seen|=1<<choice;if(seen===2047&&state.history[0]===-1)throw new Error('Original Spock encounter selection exhausted (0x603)');
+        const action=actions[choice];state.current=action;
+        let reject=([0,1,5,7].includes(choice)&&state.facing===1&&!!state.present)||
+          (choice===1&&!!state.present)||(choice===3&&!state.flowerReady)||
+          (choice===5&&!state.present)||(choice===9&&!!state.present);
+        if(choice===6&&random()%2)reject=true;
+        if(state.history.slice(0,historyLengths[choice]).includes(action))reject=true;
+        if(reject)continue;
+        events.push('construct:'+constructors[action]);state.previous=action;
+        state.history=[action,...state.history.slice(0,19)];return 1;
+      }
+      throw new Error('Spock encounter selection exceeded bounded retry budget');
     }
     spock(g,dt) {
       if(!this.firstSpockPresentation || this.firstSpockPresentation.layer!==this.layer){this.firstSpockPresentation={layer:this.layer,start:0,round:0};this.lastSpockSound=null;this.lastSpockShot=null;}

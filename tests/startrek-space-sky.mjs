@@ -38,7 +38,7 @@ assert.deepEqual([...sim.spaceIndexed(43,0,0).pixels.slice(0,4)],[17,17,17,255])
 const generated=sim.spaceGenerateSky(1992,640,480,3);assert.equal(generated.starCount,229+19);
 assert.equal(generated.stars.length,generated.starCount);assert.ok(generated.clouds.length<=18);
 random=()=>.75;const comet=make({ships:'1',nebulae:'none'}),cues=[];comet.cue=id=>cues.push(id);comet.space(context(),0);
-assert.equal(comet.people[0].id,3005);assert.deepEqual(cues,[1007]);comet.space(context(),.1);assert.deepEqual(cues,[1007]);
+assert.deepEqual(cues,[],'Comet audio waits for the original on-screen threshold, not construction');
 const empty=make({ships:'none',nebulae:'none'});empty.cue=id=>{throw Error('Empty sky emitted ship cue'+id)};empty.space(context(),0);
 assert.equal(empty.people.length,0);assert.equal(empty.lastSpaceSky.state.clouds.length,0);
 console.log(`ok — ${layouts} original cloud layouts,${calls} placement/rejection calls across48 profiles,260 exact star/RNG/palette/framebank updates, indexedRGBA and conditionalcomet cue`);

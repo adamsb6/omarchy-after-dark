@@ -29,13 +29,14 @@ show Macintosh After Dark 4.03, a different release from these Windows floppies.
 | Scotty's Files | Fourteen source drawing programs,61 original bitmap layers, original fonts/callout lines and actual local phaser art. |
 | Sickbay | Original clinical/treatment controller, weighted quotes, six pointer routines and full diagnostic wrapping/character clocks; nine native text masks match exact prefixes. Pulse/AV replay remains partial. |
 | Sounder | Original JIM.WAV, the shared Star Trek sound library, or WAV files from a user-selected local folder; order, shuffle, random and delay controls. |
-| Space | Original cloud joins, rejection/placement, indexed palettes and star sampler/RNG; cached sky density follows five native guest measurements. Thirteen ship controllers remain under reconstruction. |
+| Space | Original cloud joins, rejection/placement, indexed palettes and star sampler/RNG; cached sky density follows five native guest measurements. Seven source-backed ship controllers are active; six special effects remain under reconstruction. |
 | Spock | Composed head, torso, arms and legs, walking and original props; lyrette, scanning, Horta and phaser encounters. |
 | Tholian Web | Original two-ship controller, textured web, cycling palette, moving Enterprise, saved backgrounds and departure dissolve;10,001 original whole-controller callbacks qualified. Native host cadence and small diagonal raster sampling remain qualified separately. |
 | Tribbles | Original full-size tribbles fall into collision piles; the original Klingon window startles them. |
 
 These translations are reference-checked, not verified frame-for-frame replicas.
 Space has [separate sky evidence](star-trek-space.json): 2,048 original cloud layouts, 48 placement profiles, 260 star updates, one complete native cloud frame and five complete native star fields. Its logical source colors remain distinct from the documented Windows hardware palette edge.
+Its [ship-controller evidence](star-trek-space-ships.json) covers original spawns, collision retries, movement, weighted admission, shared Enterprise painting and Nomad lamps/path. All515 observed native Nomad positions match the original fixed-sine path;4,003,610 opaque body pixels match after the declared guest DAC map. The Chromium painter independently matches7,774 body pixels. Selection currently renormalizes original weights over seven enabled factories; six special actors and native CPU-dependent callback cadence remain qualified separately.
 
 The shared [XEnterprise painter evidence](star-trek-enterprise33.json) covers original front/side animation banks, masks and independent on/offscreen clocks: 1,236 original callbacks and 24 source RGB/mask poses. Chromium matches all 614,400 comparison pixels. Native Windows display-palette and front-mask edge sampling still need independent validation.
 Fine composition, physics, camera/gag selection and audio cue timing still contain

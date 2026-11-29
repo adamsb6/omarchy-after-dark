@@ -21,6 +21,7 @@ from adscotty import scotty_data
 from adpanels import attach_shuttle, attach_clock, attach_intercom, attach_coolant, attach_m5, attach_spocks_screen, attach_food, attach_engineering, attach_panels_director
 from adfrontier import projection_data as frontier_projection_data
 from adspace import space_data
+from adspace_ships import attach_space_ships
 from adenterprise import attach_enterprise33
 from adtholian import tholian_data, attach_tholian_ships
 from adcomms import attach_comms
@@ -425,6 +426,7 @@ def export_metadata(source):
             **animation_groups(font_resources, resource_classes(font_resources), manifest['bitmaps']),
             **animation_groups(resources, classes, manifest['bitmaps'])}
         if original == 'SPACE': manifest['spaceSource'] = space_data(source, brain_stretch)
+        if original == 'SPACE': attach_space_ships(source, path.parent, manifest)
         if original in ('SPACE', 'THOLIAN'): attach_enterprise33(source, path.parent, manifest)
         if original == 'THOLIAN':
             manifest['webSource'] = tholian_data(source)
@@ -515,6 +517,7 @@ def export(source):
             **animation_groups(font_resources, resource_classes(font_resources), manifest['bitmaps']),
             **animation_groups(resources, classes, manifest['bitmaps'])}
         if original == 'SPACE': manifest['spaceSource'] = space_data(source, brain_stretch)
+        if original == 'SPACE': attach_space_ships(source, out, manifest)
         if original in ('SPACE', 'THOLIAN'): attach_enterprise33(source, out, manifest)
         if original == 'THOLIAN':
             manifest['webSource'] = tholian_data(source)
