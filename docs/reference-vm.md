@@ -189,6 +189,17 @@ for every launch; the helper refuses an existing audio output. `--floppy PATH`
 adds a read-only raw floppy image. Change media through QMP/HMP only with an
 explicit read-only drive option; do not write back to original floppy images.
 
+For a probe that must outlive its launching terminal or tool session, add
+`--daemonize --pidfile /tmp/reference-session-001.pid` to `start`. Use a unique
+PID filename; its sibling `reference-session-001.log` receives QEMU output.
+The helper waits for a working QMP connection before reporting the detached
+PID. Stop this guest explicitly with the `stop` command below. Detaching starts
+a separate process session before QEMU enables its sandbox; the sandbox flags,
+including `spawn=deny`, remain enabled. QEMU's own `-daemonize` forks after its
+sandbox setup and fails with that restriction. Foreground research processes
+can also be terminated by a tool-session time limit, so their disappearance
+alone is not evidence that a guest program hung.
+
 In a second terminal, query or capture the guest:
 
 ```sh

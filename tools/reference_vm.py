@@ -14,15 +14,21 @@ import time
 
 
 class Qmp:
-    def __init__(self, path):
+    def __init__(self, path, timeout=15):
         self.socket = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
-        self.socket.settimeout(15)
-        self.socket.connect(str(path))
-        self.stream = self.socket.makefile('rwb', buffering=0)
-        greeting = self.read()
-        if 'QMP' not in greeting:
-            raise RuntimeError('Expected QEMU QMP greeting')
-        self.call('qmp_capabilities')
+        self.socket.settimeout(timeout)
+        try:
+            self.socket.connect(str(path))
+            self.stream = self.socket.makefile('rwb', buffering=0)
+            greeting = self.read()
+            if 'QMP' not in greeting:
+                raise RuntimeError('Expected QEMU QMP greeting')
+            self.call('qmp_capabilities')
+        except BaseException:
+            if hasattr(self, 'stream'):
+                self.stream.close()
+            self.socket.close()
+            raise
 
     def read(self):
         line = self.stream.readline()
@@ -84,6 +90,9 @@ def main():
     start.add_argument('--disk', type=Path, required=True)
     start.add_argument('--floppy', type=Path)
     start.add_argument('--audio', type=Path, required=True)
+    start.add_argument('--daemonize', action='store_true',
+                       help='Detach QEMU from the calling research session; stop explicitly with QMP')
+    start.add_argument('--pidfile', type=Path, help='Unique QEMU PID file, required with --daemonize')
     start.add_argument('--icount-shift', type=int, choices=range(0, 11),
                        help='Optional TCG instruction clock (2^N ns/instruction); not cycle accurate')
     shot = commands.add_parser('screenshot'); shot.add_argument('output', type=Path)
@@ -96,8 +105,15 @@ def main():
     capture.add_argument('--fps', type=float, default=10)
     args = parser.parse_args()
     if args.command == 'start':
+        if args.socket.exists() or args.socket.is_symlink():
+            parser.error('Refusing an existing QMP socket path')
         if args.audio.exists():
             parser.error('Refusing to overwrite an existing audio capture')
+        if args.daemonize != bool(args.pidfile):
+            parser.error('--daemonize and --pidfile must be supplied together')
+        if args.pidfile:
+            if args.pidfile.exists():parser.error('Refusing an existing PID file')
+            args.pidfile.parent.mkdir(parents=True, exist_ok=True)
         args.socket.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
         args.audio.parent.mkdir(parents=True, exist_ok=True)
         command = ['qemu-system-i386', '-name', 'after-dark-wfw311-reference',
@@ -115,6 +131,42 @@ def main():
             command += ['-drive', f'file={args.floppy.resolve()},format=raw,if=floppy,index=0,readonly=on']
         if args.icount_shift is not None:
             command += ['-icount', f'shift={args.icount_shift},align=on,sleep=on']
+        if args.daemonize:
+            # QEMU's own -daemonize forks after seccomp setup, conflicting
+            # with spawn=deny. Detach the launcher before QEMU enables its
+            # unchanged sandbox, keeping the VM outside this command's group.
+            log = args.pidfile.with_suffix('.log')
+            if log.exists():parser.error('Refusing to overwrite an existing QEMU log')
+            command += ['-pidfile', str(args.pidfile.resolve())]
+            with log.open('xb') as stream:
+                process = subprocess.Popen(command, stdin=subprocess.DEVNULL,
+                    stdout=stream, stderr=subprocess.STDOUT, start_new_session=True)
+            try:
+                deadline = time.monotonic() + 10
+                while time.monotonic() < deadline:
+                    if process.poll() is not None:
+                        raise RuntimeError('Detached QEMU failed: ' + log.read_text(errors='replace'))
+                    if args.pidfile.exists() and args.socket.exists():
+                        try:
+                            ready = Qmp(args.socket, timeout=.5)
+                        except (ConnectionRefusedError, FileNotFoundError, TimeoutError):
+                            time.sleep(.05)
+                            continue
+                        try: ready.call('query-status')
+                        finally: ready.close()
+                        print(json.dumps(dict(daemonized=True, pid=process.pid,
+                            socket=str(args.socket.resolve()), pidfile=str(args.pidfile.resolve()), log=str(log))))
+                        return
+                    time.sleep(.05)
+                raise RuntimeError('Detached QEMU did not become ready; see ' + str(log))
+            except BaseException:
+                if process.poll() is None:
+                    process.terminate()
+                    try: process.wait(timeout=5)
+                    except subprocess.TimeoutExpired:
+                        process.kill()
+                        process.wait()
+                raise
         raise SystemExit(subprocess.call(command))
     qmp = Qmp(args.socket)
     try:
