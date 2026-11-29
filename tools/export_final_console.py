@@ -44,7 +44,7 @@ def main():
         canonicalSize=[640,480], removedTextRectangle=list(TEXT_RECT),
         file='console.png', sha256=hashlib.sha256(out.read_bytes()).hexdigest(),
         scope='Static console hardware artwork; lamp animation remains separate',
-        copyright='TM, R & C1992 Paramount Pictures. Berkeley Systems Authorized User. See NOTICE.')
+        copyright='TM, ® & ©1992 Paramount Pictures. Berkeley Systems Authorized User. See NOTICE.')
     (ROOT / 'tools/startrek-final-console.json').write_text(json.dumps(provenance, indent=2)+'\n')
     print(out)
 

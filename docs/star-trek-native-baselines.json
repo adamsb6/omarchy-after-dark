@@ -1,0 +1,1710 @@
+{
+  "schema_version": 1,
+  "scope": "Startup observation baselines from the original 1992 Win16 modules, not full behavior or port-equivalence verification",
+  "generated_utc": "2026-11-29T06:00:38.947575+00:00",
+  "external_artifacts": "Paths resolve under the local after-dark-reference-vm research directory; original frames/audio/disks are not distributed in this repository",
+  "source_inventory": "star-trek-inventory.json",
+  "capture_protocol": "reference-vm-protocol.json",
+  "environment": {
+    "guest": "Windows for Workgroups 3.11",
+    "qemu_version": "11.1.2",
+    "resolved_machine_type": "pc-i440fx-11.1",
+    "cpu": "pentium",
+    "accelerator": "tcg",
+    "memory_mib": 32,
+    "cpus": 1,
+    "display": {
+      "width": 640,
+      "height": 480,
+      "colors": 16,
+      "adapter": "cirrus",
+      "guest_driver": "VGA.DRV"
+    },
+    "icount": {
+      "shift": 7,
+      "align": "on",
+      "sleep": "on",
+      "cycle_accurate": false
+    },
+    "wave_driver": "SB20SND.DRV",
+    "sound_driver": "AD_MME.DRV",
+    "wave_settings": {
+      "port": "220",
+      "irq": 5,
+      "dma": 1
+    },
+    "host_audio_playback": false,
+    "network": false,
+    "host_shares": false,
+    "original_random_seed": null,
+    "deterministic_replay_verified": false
+  },
+  "audio_scope": {
+    "backend": "QEMU HMP wavcapture, refaudio, 44100 Hz signed16 stereo",
+    "warning": "HMP audio may elide idle intervals. Audio stream offsets are not wall-clock/frame alignment. Cue identity and AV synchronization are not established by this inventory.",
+    "ordinary_pcm_qualification": "reference-vm-protocol.json#/verified/pcm_qualification",
+    "shared_original_cues": {
+      "file": "ST_SND.DLL",
+      "count": 71,
+      "encoding": "uncompressed unsigned 8-bit mono PCM",
+      "sample_rate_hz": 11025
+    }
+  },
+  "registration": "Original installer completed using user-supplied registration material; no serial value or personalized executable included",
+  "source_provenance": {
+    "windows_archive": {
+      "url": "https://archive.org/details/windows-for-workgroups-3.11-vmdk",
+      "archive_name": "Windows for Workgroups 3.11 VMDK.zip",
+      "bytes": 12035054,
+      "sha256": "07fa4a507c231f30b34edae4f33a198267852c34e968b7e2ad526951e67bed51"
+    },
+    "floppies": [
+      {
+        "filename": "afterdark-20b_startrek_disk1.img",
+        "sha256": "07b4a7cf5864893191499303b7281b9f2f37a17b52798f3e91a4053844cec0c1"
+      },
+      {
+        "filename": "afterdark-20b_startrek_disk2.img",
+        "sha256": "480846e0a3d6a9cfcc7a95c7fa4b19aa10c38d17b1a32bcbd06d1c4f5ef832e2"
+      }
+    ],
+    "shared_resources": [
+      {
+        "source_filename": "ST_RESDB.DLL",
+        "sha256": "6d877ba1d72b901e1f97ad1d3c95bfb42a4edb7653f0b26539fa4b20a5907656"
+      },
+      {
+        "source_filename": "ST_VGA.DLL",
+        "sha256": "54874396776cbaff548e190a3c9c2aa811ff3f92936b192fc82771a403993b34"
+      },
+      {
+        "source_filename": "ST_SVGA.DLL",
+        "sha256": "7af2aa7584e585d2095b4ef7f197f200fbea109138fb0341506d5f975546b9b9"
+      },
+      {
+        "source_filename": "ST_MASKS.DLL",
+        "sha256": "eec4950cdcdd8b53d1ea9ee65963dedb333bcc4a35d8b2ceab204f2873341f82"
+      },
+      {
+        "source_filename": "ST_SND.DLL",
+        "sha256": "127044f4e7c86ed7b6a024061f80bbd7b153235ded34465ba6b46b095908cd17"
+      }
+    ],
+    "driver_source_sha256": "88061419958e48539d5029ce6b57775bcd3160f712e231bd2f0de8ca6c0d8ed9",
+    "driver_archive_sha256": "aac36f7b6632e9cbdf11231381a3147f3aad99a299743ef009bdc353a27330c5",
+    "driver_archive_url": "https://www.tal.org/sites/default/files/vintage/sound_blaster_windows_3.1_drivers.zip"
+  },
+  "modules": [
+    {
+      "id": "star-trek-brain-cells",
+      "source": {
+        "filename": "BRAINCEL.AD",
+        "sha256": "010ed3eab534fc10b05190e163fd4aad88acd5aa3c9bdfb3b288958e851501d8",
+        "matches_existing_inventory": true
+      },
+      "native_list_ordinal": 0,
+      "port_equivalence_verified": false,
+      "full_behavior_verified": false,
+      "original_random_seed": null,
+      "session_kind": "manual parent session; no per-take manifest",
+      "profile": "one-cleared",
+      "requested_seconds": 65,
+      "icount_provenance": "Parent session handoff establishes shift 7/align on/sleep on; frame logs alone do not encode launch flags",
+      "controls": {
+        "external_path": "captures/brain-one-slider.png",
+        "sha256": "fa9d5ca3bb49a108b26e9a3ec891a330f15459c56d6df041e44e67f261a78d1c"
+      },
+      "audio": {
+        "external_path": "captures/brain-one-original.wav",
+        "sha256": "146016e59af874b92ac5062f6031d83f820c3e4cb01359558d9248bfddbaadb0",
+        "sample_rate_hz": 44100,
+        "sample_frames": 2254360,
+        "channels": 2,
+        "sample_width_bytes": 2,
+        "duration_seconds": 51.11927437641723,
+        "contains_nonzero_pcm": true,
+        "cue_identity_qualified": false,
+        "synchronized_to_frames": false
+      },
+      "visible_controls": {
+        "Max Cells": "One",
+        "Clear Every": "1 min",
+        "Clear Screen First": true
+      },
+      "scene_review": "Native cell on cleared black background",
+      "external_take_directory": "captures/star-trek-1992/brain-cells/vga16/one-cleared/take-001",
+      "frames": {
+        "count": 325,
+        "width": 640,
+        "height": 480,
+        "requested_fps": 5,
+        "log": {
+          "external_path": "captures/star-trek-1992/brain-cells/vga16/one-cleared/take-001/frames.jsonl",
+          "sha256": "007ceb9eba12c3901d4ddf1df44db196fbb1b2ad6c58f56575b59e857561757d"
+        },
+        "first": {
+          "external_path": "captures/star-trek-1992/brain-cells/vga16/one-cleared/take-001/000000.png",
+          "sha256": "efc73c20036da3d6161d630978d5e272ff538e5ab77227344e9ea665cfea2643",
+          "frame": 0,
+          "requested_seconds": 5.453906487673521e-05,
+          "completed_seconds": 0.008815206005237997,
+          "requested_wall_utc": null,
+          "completed_wall_utc": null
+        },
+        "last": {
+          "external_path": "captures/star-trek-1992/brain-cells/vga16/one-cleared/take-001/000324.png",
+          "sha256": "553f77e1d39dffbe4b3408a6c63caf4250b3866b629dfedd80a22276822bbbcb",
+          "frame": 324,
+          "requested_seconds": 64.80010580306407,
+          "completed_seconds": 64.80900306510739,
+          "requested_wall_utc": null,
+          "completed_wall_utc": null
+        },
+        "relative_timestamp_clock": "Host monotonic, relative to this frame-capture command",
+        "wall_timestamps_available": false,
+        "checks": {
+          "contiguous_frame_numbers": true,
+          "frame_files_match_log": true,
+          "all_dimensions_640x480": true,
+          "monotonic_requests": true,
+          "completion_not_before_request": true
+        }
+      },
+      "status": "valid native startup observation; partial behavior coverage"
+    },
+    {
+      "id": "star-trek-communications",
+      "source": {
+        "filename": "COMMS.AD",
+        "sha256": "18519debd33ec0b32df6b27561391ab121ef83b2ef97f5b40df8d07b7dc29e85",
+        "matches_existing_inventory": true
+      },
+      "native_list_ordinal": 1,
+      "port_equivalence_verified": false,
+      "full_behavior_verified": false,
+      "original_random_seed": null,
+      "session_kind": "batch capture with per-take manifest",
+      "profile": "default-as-displayed",
+      "requested_seconds": 30,
+      "manifest": {
+        "external_path": "captures/star-trek-1992/communications/vga16/default/take-001/manifest.json",
+        "sha256": "01318a2bb697c7dde614c147a7b0dddc9e41ec7665c15749faf6786c843561ff"
+      },
+      "controls": {
+        "external_path": "captures/star-trek-1992/communications/vga16/default/take-001/controls.png",
+        "sha256": "120c430bcea955499e08515365108a0a2eaca3d709878167758d36a5ef2f8c4f"
+      },
+      "audio": {
+        "external_path": "captures/star-trek-1992/communications/vga16/default/take-001/audio.wav",
+        "sha256": "f645dbd7363bbdef89e0cda452d76201303de472fb060a94066e156a4d4060df",
+        "sample_rate_hz": 44100,
+        "sample_frames": 384837,
+        "channels": 2,
+        "sample_width_bytes": 2,
+        "duration_seconds": 8.726462585034014,
+        "contains_nonzero_pcm": true,
+        "cue_identity_qualified": false,
+        "synchronized_to_frames": false
+      },
+      "controls_verification": "Manual visual review",
+      "scene_review": {
+        "status": "reviewed by agent",
+        "scene_identity_verified": true,
+        "evidence_frames": [
+          "frames/000025.png"
+        ],
+        "observation": "Native urgent communique/typewriter scene without panel overlay"
+      },
+      "visible_controls": null,
+      "original_factory_defaults_claimed": false,
+      "external_take_directory": "captures/star-trek-1992/communications/vga16/default/take-001",
+      "frames": {
+        "count": 150,
+        "width": 640,
+        "height": 480,
+        "requested_fps": 5,
+        "log": {
+          "external_path": "captures/star-trek-1992/communications/vga16/default/take-001/frames/frames.jsonl",
+          "sha256": "9bdead0aae17eb2ebd67bebc1ebdb9968f2de740b1d01c0eba669625812c55d9"
+        },
+        "first": {
+          "external_path": "captures/star-trek-1992/communications/vga16/default/take-001/frames/000000.png",
+          "sha256": "120c430bcea955499e08515365108a0a2eaca3d709878167758d36a5ef2f8c4f",
+          "frame": 0,
+          "requested_seconds": 0.00015306496061384678,
+          "completed_seconds": 0.009542127954773605,
+          "requested_wall_utc": "2026-11-29T05:41:01.132210+00:00",
+          "completed_wall_utc": "2026-11-29T05:41:01.141589+00:00"
+        },
+        "last": {
+          "external_path": "captures/star-trek-1992/communications/vga16/default/take-001/frames/000149.png",
+          "sha256": "c932c58bebf1d65cdd08bfe7f050469a5bac7c3cc14ef59fe7f847bfb374a8cf",
+          "frame": 149,
+          "requested_seconds": 29.800098728970625,
+          "completed_seconds": 29.80937084404286,
+          "requested_wall_utc": "2026-11-29T05:41:30.932139+00:00",
+          "completed_wall_utc": "2026-11-29T05:41:30.941420+00:00"
+        },
+        "relative_timestamp_clock": "Host monotonic, relative to this frame-capture command",
+        "wall_timestamps_available": true,
+        "checks": {
+          "contiguous_frame_numbers": true,
+          "frame_files_match_log": true,
+          "all_dimensions_640x480": true,
+          "monotonic_requests": true,
+          "completion_not_before_request": true
+        }
+      },
+      "status": "valid native startup observation; partial behavior coverage"
+    },
+    {
+      "id": "star-trek-final-exam",
+      "source": {
+        "filename": "FINAL.AD",
+        "sha256": "723dacbf2e579958073fcbf060381cd000d44f3b4a771fbee1b4f13615484c6d",
+        "matches_existing_inventory": true
+      },
+      "native_list_ordinal": 2,
+      "port_equivalence_verified": false,
+      "full_behavior_verified": false,
+      "original_random_seed": null,
+      "session_kind": "batch capture with per-take manifest",
+      "profile": "default-as-displayed",
+      "requested_seconds": 30,
+      "manifest": {
+        "external_path": "captures/star-trek-1992/final-exam/vga16/default/take-001/manifest.json",
+        "sha256": "8e9d6a4108e6cf4e15d227b9c9b37436cda2521dcf99068e6123cf402e4e9367"
+      },
+      "controls": {
+        "external_path": "captures/star-trek-1992/final-exam/vga16/default/take-001/controls.png",
+        "sha256": "0c0ebdbcd22415cfc189e0c5e288145a908e902d7852e016d550b51e6da409fa"
+      },
+      "audio": {
+        "external_path": "captures/star-trek-1992/final-exam/vga16/default/take-001/audio.wav",
+        "sha256": "4ad3e78dd3dd69441d8512f481669f1ba9cd8dce2a642278d876058c6bb77232",
+        "sample_rate_hz": 44100,
+        "sample_frames": 367581,
+        "channels": 2,
+        "sample_width_bytes": 2,
+        "duration_seconds": 8.33517006802721,
+        "contains_nonzero_pcm": true,
+        "cue_identity_qualified": false,
+        "synchronized_to_frames": false
+      },
+      "controls_verification": "Selected list label is Final Exam; captured credits had not yet repainted from Communications. Final Exam has no inline controls in this release. Native full-screen scene verified as Final Exam.",
+      "scene_review": {
+        "status": "reviewed by agent",
+        "scene_identity_verified": true,
+        "evidence_frames": [
+          "frames/000025.png"
+        ],
+        "observation": "Native gray exam console, colored side indicators and PRESS NUM LOCK TO BEGIN EXAM prompt without panel overlay"
+      },
+      "visible_controls": null,
+      "original_factory_defaults_claimed": false,
+      "external_take_directory": "captures/star-trek-1992/final-exam/vga16/default/take-001",
+      "frames": {
+        "count": 150,
+        "width": 640,
+        "height": 480,
+        "requested_fps": 5,
+        "log": {
+          "external_path": "captures/star-trek-1992/final-exam/vga16/default/take-001/frames/frames.jsonl",
+          "sha256": "375a10344d385c8f238131f4a5a5efb36d9b12a38028cf1ac335fee347096afe"
+        },
+        "first": {
+          "external_path": "captures/star-trek-1992/final-exam/vga16/default/take-001/frames/000000.png",
+          "sha256": "441da7236f6ffdd8fb4cdfa2d9ce7b8d8df8cf2f7a8e82c530714d92266ce613",
+          "frame": 0,
+          "requested_seconds": 0.00021665403619408607,
+          "completed_seconds": 0.00756117096170783,
+          "requested_wall_utc": "2026-11-29T05:41:34.236949+00:00",
+          "completed_wall_utc": "2026-11-29T05:41:34.244287+00:00"
+        },
+        "last": {
+          "external_path": "captures/star-trek-1992/final-exam/vga16/default/take-001/frames/000149.png",
+          "sha256": "d9a813c49e1e1db1ba877d8ea8885cb24098d829bfab4e11f2f94a0aa03c6b26",
+          "frame": 149,
+          "requested_seconds": 29.8000971339643,
+          "completed_seconds": 29.813643530011177,
+          "requested_wall_utc": "2026-11-29T05:42:04.036814+00:00",
+          "completed_wall_utc": "2026-11-29T05:42:04.050369+00:00"
+        },
+        "relative_timestamp_clock": "Host monotonic, relative to this frame-capture command",
+        "wall_timestamps_available": true,
+        "checks": {
+          "contiguous_frame_numbers": true,
+          "frame_files_match_log": true,
+          "all_dimensions_640x480": true,
+          "monotonic_requests": true,
+          "completion_not_before_request": true
+        }
+      },
+      "status": "valid native startup observation; partial behavior coverage"
+    },
+    {
+      "id": "star-trek-final-frontier",
+      "source": {
+        "filename": "FRONTIER.AD",
+        "sha256": "0f73ec0fedfd072212593624be594071b6816a459dee6e2bd580f7aa292c7663",
+        "matches_existing_inventory": true
+      },
+      "native_list_ordinal": 3,
+      "port_equivalence_verified": false,
+      "full_behavior_verified": false,
+      "original_random_seed": null,
+      "session_kind": "manual parent session; no per-take manifest",
+      "profile": "default",
+      "requested_seconds": 35,
+      "icount_provenance": "Parent session handoff establishes shift 7/align on/sleep on; frame logs alone do not encode launch flags",
+      "controls": {
+        "external_path": "captures/original-frontier-controls.png",
+        "sha256": "13dc832bf0d9c2481d8a5c6f66ebe42a3c919fbbbf98a5dc79a3dd15e40e88a5"
+      },
+      "audio": {
+        "external_path": "captures/frontier-original.wav",
+        "sha256": "9c981f5992529695df5013f065081efb5e8382450cfb8403d5bd1705b5bebe43",
+        "sample_rate_hz": 44100,
+        "sample_frames": 634030,
+        "channels": 2,
+        "sample_width_bytes": 2,
+        "duration_seconds": 14.377097505668933,
+        "contains_nonzero_pcm": true,
+        "cue_identity_qualified": false,
+        "synchronized_to_frames": false
+      },
+      "visible_controls": {
+        "Spin Planets": false,
+        "Show Title": "Checkbox partly cursor-occluded; do not infer stored value from this screenshot"
+      },
+      "scene_review": "Native starfield, planet and Enterprise opening sequence",
+      "external_take_directory": "captures/star-trek-1992/final-frontier/vga16/default/take-001",
+      "frames": {
+        "count": 175,
+        "width": 640,
+        "height": 480,
+        "requested_fps": 5,
+        "log": {
+          "external_path": "captures/star-trek-1992/final-frontier/vga16/default/take-001/frames.jsonl",
+          "sha256": "049e642e7afd334e4879dd7f601e8a2c4f48c147d2dc9909ef3e9db043995342"
+        },
+        "first": {
+          "external_path": "captures/star-trek-1992/final-frontier/vga16/default/take-001/000000.png",
+          "sha256": "f2c3d4180b5bab7ad4f8865c22445912357b94c3627de9af36cc9d4b8333c12a",
+          "frame": 0,
+          "requested_seconds": 5.460402462631464e-05,
+          "completed_seconds": 0.009788112016394734,
+          "requested_wall_utc": null,
+          "completed_wall_utc": null
+        },
+        "last": {
+          "external_path": "captures/star-trek-1992/final-frontier/vga16/default/take-001/000174.png",
+          "sha256": "391ff261b9649aa9013003a04d4c8cae298ecc2c22d8fc1b147a2b2425c5314d",
+          "frame": 174,
+          "requested_seconds": 34.80008081404958,
+          "completed_seconds": 34.81122295302339,
+          "requested_wall_utc": null,
+          "completed_wall_utc": null
+        },
+        "relative_timestamp_clock": "Host monotonic, relative to this frame-capture command",
+        "wall_timestamps_available": false,
+        "checks": {
+          "contiguous_frame_numbers": true,
+          "frame_files_match_log": true,
+          "all_dimensions_640x480": true,
+          "monotonic_requests": true,
+          "completion_not_before_request": true
+        }
+      },
+      "status": "valid native startup observation; partial behavior coverage"
+    },
+    {
+      "id": "star-trek-horta",
+      "source": {
+        "filename": "HORTA.AD",
+        "sha256": "f30e779b6eec06c14dbadfcb73e7d0dbc9b220ab6280de5fa6de54af111abbeb",
+        "matches_existing_inventory": true
+      },
+      "native_list_ordinal": 4,
+      "port_equivalence_verified": false,
+      "full_behavior_verified": false,
+      "original_random_seed": null,
+      "session_kind": "batch capture with per-take manifest",
+      "profile": "default-as-displayed",
+      "requested_seconds": 30,
+      "manifest": {
+        "external_path": "captures/star-trek-1992/horta/vga16/default/take-002/manifest.json",
+        "sha256": "ac319c3043a88c79d841b0b19b71c6c25a384fc40ca34b04a2d876fede2ade0e"
+      },
+      "controls": {
+        "external_path": "captures/star-trek-1992/horta/vga16/default/take-002/controls.png",
+        "sha256": "27869bbdc0ba988d2598ce306328bbf01ba0a49bb8a2961c5c80c0a18d0e4549"
+      },
+      "audio": {
+        "external_path": "captures/star-trek-1992/horta/vga16/default/take-002/audio.wav",
+        "sha256": "17a3de5a274ef561e3684f9cc9570e6f86c78b3052fc6460ca3119b3651767de",
+        "sample_rate_hz": 44100,
+        "sample_frames": 187426,
+        "channels": 2,
+        "sample_width_bytes": 2,
+        "duration_seconds": 4.250022675736961,
+        "contains_nonzero_pcm": true,
+        "cue_identity_qualified": false,
+        "synchronized_to_frames": false
+      },
+      "controls_verification": {
+        "observation": {
+          "selected": "Horta",
+          "credits": "By B. Resner, 5. Gahagan & |. Gasowski."
+        },
+        "expected_title": "Horta",
+        "expected_credit": "By B. Resner, S. Gahagan & I. Gasowski.",
+        "credit_similarity": 0.96,
+        "verified": true,
+        "key_hold_ms": 200,
+        "between_key_seconds": 0.6
+      },
+      "scene_review": {
+        "status": "reviewed by agent",
+        "scene_identity_verified": true,
+        "evidence_frames": [
+          "frames/000025.png",
+          "frames/000149.png"
+        ],
+        "observation": "Original looking-for-light-switch startup message, then blue caverns with Horta and redshirts; no control panel overlay"
+      },
+      "visible_controls": null,
+      "original_factory_defaults_claimed": false,
+      "external_take_directory": "captures/star-trek-1992/horta/vga16/default/take-002",
+      "frames": {
+        "count": 150,
+        "width": 640,
+        "height": 480,
+        "requested_fps": 5,
+        "log": {
+          "external_path": "captures/star-trek-1992/horta/vga16/default/take-002/frames/frames.jsonl",
+          "sha256": "4942c41ccbdf1a36e89f4d372ffd05ddea34d7c65c110488d5c485537bc72c61"
+        },
+        "first": {
+          "external_path": "captures/star-trek-1992/horta/vga16/default/take-002/frames/000000.png",
+          "sha256": "b30730b1c363330efa6965f7f8faf80ae596fd72c85f0e304663406ac27b348f",
+          "frame": 0,
+          "requested_seconds": 0.00017843104433268309,
+          "completed_seconds": 0.010611218982376158,
+          "requested_wall_utc": "2026-11-29T05:45:47.793540+00:00",
+          "completed_wall_utc": "2026-11-29T05:45:47.803962+00:00"
+        },
+        "last": {
+          "external_path": "captures/star-trek-1992/horta/vga16/default/take-002/frames/000149.png",
+          "sha256": "b92e9055c2b146131435c5e0578a83616e9c297ffb783b79ef3c80e5258b96dc",
+          "frame": 149,
+          "requested_seconds": 29.800169358961284,
+          "completed_seconds": 29.813204391975887,
+          "requested_wall_utc": "2026-11-29T05:46:17.593487+00:00",
+          "completed_wall_utc": "2026-11-29T05:46:17.606557+00:00"
+        },
+        "relative_timestamp_clock": "Host monotonic, relative to this frame-capture command",
+        "wall_timestamps_available": true,
+        "checks": {
+          "contiguous_frame_numbers": true,
+          "frame_files_match_log": true,
+          "all_dimensions_640x480": true,
+          "monotonic_requests": true,
+          "completion_not_before_request": true
+        }
+      },
+      "status": "valid native startup observation; partial behavior coverage"
+    },
+    {
+      "id": "star-trek-ion-storm",
+      "source": {
+        "filename": "IONSTORM.AD",
+        "sha256": "88ec826a8d8026bd055b823accb5e01878af1dfbb439afd88f2f073c444a13e2",
+        "matches_existing_inventory": true
+      },
+      "native_list_ordinal": 5,
+      "port_equivalence_verified": false,
+      "full_behavior_verified": false,
+      "original_random_seed": null,
+      "session_kind": "batch capture with per-take manifest",
+      "profile": "default-as-displayed",
+      "requested_seconds": 30,
+      "manifest": {
+        "external_path": "captures/star-trek-1992/ion-storm/vga16/default/take-003/manifest.json",
+        "sha256": "97934aaa3ebf0497bd3adce7fdd2d06c4f62d1abc2a7612b353235eed960fbd3"
+      },
+      "controls": {
+        "external_path": "captures/star-trek-1992/ion-storm/vga16/default/take-003/controls.png",
+        "sha256": "da5f09ceb8718634199a2aa16eb67595fe1f25c30c11f8818a8ca737b64eb79e"
+      },
+      "audio": {
+        "external_path": "captures/star-trek-1992/ion-storm/vga16/default/take-003/audio.wav",
+        "sha256": "991cd2a53281fab26a26b23f2b3d7a020e277b83978ea36796679e0952ae7575",
+        "sample_rate_hz": 44100,
+        "sample_frames": 0,
+        "channels": 2,
+        "sample_width_bytes": 2,
+        "duration_seconds": 0.0,
+        "contains_nonzero_pcm": false,
+        "cue_identity_qualified": false,
+        "synchronized_to_frames": false
+      },
+      "controls_verification": {
+        "observation": {
+          "selected": "lon Storm",
+          "credits": "By Andy Karn and Jeff Falkner."
+        },
+        "expected_title": "Ion Storm",
+        "expected_credit": "By Andy Karn and Jeff Falkner.",
+        "credit_similarity": 1.0,
+        "label_similarity": 0.875,
+        "verified": true,
+        "key_hold_ms": 200,
+        "between_key_seconds": 0.6
+      },
+      "scene_review": {
+        "status": "reviewed by agent",
+        "scene_identity_verified": true,
+        "evidence_frames": [
+          "frames/000050.png",
+          "frames/000149.png"
+        ],
+        "observation": "Original multicolored dotted complex-orbit storm on black background"
+      },
+      "visible_controls": null,
+      "original_factory_defaults_claimed": false,
+      "external_take_directory": "captures/star-trek-1992/ion-storm/vga16/default/take-003",
+      "frames": {
+        "count": 150,
+        "width": 640,
+        "height": 480,
+        "requested_fps": 5,
+        "log": {
+          "external_path": "captures/star-trek-1992/ion-storm/vga16/default/take-003/frames/frames.jsonl",
+          "sha256": "983819b6f57e3290dd9a97161f146f2bf13dac09f3f406ec7864618f8441e3cb"
+        },
+        "first": {
+          "external_path": "captures/star-trek-1992/ion-storm/vga16/default/take-003/frames/000000.png",
+          "sha256": "457c0ef7f196d385c41c9f0126a74824257685757f7d660d690a9408ad39c2ac",
+          "frame": 0,
+          "requested_seconds": 0.00022757600527256727,
+          "completed_seconds": 0.008639154955744743,
+          "requested_wall_utc": "2026-11-29T05:47:28.673743+00:00",
+          "completed_wall_utc": "2026-11-29T05:47:28.682149+00:00"
+        },
+        "last": {
+          "external_path": "captures/star-trek-1992/ion-storm/vga16/default/take-003/frames/000149.png",
+          "sha256": "fb6fb9720ae6d67e280a640dcee61c15cca71996b13f45ae2b33105056f6da3a",
+          "frame": 149,
+          "requested_seconds": 29.800162291969173,
+          "completed_seconds": 29.80703787598759,
+          "requested_wall_utc": "2026-11-29T05:47:58.473638+00:00",
+          "completed_wall_utc": "2026-11-29T05:47:58.480549+00:00"
+        },
+        "relative_timestamp_clock": "Host monotonic, relative to this frame-capture command",
+        "wall_timestamps_available": true,
+        "checks": {
+          "contiguous_frame_numbers": true,
+          "frame_files_match_log": true,
+          "all_dimensions_640x480": true,
+          "monotonic_requests": true,
+          "completion_not_before_request": true
+        }
+      },
+      "status": "valid native startup observation; partial behavior coverage"
+    },
+    {
+      "id": "star-trek-planetary-atlas",
+      "source": {
+        "filename": "PLANETS.AD",
+        "sha256": "c7eb5372325821472521a21cf5ac9b7e08d22d9078a95ad4896b58cc9fab70b3",
+        "matches_existing_inventory": true
+      },
+      "native_list_ordinal": 6,
+      "port_equivalence_verified": false,
+      "full_behavior_verified": false,
+      "original_random_seed": null,
+      "session_kind": "batch capture with per-take manifest",
+      "profile": "default-as-displayed",
+      "requested_seconds": 30,
+      "manifest": {
+        "external_path": "captures/star-trek-1992/planetary-atlas/vga16/default/take-002/manifest.json",
+        "sha256": "db61983eb6bbce727850f787485c4bad9b6f8b5a2651a0531e53198b1bc0a8f1"
+      },
+      "controls": {
+        "external_path": "captures/star-trek-1992/planetary-atlas/vga16/default/take-002/controls.png",
+        "sha256": "3a0264d529eafdae5eb2a67b38c880fe8b438dee576e1a826757232159f977e4"
+      },
+      "audio": {
+        "external_path": "captures/star-trek-1992/planetary-atlas/vga16/default/take-002/audio.wav",
+        "sha256": "8c50b0c154bc53c39520e6499dceafaf513d7be6be7e3db2b865153ed6abdf4b",
+        "sample_rate_hz": 44100,
+        "sample_frames": 314503,
+        "channels": 2,
+        "sample_width_bytes": 2,
+        "duration_seconds": 7.1315873015873015,
+        "contains_nonzero_pcm": true,
+        "cue_identity_qualified": false,
+        "synchronized_to_frames": false
+      },
+      "controls_verification": {
+        "observation": {
+          "selected": "Planetamitlas",
+          "credits": "By &, Kamn, |. Gasowski and W. Chase."
+        },
+        "expected_title": "Planetary Atlas",
+        "expected_credit": "By A. Karn, I. Gasowski and W. Chase.",
+        "credit_similarity": 0.9166666666666666,
+        "label_similarity": 0.8148148148148148,
+        "verified": true,
+        "key_hold_ms": 200,
+        "between_key_seconds": 0.6
+      },
+      "scene_review": {
+        "status": "reviewed by agent",
+        "scene_identity_verified": true,
+        "evidence_frames": [
+          "frames/000050.png",
+          "frames/000149.png"
+        ],
+        "observation": "Original title/description and red Theta Kiokis II globe; construction grid becomes finished globe by end of take"
+      },
+      "visible_controls": null,
+      "original_factory_defaults_claimed": false,
+      "external_take_directory": "captures/star-trek-1992/planetary-atlas/vga16/default/take-002",
+      "frames": {
+        "count": 150,
+        "width": 640,
+        "height": 480,
+        "requested_fps": 5,
+        "log": {
+          "external_path": "captures/star-trek-1992/planetary-atlas/vga16/default/take-002/frames/frames.jsonl",
+          "sha256": "2c9904d3f973692cf0a0088fb330728c173ea3452ba1cd96af2edcdc4247535f"
+        },
+        "first": {
+          "external_path": "captures/star-trek-1992/planetary-atlas/vga16/default/take-002/frames/000000.png",
+          "sha256": "441da7236f6ffdd8fb4cdfa2d9ce7b8d8df8cf2f7a8e82c530714d92266ce613",
+          "frame": 0,
+          "requested_seconds": 0.00016001297626644373,
+          "completed_seconds": 0.008977754972875118,
+          "requested_wall_utc": "2026-11-29T05:48:52.059670+00:00",
+          "completed_wall_utc": "2026-11-29T05:48:52.068476+00:00"
+        },
+        "last": {
+          "external_path": "captures/star-trek-1992/planetary-atlas/vga16/default/take-002/frames/000149.png",
+          "sha256": "fc62381013c7a70a237b3cc949f516106f28e9c58ff7213f3ae306a77025401b",
+          "frame": 149,
+          "requested_seconds": 29.80009582801722,
+          "completed_seconds": 29.80979261896573,
+          "requested_wall_utc": "2026-11-29T05:49:21.859592+00:00",
+          "completed_wall_utc": "2026-11-29T05:49:21.869293+00:00"
+        },
+        "relative_timestamp_clock": "Host monotonic, relative to this frame-capture command",
+        "wall_timestamps_available": true,
+        "checks": {
+          "contiguous_frame_numbers": true,
+          "frame_files_match_log": true,
+          "all_dimensions_640x480": true,
+          "monotonic_requests": true,
+          "completion_not_before_request": true
+        }
+      },
+      "status": "valid native startup observation; partial behavior coverage"
+    },
+    {
+      "id": "star-trek-scottys-files",
+      "source": {
+        "filename": "SCOTTYS.AD",
+        "sha256": "782536566d3a8e8a93342a12d413321c1a95d476c1c321769f86105524f9ae6b",
+        "matches_existing_inventory": true
+      },
+      "native_list_ordinal": 7,
+      "port_equivalence_verified": false,
+      "full_behavior_verified": false,
+      "original_random_seed": null,
+      "session_kind": "batch capture with per-take manifest",
+      "profile": "default-as-displayed",
+      "requested_seconds": 30,
+      "manifest": {
+        "external_path": "captures/star-trek-1992/scottys-files/vga16/default/take-001/manifest.json",
+        "sha256": "896a402e25dea0fc7abe9e0a70537222146a032c5cebe99e3d12cebd5fcab716"
+      },
+      "controls": {
+        "external_path": "captures/star-trek-1992/scottys-files/vga16/default/take-001/controls.png",
+        "sha256": "880e396949c43efd349dc446c23ab29d48479879df6806c117bbcb21087edc1b"
+      },
+      "audio": {
+        "external_path": "captures/star-trek-1992/scottys-files/vga16/default/take-001/audio.wav",
+        "sha256": "6903b4e5737328473c141bd82e433865cc4572d39623f791f07ea9d488694236",
+        "sample_rate_hz": 44100,
+        "sample_frames": 384275,
+        "channels": 2,
+        "sample_width_bytes": 2,
+        "duration_seconds": 8.713718820861677,
+        "contains_nonzero_pcm": true,
+        "cue_identity_qualified": false,
+        "synchronized_to_frames": false
+      },
+      "controls_verification": {
+        "observation": {
+          "selected": "Scotty's Files",
+          "credits": "By G. Thatcher, 5. Soshea and D. Muise."
+        },
+        "expected_title": "Scotty's Files",
+        "expected_credit": "By G. Thatcher, S. Soshea and D. Muise.",
+        "credit_similarity": 0.9811320754716981,
+        "label_similarity": 1.0,
+        "verified": true,
+        "key_hold_ms": 200,
+        "between_key_seconds": 0.6
+      },
+      "scene_review": {
+        "status": "reviewed by agent",
+        "scene_identity_verified": true,
+        "evidence_frames": [
+          "frames/000050.png",
+          "frames/000149.png"
+        ],
+        "observation": "Native communicator front and side schematic, white outlines/red annotations/yellow heading in VGA16"
+      },
+      "visible_controls": null,
+      "original_factory_defaults_claimed": false,
+      "external_take_directory": "captures/star-trek-1992/scottys-files/vga16/default/take-001",
+      "frames": {
+        "count": 150,
+        "width": 640,
+        "height": 480,
+        "requested_fps": 5,
+        "log": {
+          "external_path": "captures/star-trek-1992/scottys-files/vga16/default/take-001/frames/frames.jsonl",
+          "sha256": "42a3bd8e6f606956107214a3ca67bdd6f38fcb6fcfb8e38bb52b3bf0d34bf098"
+        },
+        "first": {
+          "external_path": "captures/star-trek-1992/scottys-files/vga16/default/take-001/frames/000000.png",
+          "sha256": "e3268acfd406b02f22fe6492df5235fbec73645b30b255025d880316a0b234f2",
+          "frame": 0,
+          "requested_seconds": 0.00018801400437951088,
+          "completed_seconds": 0.006395951961167157,
+          "requested_wall_utc": "2026-11-29T05:49:32.014840+00:00",
+          "completed_wall_utc": "2026-11-29T05:49:32.021044+00:00"
+        },
+        "last": {
+          "external_path": "captures/star-trek-1992/scottys-files/vga16/default/take-001/frames/000149.png",
+          "sha256": "f4fcaa4a7d015dafd281ecca75062efdf12f382309ba30ec8206b882bdf15b38",
+          "frame": 149,
+          "requested_seconds": 29.800127128022723,
+          "completed_seconds": 29.80870286701247,
+          "requested_wall_utc": "2026-11-29T05:50:01.814764+00:00",
+          "completed_wall_utc": "2026-11-29T05:50:01.823343+00:00"
+        },
+        "relative_timestamp_clock": "Host monotonic, relative to this frame-capture command",
+        "wall_timestamps_available": true,
+        "checks": {
+          "contiguous_frame_numbers": true,
+          "frame_files_match_log": true,
+          "all_dimensions_640x480": true,
+          "monotonic_requests": true,
+          "completion_not_before_request": true
+        }
+      },
+      "status": "valid native startup observation; partial behavior coverage"
+    },
+    {
+      "id": "star-trek-ship-panels",
+      "source": {
+        "filename": "PANELS.AD",
+        "sha256": "570d7284142c5d147223e5f3934955af11d061c2259e6d74686620c9df7261b5",
+        "matches_existing_inventory": true
+      },
+      "native_list_ordinal": 8,
+      "port_equivalence_verified": false,
+      "full_behavior_verified": false,
+      "original_random_seed": null,
+      "session_kind": "batch capture with per-take manifest",
+      "profile": "default-as-displayed",
+      "requested_seconds": 30,
+      "manifest": {
+        "external_path": "captures/star-trek-1992/ship-panels/vga16/default/take-001/manifest.json",
+        "sha256": "cbb20ebb91ea5b1a4b9cc2d466325df381b8ac988476d9717820e23b5e0d9688"
+      },
+      "controls": {
+        "external_path": "captures/star-trek-1992/ship-panels/vga16/default/take-001/controls.png",
+        "sha256": "6ee34d1a5a340236d6f03441541b93e9f2ee067bcfaf61280c8211e6abe588ab"
+      },
+      "audio": {
+        "external_path": "captures/star-trek-1992/ship-panels/vga16/default/take-001/audio.wav",
+        "sha256": "19f0481ee403866c8bf12ce118ab6d9b7ff9b83411e194204564583203f0b346",
+        "sample_rate_hz": 44100,
+        "sample_frames": 138186,
+        "channels": 2,
+        "sample_width_bytes": 2,
+        "duration_seconds": 3.133469387755102,
+        "contains_nonzero_pcm": true,
+        "cue_identity_qualified": false,
+        "synchronized_to_frames": false
+      },
+      "controls_verification": {
+        "observation": {
+          "selected": "Ship Panels",
+          "credits": "By Jarr Maani and Dana Muise."
+        },
+        "expected_title": "Ship Panels",
+        "expected_credit": "By Jarir Maani and Dana Muise.",
+        "credit_similarity": 0.9787234042553191,
+        "label_similarity": 1.0,
+        "verified": true,
+        "key_hold_ms": 200,
+        "between_key_seconds": 0.6
+      },
+      "scene_review": {
+        "status": "reviewed by agent",
+        "scene_identity_verified": true,
+        "evidence_frames": [
+          "frames/000050.png",
+          "frames/000149.png"
+        ],
+        "observation": "Original standalone framed amber instrument chart on black background"
+      },
+      "visible_controls": null,
+      "original_factory_defaults_claimed": false,
+      "external_take_directory": "captures/star-trek-1992/ship-panels/vga16/default/take-001",
+      "frames": {
+        "count": 150,
+        "width": 640,
+        "height": 480,
+        "requested_fps": 5,
+        "log": {
+          "external_path": "captures/star-trek-1992/ship-panels/vga16/default/take-001/frames/frames.jsonl",
+          "sha256": "c5ad3db8f983b8855e9dfdf3a32b434e7a5565f698e551888f37c804b2b31f5c"
+        },
+        "first": {
+          "external_path": "captures/star-trek-1992/ship-panels/vga16/default/take-001/frames/000000.png",
+          "sha256": "cd96ec4c98caf76bd6734b78ccaaf83b72cda50f409ac98085fa5db6482a94d9",
+          "frame": 0,
+          "requested_seconds": 0.00016663398128002882,
+          "completed_seconds": 0.007424284005537629,
+          "requested_wall_utc": "2026-11-29T05:50:12.548013+00:00",
+          "completed_wall_utc": "2026-11-29T05:50:12.555264+00:00"
+        },
+        "last": {
+          "external_path": "captures/star-trek-1992/ship-panels/vga16/default/take-001/frames/000149.png",
+          "sha256": "12c1db678acdd8300b0f36bea8696722f13cbbe4fa55d6ebdbfb8ca83124d038",
+          "frame": 149,
+          "requested_seconds": 29.80017116293311,
+          "completed_seconds": 29.81053251796402,
+          "requested_wall_utc": "2026-11-29T05:50:42.348003+00:00",
+          "completed_wall_utc": "2026-11-29T05:50:42.358372+00:00"
+        },
+        "relative_timestamp_clock": "Host monotonic, relative to this frame-capture command",
+        "wall_timestamps_available": true,
+        "checks": {
+          "contiguous_frame_numbers": true,
+          "frame_files_match_log": true,
+          "all_dimensions_640x480": true,
+          "monotonic_requests": true,
+          "completion_not_before_request": true
+        }
+      },
+      "status": "valid native startup observation; partial behavior coverage"
+    },
+    {
+      "id": "star-trek-sickbay",
+      "source": {
+        "filename": "SICKBAY.AD",
+        "sha256": "9ce03ecd5ed003b89e9aec70636e45ac3ec2913edf3c72d5094f5d824697b454",
+        "matches_existing_inventory": true
+      },
+      "native_list_ordinal": 9,
+      "port_equivalence_verified": false,
+      "full_behavior_verified": false,
+      "original_random_seed": null,
+      "session_kind": "batch capture with per-take manifest",
+      "profile": "default-as-displayed",
+      "requested_seconds": 30,
+      "manifest": {
+        "external_path": "captures/star-trek-1992/sickbay/vga16/default/take-002/manifest.json",
+        "sha256": "c1f943ac0c53525084c357dfe02e15083a3fd542fd5d5c93cffcad6805ee805b"
+      },
+      "controls": {
+        "external_path": "captures/star-trek-1992/sickbay/vga16/default/take-002/controls.png",
+        "sha256": "05bc422ff20dab52fc619ff650fff757ccd6985a21879061dc1c2c480191fdb8"
+      },
+      "audio": {
+        "external_path": "captures/star-trek-1992/sickbay/vga16/default/take-002/audio.wav",
+        "sha256": "d9ec8b7fa44acb229500d965a2f16704d0e5f20f02f3911d6fa5c476450e7edf",
+        "sample_rate_hz": 44100,
+        "sample_frames": 411317,
+        "channels": 2,
+        "sample_width_bytes": 2,
+        "duration_seconds": 9.326916099773243,
+        "contains_nonzero_pcm": true,
+        "cue_identity_qualified": false,
+        "synchronized_to_frames": false
+      },
+      "controls_verification": {
+        "observation": {
+          "selected": "Sickbay",
+          "credits": "By Tom, Jack, Tomoya, Jarir and \u201cilliam."
+        },
+        "expected_title": "Sickbay",
+        "expected_credit": "By Tom, Jack, Tomoya, Jarir and William.",
+        "credit_similarity": 0.9830508474576272,
+        "label_similarity": 1.0,
+        "verified": true,
+        "key_hold_ms": 200,
+        "between_key_seconds": 0.6
+      },
+      "scene_review": {
+        "status": "reviewed by agent",
+        "scene_identity_verified": true,
+        "evidence_frames": [
+          "frames/000050.png",
+          "frames/000149.png"
+        ],
+        "observation": "Native six colored vertical gauges, respiration/pulse indicators and original diagnosis text; McCoys Quotes and Diagnostic Text checked in unobscured controls"
+      },
+      "visible_controls": null,
+      "original_factory_defaults_claimed": false,
+      "external_take_directory": "captures/star-trek-1992/sickbay/vga16/default/take-002",
+      "frames": {
+        "count": 150,
+        "width": 640,
+        "height": 480,
+        "requested_fps": 5,
+        "log": {
+          "external_path": "captures/star-trek-1992/sickbay/vga16/default/take-002/frames/frames.jsonl",
+          "sha256": "28c8040e266c63a933819eb3b6d9b87d5784c9eb074ad2cc905c6c9691d2d433"
+        },
+        "first": {
+          "external_path": "captures/star-trek-1992/sickbay/vga16/default/take-002/frames/000000.png",
+          "sha256": "c7ac6d7c304abc6d9228a255c0c364bb0c8cc264397790d4dfbf6c9d56d42757",
+          "frame": 0,
+          "requested_seconds": 0.0001367779914289713,
+          "completed_seconds": 0.007315960014238954,
+          "requested_wall_utc": "2026-11-29T05:52:47.430603+00:00",
+          "completed_wall_utc": "2026-11-29T05:52:47.437771+00:00"
+        },
+        "last": {
+          "external_path": "captures/star-trek-1992/sickbay/vga16/default/take-002/frames/000149.png",
+          "sha256": "015ed31d0ed965a58bcee2b32c1a969482e3ff764525bea5109d477a63fdc6dc",
+          "frame": 149,
+          "requested_seconds": 29.800159687991254,
+          "completed_seconds": 29.81027140596416,
+          "requested_wall_utc": "2026-11-29T05:53:17.230604+00:00",
+          "completed_wall_utc": "2026-11-29T05:53:17.240731+00:00"
+        },
+        "relative_timestamp_clock": "Host monotonic, relative to this frame-capture command",
+        "wall_timestamps_available": true,
+        "checks": {
+          "contiguous_frame_numbers": true,
+          "frame_files_match_log": true,
+          "all_dimensions_640x480": true,
+          "monotonic_requests": true,
+          "completion_not_before_request": true
+        }
+      },
+      "status": "valid native startup observation; partial behavior coverage"
+    },
+    {
+      "id": "star-trek-space",
+      "source": {
+        "filename": "SPACE.AD",
+        "sha256": "2b46e905f5876b410209ec03d2e51487deaeb2eaa6bfec9b462e45189daa2ea0",
+        "matches_existing_inventory": true
+      },
+      "native_list_ordinal": 10,
+      "port_equivalence_verified": false,
+      "full_behavior_verified": false,
+      "original_random_seed": null,
+      "session_kind": "batch capture with per-take manifest",
+      "profile": "default-as-displayed",
+      "requested_seconds": 30,
+      "manifest": {
+        "external_path": "captures/star-trek-1992/space/vga16/default/take-001/manifest.json",
+        "sha256": "5c2823c5f77acc1deb64deff5438b783bfd706e856890fc81b2baac68c7c0cf7"
+      },
+      "controls": {
+        "external_path": "captures/star-trek-1992/space/vga16/default/take-001/controls.png",
+        "sha256": "1c6cf247234e3c0e8d1a88b11c10ac07c4c58b7508664a148c66658614637910"
+      },
+      "audio": {
+        "external_path": "captures/star-trek-1992/space/vga16/default/take-001/audio.wav",
+        "sha256": "991cd2a53281fab26a26b23f2b3d7a020e277b83978ea36796679e0952ae7575",
+        "sample_rate_hz": 44100,
+        "sample_frames": 0,
+        "channels": 2,
+        "sample_width_bytes": 2,
+        "duration_seconds": 0.0,
+        "contains_nonzero_pcm": false,
+        "cue_identity_qualified": false,
+        "synchronized_to_frames": false
+      },
+      "controls_verification": {
+        "observation": {
+          "selected": "Space",
+          "credits": "By Jon Hartshome, D. Muise and |. Gasowski."
+        },
+        "expected_title": "Space",
+        "expected_credit": "By Jon Hartshorne, D. Muise and I. Gasowski.",
+        "credit_similarity": 0.9375,
+        "label_similarity": 1.0,
+        "verified": true,
+        "key_hold_ms": 200,
+        "between_key_seconds": 0.6
+      },
+      "scene_review": {
+        "status": "reviewed by agent",
+        "scene_identity_verified": true,
+        "evidence_frames": [
+          "frames/000050.png"
+        ],
+        "observation": "Original starfield with three colored nebulae and ships; native controls show Redraw Every10min,3ships,3nebulae"
+      },
+      "visible_controls": null,
+      "original_factory_defaults_claimed": false,
+      "external_take_directory": "captures/star-trek-1992/space/vga16/default/take-001",
+      "frames": {
+        "count": 150,
+        "width": 640,
+        "height": 480,
+        "requested_fps": 5,
+        "log": {
+          "external_path": "captures/star-trek-1992/space/vga16/default/take-001/frames/frames.jsonl",
+          "sha256": "b34c17cddbe93e3c3d3a94cec2c0d044ab317d5477b90a993b038811410c7fe0"
+        },
+        "first": {
+          "external_path": "captures/star-trek-1992/space/vga16/default/take-001/frames/000000.png",
+          "sha256": "1c6cf247234e3c0e8d1a88b11c10ac07c4c58b7508664a148c66658614637910",
+          "frame": 0,
+          "requested_seconds": 0.0002180709270760417,
+          "completed_seconds": 0.009618049021810293,
+          "requested_wall_utc": "2026-11-29T05:54:44.746159+00:00",
+          "completed_wall_utc": "2026-11-29T05:54:44.755554+00:00"
+        },
+        "last": {
+          "external_path": "captures/star-trek-1992/space/vga16/default/take-001/frames/000149.png",
+          "sha256": "de6c5a18eac9b24cc86b0858f2b7c054313986e42f81c08ace59dd029df72dbe",
+          "frame": 149,
+          "requested_seconds": 29.80031667696312,
+          "completed_seconds": 29.811522225034423,
+          "requested_wall_utc": "2026-11-29T05:55:14.546224+00:00",
+          "completed_wall_utc": "2026-11-29T05:55:14.557450+00:00"
+        },
+        "relative_timestamp_clock": "Host monotonic, relative to this frame-capture command",
+        "wall_timestamps_available": true,
+        "checks": {
+          "contiguous_frame_numbers": true,
+          "frame_files_match_log": true,
+          "all_dimensions_640x480": true,
+          "monotonic_requests": true,
+          "completion_not_before_request": true
+        }
+      },
+      "status": "valid native startup observation; partial behavior coverage"
+    },
+    {
+      "id": "star-trek-spock",
+      "source": {
+        "filename": "SPOCK.AD",
+        "sha256": "080ac3c72daeba2f9e85c38cdf2134e8b1e486688f2df3157ef8dc82cdce469f",
+        "matches_existing_inventory": true
+      },
+      "native_list_ordinal": 11,
+      "port_equivalence_verified": false,
+      "full_behavior_verified": false,
+      "original_random_seed": null,
+      "session_kind": "batch capture with per-take manifest",
+      "profile": "default-as-displayed",
+      "requested_seconds": 30,
+      "manifest": {
+        "external_path": "captures/star-trek-1992/spock/vga16/default/take-001/manifest.json",
+        "sha256": "4a5a066ee70063165eae0ff2c184b1560cec1f9265b1c38d6391072f38456709"
+      },
+      "controls": {
+        "external_path": "captures/star-trek-1992/spock/vga16/default/take-001/controls.png",
+        "sha256": "9f8f6ba78cec6706cfc6a3a7b0b590bd811924ee8ef5aa6f6107b6aaacde9ee6"
+      },
+      "audio": {
+        "external_path": "captures/star-trek-1992/spock/vga16/default/take-001/audio.wav",
+        "sha256": "1421ca69a0a3c1f33c98b648697aa3dc7c7e37e4f53fcc07b05f450236edc2c2",
+        "sample_rate_hz": 44100,
+        "sample_frames": 561524,
+        "channels": 2,
+        "sample_width_bytes": 2,
+        "duration_seconds": 12.73297052154195,
+        "contains_nonzero_pcm": true,
+        "cue_identity_qualified": false,
+        "synchronized_to_frames": false
+      },
+      "controls_verification": {
+        "observation": {
+          "selected": "Spock",
+          "credits": "By Ben Resner and Dana Muise."
+        },
+        "expected_title": "Spock",
+        "expected_credit": "By Ben Resner and Dana Muise.",
+        "credit_similarity": 1.0,
+        "label_similarity": 1.0,
+        "verified": true,
+        "key_hold_ms": 200,
+        "between_key_seconds": 0.6
+      },
+      "scene_review": {
+        "status": "reviewed by agent",
+        "scene_identity_verified": true,
+        "evidence_frames": [
+          "frames/000050.png"
+        ],
+        "observation": "Native Spock beams onto preserved guest desktop/control panel because original Clear Screen First is unchecked. Desktop pixels are intended background, not a failed fullscreen trigger."
+      },
+      "visible_controls": {
+        "Clear Screen First": false
+      },
+      "original_factory_defaults_claimed": false,
+      "external_take_directory": "captures/star-trek-1992/spock/vga16/default/take-001",
+      "frames": {
+        "count": 150,
+        "width": 640,
+        "height": 480,
+        "requested_fps": 5,
+        "log": {
+          "external_path": "captures/star-trek-1992/spock/vga16/default/take-001/frames/frames.jsonl",
+          "sha256": "3f344a37c1f9cb41a4bfe82d2efff0e2edf6d59eeebf26e8d26bebea5f8349b2"
+        },
+        "first": {
+          "external_path": "captures/star-trek-1992/spock/vga16/default/take-001/frames/000000.png",
+          "sha256": "f7e019496dfb86ebf4ac87154004ca05395301734179b04d50928f776d8c414f",
+          "frame": 0,
+          "requested_seconds": 0.00027529499493539333,
+          "completed_seconds": 0.008866563905030489,
+          "requested_wall_utc": "2026-11-29T05:55:26.998351+00:00",
+          "completed_wall_utc": "2026-11-29T05:55:27.006941+00:00"
+        },
+        "last": {
+          "external_path": "captures/star-trek-1992/spock/vga16/default/take-001/frames/000149.png",
+          "sha256": "0a8255934df70391224b8ce8848084a86fc6a5a5b05ace2f24773139ea0d87cd",
+          "frame": 149,
+          "requested_seconds": 29.800101556931622,
+          "completed_seconds": 29.807245626929216,
+          "requested_wall_utc": "2026-11-29T05:55:56.798166+00:00",
+          "completed_wall_utc": "2026-11-29T05:55:56.805318+00:00"
+        },
+        "relative_timestamp_clock": "Host monotonic, relative to this frame-capture command",
+        "wall_timestamps_available": true,
+        "checks": {
+          "contiguous_frame_numbers": true,
+          "frame_files_match_log": true,
+          "all_dimensions_640x480": true,
+          "monotonic_requests": true,
+          "completion_not_before_request": true
+        }
+      },
+      "status": "valid native startup observation; partial behavior coverage",
+      "native_background_note": "Clear Screen First unchecked; preserved guest desktop is the intended manipulated background"
+    },
+    {
+      "id": "star-trek-mission",
+      "source": {
+        "filename": "MISSION.AD",
+        "sha256": "12cdbcc9f6142095be64f4859a1c4d6eb969464e4540be49e2609c17b6622e04",
+        "matches_existing_inventory": true
+      },
+      "native_list_ordinal": 12,
+      "port_equivalence_verified": false,
+      "full_behavior_verified": false,
+      "original_random_seed": null,
+      "session_kind": "batch capture with per-take manifest",
+      "profile": "default-as-displayed",
+      "requested_seconds": 30,
+      "manifest": {
+        "external_path": "captures/star-trek-1992/mission/vga16/default/take-001/manifest.json",
+        "sha256": "38a2d4e686e84302c0445a8b46fa0c818b0dc071085421da39467da4824bdf56"
+      },
+      "controls": {
+        "external_path": "captures/star-trek-1992/mission/vga16/default/take-001/controls.png",
+        "sha256": "21985b9b62f004253e2ae47d4a85563b0605323740ce83a9b6095dbffd11fc6e"
+      },
+      "audio": {
+        "external_path": "captures/star-trek-1992/mission/vga16/default/take-001/audio.wav",
+        "sha256": "f12d2e4eaf890302a34667504ad6a01da15dd960f972825631426a463a0d596c",
+        "sample_rate_hz": 44100,
+        "sample_frames": 92205,
+        "channels": 2,
+        "sample_width_bytes": 2,
+        "duration_seconds": 2.090816326530612,
+        "contains_nonzero_pcm": true,
+        "cue_identity_qualified": false,
+        "synchronized_to_frames": false
+      },
+      "controls_verification": {
+        "observation": {
+          "selected": "The Mission",
+          "credits": "By Mike, lan, Jarir, Sarah and Dana."
+        },
+        "expected_title": "The Mission",
+        "expected_credit": "By Mike, Ian, Jarir, Sarah and Dana.",
+        "credit_similarity": 0.9615384615384616,
+        "label_similarity": 1.0,
+        "verified": true,
+        "key_hold_ms": 200,
+        "between_key_seconds": 0.6
+      },
+      "scene_review": {
+        "status": "reviewed by agent",
+        "scene_identity_verified": true,
+        "evidence_frames": [
+          "frames/000075.png",
+          "frames/000100.png"
+        ],
+        "observation": "Original bridge view with Captain Kirk seated in foreground and three upper displays; no desktop overlay"
+      },
+      "visible_controls": null,
+      "original_factory_defaults_claimed": false,
+      "external_take_directory": "captures/star-trek-1992/mission/vga16/default/take-001",
+      "frames": {
+        "count": 150,
+        "width": 640,
+        "height": 480,
+        "requested_fps": 5,
+        "log": {
+          "external_path": "captures/star-trek-1992/mission/vga16/default/take-001/frames/frames.jsonl",
+          "sha256": "7b922dba6c1ee0eae7de2c3451a191e36dfdd82a3ed36e75d83c5f5bd15489b3"
+        },
+        "first": {
+          "external_path": "captures/star-trek-1992/mission/vga16/default/take-001/frames/000000.png",
+          "sha256": "21985b9b62f004253e2ae47d4a85563b0605323740ce83a9b6095dbffd11fc6e",
+          "frame": 0,
+          "requested_seconds": 0.00022879394236952066,
+          "completed_seconds": 0.01238143804948777,
+          "requested_wall_utc": "2026-11-29T05:56:38.905381+00:00",
+          "completed_wall_utc": "2026-11-29T05:56:38.917510+00:00"
+        },
+        "last": {
+          "external_path": "captures/star-trek-1992/mission/vga16/default/take-001/frames/000149.png",
+          "sha256": "3ec20e18d42c6a704d4980396c444b35573952e09527cd565ffeebd999aa3c55",
+          "frame": 149,
+          "requested_seconds": 29.80011775204912,
+          "completed_seconds": 29.810181254986674,
+          "requested_wall_utc": "2026-11-29T05:57:08.705246+00:00",
+          "completed_wall_utc": "2026-11-29T05:57:08.715327+00:00"
+        },
+        "relative_timestamp_clock": "Host monotonic, relative to this frame-capture command",
+        "wall_timestamps_available": true,
+        "checks": {
+          "contiguous_frame_numbers": true,
+          "frame_files_match_log": true,
+          "all_dimensions_640x480": true,
+          "monotonic_requests": true,
+          "completion_not_before_request": true
+        }
+      },
+      "status": "valid native startup observation; partial behavior coverage"
+    },
+    {
+      "id": "star-trek-tholian-web",
+      "source": {
+        "filename": "THOLIAN.AD",
+        "sha256": "68ec713409db4250092cce22e08d9afb2f4d71fc36044f5c1f33a8df116fa0f2",
+        "matches_existing_inventory": true
+      },
+      "native_list_ordinal": 13,
+      "port_equivalence_verified": false,
+      "full_behavior_verified": false,
+      "original_random_seed": null,
+      "session_kind": "batch capture with per-take manifest",
+      "profile": "default-as-displayed",
+      "requested_seconds": 30,
+      "manifest": {
+        "external_path": "captures/star-trek-1992/tholian-web/vga16/default/take-001/manifest.json",
+        "sha256": "eb6982bb9363438887dd6193ec6ab618507179303df7b1c2f5ae008b96ec1fef"
+      },
+      "controls": {
+        "external_path": "captures/star-trek-1992/tholian-web/vga16/default/take-001/controls.png",
+        "sha256": "2010206bd1f8ed5a7fc372852ed7f7fb2b59586568f1ae857992833036aba160"
+      },
+      "audio": {
+        "external_path": "captures/star-trek-1992/tholian-web/vga16/default/take-001/audio.wav",
+        "sha256": "2f15916c1e6166caaccd60565bcf78dc7f2f5c2753cd52d57ee2cf55d1405351",
+        "sample_rate_hz": 44100,
+        "sample_frames": 178829,
+        "channels": 2,
+        "sample_width_bytes": 2,
+        "duration_seconds": 4.055079365079365,
+        "contains_nonzero_pcm": true,
+        "cue_identity_qualified": false,
+        "synchronized_to_frames": false
+      },
+      "controls_verification": {
+        "observation": {
+          "selected": "Tholian Web",
+          "credits": "By G. Thatcher, D. Muise and J. Maani"
+        },
+        "expected_title": "Tholian Web",
+        "expected_credit": "By G. Thatcher, D. Muise and J. Maani",
+        "credit_similarity": 1.0,
+        "label_similarity": 1.0,
+        "verified": true,
+        "key_hold_ms": 200,
+        "between_key_seconds": 0.6
+      },
+      "scene_review": {
+        "status": "reviewed by agent",
+        "scene_identity_verified": true,
+        "evidence_frames": [
+          "frames/000075.png",
+          "frames/000100.png"
+        ],
+        "observation": "Original Clear Screen First checked; native Web capture on black background with original ships/weaving"
+      },
+      "visible_controls": null,
+      "original_factory_defaults_claimed": false,
+      "external_take_directory": "captures/star-trek-1992/tholian-web/vga16/default/take-001",
+      "frames": {
+        "count": 150,
+        "width": 640,
+        "height": 480,
+        "requested_fps": 5,
+        "log": {
+          "external_path": "captures/star-trek-1992/tholian-web/vga16/default/take-001/frames/frames.jsonl",
+          "sha256": "5c68ab8eb07ae1ebd84bc248644caa1cfd95c2a50c18539db4b10e3715203368"
+        },
+        "first": {
+          "external_path": "captures/star-trek-1992/tholian-web/vga16/default/take-001/frames/000000.png",
+          "sha256": "2010206bd1f8ed5a7fc372852ed7f7fb2b59586568f1ae857992833036aba160",
+          "frame": 0,
+          "requested_seconds": 0.0002418840304017067,
+          "completed_seconds": 0.009631502092815936,
+          "requested_wall_utc": "2026-11-29T05:57:22.389833+00:00",
+          "completed_wall_utc": "2026-11-29T05:57:22.399217+00:00"
+        },
+        "last": {
+          "external_path": "captures/star-trek-1992/tholian-web/vga16/default/take-001/frames/000149.png",
+          "sha256": "de21bd9c48fa91f69544a4ddfd8e97a4b1a4132fb0cf26f8f7a45782e91758d6",
+          "frame": 149,
+          "requested_seconds": 29.80010727001354,
+          "completed_seconds": 29.810902732075192,
+          "requested_wall_utc": "2026-11-29T05:57:52.189677+00:00",
+          "completed_wall_utc": "2026-11-29T05:57:52.200479+00:00"
+        },
+        "relative_timestamp_clock": "Host monotonic, relative to this frame-capture command",
+        "wall_timestamps_available": true,
+        "checks": {
+          "contiguous_frame_numbers": true,
+          "frame_files_match_log": true,
+          "all_dimensions_640x480": true,
+          "monotonic_requests": true,
+          "completion_not_before_request": true
+        }
+      },
+      "status": "valid native startup observation; partial behavior coverage"
+    },
+    {
+      "id": "star-trek-tribbles",
+      "source": {
+        "filename": "TRIBBLE.AD",
+        "sha256": "583983304a73078b40af638d74ead2fecaa762ad169c2da8574f0ee75639d6fe",
+        "matches_existing_inventory": true
+      },
+      "native_list_ordinal": 14,
+      "port_equivalence_verified": false,
+      "full_behavior_verified": false,
+      "original_random_seed": null,
+      "session_kind": "batch capture with per-take manifest",
+      "profile": "default-as-displayed",
+      "requested_seconds": 30,
+      "manifest": {
+        "external_path": "captures/star-trek-1992/tribbles/vga16/default/take-001/manifest.json",
+        "sha256": "6b7e5c1ddc2207a46f85a452cfcc0331f32d5157e4dd906112635c2667bba371"
+      },
+      "controls": {
+        "external_path": "captures/star-trek-1992/tribbles/vga16/default/take-001/controls.png",
+        "sha256": "1d518bc0f88db3eef969085eb0f5bea271686c364235ac17bb429fa10b260487"
+      },
+      "audio": {
+        "external_path": "captures/star-trek-1992/tribbles/vga16/default/take-001/audio.wav",
+        "sha256": "ab976d9d1bccc1f205062fce0cdcf240e02fe6a6f0cab91270db29a549c06048",
+        "sample_rate_hz": 44100,
+        "sample_frames": 442407,
+        "channels": 2,
+        "sample_width_bytes": 2,
+        "duration_seconds": 10.031904761904762,
+        "contains_nonzero_pcm": true,
+        "cue_identity_qualified": false,
+        "synchronized_to_frames": false
+      },
+      "controls_verification": {
+        "observation": {
+          "selected": "Trnbbles",
+          "credits": "By R. Gale, D. Muise and S. Gahagan"
+        },
+        "expected_title": "Tribbles",
+        "expected_credit": "By R. Gale, D. Muise and S. Gahagan",
+        "credit_similarity": 1.0,
+        "label_similarity": 0.875,
+        "verified": true,
+        "key_hold_ms": 200,
+        "between_key_seconds": 0.6
+      },
+      "scene_review": {
+        "status": "reviewed by agent",
+        "scene_identity_verified": true,
+        "evidence_frames": [
+          "frames/000100.png"
+        ],
+        "observation": "Native falling multicolored tribbles accumulate in uneven piles on black background; no panel overlay"
+      },
+      "visible_controls": null,
+      "original_factory_defaults_claimed": false,
+      "external_take_directory": "captures/star-trek-1992/tribbles/vga16/default/take-001",
+      "frames": {
+        "count": 150,
+        "width": 640,
+        "height": 480,
+        "requested_fps": 5,
+        "log": {
+          "external_path": "captures/star-trek-1992/tribbles/vga16/default/take-001/frames/frames.jsonl",
+          "sha256": "fba3b5f2587cd5a3036aa7de915c5adb753dcfd99716afa97bba8c4a3d407582"
+        },
+        "first": {
+          "external_path": "captures/star-trek-1992/tribbles/vga16/default/take-001/frames/000000.png",
+          "sha256": "a42320725e83344b1b3cbd442ef5a41a2397ffb1c54390eafe96b15efd391cde",
+          "frame": 0,
+          "requested_seconds": 0.0002196900313720107,
+          "completed_seconds": 0.009447913034819067,
+          "requested_wall_utc": "2026-11-29T05:58:37.859308+00:00",
+          "completed_wall_utc": "2026-11-29T05:58:37.868525+00:00"
+        },
+        "last": {
+          "external_path": "captures/star-trek-1992/tribbles/vga16/default/take-001/frames/000149.png",
+          "sha256": "34263a1acccc6a2121b8e49e02ae8b1fa7a881875b1e70a24fa8de74212691c1",
+          "frame": 149,
+          "requested_seconds": 29.80018694093451,
+          "completed_seconds": 29.814132002997212,
+          "requested_wall_utc": "2026-11-29T05:59:07.659257+00:00",
+          "completed_wall_utc": "2026-11-29T05:59:07.673211+00:00"
+        },
+        "relative_timestamp_clock": "Host monotonic, relative to this frame-capture command",
+        "wall_timestamps_available": true,
+        "checks": {
+          "contiguous_frame_numbers": true,
+          "frame_files_match_log": true,
+          "all_dimensions_640x480": true,
+          "monotonic_requests": true,
+          "completion_not_before_request": true
+        }
+      },
+      "status": "valid native startup observation; partial behavior coverage"
+    },
+    {
+      "id": "star-trek-sounder",
+      "source": {
+        "filename": "SOUNDER.AD",
+        "sha256": "7f2276059c160b7c122c8afba9f46b700b71191b7535107656b81fc785fbf94b",
+        "matches_existing_inventory": true
+      },
+      "native_list_ordinal": 17,
+      "port_equivalence_verified": false,
+      "full_behavior_verified": false,
+      "original_random_seed": null,
+      "session_kind": "batch capture with per-take manifest",
+      "profile": "default-as-displayed",
+      "requested_seconds": 30,
+      "manifest": {
+        "external_path": "captures/star-trek-1992/sounder/vga16/default/take-001/manifest.json",
+        "sha256": "8f924e9c5dcd958a70049c3aeead8225916599acfc1b7edd3f14b79f22bd781b"
+      },
+      "controls": {
+        "external_path": "captures/star-trek-1992/sounder/vga16/default/take-001/controls.png",
+        "sha256": "984a743fca9cda3cbb35bf9138a951c3ab1eafba383bfcbac52c8373e7983e65"
+      },
+      "audio": {
+        "external_path": "captures/star-trek-1992/sounder/vga16/default/take-001/audio.wav",
+        "sha256": "e50b33894355cd18a1e60dba50ee6aa60a637b819883318a82421f6a7deed5e5",
+        "sample_rate_hz": 44100,
+        "sample_frames": 211342,
+        "channels": 2,
+        "sample_width_bytes": 2,
+        "duration_seconds": 4.7923356009070295,
+        "contains_nonzero_pcm": true,
+        "cue_identity_qualified": false,
+        "synchronized_to_frames": false
+      },
+      "controls_verification": {
+        "observation": {
+          "selected": "Sounder",
+          "credits": "Sounder by Raob Gale."
+        },
+        "expected_title": "Sounder",
+        "expected_credit": "Sounder by Rob Gale.",
+        "credit_similarity": 0.9696969696969697,
+        "label_similarity": 1.0,
+        "verified": true,
+        "key_hold_ms": 200,
+        "between_key_seconds": 0.6
+      },
+      "scene_review": {
+        "status": "reviewed by agent",
+        "scene_identity_verified": true,
+        "evidence_frames": [
+          "frames/000025.png"
+        ],
+        "observation": "Sounder original Blank Screen option is unchecked; native Sleep intentionally preserves the guest desktop/control panel while sound plays. This is a sound-only default, not a failed fullscreen transition."
+      },
+      "visible_controls": {
+        "Sequence": "In Order",
+        "Delay": "Minimal",
+        "Blank Screen": false
+      },
+      "original_factory_defaults_claimed": false,
+      "external_take_directory": "captures/star-trek-1992/sounder/vga16/default/take-001",
+      "frames": {
+        "count": 150,
+        "width": 640,
+        "height": 480,
+        "requested_fps": 5,
+        "log": {
+          "external_path": "captures/star-trek-1992/sounder/vga16/default/take-001/frames/frames.jsonl",
+          "sha256": "d97b4c6d6ac747b1150b066017fa79a36e482794f3945ef132a63706d13bf247"
+        },
+        "first": {
+          "external_path": "captures/star-trek-1992/sounder/vga16/default/take-001/frames/000000.png",
+          "sha256": "453ce85cf4c02073b9f4ed001fe6b58528ce95dee74fd3827327d7fa97dae85c",
+          "frame": 0,
+          "requested_seconds": 0.0001886390382423997,
+          "completed_seconds": 0.009882378042675555,
+          "requested_wall_utc": "2026-11-29T05:53:33.361144+00:00",
+          "completed_wall_utc": "2026-11-29T05:53:33.370820+00:00"
+        },
+        "last": {
+          "external_path": "captures/star-trek-1992/sounder/vga16/default/take-001/frames/000149.png",
+          "sha256": "453ce85cf4c02073b9f4ed001fe6b58528ce95dee74fd3827327d7fa97dae85c",
+          "frame": 149,
+          "requested_seconds": 29.800125532085076,
+          "completed_seconds": 29.809666337096132,
+          "requested_wall_utc": "2026-11-29T05:54:03.161055+00:00",
+          "completed_wall_utc": "2026-11-29T05:54:03.170615+00:00"
+        },
+        "relative_timestamp_clock": "Host monotonic, relative to this frame-capture command",
+        "wall_timestamps_available": true,
+        "checks": {
+          "contiguous_frame_numbers": true,
+          "frame_files_match_log": true,
+          "all_dimensions_640x480": true,
+          "monotonic_requests": true,
+          "completion_not_before_request": true
+        }
+      },
+      "status": "valid native startup observation; partial behavior coverage",
+      "native_background_note": "Blank Screen unchecked; preserved guest desktop/control panel is intentional sound-only behavior"
+    }
+  ],
+  "excluded_or_secondary_takes": [
+    {
+      "module": "star-trek-horta",
+      "manifest": {
+        "external_path": "captures/star-trek-1992/horta/vga16/default/take-001/manifest.json",
+        "sha256": "c589eb671d569ba74ebd84ebddccf08d75eb464d50b276c932c8e13a27c01945"
+      },
+      "reason": "SUPERSEDED/UNQUALIFIED: control-panel selection and loaded credits had not synchronized before recording; use verified take002."
+    },
+    {
+      "module": "star-trek-ion-storm",
+      "manifest": {
+        "external_path": "captures/star-trek-1992/ion-storm/vga16/default/take-001/manifest.json",
+        "sha256": "8acbfe19b525eae805398111d518f216e721d944baa649db599a1f710509f26e"
+      },
+      "reason": "INCOMPLETE: batch interrupted after prior module selection mismatch; output identity not qualified. Do not use as Ion Storm reference."
+    },
+    {
+      "module": "star-trek-ion-storm",
+      "manifest": {
+        "external_path": "captures/star-trek-1992/ion-storm/vga16/default/take-002/manifest.json",
+        "sha256": "2d2ac75cc2c5ee9ea9a97a7e5967776278e95ce2b5e496803c3d25a9b5e0af49"
+      },
+      "reason": "INVALID: intended module selection or loaded credits could not be verified; no native capture made"
+    },
+    {
+      "module": "star-trek-planetary-atlas",
+      "manifest": {
+        "external_path": "captures/star-trek-1992/planetary-atlas/vga16/default/take-001/manifest.json",
+        "sha256": "641b7e7e262fe2ba8b303921724820f6fd3e59a7915432d89a88cf2ff1fe63e8"
+      },
+      "reason": "INVALID: intended module selection or loaded credits could not be verified; no native capture made"
+    },
+    {
+      "module": "star-trek-sickbay",
+      "manifest": {
+        "external_path": "captures/star-trek-1992/sickbay/vga16/default/take-001/manifest.json",
+        "sha256": "3e9cd9737d06c258920b21786ff874f00c0cd230bfe18452886a7a7957208432"
+      },
+      "reason": "INCOMPLETE: outer batch process received unexpected SIGTERM during frame recording; orphaned HMP audio stopped separately. Preserve partial take; use replacement."
+    },
+    {
+      "module": "star-trek-brain-cells",
+      "external_take_directory": "captures/star-trek-1992/brain-cells/vga16/default/take-001",
+      "status": "secondary geometry-only Demo; not a native fullscreen baseline",
+      "reason": "Earlier default Demo includes GUI overlay and used a different pre-instruction-clock setup",
+      "icount": null,
+      "frames": {
+        "count": 150,
+        "width": 640,
+        "height": 480,
+        "requested_fps": 5,
+        "log": {
+          "external_path": "captures/star-trek-1992/brain-cells/vga16/default/take-001/frames.jsonl",
+          "sha256": "cb427340574c822cbeb937d337a860f4a58e7bdc77045c3f1c0454e3fe7ecbe3"
+        },
+        "first": {
+          "external_path": "captures/star-trek-1992/brain-cells/vga16/default/take-001/000000.png",
+          "sha256": "ae9861779d012b5fa7f863701163697504390f28a99df94e8643ce4c4765b0e0",
+          "frame": 0,
+          "requested_seconds": 4.483293741941452e-05,
+          "completed_seconds": 0.013328652014024556,
+          "requested_wall_utc": null,
+          "completed_wall_utc": null
+        },
+        "last": {
+          "external_path": "captures/star-trek-1992/brain-cells/vga16/default/take-001/000149.png",
+          "sha256": "31e699f98fc22e04dec1ba12db2837f956e3a7e5b6e90891fdcb9abefd968aed",
+          "frame": 149,
+          "requested_seconds": 29.800104981986806,
+          "completed_seconds": 29.80860471201595,
+          "requested_wall_utc": null,
+          "completed_wall_utc": null
+        },
+        "relative_timestamp_clock": "Host monotonic, relative to this frame-capture command",
+        "wall_timestamps_available": false,
+        "checks": {
+          "contiguous_frame_numbers": true,
+          "frame_files_match_log": true,
+          "all_dimensions_640x480": true,
+          "monotonic_requests": true,
+          "completion_not_before_request": true
+        }
+      }
+    }
+  ],
+  "verification_limits": [
+    "Most baselines cover only the first 30 seconds; Brain 65 seconds and Frontier 35 seconds are manual-session exceptions.",
+    "No assertion that every random scene, long gag, transition, interaction or control variant was exercised.",
+    "Only VGA16 rendering is qualified; the separate 256-color Cirrus probe failed.",
+    "No port-equivalence, original random-seed reproducibility or AV synchronization claim."
+  ],
+  "checks": {
+    "primary_native_baselines": 16,
+    "all16_original_module_hashes_match_inventory": true,
+    "all_primary_frame_logs_and_dimensions_valid": true,
+    "all_primary_audio_containers_complete": true,
+    "raw_binaries_committed": false,
+    "serial_number_included": false
+  },
+  "guest_shutdown": {
+    "status": "Windows exited normally to DOS; SMARTDRV /C returned to prompt; QMP quit completed",
+    "recorded_utc": "2026-11-29T06:02:15.313333+00:00",
+    "qmp_socket_present_after_quit": false,
+    "evidence": {
+      "external_path": "captures/batch-dos-cache-flush.png",
+      "sha256": "3605a9b20c40254f807d07845b382080249dc1b55441706c46de1eaa0e4e7305"
+    }
+  }
+}

@@ -29,6 +29,13 @@ correction. Original After Dark preferences select **AD_MME.DRV**. Subsequent
 1005 and all five Brain Cells cues in captured guest playback. Other modules'
 cue selection and audiovisual synchronization remain **pending**.
 
+All sixteen modules now have primary native startup recordings, totaling
+2,600 framebuffer images. The [baseline inventory](star-trek-native-baselines.json)
+records the valid takes, control profiles, source and artifact hashes, excluded
+takes and clean shutdown. These are observation baselines, not a declaration
+that every scene or the whole port is equivalent. A stopped, working disk copy
+is retained locally as `windows-3.11-reference-ready.raw`.
+
 QEMU presents a **Cirrus** adapter, but the working guest currently uses the
 generic **VGA** driver. These are separate settings. The boot configuration is:
 
