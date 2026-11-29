@@ -851,3 +851,33 @@ canvas-margin steps. Forty-eight original-code profiles cover multiple sizes,
 seeds, nonzero origins and degenerate rectangles. The oracle initializes x87
 control/tag words explicitly. GDI line endpoints, clipping and final pixels
 remain a separate native qualification.
+
+
+Spock transport and master scheduling
+------------------------------------
+
+`spockTransport` translates original `5:18bd/1c69/1d79/1eac`. Its304
+executed-source states preserve the scratch capture, original figure drawing,
+saved-background snapshot/restore, draw suppression and XDissolve requests.
+Arrival gates cue1002 on sound availability and async playback. Departure
+sets the figure absent, waits500ms, then starts a50-pixel-chunk dissolve from
+the saved background. The subsequent1000ms hold and300ms completion deadline
+are distinct source clocks. A wrapped unsigned deadline can skip the busy wait;
+the port retains this behavior while scheduling waits without blocking the UI.
+
+The source oracle executes those four routines and the original bank clear.
+Canvas methods, figure bounds/drawing and XDissolve Cue are named contracts;
+no native backing-store pixels or original host-speed cadence is claimed.
+The explicit timer service advances to the wait target on the second loop
+read, leaving the first comparison and unsigned-wrap exit intact.
+
+`spockMasterTick` translates original `5:0ec3`. Its1,572 source callbacks cover
+all14 action slots plus an invalid slot, simultaneous transport guards,
+strict unsigned clock boundaries, return-code variants, empty figure bounds
+and constructor callbacks that begin transport. Arrival completion precedes
+actor dispatch; departure plays its cue only once and also runs before actor
+updates. Both transport clocks advance by30ms only when strictly due. The
+master requests a figure move and background validation only after the actor
+returns and both transport guards are clear. Actor updates/selection and
+XDissolve Time return declared callback results in this wrapper proof. These
+components remain inactive until the complete actor/graphics binder is ready.

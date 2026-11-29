@@ -1993,6 +1993,58 @@
       const [left,,right]=state.viewport,from=[Math.trunc(word(right+left)/2)>state.x?word(right+50):word(left-50),state.y],to=[word(state.x-6),word(state.y+85)];
       events.push(['prop-start',from,to,1+random()%3]);state.phraseIndex=0;state.phraseRow=random()%5;state.headTurn=random()%2;state.armSwung=state.headTurn;state.deadline=(now+1500)>>>0;
     }
+    spockTransport(state,operation,now,events=[]) {
+      // Original5:18bd/1c69/1d79/1eac. Raster/backing-store services consume
+      // these ordered requests; no generic-duration fade is substituted.
+      now>>>=0;state.clock=now;
+      const move=rect=>{state.spriteRect=rect.slice();events.push(['move','figure',rect.slice()]);},
+        mode=(canvas,value)=>events.push(['mode',canvas,value]),begin=canvas=>events.push(['begin',canvas]),end=canvas=>events.push(['end',canvas]),
+        copy=(to,from,source,target)=>events.push(['copy',to,from,source.slice(),target.slice()]),
+        dissolve=(from,target,source)=>events.push(['dissolve','screen',from,null,target.slice(),source.slice(),0,0,50,0]);
+      if(operation==='in'){
+        state.present=1;if(state.soundEnabled&&state.asyncCapable&&state.transportSound)events.push(['play',state.transportSound]);
+        const rect=state.bounds.slice(),zero=[0,0,(rect[2]-rect[0])<<16>>16,(rect[3]-rect[1])<<16>>16],word=n=>n<<16>>16;
+        begin('scratch');mode('scratch',0);copy('scratch','screen',rect,zero);
+        events.push(['origin','scratch',[word(-rect[0]),word(-rect[1])]],['draw','figure','scratch'],['origin','scratch',state.origin.slice()]);end('scratch');
+        state.suppress=1;events.push(['suppress',1]);move(rect);events.push(['validate']);state.suppress=0;events.push(['suppress',0]);
+        begin('snapshot');copy('snapshot','saved',state.savedRect,state.savedRect);end('snapshot');dissolve('scratch',rect,zero);
+        state.blocked=1;state.drawingDeadline=0;state.transportRect=rect;
+      }else if(operation==='in-finish'){
+        move(state.transportRect);events.push(['validate']);begin('saved');copy('saved','snapshot',state.savedRect,state.savedRect);end('saved');
+        state.blocked=0;state.deadline=(now+300)>>>0;
+      }else if(operation==='out'){
+        state.present=0;state.soundPending=0;move(state.bounds);events.push(['validate']);
+        // The source spins until500ms elapse. The browser will schedule this
+        // wait while retaining the same logical clock and actor exclusion.
+        state.clock=((now+500)>>>0)<now?now:(now+500)>>>0;dissolve('saved',state.bounds,state.savedRect);
+        state.drawingBlocked=1;state.drawingDeadline=(state.clock+1000)>>>0;
+      }else if(operation==='out-finish'){
+        state.suppress=1;events.push(['suppress',1],['clear']);this.spockSpriteClear(state.figure);
+        state.deadline=(now+300)>>>0;state.drawingBlocked=0;
+      }else throw new Error('Unknown original Spock transport operation');
+    }
+    spockMasterTick(state,now,events=[],actors={}) {
+      // Original5:0ec3, including transport before actor dispatch. The actor
+      // binder supplies inline state changes at these original call sites.
+      now>>>=0;state.clock=now;state.suppress=0;state.soundEnabled=1;events.push(['suppress',0]);
+      const dissolve=()=>{events.push(['dissolve-step']);return actors.dissolve?actors.dissolve(state,now,events):state.dissolveResult;};
+      if(state.blocked&&now>state.drawingDeadline){
+        state.drawingDeadline=(now+30)>>>0;if(dissolve()===2)this.spockTransport(state,'in-finish',now,events);
+      }
+      if(state.drawingBlocked&&now>state.drawingDeadline){
+        state.drawingDeadline=(now+30)>>>0;
+        if(state.soundEnabled&&state.asyncCapable&&!state.soundPending&&state.transportSound){events.push(['play',state.transportSound]);state.soundPending=1;}
+        if(dissolve()===2)this.spockTransport(state,'out-finish',now,events);
+      }
+      const entries=['8:0f18','8:13e6','7:0454','7:1336','7:1f11','7:0d3d','8:0643','8:2146','7:2a11',null,null,'8:0643','7:32f5'];
+      if(state.current===13){events.push(['choose']);actors.choose?.(state,now,events);if(state.blocked)return;}
+      else if(entries[state.current]){events.push(['actor',entries[state.current]]);actors.update?.(state,now,events);}
+      else return;
+      if(state.blocked||state.drawingBlocked)return;
+      const rect=actors.bounds?actors.bounds(state):state.bounds;state.bounds=rect.slice();
+      if(rect[0]<rect[2]&&rect[1]<rect[3]){state.spriteRect=rect.slice();events.push(['move','figure',rect.slice()]);}
+      events.push(['validate']);
+    }
     spockPlace(state) {
       // Original5:2286 uses the torso bank's padded bounds for head placement.
       const word=n=>n<<16>>16,random=()=>{state.seed=(Math.imul(state.seed,0x015a4e35)+1)>>>0;return(state.seed>>>16)&32767;},
