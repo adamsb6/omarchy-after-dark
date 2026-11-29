@@ -1,0 +1,205 @@
+{
+  "schema_version": 1,
+  "purpose": "Original Windows guest reference capture; not a declaration that the port is equivalent",
+  "research_root": "/home/adamsb6/Work/after-dark-reference-vm",
+  "verified": {
+    "observed_on": "2026-11-28",
+    "windows_boot": "verified: Windows for Workgroups 3.11 Program Manager",
+    "framebuffer": {
+      "width": 640,
+      "height": 480,
+      "colors": 16
+    },
+    "evidence": {
+      "path": "captures/windows-desktop.png",
+      "sha256": "f11a7cfd251a90261dbef43489000046d3130ad564a2913006050a671ad61df0"
+    },
+    "after_dark_installer_launch": "verified: original installer reached personalization",
+    "after_dark_installation": "blocked: required serial number; blank rejected; awaiting user's registration material",
+    "after_dark_installation_evidence": [
+      "captures/after-dark-install-start.png",
+      "captures/after-dark-personalize.png",
+      "captures/after-dark-personalize-result.png"
+    ],
+    "original_module_playback": "pending",
+    "creative_driver_installation": "installed via Aux -> FM -> Wave; FM/MPU interface warnings observed",
+    "sb16_output": "pending: PCM output has not been qualified",
+    "audio_frame_alignment": "pending",
+    "cirrus_256_color_probe": "failed qualification: incomplete text after driver restart; probe disk preserved and working guest restored to VGA"
+  },
+  "windows_source": {
+    "url": "https://archive.org/details/windows-for-workgroups-3.11-vmdk",
+    "metadata_path": "media/archive-metadata.json",
+    "archive_name": "Windows for Workgroups 3.11 VMDK.zip",
+    "bytes": 12035054,
+    "sha256": "07fa4a507c231f30b34edae4f33a198267852c34e968b7e2ad526951e67bed51",
+    "sha1": "ae7327ff1e9e6505703dc298c37bd2e0f39d137b"
+  },
+  "drivers": {
+    "provenance_manifest": "driver-media/SOURCES.json",
+    "audio_oem_package": "driver-media/sb16-win31-1993/OEMSETUP.INF",
+    "guest_audio_source_directory": "C:\\SB16DRV",
+    "optional_display_installer": "driver-media/cirrus-gd5446-win31-v131/INSTALL.EXE",
+    "host_executable_execution": false,
+    "active_fm_driver": false,
+    "software_codec_directory": "C:\\SB16\\ACV"
+  },
+  "after_dark_source": {
+    "release": "Star Trek for Windows, 1992 two-floppy edition",
+    "floppies": [
+      {
+        "path": "/home/adamsb6/Downloads/afterdark-20b_startrek_disk1.img",
+        "sha256": "07b4a7cf5864893191499303b7281b9f2f37a17b52798f3e91a4053844cec0c1",
+        "root_files": 38
+      },
+      {
+        "path": "/home/adamsb6/Downloads/afterdark-20b_startrek_disk2.img",
+        "sha256": "480846e0a3d6a9cfcc7a95c7fa4b19aa10c38d17b1a32bcbd06d1c4f5ef832e2",
+        "root_files": 24
+      }
+    ],
+    "separate_registration_document_found": false,
+    "serial_number": null,
+    "installer_modified": false
+  },
+  "launch_basis": {
+    "helper": "tools/reference_vm.py",
+    "qemu_version_observed": "11.1.2",
+    "machine": "pc",
+    "resolved_machine_type": null,
+    "accelerator": "tcg",
+    "cpu": "pentium",
+    "memory_mib": 32,
+    "cpus": 1,
+    "rtc": {
+      "base": "1993-11-08T12:00:00",
+      "clock": "vm"
+    },
+    "disk": {
+      "format": "raw",
+      "interface": "ide",
+      "index": 0,
+      "writable": true
+    },
+    "video_adapter": "cirrus",
+    "guest_video_driver": "VGA.DRV",
+    "guest_virtual_display_driver": "*VDDVGA",
+    "guest_grabber": "VGADIB.3GR",
+    "audio_backend": "wav",
+    "audio_backend_id": "refaudio",
+    "sb16": {
+      "iobase": "0x220",
+      "irq": 5,
+      "dma": 1,
+      "dma16": 5
+    },
+    "pc_speaker_audio_backend": "refaudio",
+    "host_audio_playback": false,
+    "network": false,
+    "host_shares": false,
+    "serial": false,
+    "parallel": false,
+    "host_graphical_display": false,
+    "qmp_transport": "local Unix socket",
+    "optional_floppy_read_only": true,
+    "qemu_sandbox": "on,obsolete=deny,elevateprivileges=deny,spawn=deny,resourcecontrol=deny",
+    "original_random_seed": null,
+    "deterministic_replay_verified": false
+  },
+  "artifact_conventions": {
+    "take_directory": "captures/star-trek-1992/<module>/<mode>/<profile>/take-001",
+    "mode_examples": [
+      "640x480-16",
+      "640x480-256"
+    ],
+    "required": [
+      "manifest.json",
+      "controls.png",
+      "guest-config/",
+      "frames/frames.jsonl",
+      "frames/000000.png"
+    ],
+    "session_audio": "captures/<unique-session>.wav",
+    "audio_origin": "QEMU launch; separate from frame capture command",
+    "frame_origin": "monotonic time at capture command start",
+    "frame_log_fields": [
+      "frame",
+      "file",
+      "requested",
+      "completed"
+    ],
+    "requested_default_fps": 10,
+    "actual_frame_rate_guaranteed": false,
+    "minimum_takes_per_profile": 2,
+    "initial_take_seconds": 300,
+    "extended_take_seconds": 600,
+    "original_binary_artifacts_committed": false
+  },
+  "take_manifest_template": {
+    "schema_version": 1,
+    "module": null,
+    "release": "Star Trek for Windows, 1992 two-floppy edition",
+    "take": "take-001",
+    "status": "unqualified",
+    "qemu_version": null,
+    "resolved_machine_type": null,
+    "launch_argv": [],
+    "guest_disk_start_sha256": null,
+    "guest_os": "Windows for Workgroups 3.11",
+    "display": {
+      "width": null,
+      "height": null,
+      "colors": null,
+      "driver": null
+    },
+    "audio": {
+      "guest_driver": null,
+      "after_dark_sound_driver": null,
+      "mute": null,
+      "mixer": {},
+      "wav_path": null,
+      "wav_sha256": null,
+      "channels": null,
+      "sample_rate": null,
+      "sample_format": null
+    },
+    "source_media": [],
+    "installed_module_files": [],
+    "control_profile": null,
+    "controls_visible": {},
+    "controls_raw": {},
+    "original_defaults_unchanged": null,
+    "original_random_seed": null,
+    "port_random_seed": null,
+    "startup_state": {
+      "stopped_disk_copy": null,
+      "ram_snapshot": null
+    },
+    "capture": {
+      "requested_fps": 10,
+      "requested_seconds": 300,
+      "frames_log": "frames/frames.jsonl",
+      "actual_frames": null,
+      "actual_elapsed_seconds": null
+    },
+    "audio_frame_alignment": {
+      "verified": false,
+      "method": null,
+      "evidence_event": null,
+      "audio_seconds_at_frame_origin": null,
+      "uncertainty_seconds": null
+    },
+    "interactions": [],
+    "observed_behaviors": [],
+    "unobserved_or_uncertain_behaviors": [],
+    "qualification": {
+      "windows_boot": null,
+      "original_module_playback": null,
+      "pcm_wave_playback": null,
+      "compressed_original_cue": null,
+      "sounder_playback": null,
+      "audio_frame_sync": null
+    },
+    "artifacts": []
+  }
+}
