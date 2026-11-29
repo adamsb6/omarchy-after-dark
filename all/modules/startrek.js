@@ -1236,6 +1236,37 @@
       }
       g.restore();
     }
+    dissolveCreate(width,height,chunk=400) {
+      if(!Number.isInteger(width)||!Number.isInteger(height)||width<0||height<0||width>32767||height>32767)
+        throw new RangeError('Original dissolve bounds must fit signed 16-bit dimensions');
+      const taps=[0,0,3,6,12,20,48,96,184,272,576,1280,3232,6912,13568,24576,
+        46080,73728,132096,466944,589824,1310720,3145728,4194304,14155776,18874368,
+        59244544,119537664,150994944,335544320,847249408,1207959552];
+      const ybits=height?32-Math.clz32(height):0,bits=(width?32-Math.clz32(width):0)+ybits;
+      return {width,height,chunk:Math.trunc(chunk),ybits,ymask:(1<<ybits)-1,tap:taps[bits],word:1,done:!width||!height};
+    }
+    dissolveStep(state,accept=null,iterationBudget=16384) {
+      if(state.done)return {points:[],tail:null,result:2,state:state.word,yielded:false,iterations:0};
+      const points=[];let x,y,iterations=0,yielded=false;
+      // AD_MOD32:02f9 advances a maximal-length LFSR, counting accepted
+      // pixels rather than rejected mask/bounds candidates. Its strict count
+      // limit leaves the current pixel to be repeated on the next callback.
+      for(;;){
+        x=state.word>>>state.ybits;y=state.word&state.ymask;iterations++;
+        if(x<state.width&&y<state.height&&(!accept||accept(x,y))){
+          points.push([x,y]);if(points.length>state.chunk)break;
+        }
+        state.word=((state.word>>>1)^((state.word&1)?state.tap:0))>>>0;
+        if(state.word===1)break;
+        // A fully transparent modern mask must yield without blocking the
+        // browser or lock. The source candidate order remains unchanged.
+        if(iterations>=Math.max(1,iterationBudget)){yielded=true;break;}
+      }
+      state.done=!yielded&&state.word===1;
+      // The original emits a final raster operation at its last coordinates,
+      // including tiny out-of-bounds cases. Callers retain their canvas clip.
+      return {points,tail:state.done?[x,y]:null,result:state.done?2:1,state:state.word,yielded,iterations};
+    }
     tholian_web(g,dt) {
       if(!this.tholianSoundStarted){this.tholianSoundStarted=true;this.cue(1001);}
       if(this.flag('clear-screen-first',true)){

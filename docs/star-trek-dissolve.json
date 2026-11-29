@@ -1,0 +1,54 @@
+{
+  "scope": "Original AD_MOD32 XDissolve Cue/Time candidate traversal and raster commands with explicit synthetic canvases.",
+  "routines": {
+    "constructor": "32:0000",
+    "bitWidth": "32:012c",
+    "cue": "32:014c",
+    "time": "32:02f9",
+    "staticDissolve": "32:08c5, not yet included in this oracle"
+  },
+  "originalPrograms": 80,
+  "sizes": [
+    [
+      1,
+      1
+    ],
+    [
+      4,
+      3
+    ],
+    [
+      8,
+      8
+    ],
+    [
+      9,
+      7
+    ],
+    [
+      17,
+      13
+    ]
+  ],
+  "maskAndFillBranches": true,
+  "chunkSizes": [
+    0,
+    1,
+    7,
+    1000
+  ],
+  "source": "tools/trace_xdissolve.py",
+  "fixture": "tests/fixtures/xdissolve-source.json",
+  "behavior": [
+    "Width and height use bit width, including an extra bit for exact powers of two. The LFSR taps come from original AD_MOD63:0252.",
+    "The strict chunk comparison accepts chunk+1 pixels, then leaves the current LFSR state to repeat on the next callback.",
+    "Candidate bounds and white mask pixels are rejected without consuming the accepted-pixel count.",
+    "The original final raster operation uses the last coordinates, including tiny out-of-bounds cases; normal canvas clipping remains authoritative.",
+    "The browser yields after a bounded number of rejected candidates, preserving traversal order when the mask is entirely transparent."
+  ],
+  "limits": [
+    "Native GDI palette realization, nonzero rectangle origins and the static blocking Dissolve method remain separate qualifications.",
+    "This helper does not establish the native CPU-dependent animation cadence or complete Tholian/Communications behavior.",
+    "Source and destination image sampling/composition must be qualified by each module using the helper."
+  ]
+}
