@@ -1753,6 +1753,40 @@
       }
       throw new Error('Spock encounter selection exceeded bounded retry budget');
     }
+    spockDropStep(state,now,events=[]) {
+      // Original7:2a11, with separate scan and Flower/Poof service boundaries.
+      now>>>=0;const scan=state.scan,word=n=>n<<16>>16,
+        random=()=>{state.seed=(Math.imul(state.seed,0x015a4e35)+1)>>>0;return(state.seed>>>16)&32767;};
+      if(state.scanActive){
+        Object.assign(scan,{seed:state.seed,deadline:state.scanDeadline,current:state.current,present:state.present,blocked:state.blocked,drawingBlocked:state.drawingBlocked,
+          asyncCapable:state.asyncCapable,scanSound:state.scanSound,quoteSound:state.quoteSound,soundLength:state.soundLength,propDone:state.propDone});
+        this.spockScanStep(scan,now,events);state.scanDeadline=scan.deadline;state.seed=scan.seed;state.current=scan.current;state.present=scan.present;
+      }
+      let propDone=false;if(!state.blocked&&!state.drawingBlocked){events.push(['prop-step']);propDone=state.propDone;}
+      if(now<state.deadline||state.blocked||state.drawingBlocked)return 0;
+      state.deadline=(now+200)>>>0;if(!state.present)events.push(['clear']);let column=-1,depart=false;
+      if(state.phase===0){scan.remaining=5;if(propDone){state.phase++;state.frame=3+random()%3;}}
+      else if(state.phase===1){scan.remaining=5;state.frame=word(state.frame-1);if(state.frame<0){state.frame=0;state.phase++;}}
+      else if(state.phase===2){scan.remaining=5;if(scan.pose===7){state.scanActive=0;state.frame=0;state.phase++;}}
+      else if(state.phase===3){
+        if(state.frame===0){events.push(['stop']);if(state.dropSound)events.push(['play',state.dropSound]);state.frame=word(state.frame+1);}
+        if(state.frame===0)events.push(['clear']);events.push(['poof-step']);
+        if(state.poofDone){state.phase++;state.frame=0;}state.deadline=(now+155)>>>0;
+      }else if(state.phase===4){
+        if(state.frame===0){events.push(['stop']);if(state.replySound)events.push(['play',state.replySound]);state.replyDeadline=(now+6260)>>>0;}
+        column=this.data.actorData.dropTricorderFrames[state.frame];
+        if(column===7&&now<state.replyDeadline){column=6;state.frame=word(state.frame-1);}
+        events.push([column<7?'poof-hide':'poof-show']);if([7,8,9].includes(column))state.deadline=(now+30)>>>0;
+        state.frame=word(state.frame+1);if(state.frame===24){state.frame=0;state.phase++;}
+      }else if(state.phase===5){
+        if(state.frame===0)events.push(['prop-release']);events.push(['pose',this.data.actorData.dropSetdown[state.frame],0]);
+        if(state.frame<4){state.heldBank=4;state.heldFrame=6;events.push(['part-center',9,4,108]);}
+        state.frame=word(state.frame+1);if(state.frame===7){state.frame=0;state.phase++;}
+      }else if(state.phase===6){state.current=13;depart=random()%6===0;}
+      else throw new Error('Invalid original Spock drop phase');
+      if(column>=0)for(let part=0;part<7;part++)events.push(['table',column,part,1]);
+      if(!state.present){events.push(['transport']);state.present=1;}if(depart){events.push(['transport-out']);state.present=0;}return 1;
+    }
     spockLyreStep(state,now,events=[]) {
       // Original7:1f11. Look/flight and sprite requests are declared contracts.
       now>>>=0;const word=n=>n<<16>>16,data=this.data.actorData,

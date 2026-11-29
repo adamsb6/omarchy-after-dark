@@ -198,7 +198,7 @@ def spock_data(path):
         lyrePhrases=[words(ds,0x71a+i*16,8) for i in range(5)],
         lyreSounds=dict(cues=[1506,1507,1508], milliseconds=[3010,1580,940],
             source='SPOCK 7:1bae-1c67 loads voices; 7:21bf-2289 reads phrase row*16 and plays slot; 100+rand()%150 pause'),
-        dropTricorderFrames=words(ds,0x9d2,24),
+        dropTricorderFrames=words(ds,0x9d2,24), dropSetdown=words(ds,0xa02,7),
         phaserAimRows=[words(ds,0x101a+i*14,7) for i in range(4)],
         sequenceSounds=dict(phaser=dict(cue=1902,source='SPOCK 8:193d-1970 load; 8:2146 controller Play'),
             dropTricorder=dict(cue=1909,source='SPOCK 7:26e6 load; 7:2c6c Play')),

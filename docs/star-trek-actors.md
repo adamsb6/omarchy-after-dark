@@ -774,3 +774,22 @@ explicit contracts. In particular, this oracle records `5:2ba9` target points;
 it does not claim to execute that helper's floating-point head selection. It
 starts from supplied constructor state and original table copies; constructor
 allocation/resource behavior and whole-scene integration remain pending.
+
+Spock dropped-tricorder component
+--------------------------------
+
+`spockDropStep` translates original `7:2a11` and its nested scanning controller,
+checked against2,506 original-code callbacks including five complete controlled
+encounters. Its seven phases retain the scan's independently saved deadline,
+Flower update before the main deadline, random3–5-call wait, scan-pose7 trigger,
+155ms Poof advance and6260ms response hold. The24-word drop sequence repeats
+pose6 until the response deadline, then uses30ms calls for poses7/8/9. The
+seven setdown poses come directly from `15:0a02`; held-prop bank/frame and
+slot9's `[4,108]` center are literal source edits. Sound stop/play order and
+the final transport coin consume the original shared RNG in order.
+
+Flower/Poof completion and hide/show operations are declared helper contracts;
+the independent prop's native raster and its constructor lifetime are not
+claimed here. Nested scanning executes the original `7:0454` in the oracle.
+Original module-wide scheduling, constructor setup and full sprite composition
+still need integration before replacing the current presentation.
