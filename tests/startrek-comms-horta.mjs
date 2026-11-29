@@ -37,6 +37,16 @@ for(const test of replays){
  assert.equal(hash.digest('hex'),test.traceSHA256,test.name+' entire original trace');
  assert.notEqual(state.doneAt,null,'Natural original final-line completion');
 }
+// Mirrored source-strip coordinates retain the original-1 left edge. Clip
+// that source pixel and translate the destination, without changing state.
+{
+ const image={width:144,height:24},calls=[],atlas=sim.commsHortaAtlas;
+ sim.commsHortaAtlas=()=>({horta:[image,image],redshirt:[image,image]});
+ sim.drawCommsHorta({fillRect(){},drawImage:(...args)=>calls.push(args)},
+  {width:640,height:480,visible:[],direction:0,horta:{image:[-1,0,49,24],rect:[10,10,60,34]},redshirt:{image:[0,0,29,33],rect:[-29,0,0,33]}});
+ assert.deepEqual(calls,[[image,0,0,49,24,11,10,49,24]]);
+ sim.commsHortaAtlas=atlas;
+}
 // Production20ms caller-clock normalization is independent of display refresh.
 sim.mode='communications';sim.layer={};sim.w=640;sim.h=480;sim.index=0;
 sim.setting=(name,fallback)=>({'style':'Hortavetica 22','message':'Neutral Zone'}[name]??fallback);

@@ -68,7 +68,8 @@
   },
   "remaining": [
     "Original no-palette-change XDissolve and LameBeam fallback branches are not activated on modern true-color Canvas",
-    "Random style/message director remains the legacy chooser pending the unified COMMS3 source port",
     "Native arbitrary animated palette realization and mono/GDI copy anomaly remain separate research gaps"
-  ]
+  ],
+  "director": "docs/star-trek-comms-director.json",
+  "oracleContracts": "tools/comms_beam_contracts.py"
 }

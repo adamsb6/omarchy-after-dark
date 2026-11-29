@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "module": "communications",
+  "sourceHashes": {
+    "ST_SND.DLL": "127044f4e7c86ed7b6a024061f80bbd7b153235ded34465ba6b46b095908cd17",
+    "COMMS.AD": "18519debd33ec0b32df6b27561391ab121ef83b2ef97f5b40df8d07b7dc29e85",
+    "AD_MOD.DLL": "dbed8f20d028f94420dba25b34fea97785901f5517911f2a70a8639a0b3f3306",
+    "ST_RESDB.DLL": "6d877ba1d72b901e1f97ad1d3c95bfb42a4edb7653f0b26539fa4b20a5907656"
+  },
+  "sourceEntries": {
+    "constructor": "COMMS3:0000",
+    "messageSelection": "COMMS3:037b..0466",
+    "styleSelection": "COMMS3:08f8",
+    "weightedRandom": "COMMS3:0cf8..0d7f",
+    "blank": "COMMS3:0da0",
+    "frameAndRestart": "COMMS3:0e2f..0f0c",
+    "idleGetter": "COMMS7:00c4"
+  },
+  "production": {
+    "activatedStyles": [
+      "Random",
+      "Subspace 10",
+      "Subspace 24",
+      "Zap Klingon 30",
+      "Hortavetica 22",
+      "Beam 10",
+      "Beam 24"
+    ],
+    "messageChoices": [
+      "Random",
+      "Out to Lunch",
+      "Gone...",
+      "Neutral Zone",
+      "Nomad",
+      "Spock",
+      "Herbert!",
+      "Destruct",
+      "Lower Shields",
+      "Custom"
+    ],
+    "constructorOrder": "Read the full DWORD Timer; srand(low WORD); consume (rand>>4)%6 legacy choice; select message, select style, construct the selected thread, then Blank. Every style uses the same shared original RNG trajectory and full DWORD clock origin.",
+    "styleSelection": "rand%100 selects Subspace40%, Beam30%, Horta20%, Zap10%; a separate (rand>>4)%100<75 chooses the large Subspace/Beam font. Explicit styles consume no selection RNG.",
+    "messageSelection": "Random uses rand%9==0 for Custom; otherwise a second rand%8+1 chooses a preset. Repetition is permitted. Original profile decoding converts literal backslash-n to LF and stops at NUL.",
+    "restart": "The first Time result0 latches the full DWORD clock. Later Time results never reset that latch. Empty/WantRestart occurs only when unsigned elapsed is strictly greater than the selected thread idle:9000ms Subspace/Zap,4000ms Horta,3000ms Beam.",
+    "compatibilityPolicy": "20ms logical callbacks, maximum250ms input delta; choose a new page and perform its first callback immediately at the restart boundary. This schedules the original master request on modern Canvas and does not qualify native Windows framework latency, CPU cadence or AV synchronization.",
+    "customLimit": "Keep the existing modern2048-byte custom text extension. The pinned Windows profile buffer is512bytes including NUL; source replay qualifies inputs within511bytes. CP1252 byte conversion and literal-newline decoding are preserved.",
+    "audio": "Ordered original cue/stop events feed the existing module-exclusive Star Trek channel. Global mute and pending decode cancellation remain authoritative; a page restart cancels the previous channel."
+  },
+  "qualification": {
+    "styleSelections": 4096,
+    "messageSelections": 1000,
+    "restartLatchStates": 84,
+    "coupledConstructors": 16,
+    "coupledCallbacks": 450,
+    "stylesCovered": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "clockOrigins": [
+      "zero/low DWORD",
+      "0x12340000 family",
+      "DWORD wraparound"
+    ],
+    "productionRefreshRates": [
+      30,
+      60,
+      144
+    ],
+    "sourceContracts": [
+      "Execute original COMMS3 constructor/Blank/frame and actual selected style, AD_MOD LineBreaker, text and sprite code. Declared successful heap,8-bit palette-changing monitor, resource/font metadata and asynchronous sound-device contracts isolate controller behavior; memory-pressure and unsupported-depth fallbacks are outside scope.",
+      "Clock, palette resource bytes, original integer sound durations and custom profile strings are explicit inputs. Ordered controller state/RNG/audio and Beam palette hashes match production; no original OS or host API is exposed.",
+      "SI=0x1234 and DI=0x5678 must survive bounded constructor/frame calls. Unknown imports, relocation/heap bounds, instruction or wall-time bounds fail closed.",
+      "Instruction and guarded-block adapters produce byte-identical5096 selection outputs. The partial message constructor stops at named3:0467 using a narrow instruction hook because it lies inside a basic block."
+    ],
+    "fixtures": [
+      "tests/fixtures/comms-director-selection.json",
+      "tests/fixtures/comms-director-restart.json",
+      "tests/fixtures/comms-director-bootstrap.json"
+    ],
+    "runtimeTest": "tests/startrek-comms-director.mjs",
+    "originalTest": "tests/test_comms_director.py",
+    "oracle": "tools/comms_director_oracle.py",
+    "sharedContracts": "tools/comms_beam_contracts.py"
+  },
+  "limits": [
+    "This is controller/director qualification, not a whole native random-run raster or native RNG/AV trajectory comparison.",
+    "Native arbitrary animated palette realization and the Zap/Beam mono/GDI copy anomalies remain documented in the respective style proofs.",
+    "The rare Horta NO KILL tile, memory-pressure branches and original non-palette-change/LameBeam fallbacks remain unqualified; modern Canvas uses the original supported palette-changing8-bit branch."
+  ],
+  "reproduce": "AD_STAR_TREK_SOURCE=PRIVATE_ORIGINAL_DIRECTORY PYTHONPATH=OPTIONAL_UNICORN_SITE_PACKAGES python -m unittest discover -s tests -p test_comms_director.py -v"
+}

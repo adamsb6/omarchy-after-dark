@@ -10,6 +10,7 @@ SUBSPACE=Path(__file__).with_name('startrek-comms-subspace.json')
 GDI=Path(__file__).with_name('startrek-comms-gdi.json')
 KLINGON=Path(__file__).with_name('startrek-comms-klingon.json')
 BEAM=Path(__file__).with_name('startrek-comms-beam.json')
+DIRECTOR=Path(__file__).with_name('startrek-comms-director.json')
 
 
 def attach_comms(source,manifest):
@@ -56,3 +57,8 @@ def attach_comms(source,manifest):
     for fid,expected in proof['fontContracts'].items():
         if manifest['fonts'][fid]!=expected:raise ValueError('Communications Beam font contract changed: '+fid)
     manifest['commsSource']['beam']=proof['beam']
+    proof=json.loads(DIRECTOR.read_text())
+    for name,expected in proof['sourceHashes'].items():
+        if hashlib.sha256((source/name).read_bytes()).hexdigest()!=expected:
+            raise ValueError('Communications director requires qualified original '+name)
+    manifest['commsSource']['director']=proof['director']

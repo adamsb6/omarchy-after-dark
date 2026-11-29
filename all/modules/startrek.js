@@ -3988,6 +3988,7 @@
       return this.tholianSourceFrame(g,dt);
     }
     communications(g,dt) {
+      if(this.data.commsSource?.director)return this.commsSourceDirector(g,dt);
       const subspace=this.setting('style','Random');
       if((subspace==='Beam 10'||subspace==='Beam 24')&&this.data.commsSource?.beam)return this.commsBeam(g,dt);
       if((subspace==='Subspace 10'||subspace==='Subspace 24')&&this.data.commsSource?.subspace)return this.commsSubspace(g,dt);
@@ -4202,7 +4203,7 @@
       }
       return {result:2,updates};
     }
-    commsBeamCreate(width,height,message,fontId='103',seed=Math.floor(Math.random()*0x100000000)) {
+    commsBeamCreate(width,height,message,fontId='103',seed=Math.floor(Math.random()*0x100000000),now=0) {
       const random=this.commsBorlandRandom(seed),font=this.data.fonts[fontId];
       const left=width<200?0:Math.trunc(Math.trunc((width-200)*60/100)/2);
       const top=height<40?0:Math.trunc(Math.trunc((height-40)*70/100)/2);
@@ -4219,7 +4220,7 @@
         phase:0,main:0,start:0,interval:0,started:0,point:[0,font.ascent],beam:null,commands:[],doneAt:null};
       if(lines.length){
         s.commands.push(this.commsBeamLineCommand(s));s.point=s.commands[0].xy.slice();
-        if(lines.length===1){this.commsBeamStart(s,0,1);s.phase=1;s.main=1;s.commands.push({kind:'cue',cue:1900});}
+        if(lines.length===1){this.commsBeamStart(s,now,1);s.start=now;s.phase=1;s.main=1;s.commands.push({kind:'cue',cue:1900});}
       }
       return s;
     }
@@ -4324,6 +4325,104 @@
         }
       }
       this.drawCommsBeam(g,s);
+    }
+    commsDirectorStyle(random,control=0) {
+      if(control)return control;
+      const family=random()%100;
+      if(family<40)return (random()>>4)%100<75?2:1;
+      if(family<70)return (random()>>4)%100<75?6:5;
+      return family<90?4:3;
+    }
+    commsDirectorMessage(random,control,custom,limit=2048) {
+      if(!control)control=random()%9===0?9:random()%8+1;
+      // Original profile decoding converts literal backslash-n after reading
+      // its byte buffer. Keep the existing modern2048-byte storage extension.
+      const text=control===9?this.commsAnsi(custom).split('\0')[0].slice(0,limit).replaceAll('\\n','\n'):
+        this.commsAnsi(this.data.strings['1701'][control-1]);
+      return {control,text};
+    }
+    commsDirectorCreate(width,height,styleControl,messageControl,custom,now) {
+      now>>>=0;
+      const random=this.commsBorlandRandom(now&65535),legacyChoice=(random()>>4)%6;
+      const message=this.commsDirectorMessage(random,messageControl,custom);
+      const style=this.commsDirectorStyle(random,styleControl),seed=random.seed;
+      let state;
+      if(style<3)state=this.commsSubspaceCreate(width,height,message.text,style===1?'101':'103',now,random);
+      else if(style===3)state=this.commsKlingonCreate(width,height,message.text,now,seed);
+      else if(style===4)state=this.commsHortaCreate(width,height,message.text,now,random);
+      else state=this.commsBeamCreate(width,height,message.text,style===5?'101':'103',seed,now);
+      return {width,height,style,message:message.text,messageControl:message.control,legacyChoice,state,createdAt:now,
+        latched:0,latchedAt:0,idle:style===4?4000:style>4?3000:9000};
+    }
+    commsDirectorLatch(s,now,threadState) {
+      now>>>=0;
+      if(s.latched)return ((now-s.latchedAt)>>>0)>s.idle;
+      if(threadState===0){s.latched=1;s.latchedAt=now;}
+      return false;
+    }
+    commsDirectorTick(s,now,emit=()=>{}) {
+      let threadState,updates=[];
+      if(s.style<3)threadState=this.commsSubspaceTick(s.state,now,emit);
+      else if(s.style===3)threadState=this.commsKlingonTick(s.state,now,emit);
+      else if(s.style===4){this.commsHortaTick(s.state,now,emit);threadState=s.state.main===0?0:1;}
+      else{
+        const result=this.commsBeamTick(s.state,now);threadState=result.threadState;updates=result.updates;
+        for(const event of result.commands)emit(event);
+      }
+      return {threadState,updates,restart:this.commsDirectorLatch(s,now,threadState)};
+    }
+    commsDirectorEpoch() {
+      // Keep one fullDWORD clock for a run. Only the constructor seed is
+      // truncated toWORD, as in COMMS3; subsequent time advances monotonically.
+      return Date.now()>>>0;
+    }
+    commsSourceDirector(g,dt) {
+      const source=this.data.commsSource.director;
+      const style=this.setting('style','Random'),message=this.setting('message','Random');
+      const custom=this.setting('custom-message','Live long and prosper.');
+      const key=style+'\0'+message+'\0'+custom,width=Math.floor(this.w),height=Math.floor(this.h);
+      let runtime=this.commsDirectorRuntime,page=runtime?.page;
+      const alias=which=>which<3?'commsSubspaceScene':which===3?'commsKlingonScene':which===4?'commsHortaScene':'commsBeamScene';
+      const emit=event=>{
+        if(event.kind==='cue')this.cue(event.cue);
+        else if(event.kind==='stop')window.AfterDarkAudio?.stopChannel?.('star-trek:'+this.mode);
+        else if(page.style<3)this.commsSubspacePaint(page.context,event);
+        else if(page.style===3)this.commsKlingonPaint(page.context,event);
+      };
+      const start=()=>{
+        page=this.commsDirectorCreate(width,height,Math.max(0,source.styles.indexOf(style)),
+          Math.max(0,source.messages.indexOf(message)),custom,runtime.clock);
+        runtime.page=page;
+        for(const name of ['commsSubspaceScene','commsKlingonScene','commsHortaScene','commsBeamScene'])this[name]=null;
+        this[alias(page.style)]=page.state;
+        if(page.style<4){
+          const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
+          const context=canvas.getContext('2d');context.imageSmoothingEnabled=false;
+          context.fillStyle='#000';context.fillRect(0,0,width,height);page.context=context;page.state.canvas=canvas;
+        }
+        page.state.clock=0;page.state.layer=this.layer;
+        window.AfterDarkAudio?.stopChannel?.('star-trek:'+this.mode);
+        const initial=page.state.commands||[...(page.state.blank||[]),...(page.state.cue||[])];
+        for(const event of initial)emit(event);
+        this.commsDirectorTick(page,runtime.clock,emit);
+      };
+      if(!runtime||!page||runtime.layer!==this.layer||runtime.key!==key||runtime.width!==width||runtime.height!==height
+          ||this[alias(page.style)]!==page.state){
+        runtime={layer:this.layer,key,width,height,clock:this.commsDirectorEpoch(),accum:0,page:null};
+        this.commsDirectorRuntime=runtime;start();
+      }
+      runtime.accum+=Math.max(0,Math.min(.25,dt||0))*1000;
+      while(runtime.accum+1e-8>=20){
+        runtime.accum-=20;runtime.clock=(runtime.clock+20)>>>0;
+        const result=this.commsDirectorTick(page,runtime.clock,emit);
+        page.state.clock=(runtime.clock-page.createdAt)>>>0;
+        if(result.restart){this.index++;start();}
+      }
+      page.state.accum=runtime.accum;
+      if(page.style<3)this.drawCommsSubspace(g,page.state);
+      else if(page.style===3)this.drawCommsKlingon(g,page.state);
+      else if(page.style===4)this.drawCommsHorta(g,page.state);
+      else this.drawCommsBeam(g,page.state);
     }
     commsKlingonHash(message) {
       const table=this.data.commsSource.klingon.hashByByte;let hash=0,ordinal=0;
@@ -4546,7 +4645,13 @@
       }
       const paint=(actor,bank)=>{const [x,y,r,b]=actor.rect,[sx,sy,sr,sb]=actor.image;
         if(r<=0||x>=s.width||b<=0||y>=s.height)return;
-        g.drawImage(bank[s.direction?0:1],sx,sy,sr-sx,sb-sy,x,y,r-x,b-y);
+        // Original mirrored strip rectangles can begin at-1. Preserve the
+        // GDI source clipping and its destination offset explicitly; passing
+        // that crop through Canvas leaves its handling backend-dependent.
+        const image=bank[s.direction?0:1],left=Math.max(0,sx),top=Math.max(0,sy),right=Math.min(image.width,sr),bottom=Math.min(image.height,sb);
+        if(sr<=sx||sb<=sy||r<=x||b<=y||right<=left||bottom<=top)return;
+        const scaleX=(r-x)/(sr-sx),scaleY=(b-y)/(sb-sy);
+        g.drawImage(image,left,top,right-left,bottom-top,x+(left-sx)*scaleX,y+(top-sy)*scaleY,(right-left)*scaleX,(bottom-top)*scaleY);
       };
       // Retain opaque black actor pixels when covering carved lettering.
       // Actual COMMS ctor list order is redshirt,Horta;47 paints in reverse.

@@ -41,6 +41,7 @@ for(const path of ['tests/fixtures/comms-beam-page.json','tests/fixtures/comms-b
 // The compatibility callback clock is independent of the monitor refresh rate,
 // including the source3000ms restart and both exclusive-channel cue points.
 sim.mode='communications';sim.layer={};sim.w=640;sim.h=480;sim.drawCommsBeam=()=>{};
+sim.commsDirectorEpoch=()=>0;
 sim.setting=(k,f)=>({'style':'Beam 24','message':'Neutral Zone'}[k]??f);
 const create=sim.commsBeamCreate.bind(sim),states=[];
 for(const hz of [30,60,144]){

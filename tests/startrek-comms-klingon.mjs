@@ -36,6 +36,7 @@ for(const test of read('tests/fixtures/comms-klingon-replays.json')){
 assert.equal(headings.size,5);assert.ok(views.size>=5);
 // Production normalization also covers the9-second restart boundary.
 sim.mode='communications';sim.layer={};sim.w=640;sim.h=480;sim.cue=()=>{};sim.commsKlingonPaint=()=>{};sim.drawCommsKlingon=()=>{};
+sim.commsDirectorEpoch=()=>0;
 sim.setting=(k,f)=>({'style':'Zap Klingon 30','message':'Neutral Zone'}[k]??f);
 const create=sim.commsKlingonCreate.bind(sim),states=[];
 for(const hz of [30,60,144]){

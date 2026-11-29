@@ -1,0 +1,1781 @@
+{
+  "cases": [
+    {
+      "idle": 0,
+      "origin": 0,
+      "frames": [
+        {
+          "now": 0,
+          "threadState": 1,
+          "latched": 0,
+          "latchedAt": 0,
+          "events": [
+            [
+              "time",
+              1
+            ],
+            [
+              "draw",
+              1
+            ]
+          ]
+        },
+        {
+          "now": 1,
+          "threadState": 2,
+          "latched": 0,
+          "latchedAt": 0,
+          "events": [
+            [
+              "time",
+              2
+            ],
+            [
+              "draw",
+              2
+            ]
+          ]
+        },
+        {
+          "now": 2,
+          "threadState": 0,
+          "latched": 1,
+          "latchedAt": 2,
+          "events": [
+            [
+              "time",
+              0
+            ],
+            [
+              "draw",
+              0
+            ]
+          ]
+        },
+        {
+          "now": 3,
+          "threadState": 1,
+          "latched": 1,
+          "latchedAt": 2,
+          "events": [
+            [
+              "time",
+              1
+            ],
+            [
+              "draw",
+              1
+            ],
+            [
+              "idle",
+              0
+            ],
+            [
+              "empty"
+            ],
+            [
+              "restart"
+            ]
+          ]
+        },
+        {
+          "now": 2,
+          "threadState": 2,
+          "latched": 1,
+          "latchedAt": 2,
+          "events": [
+            [
+              "time",
+              2
+            ],
+            [
+              "draw",
+              2
+            ],
+            [
+              "idle",
+              0
+            ]
+          ]
+        },
+        {
+          "now": 3,
+          "threadState": 0,
+          "latched": 1,
+          "latchedAt": 2,
+          "events": [
+            [
+              "time",
+              0
+            ],
+            [
+              "draw",
+              0
+            ],
+            [
+              "idle",
+              0
+            ],
+            [
+              "empty"
+            ],
+            [
+              "restart"
+            ]
+          ]
+        },
+        {
+          "now": 4,
+          "threadState": 1,
+          "latched": 1,
+          "latchedAt": 2,
+          "events": [
+            [
+              "time",
+              1
+            ],
+            [
+              "draw",
+              1
+            ],
+            [
+              "idle",
+              0
+            ],
+            [
+              "empty"
+            ],
+            [
+              "restart"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "idle": 0,
+      "origin": 305419896,
+      "frames": [
+        {
+          "now": 305419896,
+          "threadState": 1,
+          "latched": 0,
+          "latchedAt": 0,
+          "events": [
+            [
+              "time",
+              1
+            ],
+            [
+              "draw",
+              1
+            ]
+          ]
+        },
+        {
+          "now": 305419897,
+          "threadState": 2,
+          "latched": 0,
+          "latchedAt": 0,
+          "events": [
+            [
+              "time",
+              2
+            ],
+            [
+              "draw",
+              2
+            ]
+          ]
+        },
+        {
+          "now": 305419898,
+          "threadState": 0,
+          "latched": 1,
+          "latchedAt": 305419898,
+          "events": [
+            [
+              "time",
+              0
+            ],
+            [
+              "draw",
+              0
+            ]
+          ]
+        },
+        {
+          "now": 305419899,
+          "threadState": 1,
+          "latched": 1,
+          "latchedAt": 305419898,
+          "events": [
+            [
+              "time",
+              1
+            ],
+            [
+              "draw",
+              1
+            ],
+            [
+              "idle",
+              0
+            ],
+            [
+              "empty"
+            ],
+            [
+              "restart"
+            ]
+          ]
+        },
+        {
+          "now": 305419898,
+          "threadState": 2,
+          "latched": 1,
+          "latchedAt": 305419898,
+          "events": [
+            [
+              "time",
+              2
+            ],
+            [
+              "draw",
+              2
+            ],
+            [
+              "idle",
+              0
+            ]
+          ]
+        },
+        {
+          "now": 305419899,
+          "threadState": 0,
+          "latched": 1,
+          "latchedAt": 305419898,
+          "events": [
+            [
+              "time",
+              0
+            ],
+            [
+              "draw",
+              0
+            ],
+            [
+              "idle",
+              0
+            ],
+            [
+              "empty"
+            ],
+            [
+              "restart"
+            ]
+          ]
+        },
+        {
+          "now": 305419900,
+          "threadState": 1,
+          "latched": 1,
+          "latchedAt": 305419898,
+          "events": [
+            [
+              "time",
+              1
+            ],
+            [
+              "draw",
+              1
+            ],
+            [
+              "idle",
+              0
+            ],
+            [
+              "empty"
+            ],
+            [
+              "restart"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "idle": 0,
+      "origin": 4294967280,
+      "frames": [
+        {
+          "now": 4294967280,
+          "threadState": 1,
+          "latched": 0,
+          "latchedAt": 0,
+          "events": [
+            [
+              "time",
+              1
+            ],
+            [
+              "draw",
+              1
+            ]
+          ]
+        },
+        {
+          "now": 4294967281,
+          "threadState": 2,
+          "latched": 0,
+          "latchedAt": 0,
+          "events": [
+            [
+              "time",
+              2
+            ],
+            [
+              "draw",
+              2
+            ]
+          ]
+        },
+        {
+          "now": 4294967282,
+          "threadState": 0,
+          "latched": 1,
+          "latchedAt": 4294967282,
+          "events": [
+            [
+              "time",
+              0
+            ],
+            [
+              "draw",
+              0
+            ]
+          ]
+        },
+        {
+          "now": 4294967283,
+          "threadState": 1,
+          "latched": 1,
+          "latchedAt": 4294967282,
+          "events": [
+            [
+              "time",
+              1
+            ],
+            [
+              "draw",
+              1
+            ],
+            [
+              "idle",
+              0
+            ],
+            [
+              "empty"
+            ],
+            [
+              "restart"
+            ]
+          ]
+        },
+        {
+          "now": 4294967282,
+          "threadState": 2,
+          "latched": 1,
+          "latchedAt": 4294967282,
+          "events": [
+            [
+              "time",
+              2
+            ],
+            [
+              "draw",
+              2
+            ],
+            [
+              "idle",
+              0
+            ]
+          ]
+        },
+        {
+          "now": 4294967283,
+          "threadState": 0,
+          "latched": 1,
+          "latchedAt": 4294967282,
+          "events": [
+            [
+              "time",
+              0
+            ],
+            [
+              "draw",
+              0
+            ],
+            [
+              "idle",
+              0
+            ],
+            [
+              "empty"
+            ],
+            [
+              "restart"
+            ]
+          ]
+        },
+        {
+          "now": 4294967284,
+          "threadState": 1,
+          "latched": 1,
+          "latchedAt": 4294967282,
+          "events": [
+            [
+              "time",
+              1
+            ],
+            [
+              "draw",
+              1
+            ],
+            [
+              "idle",
+              0
+            ],
+            [
+              "empty"
+            ],
+            [
+              "restart"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "idle": 3000,
+      "origin": 0,
+      "frames": [
+        {
+          "now": 0,
+          "threadState": 1,
+          "latched": 0,
+          "latchedAt": 0,
+          "events": [
+            [
+              "time",
+              1
+            ],
+            [
+              "draw",
+              1
+            ]
+          ]
+        },
+        {
+          "now": 1,
+          "threadState": 2,
+          "latched": 0,
+          "latchedAt": 0,
+          "events": [
+            [
+              "time",
+              2
+            ],
+            [
+              "draw",
+              2
+            ]
+          ]
+        },
+        {
+          "now": 2,
+          "threadState": 0,
+          "latched": 1,
+          "latchedAt": 2,
+          "events": [
+            [
+              "time",
+              0
+            ],
+            [
+              "draw",
+              0
+            ]
+          ]
+        },
+        {
+          "now": 3,
+          "threadState": 1,
+          "latched": 1,
+          "latchedAt": 2,
+          "events": [
+            [
+              "time",
+              1
+            ],
+            [
+              "draw",
+              1
+            ],
+            [
+              "idle",
+              3000
+            ]
+          ]
+        },
+        {
+          "now": 3002,
+          "threadState": 2,
+          "latched": 1,
+          "latchedAt": 2,
+          "events": [
+            [
+              "time",
+              2
+            ],
+            [
+              "draw",
+              2
+            ],
+            [
+              "idle",
+              3000
+            ]
+          ]
+        },
+        {
+          "now": 3003,
+          "threadState": 0,
+          "latched": 1,
+          "latchedAt": 2,
+          "events": [
+            [
+              "time",
+              0
+            ],
+            [
+              "draw",
+              0
+            ],
+            [
+              "idle",
+              3000
+            ],
+            [
+              "empty"
+            ],
+            [
+              "restart"
+            ]
+          ]
+        },
+        {
+          "now": 3004,
+          "threadState": 1,
+          "latched": 1,
+          "latchedAt": 2,
+          "events": [
+            [
+              "time",
+              1
+            ],
+            [
+              "draw",
+              1
+            ],
+            [
+              "idle",
+              3000
+            ],
+            [
+              "empty"
+            ],
+            [
+              "restart"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "idle": 3000,
+      "origin": 305419896,
+      "frames": [
+        {
+          "now": 305419896,
+          "threadState": 1,
+          "latched": 0,
+          "latchedAt": 0,
+          "events": [
+            [
+              "time",
+              1
+            ],
+            [
+              "draw",
+              1
+            ]
+          ]
+        },
+        {
+          "now": 305419897,
+          "threadState": 2,
+          "latched": 0,
+          "latchedAt": 0,
+          "events": [
+            [
+              "time",
+              2
+            ],
+            [
+              "draw",
+              2
+            ]
+          ]
+        },
+        {
+          "now": 305419898,
+          "threadState": 0,
+          "latched": 1,
+          "latchedAt": 305419898,
+          "events": [
+            [
+              "time",
+              0
+            ],
+            [
+              "draw",
+              0
+            ]
+          ]
+        },
+        {
+          "now": 305419899,
+          "threadState": 1,
+          "latched": 1,
+          "latchedAt": 305419898,
+          "events": [
+            [
+              "time",
+              1
+            ],
+            [
+              "draw",
+              1
+            ],
+            [
+              "idle",
+              3000
+            ]
+          ]
+        },
+        {
+          "now": 305422898,
+          "threadState": 2,
+          "latched": 1,
+          "latchedAt": 305419898,
+          "events": [
+            [
+              "time",
+              2
+            ],
+            [
+              "draw",
+              2
+            ],
+            [
+              "idle",
+              3000
+            ]
+          ]
+        },
+        {
+          "now": 305422899,
+          "threadState": 0,
+          "latched": 1,
+          "latchedAt": 305419898,
+          "events": [
+            [
+              "time",
+              0
+            ],
+            [
+              "draw",
+              0
+            ],
+            [
+              "idle",
+              3000
+            ],
+            [
+              "empty"
+            ],
+            [
+              "restart"
+            ]
+          ]
+        },
+        {
+          "now": 305422900,
+          "threadState": 1,
+          "latched": 1,
+          "latchedAt": 305419898,
+          "events": [
+            [
+              "time",
+              1
+            ],
+            [
+              "draw",
+              1
+            ],
+            [
+              "idle",
+              3000
+            ],
+            [
+              "empty"
+            ],
+            [
+              "restart"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "idle": 3000,
+      "origin": 4294967280,
+      "frames": [
+        {
+          "now": 4294967280,
+          "threadState": 1,
+          "latched": 0,
+          "latchedAt": 0,
+          "events": [
+            [
+              "time",
+              1
+            ],
+            [
+              "draw",
+              1
+            ]
+          ]
+        },
+        {
+          "now": 4294967281,
+          "threadState": 2,
+          "latched": 0,
+          "latchedAt": 0,
+          "events": [
+            [
+              "time",
+              2
+            ],
+            [
+              "draw",
+              2
+            ]
+          ]
+        },
+        {
+          "now": 4294967282,
+          "threadState": 0,
+          "latched": 1,
+          "latchedAt": 4294967282,
+          "events": [
+            [
+              "time",
+              0
+            ],
+            [
+              "draw",
+              0
+            ]
+          ]
+        },
+        {
+          "now": 4294967283,
+          "threadState": 1,
+          "latched": 1,
+          "latchedAt": 4294967282,
+          "events": [
+            [
+              "time",
+              1
+            ],
+            [
+              "draw",
+              1
+            ],
+            [
+              "idle",
+              3000
+            ]
+          ]
+        },
+        {
+          "now": 2986,
+          "threadState": 2,
+          "latched": 1,
+          "latchedAt": 4294967282,
+          "events": [
+            [
+              "time",
+              2
+            ],
+            [
+              "draw",
+              2
+            ],
+            [
+              "idle",
+              3000
+            ]
+          ]
+        },
+        {
+          "now": 2987,
+          "threadState": 0,
+          "latched": 1,
+          "latchedAt": 4294967282,
+          "events": [
+            [
+              "time",
+              0
+            ],
+            [
+              "draw",
+              0
+            ],
+            [
+              "idle",
+              3000
+            ],
+            [
+              "empty"
+            ],
+            [
+              "restart"
+            ]
+          ]
+        },
+        {
+          "now": 2988,
+          "threadState": 1,
+          "latched": 1,
+          "latchedAt": 4294967282,
+          "events": [
+            [
+              "time",
+              1
+            ],
+            [
+              "draw",
+              1
+            ],
+            [
+              "idle",
+              3000
+            ],
+            [
+              "empty"
+            ],
+            [
+              "restart"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "idle": 4000,
+      "origin": 0,
+      "frames": [
+        {
+          "now": 0,
+          "threadState": 1,
+          "latched": 0,
+          "latchedAt": 0,
+          "events": [
+            [
+              "time",
+              1
+            ],
+            [
+              "draw",
+              1
+            ]
+          ]
+        },
+        {
+          "now": 1,
+          "threadState": 2,
+          "latched": 0,
+          "latchedAt": 0,
+          "events": [
+            [
+              "time",
+              2
+            ],
+            [
+              "draw",
+              2
+            ]
+          ]
+        },
+        {
+          "now": 2,
+          "threadState": 0,
+          "latched": 1,
+          "latchedAt": 2,
+          "events": [
+            [
+              "time",
+              0
+            ],
+            [
+              "draw",
+              0
+            ]
+          ]
+        },
+        {
+          "now": 3,
+          "threadState": 1,
+          "latched": 1,
+          "latchedAt": 2,
+          "events": [
+            [
+              "time",
+              1
+            ],
+            [
+              "draw",
+              1
+            ],
+            [
+              "idle",
+              4000
+            ]
+          ]
+        },
+        {
+          "now": 4002,
+          "threadState": 2,
+          "latched": 1,
+          "latchedAt": 2,
+          "events": [
+            [
+              "time",
+              2
+            ],
+            [
+              "draw",
+              2
+            ],
+            [
+              "idle",
+              4000
+            ]
+          ]
+        },
+        {
+          "now": 4003,
+          "threadState": 0,
+          "latched": 1,
+          "latchedAt": 2,
+          "events": [
+            [
+              "time",
+              0
+            ],
+            [
+              "draw",
+              0
+            ],
+            [
+              "idle",
+              4000
+            ],
+            [
+              "empty"
+            ],
+            [
+              "restart"
+            ]
+          ]
+        },
+        {
+          "now": 4004,
+          "threadState": 1,
+          "latched": 1,
+          "latchedAt": 2,
+          "events": [
+            [
+              "time",
+              1
+            ],
+            [
+              "draw",
+              1
+            ],
+            [
+              "idle",
+              4000
+            ],
+            [
+              "empty"
+            ],
+            [
+              "restart"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "idle": 4000,
+      "origin": 305419896,
+      "frames": [
+        {
+          "now": 305419896,
+          "threadState": 1,
+          "latched": 0,
+          "latchedAt": 0,
+          "events": [
+            [
+              "time",
+              1
+            ],
+            [
+              "draw",
+              1
+            ]
+          ]
+        },
+        {
+          "now": 305419897,
+          "threadState": 2,
+          "latched": 0,
+          "latchedAt": 0,
+          "events": [
+            [
+              "time",
+              2
+            ],
+            [
+              "draw",
+              2
+            ]
+          ]
+        },
+        {
+          "now": 305419898,
+          "threadState": 0,
+          "latched": 1,
+          "latchedAt": 305419898,
+          "events": [
+            [
+              "time",
+              0
+            ],
+            [
+              "draw",
+              0
+            ]
+          ]
+        },
+        {
+          "now": 305419899,
+          "threadState": 1,
+          "latched": 1,
+          "latchedAt": 305419898,
+          "events": [
+            [
+              "time",
+              1
+            ],
+            [
+              "draw",
+              1
+            ],
+            [
+              "idle",
+              4000
+            ]
+          ]
+        },
+        {
+          "now": 305423898,
+          "threadState": 2,
+          "latched": 1,
+          "latchedAt": 305419898,
+          "events": [
+            [
+              "time",
+              2
+            ],
+            [
+              "draw",
+              2
+            ],
+            [
+              "idle",
+              4000
+            ]
+          ]
+        },
+        {
+          "now": 305423899,
+          "threadState": 0,
+          "latched": 1,
+          "latchedAt": 305419898,
+          "events": [
+            [
+              "time",
+              0
+            ],
+            [
+              "draw",
+              0
+            ],
+            [
+              "idle",
+              4000
+            ],
+            [
+              "empty"
+            ],
+            [
+              "restart"
+            ]
+          ]
+        },
+        {
+          "now": 305423900,
+          "threadState": 1,
+          "latched": 1,
+          "latchedAt": 305419898,
+          "events": [
+            [
+              "time",
+              1
+            ],
+            [
+              "draw",
+              1
+            ],
+            [
+              "idle",
+              4000
+            ],
+            [
+              "empty"
+            ],
+            [
+              "restart"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "idle": 4000,
+      "origin": 4294967280,
+      "frames": [
+        {
+          "now": 4294967280,
+          "threadState": 1,
+          "latched": 0,
+          "latchedAt": 0,
+          "events": [
+            [
+              "time",
+              1
+            ],
+            [
+              "draw",
+              1
+            ]
+          ]
+        },
+        {
+          "now": 4294967281,
+          "threadState": 2,
+          "latched": 0,
+          "latchedAt": 0,
+          "events": [
+            [
+              "time",
+              2
+            ],
+            [
+              "draw",
+              2
+            ]
+          ]
+        },
+        {
+          "now": 4294967282,
+          "threadState": 0,
+          "latched": 1,
+          "latchedAt": 4294967282,
+          "events": [
+            [
+              "time",
+              0
+            ],
+            [
+              "draw",
+              0
+            ]
+          ]
+        },
+        {
+          "now": 4294967283,
+          "threadState": 1,
+          "latched": 1,
+          "latchedAt": 4294967282,
+          "events": [
+            [
+              "time",
+              1
+            ],
+            [
+              "draw",
+              1
+            ],
+            [
+              "idle",
+              4000
+            ]
+          ]
+        },
+        {
+          "now": 3986,
+          "threadState": 2,
+          "latched": 1,
+          "latchedAt": 4294967282,
+          "events": [
+            [
+              "time",
+              2
+            ],
+            [
+              "draw",
+              2
+            ],
+            [
+              "idle",
+              4000
+            ]
+          ]
+        },
+        {
+          "now": 3987,
+          "threadState": 0,
+          "latched": 1,
+          "latchedAt": 4294967282,
+          "events": [
+            [
+              "time",
+              0
+            ],
+            [
+              "draw",
+              0
+            ],
+            [
+              "idle",
+              4000
+            ],
+            [
+              "empty"
+            ],
+            [
+              "restart"
+            ]
+          ]
+        },
+        {
+          "now": 3988,
+          "threadState": 1,
+          "latched": 1,
+          "latchedAt": 4294967282,
+          "events": [
+            [
+              "time",
+              1
+            ],
+            [
+              "draw",
+              1
+            ],
+            [
+              "idle",
+              4000
+            ],
+            [
+              "empty"
+            ],
+            [
+              "restart"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "idle": 9000,
+      "origin": 0,
+      "frames": [
+        {
+          "now": 0,
+          "threadState": 1,
+          "latched": 0,
+          "latchedAt": 0,
+          "events": [
+            [
+              "time",
+              1
+            ],
+            [
+              "draw",
+              1
+            ]
+          ]
+        },
+        {
+          "now": 1,
+          "threadState": 2,
+          "latched": 0,
+          "latchedAt": 0,
+          "events": [
+            [
+              "time",
+              2
+            ],
+            [
+              "draw",
+              2
+            ]
+          ]
+        },
+        {
+          "now": 2,
+          "threadState": 0,
+          "latched": 1,
+          "latchedAt": 2,
+          "events": [
+            [
+              "time",
+              0
+            ],
+            [
+              "draw",
+              0
+            ]
+          ]
+        },
+        {
+          "now": 3,
+          "threadState": 1,
+          "latched": 1,
+          "latchedAt": 2,
+          "events": [
+            [
+              "time",
+              1
+            ],
+            [
+              "draw",
+              1
+            ],
+            [
+              "idle",
+              9000
+            ]
+          ]
+        },
+        {
+          "now": 9002,
+          "threadState": 2,
+          "latched": 1,
+          "latchedAt": 2,
+          "events": [
+            [
+              "time",
+              2
+            ],
+            [
+              "draw",
+              2
+            ],
+            [
+              "idle",
+              9000
+            ]
+          ]
+        },
+        {
+          "now": 9003,
+          "threadState": 0,
+          "latched": 1,
+          "latchedAt": 2,
+          "events": [
+            [
+              "time",
+              0
+            ],
+            [
+              "draw",
+              0
+            ],
+            [
+              "idle",
+              9000
+            ],
+            [
+              "empty"
+            ],
+            [
+              "restart"
+            ]
+          ]
+        },
+        {
+          "now": 9004,
+          "threadState": 1,
+          "latched": 1,
+          "latchedAt": 2,
+          "events": [
+            [
+              "time",
+              1
+            ],
+            [
+              "draw",
+              1
+            ],
+            [
+              "idle",
+              9000
+            ],
+            [
+              "empty"
+            ],
+            [
+              "restart"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "idle": 9000,
+      "origin": 305419896,
+      "frames": [
+        {
+          "now": 305419896,
+          "threadState": 1,
+          "latched": 0,
+          "latchedAt": 0,
+          "events": [
+            [
+              "time",
+              1
+            ],
+            [
+              "draw",
+              1
+            ]
+          ]
+        },
+        {
+          "now": 305419897,
+          "threadState": 2,
+          "latched": 0,
+          "latchedAt": 0,
+          "events": [
+            [
+              "time",
+              2
+            ],
+            [
+              "draw",
+              2
+            ]
+          ]
+        },
+        {
+          "now": 305419898,
+          "threadState": 0,
+          "latched": 1,
+          "latchedAt": 305419898,
+          "events": [
+            [
+              "time",
+              0
+            ],
+            [
+              "draw",
+              0
+            ]
+          ]
+        },
+        {
+          "now": 305419899,
+          "threadState": 1,
+          "latched": 1,
+          "latchedAt": 305419898,
+          "events": [
+            [
+              "time",
+              1
+            ],
+            [
+              "draw",
+              1
+            ],
+            [
+              "idle",
+              9000
+            ]
+          ]
+        },
+        {
+          "now": 305428898,
+          "threadState": 2,
+          "latched": 1,
+          "latchedAt": 305419898,
+          "events": [
+            [
+              "time",
+              2
+            ],
+            [
+              "draw",
+              2
+            ],
+            [
+              "idle",
+              9000
+            ]
+          ]
+        },
+        {
+          "now": 305428899,
+          "threadState": 0,
+          "latched": 1,
+          "latchedAt": 305419898,
+          "events": [
+            [
+              "time",
+              0
+            ],
+            [
+              "draw",
+              0
+            ],
+            [
+              "idle",
+              9000
+            ],
+            [
+              "empty"
+            ],
+            [
+              "restart"
+            ]
+          ]
+        },
+        {
+          "now": 305428900,
+          "threadState": 1,
+          "latched": 1,
+          "latchedAt": 305419898,
+          "events": [
+            [
+              "time",
+              1
+            ],
+            [
+              "draw",
+              1
+            ],
+            [
+              "idle",
+              9000
+            ],
+            [
+              "empty"
+            ],
+            [
+              "restart"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "idle": 9000,
+      "origin": 4294967280,
+      "frames": [
+        {
+          "now": 4294967280,
+          "threadState": 1,
+          "latched": 0,
+          "latchedAt": 0,
+          "events": [
+            [
+              "time",
+              1
+            ],
+            [
+              "draw",
+              1
+            ]
+          ]
+        },
+        {
+          "now": 4294967281,
+          "threadState": 2,
+          "latched": 0,
+          "latchedAt": 0,
+          "events": [
+            [
+              "time",
+              2
+            ],
+            [
+              "draw",
+              2
+            ]
+          ]
+        },
+        {
+          "now": 4294967282,
+          "threadState": 0,
+          "latched": 1,
+          "latchedAt": 4294967282,
+          "events": [
+            [
+              "time",
+              0
+            ],
+            [
+              "draw",
+              0
+            ]
+          ]
+        },
+        {
+          "now": 4294967283,
+          "threadState": 1,
+          "latched": 1,
+          "latchedAt": 4294967282,
+          "events": [
+            [
+              "time",
+              1
+            ],
+            [
+              "draw",
+              1
+            ],
+            [
+              "idle",
+              9000
+            ]
+          ]
+        },
+        {
+          "now": 8986,
+          "threadState": 2,
+          "latched": 1,
+          "latchedAt": 4294967282,
+          "events": [
+            [
+              "time",
+              2
+            ],
+            [
+              "draw",
+              2
+            ],
+            [
+              "idle",
+              9000
+            ]
+          ]
+        },
+        {
+          "now": 8987,
+          "threadState": 0,
+          "latched": 1,
+          "latchedAt": 4294967282,
+          "events": [
+            [
+              "time",
+              0
+            ],
+            [
+              "draw",
+              0
+            ],
+            [
+              "idle",
+              9000
+            ],
+            [
+              "empty"
+            ],
+            [
+              "restart"
+            ]
+          ]
+        },
+        {
+          "now": 8988,
+          "threadState": 1,
+          "latched": 1,
+          "latchedAt": 4294967282,
+          "events": [
+            [
+              "time",
+              1
+            ],
+            [
+              "draw",
+              1
+            ],
+            [
+              "idle",
+              9000
+            ],
+            [
+              "empty"
+            ],
+            [
+              "restart"
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "schemaVersion": 1,
+  "sourceHashes": {
+    "ST_SND.DLL": "127044f4e7c86ed7b6a024061f80bbd7b153235ded34465ba6b46b095908cd17",
+    "COMMS.AD": "18519debd33ec0b32df6b27561391ab121ef83b2ef97f5b40df8d07b7dc29e85",
+    "AD_MOD.DLL": "dbed8f20d028f94420dba25b34fea97785901f5517911f2a70a8639a0b3f3306",
+    "ST_RESDB.DLL": "6d877ba1d72b901e1f97ad1d3c95bfb42a4edb7653f0b26539fa4b20a5907656"
+  }
+}

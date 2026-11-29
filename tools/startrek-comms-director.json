@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "sourceHashes": {
+    "ST_SND.DLL": "127044f4e7c86ed7b6a024061f80bbd7b153235ded34465ba6b46b095908cd17",
+    "COMMS.AD": "18519debd33ec0b32df6b27561391ab121ef83b2ef97f5b40df8d07b7dc29e85",
+    "AD_MOD.DLL": "dbed8f20d028f94420dba25b34fea97785901f5517911f2a70a8639a0b3f3306",
+    "ST_RESDB.DLL": "6d877ba1d72b901e1f97ad1d3c95bfb42a4edb7653f0b26539fa4b20a5907656"
+  },
+  "director": {
+    "styles": [
+      "Random",
+      "Subspace 10",
+      "Subspace 24",
+      "Zap Klingon 30",
+      "Hortavetica 22",
+      "Beam 10",
+      "Beam 24"
+    ],
+    "messages": [
+      "Random",
+      "Out to Lunch",
+      "Gone...",
+      "Neutral Zone",
+      "Nomad",
+      "Spock",
+      "Herbert!",
+      "Destruct",
+      "Lower Shields",
+      "Custom"
+    ],
+    "familyWeights": {
+      "subspace": 40,
+      "beam": 30,
+      "horta": 20,
+      "klingon": 10
+    },
+    "largeStylePercent": 75,
+    "randomCustomDenominator": 9,
+    "sourceProfileBytes": 512,
+    "modernCustomBytes": 2048,
+    "logicalStepMilliseconds": 20,
+    "maximumCatchupMilliseconds": 250
+  }
+}

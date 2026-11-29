@@ -187,6 +187,7 @@ AfterDark.setting=(_,name)=>setting[name]??null;
    effect:(id)=>{playing.set(String(id),(sim?.t||0)+(audio[id]?.duration||0));return Promise.resolve(true)},
    isPlaying:id=>(playing.get(String(id))||0)>(sim?.t||0)};
   sim=new AfterDarkStarTrek({});sim.loaded(data,images);sim.resize(WIDTH,HEIGHT);
+  if(setting.module==='communications')sim.commsDirectorEpoch=()=>SEED>>>0;
   const ctx=document.getElementById('frame').getContext('2d');
   const actions=ACTIONS,brainPose=BRAIN_POSE,kirkPose=KIRK_POSE,tubePose=TUBE_POSE,tubeEffects=TUBE_EFFECTS,clockPose=CLOCK_POSE,kirkBackground=KIRK_BACKGROUND,m5Pose=M5_POSE,spocksPose=SPOCKS_POSE,engineeringPose=ENGINEERING_POSE,foodPose=FOOD_POSE,spaceSky=SPACE_SKY,enterprise33Pose=ENTERPRISE33_POSE,commsPose=COMMS_POSE,spaceShipsPose=SPACE_SHIPS_POSE;let action=0;
   if(spaceShipsPose){
