@@ -6,7 +6,7 @@ executes in bounded private memory; Windows graphics are declared canvas/list
 contracts. Branch mode supplies5 helper return values, independently qualifying
 module2 sequencing. Geometry mode executes actual5 helpers. Timeline dispatches
 actual5 drawing at every declared Validate, with exact list ordering; original
-Windows dirty-region selection is not emulated. XDissolve records its blocking
+Windows dirty-region selection can execute through --dirty. XDissolve records its blocking
 request without advancing the declared clock. These prove source state and
 commands, not whole Windows timing, raster or audiovisual synchronization.
 Unknown calls, interrupts, code escapes and instruction/time/heap limits fail.
@@ -26,14 +26,24 @@ parser.add_argument('--output',type=Path,required=True)
 parser.add_argument('--duration-ms',type=int,default=1200000)
 parser.add_argument('--step-ms',type=int,default=50)
 parser.add_argument('--seed',type=int,default=0)
-parser.add_argument('--mode',choices=['branches','geometry','art','timing','timeline'],default='branches')
+parser.add_argument('--mode',choices=['branches','geometry','art','timing','initialize','timeline'],default='branches')
+parser.add_argument('--width',type=int,default=640)
+parser.add_argument('--height',type=int,default=480)
+parser.add_argument('--reset-ms',type=int)
+parser.add_argument('--dirty',action='store_true',help='Execute literal original47 dirty dispatch in a bounded sidecar')
+parser.add_argument('--summary',action='store_true',help='Store compact full-state digests and samples instead of raw frames')
 options=parser.parse_args()
 if not 0<=options.seed<=65535 or not 0<=options.duration_ms<=1200000 or not 1<=options.step_ms<=1000:parser.error('Bounded seed/time/step required')
+if not 1<=options.width<=4096 or not 1<=options.height<=2160:parser.error('Bounded positive viewport required')
+viewport=[0,0,options.width,options.height]
+if (options.dirty or options.summary) and options.mode!='timeline':parser.error('--dirty/--summary require timeline mode')
+if options.summary and not options.dirty:parser.error('--summary requires qualified --dirty mode')
+if options.mode=='timeline' and options.duration_ms//options.step_ms+1>24001:parser.error('At most24,001 bounded timeline callbacks')
 SOURCE_HASHES={'THOLIAN.AD': '68ec713409db4250092cce22e08d9afb2f4d71fc36044f5c1f33a8df116fa0f2', 'AD_MOD.DLL': 'dbed8f20d028f94420dba25b34fea97785901f5517911f2a70a8639a0b3f3306', 'ST_SND.DLL': '127044f4e7c86ed7b6a024061f80bbd7b153235ded34465ba6b46b095908cd17', 'ST_RESDB.DLL': '6d877ba1d72b901e1f97ad1d3c95bfb42a4edb7653f0b26539fa4b20a5907656'}
 for name,expected in SOURCE_HASHES.items():
  if hashlib.sha256((options.source/name).read_bytes()).hexdigest()!=expected:raise ValueError('Unqualified original '+name)
 controller_mode=False;timing_mode=False;control_value=50;helper_result=0;controller_calls=[];ship_ptrs=[]
-history=deque(maxlen=20);seen_services=set();pending=[]
+history=deque(maxlen=20);seen_services=set();pending=[];random_calls=[]
 from ne16 import NE
 from admission import sound_lengths
 sound_lengths_ms=sound_lengths(options.source/'ST_SND.DLL')['milliseconds'];sound_ids={}
@@ -92,6 +102,8 @@ for i,s in enumerate(m.segs,1):
    if kind&4:break
    at=struct.unpack_from('<H',s['data'],at)[0]
 for s,o,name in [(1,5758,'setjmp'),(8,0,'catchptr'),(8,57,'catchpop')]:traps[base(s)+o]=name
+from background_validate_oracle import BackgroundOracle
+dirty_oracle=BackgroundOracle(options.source/'AD_MOD.DLL') if options.dirty else None;raw_sprites={};raw_bgs={}
 fontmap={};metrics={};sprites={};polygons={};palettes={};rgbIndices={};activePalette=[];regions={};clips={};bounds={};backgrounds={};ds=base(10)
 canvas=alloc(4);vt=alloc(512);u.mem_write(canvas,struct.pack('<HH',*ptr(vt)))
 for slot in range(0,512,4):u.mem_write(vt+slot,struct.pack('<HH',*trap('canvas-'+str(slot))))
@@ -103,9 +115,37 @@ def ret(value=0):
  sp=u.reg_read(UC_X86_REG_SP);ss=u.reg_read(UC_X86_REG_SS)*16
  off,seg=struct.unpack('<HH',u.mem_read(ss+sp,4));u.reg_write(UC_X86_REG_SP,sp+4);u.reg_write(UC_X86_REG_AX,value&65535);u.reg_write(UC_X86_REG_DX,value>>16);u.reg_write(UC_X86_REG_CS,seg);u.reg_write(UC_X86_REG_IP,off)
 def farvalue(p):return (p&15)|((p>>4)<<16)
+def raw_result(raw,result):
+ raw.update(rect=result['rect'],next=result['next'],size=result['size'])
+ raw.update(zip(['resize','image','move','selected','hidden','restore'],result['flags']))
+def raw_setter(p,kind,value=None):
+ if not options.dirty:return
+ if p not in raw_sprites:return
+ raw=raw_sprites[p];bg=raw_bgs[raw['background']]
+ assert not raw.get('selected',0)
+ op=dict(id=0,kind=kind)
+ if value is not None:op['value']=value
+ case=dict(maximum=bg['maximum'],restore=bg['restore'],pending=bg['pending'],sprites=[raw],operations=[op],request=dict(rect=[0,0,0,0]))
+ result=dirty_oracle.run(case);raw_result(raw,result['sprites'][0]);bg['pending']=result['pending']
+def raw_validate(bgptr,request=None):
+ bg=raw_bgs[bgptr];order=backgrounds[bgptr]['sprites'];case=dict(maximum=bg['maximum'],restore=bg['restore'],pending=bg['pending'],sprites=[raw_sprites[p] for p in order])
+ if request is not None:case['request']=request
+ result=dirty_oracle.run(case);bg['pending']=result['pending']
+ for p,row in zip(order,result['sprites']):raw_result(raw_sprites[p],row)
+ callbacks=[];clip=None
+ for event in result['events']:
+  if event['kind']=='background':clip=event['rect']
+  if event['kind']=='sprite' and event['slot']==16:
+   p=order[event['id']]
+   if p in [rw(obj+0xa)+16*rw(obj+0xc),rw(obj+0xe)+16*rw(obj+0x10)]:callbacks.append((5,0xe65,[*ptr(p),*ptr(bg['canvas'])]))
+ events.append(dict(kind='original-dirty',events=result['events']))
+ return callbacks
 def hook(_u,address,size,_):
  global fontCurrent,colour,activePalette,clock
  if address==0xf0000:u.emu_stop();return
+ if options.mode=='initialize' and address==base(1)+3351:
+  sp=u.reg_read(UC_X86_REG_SP);ss=u.reg_read(UC_X86_REG_SS)*16
+  random_calls.append(dict(caller=list(struct.unpack('<2H',u.mem_read(ss+sp,4))),seed=struct.unpack('<I',u.mem_read(ds+0x51e,4))[0]))
  # no text-init hooks
  name=traps.get(address)
  if timing_mode and name and name.startswith('master-'):
@@ -159,8 +199,10 @@ def hook(_u,address,size,_):
  elif name in ['canvas-92','canvas-96','canvas-100','canvas-104']:
   events.append(dict(canvas=lin(ar),kind={'canvas-92':'frameRect','canvas-96':'fillRect','canvas-100':'frameEllipse','canvas-104':'fillEllipse'}[name],rect=list(struct.unpack('<4h',u.mem_read(lin(ar,2),8))),colour=colour));ret()
  elif 'ISprite' in name:
+  raw_sprites[lin(ar)]=dict(background=lin(ar,12),rect=list(struct.unpack('<4h',u.mem_read(lin(ar,4),8))),next=[0,0,0,0],size=[0,0],image=1,move=0,resize=0,hidden=1,restore=1,saved=1,selected=0)
   sprites[lin(ar)]={'image':lin(ar,2),'imageRect':list(struct.unpack('<4h',u.mem_read(lin(ar,4),8))),'mask':lin(ar,6),'maskRect':list(struct.unpack('<4h',u.mem_read(lin(ar,8),8))),'rect':list(struct.unpack('<4h',u.mem_read(lin(ar,10),8)))};events.append(dict(canvas=lin(ar),kind='sprite-init',object=lin(ar),**sprites[lin(ar)]));ret()
- elif name=='service-Sprite-4':sprites[lin(ar)]['rect']=list(struct.unpack('<4h',u.mem_read(lin(ar,2),8)));ret()
+ elif name=='service-Sprite-4':
+  value=list(struct.unpack('<4h',u.mem_read(lin(ar,2),8)));raw_setter(lin(ar),'moveTo',value);sprites[lin(ar)]['rect']=value;ret()
  elif name=='service-Sprite-8':events.append(dict(canvas=lin(ar),kind='sprite',**sprites[lin(ar)]));ret()
  elif '@XRegion@0RectRegion' in name or '@XRegion@0EllipseRegion' in name:regions[lin(ar)]=[dict(kind='ellipse' if 'Ellipse' in name else 'rect',rect=list(struct.unpack('<4h',u.mem_read(lin(ar,2),8))))];ret()
  elif '@XRegion@0UnionRegion' in name:regions[lin(ar,4)]=regions.get(lin(ar),[])[:]+regions.get(lin(ar,2),[])[:];ret()
@@ -170,33 +212,49 @@ def hook(_u,address,size,_):
  elif '@Sprite@0GetImageRect' in name:u.mem_write(lin(ar,2),struct.pack('<4h',*sprites[lin(ar)]['imageRect']));ret()
  elif '@Sprite@0MoveSprite$' in name:
   if timing_mode:controller_calls.append(dict(kind='invalidate',ship=ship_ptrs.index(lin(ar))))
-  r=sprites[lin(ar)]['rect'];dx,dy=[v if v<32768 else v-65536 for v in ar[2:4]];sprites[lin(ar)]['rect']=[r[0]+dx,r[1]+dy,r[2]+dx,r[3]+dy];ret()
- elif '@Sprite@0MoveSpriteTo' in name:sprites[lin(ar)]['rect']=list(struct.unpack('<4h',u.mem_read(lin(ar,2),8)));ret()
- elif '@Sprite@0SetImage$' in name:sprites.setdefault(lin(ar),{})['image']=lin(ar,2);ret()
- elif '@Sprite@0SetMask$' in name:sprites.setdefault(lin(ar),{})['mask']=lin(ar,2);ret()
- elif '@Sprite@0SetMaskRect' in name:sprites.setdefault(lin(ar),{})['maskRect']=list(struct.unpack('<4h',u.mem_read(lin(ar,2),8)));ret()
- elif '@Sprite@0SetImageRect' in name:sprites.setdefault(lin(ar),{})['imageRect']=list(struct.unpack('<4h',u.mem_read(lin(ar,2),8)));ret()
+  raw_setter(lin(ar),'move',[v if v<32768 else v-65536 for v in ar[2:4]]);r=sprites[lin(ar)]['rect'];dx,dy=[v if v<32768 else v-65536 for v in ar[2:4]];sprites[lin(ar)]['rect']=[r[0]+dx,r[1]+dy,r[2]+dx,r[3]+dy];ret()
+ elif '@Sprite@0MoveSpriteTo' in name:
+  value=list(struct.unpack('<4h',u.mem_read(lin(ar,2),8)));raw_setter(lin(ar),'moveTo',value);sprites[lin(ar)]['rect']=value;ret()
+ elif '@Sprite@0SetImage$' in name:raw_setter(lin(ar),'image');sprites.setdefault(lin(ar),{})['image']=lin(ar,2);ret()
+ elif '@Sprite@0SetMask$' in name:raw_setter(lin(ar),'mask');sprites.setdefault(lin(ar),{})['mask']=lin(ar,2);ret()
+ elif '@Sprite@0SetMaskRect' in name:raw_setter(lin(ar),'maskRect',list(struct.unpack('<4h',u.mem_read(lin(ar,2),8))));sprites.setdefault(lin(ar),{})['maskRect']=list(struct.unpack('<4h',u.mem_read(lin(ar,2),8)));ret()
+ elif '@Sprite@0SetImageRect' in name:raw_setter(lin(ar),'imageRect',list(struct.unpack('<4h',u.mem_read(lin(ar,2),8))));sprites.setdefault(lin(ar),{})['imageRect']=list(struct.unpack('<4h',u.mem_read(lin(ar,2),8)));ret()
  elif 'IBackground' in name:backgrounds[lin(ar)]={'canvas':lin(ar,2),'rect':list(struct.unpack('<4h',u.mem_read(lin(ar,4),8))),'sprites':[]};ret()
  elif '@Background@0AddSprite' in name:
-  sprites[lin(ar,2)]['rect']=list(struct.unpack('<4h',u.mem_read(lin(ar,6),8)));order=backgrounds[lin(ar)]['sprites'];target=lin(ar,4);order.insert(order.index(target)+1 if target else 0,lin(ar,2));ret()
+  sprites[lin(ar,2)]['rect']=list(struct.unpack('<4h',u.mem_read(lin(ar,6),8)));raw_sprites[lin(ar,2)].update(rect=sprites[lin(ar,2)]['rect'][:],hidden=1);raw_bgs[lin(ar)]['pending']=1;order=backgrounds[lin(ar)]['sprites'];target=lin(ar,4);order.insert(order.index(target)+1 if target else 0,lin(ar,2));ret()
  elif '@XDissolve@0Dissolve' in name:
   events.append(dict(kind='dissolve',arguments=ar[:13]));ret()
  elif '@Background@0RemoveSprite' in name:
-  order=backgrounds[lin(ar)]['sprites'];item=lin(ar,2);order.remove(item);events.append(dict(kind='remove',object=item,invalidate=ar[4]));controller_calls.append(dict(kind='removeEnterprise')) if timing_mode else None;ret()
+  if not options.dirty:
+   order=backgrounds[lin(ar)]['sprites'];item=lin(ar,2);order.remove(item);events.append(dict(kind='remove',object=item,invalidate=ar[4]));controller_calls.append(dict(kind='removeEnterprise')) if timing_mode else None;ret()
+  else:
+   order=backgrounds[lin(ar)]['sprites'];item=lin(ar,2);callbacks=raw_validate(lin(ar),dict(rect=raw_sprites[item]['rect'][:],exclude=order.index(item),drawExcluded=ar[4]));order.remove(item);raw_sprites[item]['restore']=int(bool(raw_sprites[item].get('saved')));events.append(dict(kind='remove',object=item,invalidate=ar[4]))
+   if callbacks:pending.append((u.context_save(),callbacks));u.emu_stop()
+   else:ret()
  elif '@Background@0ReorderSprite' in name:
-  order=backgrounds[lin(ar)]['sprites'];item=lin(ar,2);target=lin(ar,4);order.remove(item);order.insert(order.index(target)+1 if target else 0,item);events.append(dict(kind='reorder',object=item,after=target));controller_calls.append(dict(kind='reorder')) if controller_mode else None;ret()
+  if not options.dirty:
+   order=backgrounds[lin(ar)]['sprites'];item=lin(ar,2);target=lin(ar,4);order.remove(item);order.insert(order.index(target)+1 if target else 0,item);events.append(dict(kind='reorder',object=item,after=target));controller_calls.append(dict(kind='reorder')) if controller_mode else None;ret()
+  else:
+   order=backgrounds[lin(ar)]['sprites'];item=lin(ar,2);target=lin(ar,4);oldrect=raw_sprites[item]['rect'][:];callbacks=raw_validate(lin(ar),dict(rect=oldrect,exclude=order.index(item),drawExcluded=0));order.remove(item);order.insert(order.index(target)+1 if target else 0,item);raw_sprites[item].update(rect=oldrect,hidden=1,restore=int(bool(raw_sprites[item].get('saved'))));raw_bgs[lin(ar)]['pending']=1;events.append(dict(kind='reorder',object=item,after=target))
+   if callbacks:pending.append((u.context_save(),callbacks));u.emu_stop()
+   else:ret()
  elif '@Background@0Validate' in name:
-  bg=backgrounds[lin(ar)];callbacks=[(5,0xe65,[*ptr(p),*ptr(bg['canvas'])]) for p in reversed(bg['sprites']) if p in [rw(obj+0xa)+16*rw(obj+0xc),rw(obj+0xe)+16*rw(obj+0x10)]]
-  events.append(dict(canvas=bg['canvas'],kind='background-validate',rect=bg['rect'],sprites=[dict(sprites[p]) for p in bg['sprites']]))
-  if callbacks:pending.append((u.context_save(),callbacks));u.emu_stop()
-  else:ret()
+  if not options.dirty:
+   bg=backgrounds[lin(ar)];callbacks=[(5,0xe65,[*ptr(p),*ptr(bg['canvas'])]) for p in reversed(bg['sprites']) if p in [rw(obj+0xa)+16*rw(obj+0xc),rw(obj+0xe)+16*rw(obj+0x10)]]
+   events.append(dict(canvas=bg['canvas'],kind='background-validate',rect=bg['rect'],sprites=[dict(sprites[p]) for p in bg['sprites']]))
+   if callbacks:pending.append((u.context_save(),callbacks));u.emu_stop()
+   else:ret()
+  else:
+   bg=backgrounds[lin(ar)];callbacks=raw_validate(lin(ar));events.append(dict(canvas=bg['canvas'],kind='background-validate',rect=bg['rect'],sprites=[dict(sprites[p]) for p in bg['sprites']]))
+   if callbacks:pending.append((u.context_save(),callbacks));u.emu_stop()
+   else:ret()
  elif '@XCanvas@0CopyPixelsMask$' in name:events.append(dict(canvas=lin(ar),kind='masked-copy',fromCanvas=lin(ar,2),maskCanvas=lin(ar,4),source=list(struct.unpack('<4h',u.mem_read(lin(ar,6),8))),mask=list(struct.unpack('<4h',u.mem_read(lin(ar,8),8))),rect=list(struct.unpack('<4h',u.mem_read(lin(ar,10),8)))));ret()
  elif '@XCanvas@0CopyPixels$' in name:events.append(dict(canvas=lin(ar),kind='copy',fromCanvas=lin(ar,2),source=list(struct.unpack('<4h',u.mem_read(lin(ar,4),8))),rect=list(struct.unpack('<4h',u.mem_read(lin(ar,6),8)))));ret()
  elif '@PortableModule@0$bctr' in name:p=lin(ar) or alloc();u.mem_write(p,struct.pack('<HH',*ptr(canvasVtable)));ret(farvalue(p))
  elif any(x in name for x in ['@PortableModule@0WantPalette','@PortableModule@0WantSound']):ret(1)
  elif '@PortableModule@0GetDeepestMonitor' in name:ret(0)
  elif '@PortableModule@0GetScreenCanvas' in name:ret(farvalue(canvas))
- elif '@PortableModule@0GetMonitorInfo' in name:u.mem_write(lin(ar,1),struct.pack('<4h',0,0,640,480));ww(lin(ar,3),8);ret()
+ elif '@PortableModule@0GetMonitorInfo' in name:u.mem_write(lin(ar,1),struct.pack('<4h',*viewport));ww(lin(ar,3),8);ret()
  elif '@XArtDatabase@0WantVGAArt' in name:ret(0)
  elif 'CalcMemoryNeeded' in name or 'CalcMaxMemNeeded' in name:ret(1000)
  elif '@XArtDatabase@0GetBounds$' in name:
@@ -210,7 +268,7 @@ def hook(_u,address,size,_):
   sound=alloc(16);sound_ids[sound]=ar[2]+ar[3];ret(farvalue(sound))
  elif '@XPalette@0LoadByName' in name:
   palette_name=bytes(u.mem_read(lin(ar,2),32)).split(b'\0',1)[0].decode('ascii');key={'PALETTE':'2','PAL4':'1'}[palette_name];palettes[lin(ar)]=[[word*257 for word in rgb] for rgb in manifest['palettes'][key]];ret(1)
- elif '@ScreenBackground@0IScreenBackground' in name:backgrounds[lin(ar)]={'canvas':lin(ar,2),'rect':[0,0,640,480],'sprites':[]};ret()
+ elif '@ScreenBackground@0IScreenBackground' in name:raw_bgs[lin(ar)]=dict(maximum=ar[4:6],restore=1,pending=0,canvas=lin(ar,2));backgrounds[lin(ar)]={'canvas':lin(ar,2),'rect':viewport[:],'sprites':[]};ret()
  elif '@XEnterprise@0$bctr' in name:p=lin(ar) or alloc();ret(farvalue(p))
  elif '@XEnterprise@0DrawFront' in name:events.append(dict(kind='enterprise-front',canvas=lin(ar,2),point=ar[4:6],phase=ar[6]));ret()
  elif '@XEnterprise@0IXEnterprise' in name:ret(1)
@@ -332,6 +390,7 @@ def hook(_u,address,size,_):
 u.hook_add(UC_HOOK_BLOCK,hook);u.hook_add(UC_HOOK_INTR,lambda *a:(_ for _ in ()).throw(RuntimeError(('Forbidden interrupt',a[1],hex(u.reg_read(UC_X86_REG_CS)),hex(u.reg_read(UC_X86_REG_IP)),list(history)))))
 u.reg_write(UC_X86_REG_DS,sel(10));u.reg_write(UC_X86_REG_SS,0xe000)
 def call(s,o,ar):
+ saved_si=u.reg_read(UC_X86_REG_SI);saved_di=u.reg_read(UC_X86_REG_DI)
  u.mem_write(0xeff00,struct.pack('<'+'H'*(2+len(ar)),0,0xf000,*ar));u.reg_write(UC_X86_REG_SP,0xff00);u.reg_write(UC_X86_REG_BP,0);u.reg_write(UC_X86_REG_CS,sel(s));u.reg_write(UC_X86_REG_IP,o)
  start=base(s)+o
  while True:
@@ -342,17 +401,37 @@ def call(s,o,ar):
    u.mem_write(0xe0000,stack);u.context_restore(context);ret();start=u.reg_read(UC_X86_REG_CS)*16+u.reg_read(UC_X86_REG_IP)
   else:break
  if u.reg_read(UC_X86_REG_CS)!=0xf000:raise RuntimeError('Instruction/time limit exhausted')
+ if u.reg_read(UC_X86_REG_SP)!=0xff04 or u.reg_read(UC_X86_REG_SI)!=saved_si or u.reg_read(UC_X86_REG_DI)!=saved_di:raise RuntimeError(('Original ABI/callee-save violation',s,hex(o)))
  return u.reg_read(UC_X86_REG_AX)+16*u.reg_read(UC_X86_REG_DX)
 
 
 
 
-u.mem_write(base(10)+0x6be,struct.pack('<4h',0,0,640,480));ww(base(10)+0x6ec,640);ww(base(10)+0x6ee,480)
+u.mem_write(base(10)+0x6be,struct.pack('<4h',*viewport));ww(base(10)+0x6ec,options.width);ww(base(10)+0x6ee,options.height)
 clock=options.seed
 soundDb=alloc(16);soundVtable=alloc(16);u.mem_write(soundDb,struct.pack('<HH',*ptr(soundVtable)));u.mem_write(soundVtable+8,struct.pack('<HH',*trap('sound-database-load')));u.mem_write(vars['@PortableModule@0theirSoundDatabase'],struct.pack('<HH',*ptr(soundDb)))
 obj=call(2,0x24f,[0,0])
 call(2,0xfde,list(ptr(obj)))
-if options.mode=='branches':
+if options.mode=='initialize':
+ def snapshot():
+  ships=[rw(obj+off)+16*rw(obj+off+2)for off in [0xa,0xe]];enterprise=rw(obj+0x12)+16*rw(obj+0x14)
+  bg=backgrounds[rw(obj+6)+16*rw(obj+8)];ids={p:i for i,p in enumerate(ships+[enterprise])}
+  return dict(ships=[dict(zip(['phase','direction','counter','rowFill','diag','large','inactive','mode'],struct.unpack('<8H',u.mem_read(p+0x62,16))),rect=sprites[p]['rect'][:]) for p in ships],
+   enterprise=dict(phase=rw(enterprise+0x62),directions=list(struct.unpack('<2h',u.mem_read(enterprise+0x76,4))),rect=sprites[enterprise]['rect'][:]),
+   cache=list(struct.unpack('<4h',u.mem_read(ds+0x6dc,8))),protected=list(struct.unpack('<4h',u.mem_read(ds+0x6c6,8))),
+   maximumRows=rw(obj+0x3e),rowCount=rw(ds+0x88),slider=rw(obj+0x40),refresh=rw(obj+0x3a),
+   random=struct.unpack('<I',u.mem_read(ds+0x51e,4))[0],order=[ids[p]for p in bg['sprites']],
+   **{name:struct.unpack('<I',u.mem_read(obj+off,4))[0]for name,off in [('nextShip',0x26),('nextBlink',0x2a),('nextEnterprise',0x2e),('nextPalette',0x36)]})
+ initial=snapshot();constructor_calls=random_calls[:];random_calls.clear();ships=[rw(obj+off)+16*rw(obj+off+2)for off in [0xa,0xe]];enterprise=rw(obj+0x12)+16*rw(obj+0x14)
+ for i,p in enumerate(ships):
+  ww(p+0x62,100);ww(p+0x64,1-i);ww(p+0x66,43 if i==0 else 10);ww(p+0x68,i)
+ backgrounds[rw(obj+6)+16*rw(obj+8)]['sprites'].remove(enterprise) # Native phase3 precondition: phase0 already removed Enterprise.
+ clock=options.reset_ms if options.reset_ms is not None else options.seed+10000
+ if not 0<=clock<=0xffffffff:raise ValueError('Bounded reset clock required')
+ ww(enterprise+0x62,3);ww(obj+0x3a,0);ww(ds+0x88,7);u.mem_write(obj+0x2e,struct.pack('<I',clock));events.clear();call(2,0x18a9,[*ptr(obj)])
+ options.output.write_text(json.dumps(dict(sourceHashes=SOURCE_HASHES,seed=options.seed,resetNow=clock,viewport=viewport,initial=initial,reset=snapshot(),randomCalls=dict(constructor=constructor_calls,reset=random_calls)),separators=(',',':'))+'\n')
+ print(options.output)
+elif options.mode=='branches':
  import itertools,copy
  ship_ptrs=[rw(obj+off)+16*rw(obj+off+2)for off in [0xa,0xe]];enterprise=rw(obj+0x12)+16*rw(obj+0x14)
  module0=bytes(u.mem_read(obj,0x44));ship0=[bytes(u.mem_read(p,0xbe))for p in ship_ptrs];enterprise0=bytes(u.mem_read(enterprise,0x80));sprite0=copy.deepcopy(sprites);background0=copy.deepcopy(backgrounds)
@@ -430,7 +509,7 @@ elif options.mode=='geometry':
     ww(ship+0x70,mode);call(5,0xb03,[*ptr(ship),*ptr(0x95000)]);initial_rects.append(dict(viewport=viewport,large=large,mode=mode,rect=list(struct.unpack('<4h',u.mem_read(0x95000,8)))))
  options.output.write_text(json.dumps(dict(sourceHashes=SOURCE_HASHES,states=states,presets=presets,initialRects=initial_rects),separators=(',',':'))+'\n');print(options.output,len(states))
 else:
- frames=[];phase_counts={};event_counts={};plays=[]
+ frames=[];phase_counts={};event_counts={};plays=[];state_digest=hashlib.sha256();prefix_hashes={};samples=[];last_phases=None
  initial=dict(smallStars=list(map(list,struct.iter_unpack('<2h',u.mem_read(ds+0x6f4,1000)))),active=list(struct.unpack('<250H',u.mem_read(ds+0xadc,500))),largeStars=list(map(list,struct.iter_unpack('<2h',u.mem_read(ds+0xcd0,100)))),module=list(struct.unpack('<34H',u.mem_read(obj,68))),random=struct.unpack('<I',u.mem_read(ds+0x51e,4))[0])
  for clock in range(options.seed,options.seed+options.duration_ms+1,options.step_ms):
   events.clear()
@@ -446,12 +525,34 @@ else:
   validations=[dict(order=[ship_ptrs.index(p) if p in ship_ptrs else 'enterprise' for p in backgrounds[q]['sprites']],rect=backgrounds[q]['rect']) for q in backgrounds for _ in []]
   if clock==options.seed:
    after_first=dict(smallStars=list(map(list,struct.iter_unpack('<2h',u.mem_read(ds+0x6f4,1000)))),active=list(struct.unpack('<250H',u.mem_read(ds+0xadc,500))),largeStars=list(map(list,struct.iter_unpack('<2h',u.mem_read(ds+0xcd0,100)))),random=struct.unpack('<I',u.mem_read(ds+0x51e,4))[0],protected=list(struct.unpack('<4h',u.mem_read(ds+0x6c6,8))),cache=list(struct.unpack('<4h',u.mem_read(ds+0x6dc,8))))
-  frames.append(dict(at=clock,ships=ship_states,module=list(struct.unpack('<34H',u.mem_read(obj,68))),
+  enterprise=rw(obj+0x12)+16*rw(obj+0x14)
+  normalized=dict(at=clock,ships=[dict(zip(['phase','direction','counter','rowFill','diag','large','inactive','mode'],state[1:9]),rect=sprites[p]['rect'][:],mesh=list(struct.unpack('<4h',u.mem_read(rw(p+0xba)+16*rw(p+0xbc)+4,8))))for p,state in zip(ship_ptrs,ship_states)],enterprise=dict(phase=rw(enterprise+0x62),directions=list(struct.unpack('<2h',u.mem_read(enterprise+0x76,4))),rect=sprites[enterprise]['rect'][:]),rowCount=rw(ds+0x88),maximumRows=rw(obj+0x3e),palette=list(struct.unpack('<2h',u.mem_read(ds+0x72,4))),random=struct.unpack('<I',u.mem_read(ds+0x51e,4))[0])
+  state_digest.update(json.dumps(normalized,separators=(',',':')).encode()+b'\n')
+  phases=[ship['phase']for ship in normalized['ships']]+[normalized['enterprise']['phase']]
+  if phases!=last_phases or len(frames)%1000==0 or clock==options.seed+options.duration_ms:samples.append(normalized)
+  last_phases=phases
+  if len(frames)+1 in [101,601,24001]:prefix_hashes[str(len(frames)+1)]=state_digest.hexdigest()
+  frames.append(dict(normalized=normalized,at=clock,ships=ship_states,module=list(struct.unpack('<34H',u.mem_read(obj,68))),
     random=struct.unpack('<I',u.mem_read(ds+0x51e,4))[0],rects=[sprites[p]['rect']for p in ship_ptrs],
     validate=[dict(rect=e['rect'],sprites=[p['rect']for p in e['sprites']])for e in events if e['kind']=='background-validate'],
     eventsSha256=hashlib.sha256(json.dumps(events,sort_keys=True,separators=(',',':')).encode()).hexdigest()))
-  if len(frames)%1000==0:print('frames',len(frames),'phases',sorted(phase_counts),flush=True)
- options.output.write_text(json.dumps(dict(sourceHashes=SOURCE_HASHES,seed=options.seed,stepMilliseconds=options.step_ms,
-  initial=initial,afterFirst=after_first,frames=frames,phaseCounts=phase_counts,eventCounts=event_counts,plays=plays,
-  qualifications=['AD_MOD47 AddSprite/ReorderSprite list ordering and reverse ValidateRect traversal are reproduced. Every declared Background.Validate dispatches actual5:e65 for both ship objects in its declared ordering. Original dirty-region filtering is not emulated; this is not a qualified complete Windows RNG stream.','XDissolve records the synchronous request and returns without advancing the declared clock; its library-random raster is outside this controller probe. All original module2/3/5/6 arithmetic executes; Windows graphics only records commands. No guest/audio/device APIs execute.']),separators=(',',':'))+'\n')
+  if len(frames)%1000==0:
+   print('frames',len(frames),'phases',sorted(phase_counts),flush=True)
+   if options.summary:
+    # Long instruction traces may outlive an execution session. Preserve a
+    # clearly incomplete, fully completed-callback prefix for diagnosis.
+    options.output.with_suffix('.partial.json').write_text(json.dumps(dict(
+     complete=False,sourceHashes=SOURCE_HASHES,seed=options.seed,stepMilliseconds=options.step_ms,
+     requestedMilliseconds=options.duration_ms,completedMilliseconds=clock-options.seed,
+     viewport=viewport,dirty=True,frameCount=len(frames),stateSha256=state_digest.hexdigest(),
+     prefixSha256=prefix_hashes,samples=samples,phaseCounts=phase_counts,eventCounts=event_counts,
+     plays=plays),separators=(',',':'))+'\n')
+ result=dict(sourceHashes=SOURCE_HASHES,seed=options.seed,stepMilliseconds=options.step_ms,
+  durationMilliseconds=options.duration_ms,viewport=viewport,dirty=options.dirty,
+  initial=initial,afterFirst=after_first,phaseCounts=phase_counts,eventCounts=event_counts,plays=plays,
+  stateSha256=state_digest.hexdigest(),prefixSha256=prefix_hashes,frameCount=len(frames),samples=samples,
+  qualifications=[('Actual AD_MOD47/49/51 dirty selection, setters, SavePart and RestorePart execute in a bounded sidecar. Tholian5:e65 executes at the original slot16 callbacks with the shared module RNG.' if options.dirty else 'All-sprites validation is a declared adapter, not a whole-scene RNG qualification.'),
+   'Master callbacks use the declared supplied interval; original After Dark host cadence is not qualified. Windows pixels, saved-canvas raster and synchronous dissolve wall time remain declared contracts. No guest or audio/device APIs execute.'])
+ if not options.summary:result['frames']=frames
+ options.output.write_text(json.dumps(result,separators=(',',':'))+'\n')
  print(options.output,phase_counts,event_counts,flush=True)

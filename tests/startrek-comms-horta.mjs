@@ -17,6 +17,10 @@ for(const frame of fixture.frames){
  assert.deepEqual(snapshot(initial),frame.controller,'Original Horta state at'+frame.now);
  assert.deepEqual(commands,frame.commands,'Original Horta drawing/audio order at'+frame.now);
 }
+assert.deepEqual(Array.from(initial.background.sprites,s=>s.id),['redshirt','horta'],'Actual original49 constructor list order');
+const comma=initial.visible.find(row=>row.glyph===',');
+assert.equal(comma.clip[3],181,'Original47 final screen copy stops at the dirty sprite baseline');
+assert.ok(comma.rect[3]>comma.clip[3],'Glyph scratch descenders are not copied outside the invalid rectangle');
 // Canonical per-frame digests retain complete original controllers and ordered
 // drawing/Stop/Play commands without checking in15,000 repetitive frame objects.
 const canonical=value=>Array.isArray(value)?value.map(canonical):value&&typeof value==='object'?

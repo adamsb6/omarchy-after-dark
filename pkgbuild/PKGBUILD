@@ -1,5 +1,5 @@
 pkgname=omarchy-after-dark
-pkgver=0.4.10
+pkgver=0.4.11
 pkgrel=1
 pkgdesc='Classic After Dark screensavers with native settings and Omarchy integration'
 arch=('x86_64' 'aarch64')

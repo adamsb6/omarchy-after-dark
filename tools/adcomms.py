@@ -6,6 +6,7 @@ from pathlib import Path
 from admission import sound_lengths
 
 TABLES=Path(__file__).with_name('startrek-comms-horta.json')
+SUBSPACE=Path(__file__).with_name('startrek-comms-subspace.json')
 
 
 def attach_comms(source,manifest):
@@ -23,3 +24,13 @@ def attach_comms(source,manifest):
     if length!=horta['cueMilliseconds']['1700']:
         raise ValueError('Communications Horta sound-length contract changed')
     manifest.setdefault('commsSource',{})['horta']=horta
+    proof=json.loads(SUBSPACE.read_text())
+    for fid,expected in proof['fontContracts'].items():
+        if manifest['fonts'][fid]!=expected:raise ValueError('Communications Subspace font contract changed: '+fid)
+    for rid,expected in proof['bitmapContract'].items():
+        if any(manifest['bitmaps'][rid][key]!=value for key,value in expected.items()):
+            raise ValueError('Communications Subspace bitmap bounds changed: '+rid)
+    lengths=sound_lengths(source/'ST_SND.DLL')['milliseconds']
+    for cue,expected in proof['subspace']['cueMilliseconds'].items():
+        if lengths[cue]!=expected:raise ValueError('Communications Subspace sound length changed: '+cue)
+    manifest['commsSource']['subspace']=proof['subspace']

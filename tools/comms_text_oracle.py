@@ -187,9 +187,6 @@ def commands(events):
 
 constructor=commands(p.events)
 p.events.clear()
-if not horta:call(6,0x107e,list(p.ptr(obj)))
-blank=commands(p.events)
-p.events.clear()
 line=call(36,0,[0,0]);bounds=p.alloc(8);point=p.alloc(4)
 p.u.mem_write(bounds,bytes(p.u.mem_read(p.ds+0x9d6,8)))
 call(36,0xcc,[*p.ptr(line),*p.ptr(bounds),*p.ptr(obj)])
@@ -199,7 +196,14 @@ if not horta:
  widthout=p.alloc(2);heightout=p.alloc(2)
  call(36,0x1df,[*p.ptr(line),*p.ptr(p.canvas),*p.ptr(point),*p.ptr(text),*p.ptr(widthout),*p.ptr(heightout)])
  p.ww(bounds+6,p.rw(bounds+2)+p.rw(heightout))
+ # COMMS3:0a4b..0aa7 measures before DoBlankScreen and updates the
+ # global bottom, which constrains Klingon random-glyph placement.
+ p.ww(p.ds+0x9dc,p.rw(bounds+6))
  call(36,0x12f,[*p.ptr(line),*p.ptr(bounds)])
+p.events.clear()
+if not horta:call(6,0x107e,list(p.ptr(obj)))
+blank=commands(p.events)
+p.events.clear()
 call(36,0x23e,[*p.ptr(line),*p.ptr(p.canvas),*p.ptr(point),*p.ptr(text)])
 cue=commands(p.events);p.events.clear()
 frames=[]

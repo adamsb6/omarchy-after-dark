@@ -1,0 +1,28 @@
+[
+  {
+    "schemaVersion": 1,
+    "module": "communications",
+    "style": "Subspace10",
+    "capture": "captures/star-trek-1992/communications/cirrus256-bitmap/subspace-10/take-001/frames/000200.png",
+    "captureSHA256": "4c5525c7d813da084f32fe5b8356c6123dc462455b612643d4e4d89d26e3b54d",
+    "poseSHA256": "f6a529ca4c24e1c6c67a174cdc4f752d7c05801455c0b0e86eaf03aa6d7eca15",
+    "rgbSHA256": "2b38fc43c2e1090646c3f7a70513d8c4fce187e62f9b60cf0ef460949aa462df",
+    "comparedPixels": 307200,
+    "differentPixels": 0,
+    "scope": "One complete original Windows visible compositor state; original bitmap fonts and finite logo/pen realization. No native RNG, callback cadence or AV sync claim.",
+    "productionDifferentPixels": 0
+  },
+  {
+    "schemaVersion": 1,
+    "module": "communications",
+    "style": "Subspace24",
+    "capture": "captures/star-trek-1992/communications/cirrus256-bitmap/subspace-24/take-001/frames/000200.png",
+    "captureSHA256": "358e7c786f9f266ce383f0fc1167e36dc0ef970b5d292fc20398fae8df19628b",
+    "poseSHA256": "18a5dbeb7db83613ef854c9cab577b3cc5457badde5fb968e8857aefecfb5992",
+    "rgbSHA256": "cd52a6d67b39769c3466e28b2d8ddcd4d6f661a98fd79e7b8e5a505cae95ad8c",
+    "comparedPixels": 307200,
+    "differentPixels": 0,
+    "scope": "One complete original Windows visible compositor state; original bitmap fonts and finite logo/pen realization. No native RNG, callback cadence or AV sync claim.",
+    "productionDifferentPixels": 0
+  }
+]

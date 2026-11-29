@@ -1,0 +1,878 @@
+[
+  {
+    "name": "comms-subspace-10-preset",
+    "seed": 1,
+    "style": "subspace10",
+    "width": 640,
+    "height": 480,
+    "message": "Captain, we're entering the Neutral Zone.\r-- Spock",
+    "ticks": 5000,
+    "step": 20,
+    "bounds": [
+      134,
+      175,
+      510,
+      197
+    ],
+    "blank": [
+      {
+        "kind": "image",
+        "canvas": "screen",
+        "rid": "2605",
+        "rect": [
+          33,
+          43,
+          90,
+          133
+        ]
+      },
+      {
+        "kind": "fill",
+        "colour": [
+          65535,
+          65535,
+          65535
+        ],
+        "rect": [
+          186,
+          411,
+          193,
+          419
+        ]
+      },
+      {
+        "kind": "cue",
+        "cue": 1910
+      }
+    ],
+    "cue": [
+      {
+        "kind": "fill",
+        "colour": [
+          65535,
+          65535,
+          65535
+        ],
+        "rect": [
+          134,
+          175,
+          141,
+          183
+        ]
+      }
+    ],
+    "traceSHA256": "768b33574b61b7e37c53a328614b2e7b7a163dd79373f704feb6e68184947c57"
+  },
+  {
+    "name": "comms-subspace-24-wide",
+    "seed": 1,
+    "style": "subspace24",
+    "width": 853,
+    "height": 360,
+    "message": "Captain, we're entering the Neutral Zone.\r-- Spock",
+    "ticks": 5000,
+    "step": 20,
+    "bounds": [
+      210,
+      156,
+      673,
+      234
+    ],
+    "blank": [
+      {
+        "kind": "image",
+        "canvas": "screen",
+        "rid": "2605",
+        "rect": [
+          82,
+          23,
+          139,
+          113
+        ]
+      },
+      {
+        "kind": "fill",
+        "colour": [
+          65535,
+          65535,
+          65535
+        ],
+        "rect": [
+          292,
+          281,
+          299,
+          289
+        ]
+      },
+      {
+        "kind": "cue",
+        "cue": 1910
+      }
+    ],
+    "cue": [
+      {
+        "kind": "fill",
+        "colour": [
+          65535,
+          65535,
+          65535
+        ],
+        "rect": [
+          210,
+          156,
+          226,
+          176
+        ]
+      }
+    ],
+    "traceSHA256": "719dc83d7914ec53ff28db3646efccd4a687ed2d78bb7566872fdce27806448c"
+  },
+  {
+    "name": "comms-subspace-24-long",
+    "seed": 1,
+    "style": "subspace24",
+    "width": 640,
+    "height": 360,
+    "message": "Sentence one! Words and longer text wrap over several rows. Sentence one! Words and longer text wrap over several rows. Sentence one! Words and longer text wrap over several rows. Sentence one! Words and longer text wrap over several rows. Sentence one! Words and longer text wrap over several rows. Sentence one! Words and longer text wrap over several rows. Sentence one! Words and longer text wrap over several rows. Sentence one! Words and longer text wrap over several rows. Sentence one! Words and longer text wrap over several rows. Sentence one! Words and longer text wrap over several rows. Sentence one! Words and longer text wrap over several rows. Sentence one! Words and longer text wrap over several rows. ",
+    "ticks": 5000,
+    "step": 20,
+    "bounds": [
+      134,
+      156,
+      510,
+      312
+    ],
+    "blank": [
+      {
+        "kind": "image",
+        "canvas": "screen",
+        "rid": "2605",
+        "rect": [
+          33,
+          23,
+          90,
+          113
+        ]
+      },
+      {
+        "kind": "fill",
+        "colour": [
+          65535,
+          65535,
+          65535
+        ],
+        "rect": [
+          186,
+          324,
+          193,
+          332
+        ]
+      },
+      {
+        "kind": "cue",
+        "cue": 1910
+      }
+    ],
+    "cue": [
+      {
+        "kind": "fill",
+        "colour": [
+          65535,
+          65535,
+          65535
+        ],
+        "rect": [
+          134,
+          156,
+          150,
+          176
+        ]
+      }
+    ],
+    "traceSHA256": "0619160f5965f6e8968a7a1f4161b18bdb800d7383e351f26a1b47eecb2eabb6"
+  },
+  {
+    "name": "comms-subspace-seed1992",
+    "seed": 1992,
+    "style": "subspace24",
+    "width": 640,
+    "height": 480,
+    "message": "Captain, we are entering the Neutral Zone.",
+    "ticks": 3000,
+    "step": 20,
+    "bounds": [
+      127,
+      251,
+      503,
+      329
+    ],
+    "blank": [
+      {
+        "kind": "image",
+        "canvas": "screen",
+        "rid": "2605",
+        "rect": [
+          36,
+          37,
+          93,
+          127
+        ]
+      },
+      {
+        "kind": "fill",
+        "colour": [
+          65535,
+          65535,
+          65535
+        ],
+        "rect": [
+          186,
+          426,
+          193,
+          434
+        ]
+      },
+      {
+        "kind": "cue",
+        "cue": 1910
+      }
+    ],
+    "cue": [
+      {
+        "kind": "fill",
+        "colour": [
+          65535,
+          65535,
+          65535
+        ],
+        "rect": [
+          127,
+          251,
+          143,
+          271
+        ]
+      }
+    ],
+    "traceSHA256": "fba282cdd21b75fada31acb776c047f2e31890a1df884edeb450a886bdba8692"
+  },
+  {
+    "name": "comms-subspace-case-0",
+    "seed": 0,
+    "style": "subspace10",
+    "width": 640,
+    "height": 480,
+    "message": "Captain, we are entering the Neutral Zone.",
+    "ticks": 1500,
+    "step": 20,
+    "bounds": [
+      138,
+      173,
+      514,
+      184
+    ],
+    "blank": [
+      {
+        "kind": "image",
+        "canvas": "screen",
+        "rid": "2605",
+        "rect": [
+          28,
+          41,
+          85,
+          131
+        ]
+      },
+      {
+        "kind": "fill",
+        "colour": [
+          65535,
+          65535,
+          65535
+        ],
+        "rect": [
+          186,
+          401,
+          193,
+          409
+        ]
+      }
+    ],
+    "cue": [
+      {
+        "kind": "fill",
+        "colour": [
+          65535,
+          65535,
+          65535
+        ],
+        "rect": [
+          138,
+          173,
+          145,
+          181
+        ]
+      }
+    ],
+    "traceSHA256": "8cc4a3e6c5088880cfd99e6be76553a74681bfcc7c13db23ab63f8926a237c0a"
+  },
+  {
+    "name": "comms-subspace-case-1",
+    "seed": 1,
+    "style": "subspace24",
+    "width": 640,
+    "height": 480,
+    "message": "Captain, we are entering the Neutral Zone.",
+    "ticks": 1500,
+    "step": 20,
+    "bounds": [
+      134,
+      175,
+      510,
+      253
+    ],
+    "blank": [
+      {
+        "kind": "image",
+        "canvas": "screen",
+        "rid": "2605",
+        "rect": [
+          33,
+          43,
+          90,
+          133
+        ]
+      },
+      {
+        "kind": "fill",
+        "colour": [
+          65535,
+          65535,
+          65535
+        ],
+        "rect": [
+          186,
+          411,
+          193,
+          419
+        ]
+      },
+      {
+        "kind": "cue",
+        "cue": 1910
+      }
+    ],
+    "cue": [
+      {
+        "kind": "fill",
+        "colour": [
+          65535,
+          65535,
+          65535
+        ],
+        "rect": [
+          134,
+          175,
+          150,
+          195
+        ]
+      }
+    ],
+    "traceSHA256": "ad55e6bc9e2a4c44ffe3a773aaefaa84e962cdf0ecb1470afff6f35441a88ba9"
+  },
+  {
+    "name": "comms-subspace-case-3",
+    "seed": 3,
+    "style": "subspace10",
+    "width": 640,
+    "height": 480,
+    "message": "Captain, we are entering the Neutral Zone.",
+    "ticks": 1500,
+    "step": 20,
+    "bounds": [
+      127,
+      179,
+      503,
+      190
+    ],
+    "blank": [
+      {
+        "kind": "image",
+        "canvas": "screen",
+        "rid": "2605",
+        "rect": [
+          43,
+          35,
+          100,
+          125
+        ]
+      },
+      {
+        "kind": "fill",
+        "colour": [
+          65535,
+          65535,
+          65535
+        ],
+        "rect": [
+          186,
+          443,
+          193,
+          451
+        ]
+      }
+    ],
+    "cue": [
+      {
+        "kind": "fill",
+        "colour": [
+          65535,
+          65535,
+          65535
+        ],
+        "rect": [
+          127,
+          179,
+          134,
+          187
+        ]
+      }
+    ],
+    "traceSHA256": "abba94e744d41d5e93380c4453fe7004951756e70f692374e6cc187c6816cecc"
+  },
+  {
+    "name": "comms-subspace-case-4",
+    "seed": 4,
+    "style": "subspace24",
+    "width": 640,
+    "height": 480,
+    "message": "Captain, we are entering the Neutral Zone.",
+    "ticks": 1500,
+    "step": 20,
+    "bounds": [
+      115,
+      182,
+      491,
+      260
+    ],
+    "blank": [
+      {
+        "kind": "image",
+        "canvas": "screen",
+        "rid": "2605",
+        "rect": [
+          48,
+          36,
+          105,
+          126
+        ]
+      },
+      {
+        "kind": "fill",
+        "colour": [
+          65535,
+          65535,
+          65535
+        ],
+        "rect": [
+          186,
+          377,
+          193,
+          385
+        ]
+      }
+    ],
+    "cue": [
+      {
+        "kind": "fill",
+        "colour": [
+          65535,
+          65535,
+          65535
+        ],
+        "rect": [
+          115,
+          182,
+          131,
+          202
+        ]
+      }
+    ],
+    "traceSHA256": "142ea6abb18f0245dee9d685446fcad9472433c27e9895469a0ba5d58167cc77"
+  },
+  {
+    "name": "comms-subspace-case-5",
+    "seed": 5,
+    "style": "subspace10",
+    "width": 640,
+    "height": 480,
+    "message": "Captain, we are entering the Neutral Zone.",
+    "ticks": 1500,
+    "step": 20,
+    "bounds": [
+      112,
+      184,
+      488,
+      195
+    ],
+    "blank": [
+      {
+        "kind": "image",
+        "canvas": "screen",
+        "rid": "2605",
+        "rect": [
+          53,
+          38,
+          110,
+          128
+        ]
+      },
+      {
+        "kind": "fill",
+        "colour": [
+          65535,
+          65535,
+          65535
+        ],
+        "rect": [
+          186,
+          387,
+          193,
+          395
+        ]
+      },
+      {
+        "kind": "cue",
+        "cue": 1910
+      }
+    ],
+    "cue": [
+      {
+        "kind": "fill",
+        "colour": [
+          65535,
+          65535,
+          65535
+        ],
+        "rect": [
+          112,
+          184,
+          119,
+          192
+        ]
+      }
+    ],
+    "traceSHA256": "67fb14174151b9daca74aaa680266142b7091e03a1fd900c39d3a190378e5790"
+  },
+  {
+    "name": "comms-subspace-case-6",
+    "seed": 6,
+    "style": "subspace24",
+    "width": 640,
+    "height": 480,
+    "message": "Captain, we are entering the Neutral Zone.",
+    "ticks": 1500,
+    "step": 20,
+    "bounds": [
+      151,
+      186,
+      527,
+      264
+    ],
+    "blank": [
+      {
+        "kind": "image",
+        "canvas": "screen",
+        "rid": "2605",
+        "rect": [
+          58,
+          40,
+          115,
+          130
+        ]
+      },
+      {
+        "kind": "fill",
+        "colour": [
+          65535,
+          65535,
+          65535
+        ],
+        "rect": [
+          186,
+          409,
+          193,
+          417
+        ]
+      },
+      {
+        "kind": "cue",
+        "cue": 1910
+      }
+    ],
+    "cue": [
+      {
+        "kind": "fill",
+        "colour": [
+          65535,
+          65535,
+          65535
+        ],
+        "rect": [
+          151,
+          186,
+          167,
+          206
+        ]
+      }
+    ],
+    "traceSHA256": "5a7ffffad197e1cd0585c88c129a831994b1c8bd5f6ddc7c74d77430d7d7def7"
+  },
+  {
+    "name": "comms-subspace-case-7",
+    "seed": 7,
+    "style": "subspace10",
+    "width": 640,
+    "height": 480,
+    "message": "Captain, we are entering the Neutral Zone.",
+    "ticks": 1500,
+    "step": 20,
+    "bounds": [
+      147,
+      189,
+      523,
+      200
+    ],
+    "blank": [
+      {
+        "kind": "image",
+        "canvas": "screen",
+        "rid": "2605",
+        "rect": [
+          63,
+          30,
+          120,
+          120
+        ]
+      },
+      {
+        "kind": "fill",
+        "colour": [
+          65535,
+          65535,
+          65535
+        ],
+        "rect": [
+          186,
+          419,
+          193,
+          427
+        ]
+      },
+      {
+        "kind": "cue",
+        "cue": 1910
+      }
+    ],
+    "cue": [
+      {
+        "kind": "fill",
+        "colour": [
+          65535,
+          65535,
+          65535
+        ],
+        "rect": [
+          147,
+          189,
+          154,
+          197
+        ]
+      }
+    ],
+    "traceSHA256": "ef5318378f335e57c3b6d27383cba9c20f57b037ca7679f57ff56e3edd1f93cc"
+  },
+  {
+    "name": "comms-subspace-case-12",
+    "seed": 12,
+    "style": "subspace24",
+    "width": 640,
+    "height": 480,
+    "message": "Captain, we are entering the Neutral Zone.",
+    "ticks": 1500,
+    "step": 20,
+    "bounds": [
+      105,
+      200,
+      481,
+      278
+    ],
+    "blank": [
+      {
+        "kind": "image",
+        "canvas": "screen",
+        "rid": "2605",
+        "rect": [
+          23,
+          27,
+          80,
+          117
+        ]
+      },
+      {
+        "kind": "fill",
+        "colour": [
+          65535,
+          65535,
+          65535
+        ],
+        "rect": [
+          186,
+          418,
+          193,
+          426
+        ]
+      },
+      {
+        "kind": "cue",
+        "cue": 1910
+      }
+    ],
+    "cue": [
+      {
+        "kind": "fill",
+        "colour": [
+          65535,
+          65535,
+          65535
+        ],
+        "rect": [
+          105,
+          200,
+          121,
+          220
+        ]
+      }
+    ],
+    "traceSHA256": "6683c7663702e376b16a776ee1c5f0b7ee07d9cac3821de3d723d77c293ca2a4"
+  },
+  {
+    "name": "comms-subspace-case-14",
+    "seed": 14,
+    "style": "subspace10",
+    "width": 640,
+    "height": 480,
+    "message": "Captain, we are entering the Neutral Zone.",
+    "ticks": 1500,
+    "step": 20,
+    "bounds": [
+      141,
+      205,
+      517,
+      216
+    ],
+    "blank": [
+      {
+        "kind": "image",
+        "canvas": "screen",
+        "rid": "2605",
+        "rect": [
+          33,
+          19,
+          90,
+          109
+        ]
+      },
+      {
+        "kind": "fill",
+        "colour": [
+          65535,
+          65535,
+          65535
+        ],
+        "rect": [
+          186,
+          438,
+          193,
+          446
+        ]
+      }
+    ],
+    "cue": [
+      {
+        "kind": "fill",
+        "colour": [
+          65535,
+          65535,
+          65535
+        ],
+        "rect": [
+          141,
+          205,
+          148,
+          213
+        ]
+      }
+    ],
+    "traceSHA256": "adbd7bc349c95d075e6a6a2650799c15c27fd180438dccbc4576577c955736a7"
+  },
+  {
+    "name": "comms-subspace-case-15",
+    "seed": 15,
+    "style": "subspace24",
+    "width": 640,
+    "height": 480,
+    "message": "Captain, we are entering the Neutral Zone.",
+    "ticks": 1500,
+    "step": 20,
+    "bounds": [
+      137,
+      207,
+      513,
+      285
+    ],
+    "blank": [
+      {
+        "kind": "image",
+        "canvas": "screen",
+        "rid": "2605",
+        "rect": [
+          38,
+          20,
+          95,
+          110
+        ]
+      },
+      {
+        "kind": "fill",
+        "colour": [
+          65535,
+          65535,
+          65535
+        ],
+        "rect": [
+          186,
+          384,
+          193,
+          392
+        ]
+      }
+    ],
+    "cue": [
+      {
+        "kind": "fill",
+        "colour": [
+          65535,
+          65535,
+          65535
+        ],
+        "rect": [
+          137,
+          207,
+          153,
+          227
+        ]
+      }
+    ],
+    "traceSHA256": "97d1c5abe986fc08251cb3d9aabd186db9b3e91c019ce05e5b6260877eff276a"
+  }
+]

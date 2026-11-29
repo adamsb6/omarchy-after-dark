@@ -1,0 +1,123 @@
+{
+  "scope": "Original fixed-star layout and constructor RNG ordering; no whole-scene elapsed-time or audiovisual alignment claim.",
+  "frameSha256": "25cf79d3e40f92324f62800d4d942fa50c6e386029746b9eb8abd2f226999cd3",
+  "viewport": [
+    0,
+    0,
+    640,
+    480
+  ],
+  "seed": 38457,
+  "constructorDraws": 9,
+  "variableStarDraws": 750,
+  "positions": [
+    [
+      511,
+      9
+    ],
+    [
+      445,
+      38
+    ],
+    [
+      87,
+      51
+    ],
+    [
+      213,
+      75
+    ],
+    [
+      217,
+      81
+    ],
+    [
+      221,
+      91
+    ],
+    [
+      24,
+      98
+    ],
+    [
+      504,
+      122
+    ],
+    [
+      525,
+      163
+    ],
+    [
+      608,
+      201
+    ],
+    [
+      525,
+      239
+    ],
+    [
+      321,
+      251
+    ],
+    [
+      577,
+      261
+    ],
+    [
+      24,
+      274
+    ],
+    [
+      177,
+      276
+    ],
+    [
+      580,
+      280
+    ],
+    [
+      490,
+      285
+    ],
+    [
+      440,
+      333
+    ],
+    [
+      568,
+      386
+    ],
+    [
+      33,
+      392
+    ],
+    [
+      316,
+      404
+    ],
+    [
+      81,
+      408
+    ],
+    [
+      237,
+      413
+    ],
+    [
+      107,
+      438
+    ],
+    [
+      278,
+      473
+    ]
+  ],
+  "opaquePixels": 325,
+  "finiteNativeChannels": {
+    "0": 0,
+    "85": 87,
+    "170": 168,
+    "255": 255
+  },
+  "opaquePixelSha256": "682a4ac088069534fa274d708a0ff9e0a0ea5e26bf85ffdb3270fe54e8411f2b"
+}

@@ -56,8 +56,9 @@ Timeline mode invokes actual drawing at every *declared* validation and
 reproduces original AddSprite/ReorderSprite insertion and reverse painting order.
 Original Windows dirty-region selection and the blocking dissolve's wall time
 remain separate contracts. A timeline that draws every sprite at every Validate
-must not be called an exact native whole-scene random-stream proof. The next
-qualification is literal AD_MOD47 dirty validation and master callback timing.
+must not be called an exact native whole-scene random-stream proof. The optional
+`--dirty` timeline instead executes literal AD_MOD47 validation and real base
+Sprite setters/SavePart/RestorePart in a separate bounded original-code memory.
 
 The master deadline API is also separate: `tholianDirectorTick(state, now,
 callbacks)` preserves the source50ms ship,400ms blink,200ms palette and dynamic
@@ -84,3 +85,87 @@ Enterprise phases and signed32-bit timer wraparound. Seven original timer-reset
 cases separately qualify reseeding and row-limit draws. These controlled tests
 supply original helper contracts and do not turn an all-sprites drawing adapter
 into a native dirty-region proof.
+
+`tholianDirectorCreate(now,viewport,slider)` qualifies the original constructor's
+shared random ordering: timer/row-limit initialization, second-ship row-fill
+coin, Enterprise's two direction draws and viewport-dependent placement draws,
+then the second-ship diagonal coin. The first ship's two coins are complementary.
+For640×480 this is nine draws. Initial list order is Enterprise, second ship,
+first ship (forward), with the protected rectangle at Enterprise's original
+position and web caches padded75 pixels on each side.
+
+`tholianDirectorReset(state,now,callbacks)` preserves the source reset order:
+both small-size/mode selections; remove both ships and validate; clear and blank;
+place/reinsert Enterprise; choose complementary diagonals; position/reinsert both
+ships; reset phases; reseed the timer/row-limit state; clear inactive flags.
+Its callbacks are operation(offset,index,args),remove(index,flag),validate(),
+blank() and add(index,afterIndex,rect). If no operation callback is supplied, the
+qualified geometric helpers run directly. The reset retains counters, direction,
+row-fill flags, Enterprise direction and shared rowCount. Placement and the
+diagonal draw use the existing random stream **before** timers reseed from now.
+
+Sixteen executed-source initialization/reset profiles compare four seeds and
+four viewport sizes, including dimensions that suppress the original placement
+draws. Every original RNG caller and its input seed is retained. Reset inputs
+declare the normal phase3 preconditions (Enterprise already removed, refresh
+clear), with deliberately nonzero counters/directions and shared rowCount7.
+These are controlled state tests, not a claim that the constructor jumps directly
+to the end of its scene. The bounded oracle also checks stack and SI/DI
+preservation on every original call.
+
+Literal AD_MOD47 dirty validation is independently qualified in
+[star-trek-background-validation.md](star-trek-background-validation.md). The
+full timeline's default all-sprites adapter remains a declared research contract;
+`--dirty` connects the qualified actual mutation/validation bridge instead.
+
+`--dirty --summary` records a SHA256 over every normalized callback state plus
+phase-boundary samples: both ship controllers, both texture cursors, Enterprise
+position/direction/phase, row counters, palette phase and the shared module RNG.
+`tests/startrek-tholian-scene.mjs` runs the production wrapper without raster and
+compares every callback through that digest, along with sampled states and
+ordered sound requests. The checked-in500-second fixture covers10,001 callbacks,
+all17 ship phases and one warp. It does not reach the subsequent departure and
+scene-reset cycle; those boundaries have their separate source fixtures. The
+source test regenerates a short prefix; a full
+repeat is available with `AD_STAR_TREK_FULL_THOLIAN=1`. Long runs preserve clearly
+incomplete summary prefixes if the execution session ends.
+
+The callback interval is caller supplied. Original Win16 MODULE message2 enters
+`7:01e4`; its normal path calls module virtual+8 at `7:0253` directly, without
+an interval request. No GetInterval export exists in this module or AD_MOD. The
+browser's50ms normalization is an explicit modern scheduling policy, while the
+original After Dark host cadence remains outside this module-code proof.
+
+```sh
+PYTHONPATH=/path/to/unicorn:tools python tools/trace_tholian_controller.py ORIGINAL \
+  --mode timeline --dirty --summary --duration-ms 5000 --output /tmp/tholian-scene.json
+node tests/startrek-tholian-scene.mjs
+```
+
+The production `tholian_web` renderer now uses this controller and dirty-list
+bridge, retaining indexed screen/mix/web-cache surfaces and fixed-size saved
+sprite backgrounds. Palette updates recolor already woven pixels. Ship body
+transparency stays distinct from opaque palette index0. The Enterprise uses the
+shared original class33 front painter. The browser reuses its output canvas and
+converts the indexed framebuffer only when dirty. Clear Screen First off retains
+the existing opt-in desktop background behavior.
+
+The original departure dissolve blocks its caller. The browser processes its
+qualified pixel sequence in bounded400-pixel chunks at the declared50ms cadence,
+suspending module callbacks until completion. This preserves responsive lock
+input and prevents reset from overwriting an unfinished dissolve. Its duration
+is a browser policy, not a measured original Windows duration.
+
+[Native fixed-star evidence](star-trek-tholian-native-stars.json) independently
+locates all25 fixed stars in the original640×480 guest frame. All325 opaque star
+pixels match under the declared finite Cirrus gray-channel realization. Searching
+all65,536 constructor clock seeds gives the unique seed38457, and the production
+constructor plus star initialization reproduces all25 positions. This checks the
+initial9-draw ordering against native output; it does not align subsequent host
+callbacks or the full native scene. Regenerate it with:
+
+```sh
+python tools/compare_tholian_stars.py /private/original-frame.png \
+  --output /tmp/tholian-native-stars.json
+node tests/startrek-tholian-raster.mjs
+```

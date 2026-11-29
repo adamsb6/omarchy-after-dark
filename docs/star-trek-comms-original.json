@@ -13,12 +13,14 @@
     "COMMS3:0e2f..0f0c runs LineBreaker.Time before style.DoDrawFrame. Once thread state is0 it latches a clock; only strictly after style.GetIdleTime does it Empty and WantRestart. Constructor idle holds are9000ms Subspace/Klingon,4000ms Horta,3000ms Beam.",
     "COMMS3:0a4b..0aa7 measures Subspace/Zap text before style.DoBlankScreen and updates the global text bottom. Random Klingon glyph placement uses this measured area, not the constructor's untrimmed full-height rectangle. Horta deliberately skips this measurement.",
     "COMMS6:0aeb..0b98 loads heading font103/footer101 once and selects one as body font: argument1 selects101, otherwise103. COMMS6:1958..19e1 starts1910 only for non-Klingon and (rand>>4)%100<=20. Its actual sound length blocks main text and ancillary thread work; strict expiry returns before typing resumes.",
+    "COMMS6 and AD_MOD39 keep separate body/ancillary SlowText threads. Body letters use50ms; footer and heading one letter per caller callback. Cursor toggles strictly after500ms; heading flashes1500ms with70% visible duty. Final letters retain a white cursor until the next Empty; last-character clocks survive Cue. The LineBreaker copies bounds before Blank may shift the global heading/footer region.",
     "COMMS6:0fce/1020 bypass Latin text when the Klingon flag is true. Blank107e..1622 copies random2610..2619 glyphs; its footer is INTERCEPTED KLINGON TRANSMISSION. It does not receive1910. The real LineBreaker can nevertheless return state1 between its input lines and trigger a1100/1101 typing beep.",
     "COMMS5:0481 constructor loads Horta1640..1642 and redshirts1625..1628, plus font104 and tile2630. Source5:18e5 Cue alternates travel direction between lines and selects a redshirt encounter through (rand>>4)%100<50. Source5:1b67 Time moves actual Sprite51 objects and drives custom DrawChar25fc.",
     "COMMS5:25fc..2abc draws each glyph into a scratch canvas and jitters its destination by x=(rand>>4)%3-1,y=(rand>>4)%2-1. HortaSprite8:00c1 sets a pending glyph rectangle; original8:00f0 copies its zero-based glyph buffer to that rectangle and clears the pending flag.",
     "COMMS5:2438..25f3 phase2 restarts1700 on strict elapsed>wait with wait=WAV_length*((rand>>4)%121+20)/100; other phases issue Stop according to the original independent clocks. No invented fixed30s trigger is needed.",
     "Sprite51:0427..0464 GetSpriteRect selects the pending+30 rect while dirty flag+48 is nonzero; the previous+28 rect alone is insufficient for observing motion.",
-    "COMMS6 explicitly loads colored logo2605 as well as monochrome2600. The colored logo is not evidence of a framework depth substitution. That earlier research hypothesis was discarded before production changes."
+    "COMMS6 explicitly loads colored logo2605 as well as monochrome2600. The colored logo is not evidence of a framework depth substitution. That earlier research hypothesis was discarded before production changes.",
+    "COMMS ctor forward DList order, executed through original49 GetFirst/Next, is [redshirt,Horta].47 ValidateRect calls slot16 DrawToBackground before AdvanceFrame and finishes by copying only its invalid rectangle to screen at47:0ae2..0afd. Pending glyph descent outside that rectangle is not displayed; this fixes the two comma-tail pixels in the earlier full-repaint painter."
   ],
   "qualified": {
     "oracle": "tools/comms_text_oracle.py",
@@ -48,7 +50,16 @@
     "runtimeTest": "tests/startrek-comms-horta.mjs",
     "nativeActorSamples": 7,
     "nativeOpaqueActorPixels": 4009,
-    "nativeActorDifferentPixels": 0
+    "nativeActorDifferentPixels": 0,
+    "nativeWholeHortaFrame": "docs/star-trek-comms-horta-native.json",
+    "nativeWholeHortaPixels": 307200,
+    "nativeWholeHortaDifferentPixels": 0,
+    "extendedSubspaceReplayCallbacks": 33000,
+    "extendedSubspaceFixture": "tests/fixtures/comms-subspace-replays.json",
+    "subspaceRuntimeTest": "tests/startrek-comms-subspace.mjs",
+    "nativeWholeSubspaceFrames": "docs/star-trek-comms-subspace-native.json",
+    "nativeWholeSubspacePixels": 614400,
+    "nativeWholeSubspaceDifferentPixels": 0
   },
   "nativeCaptureInventory": [
     {
@@ -107,18 +118,19 @@
     }
   ],
   "remainingWork": [
-    "Subspace10/24 and Zap constructor/text/native typography proofs are recorded, but their production controllers are still the previous approximation. Original random-style weights and unified style/message/restart director remain to integrate.",
+    "Zap and Beam production controllers and the original weighted Random style/message/restart director remain to integrate. Explicit Subspace10/24 and Hortavetica22 now use their original source controllers.",
     "Beam10/24 native recordings exist, but COMMS9/10/11 beam/dissolve controller and ROP adapters are not yet ported or qualified. XDissolve Time and blocking static variants have different mask semantics; do not substitute a generic fade.",
-    "The native mask/opaque-actor proof is finite and exact for the published samples. Whole Horta scene rasterization, including comma-descender clipping and the rare NO KILL monochrome tile, is not fully native-qualified. Do not infer whole-frame equality from selected exact masks.",
+    "The native mask/opaque-actor proof is finite and exact for the published samples. One recovered whole Horta compositor state, including comma clipping, is now native/production-qualified; the rare NO KILL monochrome tile and complete natural scene/RNG/AV sequence remain unqualified. Do not infer whole-frame equality from selected exact masks.",
     "The fixture clock is an explicit20ms caller input, not native Windows CPU speed or AV timing.45-second guest captures use host wall-time indices and are not synchronized to source callbacks or audio."
   ],
   "reproduce": "AD_STAR_TREK_SOURCE=PRIVATE_ORIGINAL_DIRECTORY AD_STAR_TREK_REFERENCE_VM=PRIVATE_REFERENCE_VM_DIRECTORY PYTHONPATH=OPTIONAL_UNICORN_SITE_PACKAGES python -m unittest discover -s tests -p test_comms_original.py -v",
   "production": {
-    "activation": "Explicit Hortavetica22 only. Other Communications styles and the existing Random presentation remain on their previous renderer until their original controllers are ported.",
+    "activation": "Explicit Subspace10, Subspace24 and Hortavetica22. Beam, Zap and the existing Random presentation remain on their previous renderer until their original controllers and unified director are ported.",
     "controller": "COMMS5 Horta Cue/Time/DrawChar/DoDrawFrame and LineBreaker final-line transitions are translated. Complete controller/sprite/source-rectangle/drawing/Stop/Play order replays match20,000 executed-original frames across multi-line/punctuation/preset inputs and640x480/853x360 viewports.",
-    "rendering": "Original1640..1642 and1625..1628 strips, native-qualified finite21-color realization, font104 gray ink, jittered per-letter background copies and original strip flips. Black portions of committed glyph rectangles and opaque actor pixels overwrite earlier lettering.",
+    "rendering": "Original1640..1642 and1625..1628 strips, native-qualified finite21-color realization, font104 gray ink, jittered per-letter background copies and original strip flips. Black portions of committed glyph rectangles and opaque actor pixels overwrite earlier lettering. Original47/49/51 dirty validation now supplies each glyph commit clip and the executed constructor order [redshirt,Horta] supplies reverse body drawing. The recovered native frame75 matches production Chromium in all307,200 RGB pixels.",
     "clock": "20ms logical caller-clock normalization with bounded250ms catch-up and original strict deadlines; production30/60/144Hz state parity is tested. This is a modern callback normalization, not a qualification of native Windows CPU or AV cadence.",
     "audio": "1700 starts/stops only in original controller states, using original627ms WAV duration and source20..140% wait. Global mute, exclusive StarTrek channel and pending-decode cancellation remain authoritative.",
-    "idle": "Natural final-line completion retains the scene for the original4000ms hold before restarting. Existing preset selection remains in place pending the unified Communications director."
+    "idle": "Natural final-line completion retains the scene for the original4000ms hold before restarting. Existing preset selection remains in place pending the unified Communications director.",
+    "subspace": "Original COMMS6/AD_MOD36/39/41 body, footer and classification threads; five classifications, original randomized rectangles, measured line cap,50ms letters,500ms cursor,1500ms/70% classification flash, strict incoming-alert wait, and172/282ms typing-cue clocks.34,000 original state/ordered-command frames cover all classifications, incoming present/absent, both fonts, punctuation, a long six-line cap and640x480/853x360. Colored2605 and bitmap101/103 compose two complete native Windows frames with0 differences across614,400 production Chromium RGB pixels. Natural completion retains9000ms; existing preset selection is retained pending the unified director. Native PCM identity, RNG trajectory and AV synchronization remain unqualified."
   }
 }

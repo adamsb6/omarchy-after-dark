@@ -1615,6 +1615,90 @@
     tholianShipPhase(director,index,callbacks) {
       return tholianShipPhaseModel(director,index,callbacks.operation,callbacks.validate,callbacks.play,callbacks.warp);
     }
+    tholianBackgroundSprite(state,index,kind,value) {
+      // AD_MOD51 setters: image/mask pointers mark the sprite invalid but only
+      // rectangle setters, MoveSprite(To) and InvalidateSprite notify Background.
+      const sprite=state.sprites[index],signed=n=>(n<<16)>>16;
+      if(kind==='move'||kind==='moveTo'){
+        const previous=sprite.move?sprite.next:sprite.rect;
+        sprite.next=kind==='move'?previous.map((n,i)=>signed(n+value[i%2])):value.slice();
+        sprite.resize=+(signed(sprite.next[2]-sprite.next[0])!==signed(sprite.rect[2]-sprite.rect[0])||signed(sprite.next[3]-sprite.next[1])!==signed(sprite.rect[3]-sprite.rect[1]));
+        sprite.move=1;state.pending=1;
+      }else if(kind==='image'||kind==='mask')sprite.image=1;
+      else if(kind==='imageRect'||kind==='maskRect'||kind==='invalidate'){
+        if(kind!=='invalidate')sprite[kind]=value.slice();
+        sprite.image=1;state.pending=1;
+      }else throw new Error('Unknown original sprite operation '+kind);
+    }
+    tholianBackgroundValidate(state,callback=()=>{},request=null) {
+      // AD_MOD47:0b23/0701,49 list order and51:0873/08bc/0910. Sprite
+      // virtual drawing is the caller's job; dirty selection and commits are
+      // kept here so clipped DrawToBackground calls consume the native RNG.
+      const events=[],sprites=state.sprites,emit=event=>{events.push(event);callback(event);},excluded=request?.exclude??null;
+      const signed=value=>(value<<16)>>16;
+      const empty=r=>r[0]>=r[2]||r[1]>=r[3];
+      const union=(a,b)=>empty(a)?b.slice():empty(b)?a.slice():[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[2],b[2]),Math.max(a[3],b[3])];
+      const intersection=(a,b)=>{const r=[Math.max(a[0],b[0]),Math.max(a[1],b[1]),Math.min(a[2],b[2]),Math.min(a[3],b[3])];return r[0]<r[2]&&r[1]<r[3]?r:null;};
+      const changed=s=>s.image||s.resize||s.move||s.restore||s.hidden;
+      const dirty=s=>s.move?union(s.rect,s.next):s.rect.slice();
+      const fits=r=>signed(r[2]-r[0])<=state.maximum[0]&&signed(r[3]-r[1])<=state.maximum[1];
+      const spriteEvent=(slot,index,rect)=>{const event={kind:'sprite',slot,id:sprites[index].id??index};if(rect)event.rect=rect.slice();emit(event);};
+      const validateRect=rect=>{
+        emit({kind:'background',rect:rect.slice()});
+        if(state.restore)for(let i=0;i<sprites.length;i++){const s=sprites[i],clip=intersection(s.rect,rect);if(!s.restore&&clip)spriteEvent(24,i,clip);}
+        for(let i=sprites.length-1;i>=0;i--){const s=sprites[i];if(!s.selected){if(i===excluded&&request?.drawExcluded)spriteEvent(8,i);continue;}
+          spriteEvent(16,i);
+          if(s.move){s.rect=s.next.slice();s.move=0;}
+          if(s.resize){s.size=[signed(s.rect[2]-s.rect[0]),signed(s.rect[3]-s.rect[1])];s.resize=0;}
+          s.image=0;if(s.saved)s.restore=1;s.hidden=0;s.selected=0;
+        }
+        if(state.restore)for(let i=0;i<sprites.length;i++){const s=sprites[i],clip=intersection(s.rect,rect);if(i!==excluded&&clip){spriteEvent(32,i,clip);if(s.saved&&s.restore&&s.rect.every((n,j)=>n===clip[j]))s.restore=0;}}
+        for(let i=sprites.length-1;i>=0;i--){const s=sprites[i];if(s.hidden||i===excluded)continue;const r=s.move?s.next:s.rect,clip=intersection(r,rect);if(clip)spriteEvent(r.every((n,j)=>n===clip[j])?8:12,i,r.every((n,j)=>n===clip[j])?null:clip);}
+        emit({kind:'finish',rect:rect.slice()});
+      };
+      if(request){validateRect(request.rect);return events;}
+      if(!state.pending)return events;
+      for(let i=0;i<sprites.length;i++){
+        const first=sprites[i];if(!changed(first)){first.selected=0;continue;}
+        let rect=dirty(first),contiguous=true;first.selected=1;
+        if(!fits(rect)){validateRect(first.rect.slice());rect=first.rect.slice();}
+        else for(let j=i+1;j<sprites.length;j++){
+          const candidate=sprites[j];if(!changed(candidate)){candidate.selected=0;continue;}
+          const merged=union(rect,dirty(candidate));
+          if(fits(merged)){rect=merged;candidate.selected=1;if(contiguous)i=j;}
+          else {contiguous=false;candidate.selected=0;}
+        }
+        validateRect(rect);
+      }
+      state.pending=0;return events;
+    }
+    tholianDirectorCreate(now,viewport,slider=50) {
+      const state={random:{seed:0},viewport:viewport.slice(),slider,speed:slider<33?2:slider<66?4:6,rowCount:0};
+      this.tholianDirectorResetTimers(state,now);
+      const rowFill=this.tholianRandom(state.random)%2;
+      state.enterprise=this.tholianEnterpriseCreate(state.random);state.enterprise.phase=0;
+      state.enterprise.rect=this.tholianEnterprisePlace(state.enterprise,viewport);
+      state.protected=state.enterprise.rect.slice();state.cache=state.protected.map((n,i)=>n+(i<2?-75:75));
+      const diagonal=this.tholianRandom(state.random)%2;
+      state.ships=[this.tholianShipCreate(false,0,!rowFill?1:0),this.tholianShipCreate(false,1,rowFill)];
+      state.ships.forEach((ship,i)=>{ship.diag=i?diagonal:!diagonal?1:0;ship.rect=this.tholianShipInitialRect(ship,viewport);});
+      state.order=[2,1,0];return state;
+    }
+    tholianDirectorReset(state,now,callbacks={}) {
+      const operation=callbacks.operation??((offset,index,args)=>this.tholianShipOperation(state.ships[index],state.viewport,state.speed,offset,args));
+      operation(0x1e57,0,[0]);operation(0x1e57,1,[0]);
+      operation(0x1f73,0,[0]);operation(0x1f73,1,[1]);
+      callbacks.remove?.(0,0);callbacks.remove?.(1,0);callbacks.validate?.();
+      state.refresh=false;callbacks.blank?.();
+      state.enterprise.rect=this.tholianEnterprisePlace(state.enterprise,state.viewport);
+      state.protected=state.enterprise.rect.slice();state.cache=state.protected.map((n,i)=>n+(i<2?-75:75));
+      callbacks.add?.(2,null,state.protected.slice());
+      state.ships[1].diag=this.tholianRandom(state.random)%2;state.ships[0].diag=state.ships[1].diag?0:1;
+      state.ships[1].rect=this.tholianShipInitialRect(state.ships[1],state.viewport);callbacks.add?.(1,2,state.ships[1].rect.slice());
+      state.ships[0].rect=this.tholianShipInitialRect(state.ships[0],state.viewport);callbacks.add?.(0,1,state.ships[0].rect.slice());
+      state.order=[2,1,0];state.enterprise.phase=0;state.ships.forEach(ship=>{ship.phase=0;});
+      this.tholianDirectorResetTimers(state,now);state.ships.forEach(ship=>{ship.inactive=0;});
+    }
     tholianDirectorResetTimers(state,now) {
       state.nextShip=(now+50)>>>0;state.nextBlink=(now+400)>>>0;
       state.nextEnterprise=(now+150)>>>0;state.nextPalette=(now+200)>>>0;state.refresh=true;
@@ -1655,6 +1739,220 @@
       events.push({kind:'fill',canvas:'cache-large',rect:rect.slice(),rgb:[0,0,0]},
         {kind:'raster',canvas:'cache-large-mask',rect:rect.slice(),rop:0xff0062});
       return events;
+    }
+    tholianCopySurface(target,source,from,to,clip=null,mask=null,transparent=false) {
+      if(from[0]>=from[2]||from[1]>=from[3]||to[0]>=to[2]||to[1]>=to[3])return;
+      const intersect=(a,b)=>[Math.max(a[0],b[0]),Math.max(a[1],b[1]),Math.min(a[2],b[2]),Math.min(a[3],b[3])],
+        area=intersect(intersect(to,[0,0,target.width,target.height]),clip||to);
+      const axis=(size,destination,horizontal)=>{
+        if(size===destination)return null;
+        if(destination>=size)return Array.from({length:destination},(_,i)=>Math.floor((2*i+1)*size/(2*destination)));
+        const missing=size-destination,dropped=new Set(Array.from({length:missing},(_,i)=>Math.floor(((2*i+1)*size-missing-+horizontal)/(2*missing))));
+        return Array.from({length:size},(_,i)=>i).filter(i=>!dropped.has(i));
+      };
+      const xx=axis(from[2]-from[0],to[2]-to[0],true),yy=axis(from[3]-from[1],to[3]-to[1],false);
+      for(let y=area[1];y<area[3];y++)for(let x=area[0];x<area[2];x++){
+        const sx=from[0]+(xx?xx[x-to[0]]:x-to[0]),sy=from[1]+(yy?yy[y-to[1]]:y-to[1]);
+        if(sx<0||sy<0||sx>=source.width||sy>=source.height)continue;
+        const at=sy*source.width+sx,value=source.pixels[at];
+        if((mask&&mask.pixels[at])||(transparent&&value===255))continue;
+        target.pixels[y*target.width+x]=value;
+      }
+    }
+    tholianAttachGraphics(state,clear=true,raster=true) {
+      const [,,width,height]=state.viewport,make=(w,h,fill=0)=>this.tholianWebSurface(w,h,fill),
+        cacheWidth=state.cache[2]-state.cache[0],cacheHeight=state.cache[3]-state.cache[1];
+      const model=id=>id===2?state.enterprise:state.ships[id];
+      state.graphics={raster,dirty:true,clear,front:this.enterprise33Create('front'),clip:null,
+        palette:this.data.webSource.palette.map(rgb=>rgb.slice()),paletteState:{phase:0,direction:1,indices:[23,24]},
+        surfaces:raster?{screen:make(width,height,clear?0:255),mix:make(width,height),
+          'cache-small':make(cacheWidth,cacheHeight),'cache-large':make(cacheWidth,cacheHeight),'cache-large-mask':make(cacheWidth,cacheHeight,255)}:{},
+        background:{maximum:[360,184],pending:1,restore:1,sprites:state.order.map(id=>{
+          const rect=model(id).rect.slice();return {id,rect,next:rect.slice(),image:1,hidden:1,restore:1,saved:1,resize:0,move:0,selected:0,
+            size:[rect[2]-rect[0],rect[3]-rect[1]],saveSize:id===2?[180,82]:[80,72]};
+        })}};
+      for(const ship of state.ships){ship.mesh=this.tholianMeshCreate(state.random);this.tholianMeshConfigure(ship.mesh,ship.mode,ship.large,state.speed);}
+      state.graphics.byId=new Map(state.graphics.background.sprites.map(sprite=>[sprite.id,sprite]));
+      return state;
+    }
+    tholianSceneValidate(state,request=null) {
+      return this.tholianBackgroundValidate(state.graphics.background,event=>this.tholianBackgroundPaint(state,event),request);
+    }
+    tholianSceneChange(state,id,kind,value) {
+      const background=state.graphics.background,sprite=state.graphics.byId.get(id),index=background.sprites.indexOf(sprite);
+      if(index>=0)this.tholianBackgroundSprite(background,index,kind,value);
+      else {const detached={...background,sprites:[sprite]};this.tholianBackgroundSprite(detached,0,kind,value);background.pending=detached.pending;}
+    }
+    tholianSceneRemove(state,id,drawExcluded) {
+      const background=state.graphics.background,sprite=state.graphics.byId.get(id),index=background.sprites.indexOf(sprite);
+      if(index<0)return;
+      this.tholianSceneValidate(state,{rect:sprite.rect.slice(),exclude:index,drawExcluded});
+      if(sprite.saved)sprite.restore=1;background.sprites.splice(index,1);
+    }
+    tholianSceneAdd(state,id,after,rect) {
+      const background=state.graphics.background,sprite=state.graphics.byId.get(id);
+      sprite.rect=rect.slice();sprite.hidden=1;background.pending=1;
+      const index=after===null?-1:background.sprites.findIndex(value=>value.id===after);
+      background.sprites.splice(index+1,0,sprite);
+    }
+    tholianSceneOperation(state,offset,id,args=[]) {
+      const ship=state.ships[id],before=ship.mode,result=this.tholianShipOperation(ship,state.viewport,state.speed,offset,args);
+      if(ship.mode!==before||offset===0x1f73||offset===0x1e57){
+        const diagonal=ship.mode>=2,padding=diagonal?ship.diagonalOffset:ship.flatOffset,
+          width=diagonal?ship.width:ship.flatWidth,height=diagonal?ship.height:ship.flatHeight,
+          left=([0,2,4].includes(ship.mode)?padding[0]:0),top=([2,5].includes(ship.mode)?padding[1]:0),rect=[left,top,left+width,top+height];
+        for(const kind of ['imageRect','maskRect','image','mask'])this.tholianSceneChange(state,id,kind,rect);
+      }
+      const moves=![0x1e57,0x1f73].includes(offset)&&(offset!==0xc64||result)&&
+        (offset!==0x1a28||[2,3].includes(before))&&(offset!==0x1c49||[4,5].includes(before));
+      if(moves)this.tholianSceneChange(state,id,'moveTo',ship.rect);
+      this.tholianMeshConfigure(ship.mesh,ship.mode,ship.large,state.speed);return result;
+    }
+    tholianSceneCallbacks(state) {
+      const graphics=state.graphics,raster=events=>{if(graphics.raster)this.tholianRasterEvents(graphics,events);};
+      return {control:()=>this.tholianSpeedControl(),
+        speed:id=>this.tholianMeshConfigure(state.ships[id].mesh,state.ships[id].mode,state.ships[id].large,state.speed),
+        invalidate:id=>this.tholianSceneChange(state,id,'move',[0,0]),validate:()=>this.tholianSceneValidate(state),
+        operation:(offset,id,args)=>this.tholianSceneOperation(state,offset,id,args),
+        play:cue=>this.cue(cue),
+        warp:()=>{
+          this.cue(1001);const sprite=graphics.byId.get(2),rect=(sprite.move?sprite.next:sprite.rect).slice();
+          this.tholianSceneRemove(state,2,0);this.tholianSceneAdd(state,2,0,rect);
+        },
+        background:()=>raster(this.tholianCachePrepare(state,graphics.clear,state.cache)),
+        stars:()=>{state.stars=this.tholianStarsCreate(state.random,state.viewport);raster(state.stars.events);},
+        palette:now=>{for(const event of this.tholianPaletteStep(graphics.paletteState,now))graphics.palette[event.index]=event.rgb.map(value=>Math.round(value/257));graphics.dirty=true;},
+        blink:()=>raster(this.tholianStarBlink(state.stars,state.protected)),
+        enterpriseMove:(large,due)=>{for(const event of this.tholianEnterpriseMove(state.enterprise,large,due,state.cache))this.tholianSceneChange(state,2,'moveTo',event.rect);},
+        enterpriseDeadline:now=>this.tholianEnterpriseDeadline(state.enterprise,now),
+        enterpriseDraw:()=>this.enterprise33Commands(graphics.front,state.now,0,0,0),
+        removeEnterprise:()=>this.tholianSceneRemove(state,2,1),
+        departure:()=>{const result=this.tholianCacheDeparture(state.stars,state.cache,state.enterprise.rect);raster(result.events);return result.result;},
+        reset:now=>this.tholianDirectorReset(state,now,{operation:(offset,id,args)=>this.tholianSceneOperation(state,offset,id,args),
+          remove:(id,flag)=>this.tholianSceneRemove(state,id,flag),validate:()=>this.tholianSceneValidate(state),
+          blank:()=>{if(graphics.raster&&graphics.clear){graphics.surfaces.screen.pixels.fill(0);graphics.dirty=true;}},
+          add:(id,after,rect)=>this.tholianSceneAdd(state,id,after,rect)})};
+    }
+    tholianSpeedControl() {
+      const value=this.setting('ship-speed','50'),number=Number(value);
+      return Number.isFinite(number)?clamp(Math.trunc(number),0,100):({Slow:0,Medium:50,Fast:100}[value]??50);
+    }
+    tholianDissolveTick(graphics) {
+      const job=graphics.dissolve;if(!job)return;
+      const output=this.dissolveStep(job.state),source=graphics.surfaces[job.sourceCanvas],target=graphics.surfaces[job.canvas];
+      const pixels=output.tail?[...output.points,output.tail]:output.points;
+      for(const [x,y] of pixels){
+        const tx=job.rect[0]+x,ty=job.rect[1]+y,sx=job.source[0]+x,sy=job.source[1]+y;
+        if(tx<0||ty<0||tx>=target.width||ty>=target.height||sx<0||sy<0||sx>=source.width||sy>=source.height)continue;
+        target.pixels[ty*target.width+tx]=source.pixels[sy*source.width+sx];
+      }
+      graphics.dirty=true;if(output.result===2)graphics.dissolve=null;
+    }
+    tholianSourceFrame(g,dt) {
+      const width=Math.floor(this.w),height=Math.floor(this.h);let scene=this.tholianScene;
+      if(!scene||scene.layer!==this.layer){
+        const now=Math.floor(Math.random()*65536),clear=this.flag('clear-screen-first',true);
+        scene=this.tholianAttachGraphics(this.tholianDirectorCreate(now,[0,0,width,height],this.tholianSpeedControl()),clear);
+        Object.assign(scene,{layer:this.layer,clock:now,accumulator:0});this.tholianScene=scene;
+        scene.callbacks=this.tholianSceneCallbacks(scene);this.tholianDirectorTick(scene,now,scene.callbacks);
+        const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
+        scene.graphics.output=canvas;scene.graphics.outputContext=canvas.getContext('2d');
+        scene.graphics.outputPixels=scene.graphics.outputContext.createImageData(width,height);
+      }
+      scene.accumulator+=clamp(dt,0,.25)*1000;
+      // The host supplies original Time calls.50ms is the explicit modern
+      // cadence policy; all internal guards retain their original deadlines.
+      while(scene.accumulator+1e-7>=50){
+        scene.accumulator-=50;scene.clock=(scene.clock+50)>>>0;
+        // Native XDissolve blocks its caller. Yield its raster work to the
+        // browser, while keeping controller updates blocked until completion.
+        if(!scene.graphics.dissolve)this.tholianDirectorTick(scene,scene.clock,scene.callbacks);
+        this.tholianDissolveTick(scene.graphics);
+      }
+      const graphics=scene.graphics;
+      if(graphics.dirty){
+        graphics.outputPixels.data.set(this.tholianWebRgba(graphics.surfaces.screen,graphics.palette));
+        graphics.outputContext.putImageData(graphics.outputPixels,0,0);graphics.dirty=false;
+      }
+      if(!graphics.clear)g.drawImage(this.desktop,0,0,width,height);
+      g.drawImage(graphics.output,0,0);
+    }
+    tholianBackgroundPaint(state,event) {
+      const graphics=state.graphics,{surfaces,background}=graphics,mix=surfaces.mix;
+      if(event.kind==='background'){
+        graphics.clip=event.rect.slice();if(graphics.raster)this.tholianCopySurface(mix,surfaces.screen,event.rect,event.rect);
+      }else if(event.kind==='finish'){
+        if(graphics.raster)this.tholianCopySurface(surfaces.screen,mix,event.rect,event.rect);
+        graphics.dirty=true;graphics.clip=null;
+      }else if(event.kind==='sprite'){
+        const sprite=background.sprites.find(s=>s.id===event.id),model=event.id===2?state.enterprise:state.ships[event.id];
+        if(event.slot===16){
+          // The original subclass stamps during DrawToBackground, before
+          // AdvanceFrame; its getter already exposes a pending move.
+          if(event.id===2||![1,2,4,6,8,10,12].includes(model.phase))return;
+          const rect=(sprite.move?sprite.next:sprite.rect).slice(),commands=this.tholianMeshDraw(model.mesh,rect,state.viewport,state.cache);
+          if(graphics.raster)for(const command of commands){
+            const target=command.canvas==='screen'?'mix':command.canvas;
+            this.tholianWebApply({...command,canvas:target},surfaces,this.tholianWebBanks(),target==='mix'?graphics.clip:null);
+          }
+        }else if(graphics.raster&&(event.slot===24||event.slot===32)){
+          const rect=event.rect;
+          if(event.slot===24){
+            if(sprite.savedSurface)this.tholianCopySurface(mix,sprite.savedSurface,rect.map((v,i)=>v-sprite.rect[i%2]),rect,graphics.clip);
+          }else{
+            //5:0770 allocates a fixed80x72 saved background. Rebuilding
+            // ship art on a size change does not discard that saved canvas.
+            if(!sprite.savedSurface)sprite.savedSurface=this.tholianWebSurface(...sprite.saveSize,0);
+            this.tholianCopySurface(sprite.savedSurface,mix,rect,rect.map((v,i)=>v-sprite.rect[i%2]));
+          }
+        }else if(graphics.raster&&(event.slot===8||event.slot===12)){
+          const image=event.id===2?this.enterprise33Frame('front',graphics.front.phase,false,true):
+            this.images[this.data.webSource.shipBanks[+!!model.large][model.mode].bitmap],
+            key=event.id===2?'enterprise:'+graphics.front.phase:'ship:'+model.large+':'+model.mode,
+            body=this.tholianIndexedImage(image,key),clip=event.rect||graphics.clip;
+          this.tholianCopySurface(mix,body,[0,0,body.width,body.height],sprite.rect,clip,null,true);
+          if(event.id===2){
+            const source=sprite.rect.map((v,i)=>v-state.cache[i%2]);
+            this.tholianCopySurface(mix,surfaces['cache-large'],source,sprite.rect,clip,surfaces['cache-large-mask']);
+          }
+        }
+      }
+    }
+    tholianIndexedImage(image,key) {
+      const cache=this.tholianImagePixels||(this.tholianImagePixels=new Map());if(cache.has(key))return cache.get(key);
+      const canvas=document.createElement('canvas');canvas.width=image.width;canvas.height=image.height;
+      const g=canvas.getContext('2d');g.drawImage(image,0,0);const rgba=g.getImageData(0,0,canvas.width,canvas.height).data;
+      const palette=new Map(this.data.webSource.palette.map((rgb,i)=>[rgb.join(','),i])),surface=this.tholianWebSurface(canvas.width,canvas.height,255);
+      for(let i=0;i<surface.pixels.length;i++)if(rgba[i*4+3]){
+        const colour=Array.from(rgba.slice(i*4,i*4+3)).join(','),index=palette.get(colour);
+        if(index===undefined)throw new Error('Original Tholian artwork color is absent from PALETTE: '+colour);
+        surface.pixels[i]=index;
+      }
+      cache.set(key,surface);return surface;
+    }
+    tholianRasterEvents(scene,events) {
+      const surfaces=scene.surfaces,palette=this.data.webSource.palette;
+      for(const event of events){
+        const target=surfaces[event.canvas];
+        if(event.kind==='point'){
+          const [x,y]=event.point;if(x<0||y<0||x>=target.width||y>=target.height)continue;
+          target.pixels[y*target.width+x]=palette.findIndex(rgb=>rgb.every((v,i)=>v===Math.round(event.rgb[i]/257)));
+        }else if(event.kind==='fill'||event.kind==='raster'){
+          const value=event.kind==='raster'?255:palette.findIndex(rgb=>rgb.every((v,i)=>v===Math.round(event.rgb[i]/257)));
+          const [l,t,r,b]=event.rect,left=Math.max(0,l),right=Math.min(target.width,r);
+          if(right>left)for(let y=Math.max(0,t);y<Math.min(target.height,b);y++)target.pixels.fill(value,y*target.width+left,y*target.width+right);
+        }else if(event.kind==='copy'||event.kind==='masked-copy'){
+          if(event.sourceCanvas==='star-image'){
+            const image=this.tholianIndexedImage(this.image(4000,'#ffffff'),'star');
+            this.tholianCopySurface(target,image,event.source,event.rect,null,null,true);
+          }else this.tholianCopySurface(target,surfaces[event.sourceCanvas],event.source,event.rect,null,event.maskCanvas?surfaces[event.maskCanvas]:null);
+        }else if(event.kind==='dissolve'){
+          // The Win16 call blocks until completion. A bounded browser job
+          // retains its original pixel order while keeping the lock responsive.
+          scene.dissolve={...event,state:this.dissolveCreate(event.rect[2]-event.rect[0],event.rect[3]-event.rect[1],400)};
+        }
+        if(event.canvas==='screen')scene.dirty=true;
+      }
     }
     tholianMeshCreate(seedState) {
       return {random:seedState,x:10,xCount:0,diagonal:0,diagonalCount:0};
@@ -1721,10 +2019,11 @@
     tholianWebSurface(width,height,fill=255) {
       return {width,height,pixels:new Uint8Array(width*height).fill(fill)};
     }
-    tholianWebApply(command,surfaces,banks=this.tholianWebBanks()) {
+    tholianWebApply(command,surfaces,banks=this.tholianWebBanks(),clip=null) {
       const target=surfaces[command.canvas],source=banks[command.sourceBank],mask=banks[command.maskBank];
       const [left,top,right,bottom]=command.rect,[sx,sy]=command.source;
-      for(let y=Math.max(0,top);y<Math.min(target.height,bottom);y++)for(let x=Math.max(0,left);x<Math.min(target.width,right);x++){
+      const limit=clip||[0,0,target.width,target.height];
+      for(let y=Math.max(0,top,limit[1]);y<Math.min(target.height,bottom,limit[3]);y++)for(let x=Math.max(0,left,limit[0]);x<Math.min(target.width,right,limit[2]);x++){
         const u=sx+x-left,v=sy+y-top;
         if(u<0||v<0||u>=source.width||v>=source.height)continue;
         const from=v*source.width+u,to=y*target.width+x;
@@ -1782,41 +2081,11 @@
       return {points,tail:state.done?[x,y]:null,result:state.done?2:1,state:state.word,yielded,iterations};
     }
     tholian_web(g,dt) {
-      if(!this.tholianSoundStarted){this.tholianSoundStarted=true;this.cue(1001);}
-      if(this.flag('clear-screen-first',true)){
-        g.fillStyle='#000';g.fillRect(0,0,this.w,this.h);
-        for(const star of this.stars){if(star.size>1.4)this.draw(g,4000,star.x*this.w,star.y*this.h);else{g.fillStyle='#aaa';g.fillRect(star.x*this.w,star.y*this.h,1,1);}}
-      }
-      const speed={Slow:35,Medium:65,Fast:110}[this.setting('ship-speed','Medium')]||65,time=this.stateTime;
-      const passDuration=(this.w+100)/speed,rows=Math.ceil(this.h/30),departureDuration=this.w/2/speed,firstDuration=departureDuration+Math.ceil(rows/2)*passDuration;
-      this.draw(g,1811,this.w*(.4+.04*Math.sin(time*.023)),this.h*(.23+.17*Math.sin(time*.017)));
-      const line=(x1,y1,x2,y2)=>{g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();};
-      g.strokeStyle='#d88b8c';g.lineWidth=1;const ships=[];
-      if(time<4){const p=clamp(time/3,0,1);this.draw(g,2405,this.w*(.33+.17*p),this.h*.5,{flip:true});this.draw(g,2405,this.w*(.67-.17*p),this.h*.5);return;}
-      const age=time-4;
-      if(age<departureDuration){
-        const distance=age*speed,cx=this.w/2,cy=this.h*.5;line(cx-distance,cy,cx+distance,cy);
-        this.draw(g,2405,cx-distance,cy);this.draw(g,2405,cx+distance,cy,{flip:true});return;
-      }
-      line(0,this.h*.5,this.w,this.h*.5);
-      const weaveAge=age-departureDuration,completed=Math.floor(Math.min(weaveAge,firstDuration-departureDuration)/passDuration);
-      // Parallel threads span the screen first; later passes build diagonals.
-      // The original takes minutes to form the dense web, not a 50-second loop.
-      for(let pass=0;pass<=completed && pass<Math.ceil(rows/2);pass++){
-        const p=clamp((weaveAge-pass*passDuration)/passDuration,0,1);
-        for(let side=0;side<2;side++){const yy=this.h*.5+(side?-1:1)*(pass+1)*30,from=side?this.w:0,to=from+(side?-1:1)*this.w*p;if(yy<0 || yy>this.h)continue;line(from,yy,to,yy);if(p<1)ships.push({x:to,y:yy,angle:0,flip:!side});}
-      }
-      if(age>firstDuration){
-        const diagonalAge=age-firstDuration,completed=Math.floor(diagonalAge/passDuration);
-        for(let pass=0;pass<=completed;pass++){
-          const p=clamp((diagonalAge-pass*passDuration)/passDuration,0,1),slope=pass%2?-.8:.8,start=((Math.floor(pass/2)*30)%Math.max(30,this.h+this.w*.8))-this.w*.4;
-          for(let side=0;side<2;side++){const from=side?this.w:0,to=from+(side?-1:1)*this.w*p,y1=start+slope*from+side*30,y2=start+slope*to+side*30;line(from,y1,to,y2);if(p<1)ships.push({x:to,y:y2,angle:Math.atan(slope),flip:!side});}
-        }
-      }
-      for(const ship of ships)this.draw(g,2405,ship.x,ship.y,{angle:ship.angle,flip:ship.flip});
-      if(time>570)this.stateTime=0;
+      return this.tholianSourceFrame(g,dt);
     }
     communications(g,dt) {
+      const subspace=this.setting('style','Random');
+      if((subspace==='Subspace 10'||subspace==='Subspace 24')&&this.data.commsSource?.subspace)return this.commsSubspace(g,dt);
       if(this.setting('style','Random')==='Hortavetica 22'&&this.data.commsSource?.horta)return this.commsHorta(g,dt);
       const presets=this.data.strings['1701']||['Out to lunch.'];const selected=this.setting('message','Random');
       if(this.stateTime>30){this.stateTime=0;this.index++;}
@@ -1843,6 +2112,152 @@
       } else if(!beam && show.length<message.length){g.fillStyle='#bcbaba';g.fillRect(cursor.x,cursor.y,13,this.data.fonts?.[String(font)]?.height||24);}
       if(beam && this.stateTime<3){g.fillStyle='#bbb6c9';for(let i=0;i<60;i++)g.fillRect(x+rand(0,width),y+rand(0,60),1,rand(1,10));}
       if(this.t>this.next){this.cue(horta?1700:beam?1900:zap?1910:1100);this.next=this.t+30;}
+    }
+    commsTextMeasure(text,id) {
+      const font=this.data.fonts[id],bitmap=this.data.bitmaps[font.bitmap];
+      return Array.from(text).reduce((sum,c)=>{const i=c.charCodeAt(0)-33;return sum+(font.offsets[i]===undefined?font.space:(font.offsets[i+1]??bitmap.w)-font.offsets[i]);},0);
+    }
+    commsTextWrap(text,id,available) {
+      const lines=[];let start=0;
+      while(start<text.length){
+        let newline=start;while(newline<text.length&&!/[\r\n]/.test(text[newline]))newline++;
+        const part=text.slice(start,newline);
+        if(this.commsTextMeasure(part,id)<=available){lines.push(part);start=newline+1;continue;}
+        let cut=0,advance=0;
+        for(let i=0;i<part.length;i++){
+          const char=part[i];let end,next;
+          if(/\s/.test(char)){if(i&&/\s/.test(part[i-1]))continue;end=i;next=i+1;}
+          else if('-!?;:'.includes(char)){end=i+1;next=i+1;}else continue;
+          while(next<part.length&&/\s/.test(part[next]))next++;
+          if(end>0&&this.commsTextMeasure(part.slice(0,end),id)<=available){cut=end;advance=next;}
+        }
+        if(!cut){for(let i=1;i<=part.length;i++){if(this.commsTextMeasure(part.slice(0,i),id)>available)break;cut=i;}cut=Math.max(1,cut);advance=cut;}
+        lines.push(part.slice(0,cut));start+=advance;
+      }
+      return lines;
+    }
+    commsSlowCreate(font,colour,interval) {
+      return {font,colour,interval,last:0,main:2,char:0,cursor:false,cursorLast:0,flash:false,flashOn:true,flashPeriod:0,flashRatio:0,flashLast:0,flashWait:0};
+    }
+    commsSlowCursor(s,on,emit) {
+      if(on===s.cursor)return;s.cursor=on;const f=this.data.fonts[s.font];
+      emit({kind:'fill',colour:on?[65535,65535,65535]:[0,0,0],rect:[s.x,s.y-f.ascent,s.x+f.space,s.y]});
+    }
+    commsSlowCue(s,text,x,y,emit,center=false) {
+      this.commsSlowCursor(s,false,emit);s.text=text;s.char=0;s.main=1;
+      s.origin=[x-(center?Math.trunc(this.commsTextMeasure(text,s.font)/2):0),y];[s.x,s.y]=s.origin;this.commsSlowCursor(s,true,emit);
+    }
+    commsSlowTick(s,now,emit) {
+      const before=s.main;
+      if(s.main===1&&((now-s.last)>>>0)>=s.interval){
+        s.last=now;this.commsSlowCursor(s,false,emit);const c=s.text[s.char]||'\0';
+        emit({kind:'text',text:c,xy:[s.x,s.y],font:s.font,colour:s.colour});s.x+=this.commsTextMeasure(c,s.font);
+        if(++s.char>=Math.max(1,s.text.length))s.main=0;
+        this.commsSlowCursor(s,true,emit);
+      }
+      if(s.main===0&&before===1){s.cursorLast=now;s.flashLast=now;s.flashWait=Math.trunc(s.flashPeriod*s.flashRatio/100);}
+      if(s.main===0||s.main===2){
+        if(s.main===0&&((now-s.cursorLast)>>>0)>500){s.cursorLast=now;this.commsSlowCursor(s,!s.cursor,emit);}
+        if(s.flash&&((now-s.flashLast)>>>0)>s.flashWait){
+          s.flashOn=!s.flashOn;s.flashWait=Math.trunc(s.flashPeriod*(s.flashOn?s.flashRatio:100-s.flashRatio)/100);s.flashLast=now;
+          emit({kind:'text',text:s.text,xy:s.origin,font:s.font,colour:s.flashOn?s.colour:[0,0,0]});
+        }
+      }
+      return s.main;
+    }
+    commsSubspaceCreate(width,height,message,fontId,now=0,random=()=>Math.floor(Math.random()*32768)) {
+      let left=Math.trunc(Math.trunc(Math.max(0,width-200)*60/100)/2),top=Math.trunc(Math.trunc(height*90/100)/2);
+      let bounds=[left,top,width-left,height-Math.trunc(Math.trunc(height*20/100)/2)];
+      const jx=Math.max(4,Math.trunc(left*20/100)),jy=Math.max(4,Math.trunc(top*20/100));
+      const dy=random()%(2*jy)-jy,dx=random()%(2*jx)-jx;bounds=bounds.map((v,i)=>v+(i%2?dy:dx));
+      const extra=random()%8-4;bounds=bounds.map((v,i)=>v+(i%2?0:extra));
+      const headings=this.data.strings['1967'],heading=headings[random()%headings.length].slice(0,28),font=this.data.fonts[fontId];
+      const lines=this.commsTextWrap(String(message),fontId,bounds[2]-bounds[0]-font.space)
+        .filter((_,i)=>i===0||bounds[1]+font.ascent+i*(font.ascent+font.descent)<=bounds[3]);
+      bounds[3]=bounds[1]+lines.length*(font.ascent+font.descent);
+      const s={width,height,bounds,bodyBounds:bounds.slice(),fontId,lines,line:0,heading,random,start:now,alertWait:0,typingWait:0,
+        headerPhase:0,doneAt:null,body:this.commsSlowCreate(fontId,[65280,48128,4352],50),head:this.commsSlowCreate('101',[65535,65535,65535],0),blank:[],cue:[]};
+      const emit=e=>s.blank.push(e);
+      if(width>=350&&height>=250){
+        const logo=[20,15,77,105],ldy=random()%Math.trunc(height*8/100),ldx=random()%Math.trunc(width*10/100);
+        emit({kind:'image',canvas:'screen',rid:'2605',rect:logo.map((v,i)=>v+(i%2?ldy:ldx))});
+      }
+      if(width>=250&&height>=250){
+        let footerY=height-60+Math.trunc(height*8/100)-random()%Math.trunc(height*8/50);footerY=Math.max(footerY,bounds[3]+20);
+        if(footerY>=height-10){footerY=height-10;const delta=footerY-20-bounds[3];s.bounds=bounds.map((v,i)=>v+(i%2?delta:0));}
+        this.commsSlowCue(s.head,'OFFICIAL STARFLEET COMMUNIQUE',Math.trunc(width/2),footerY,emit,true);
+      }
+      if((random()>>4)%100<=20){emit({kind:'cue',cue:1910});s.alertWait=1352;}
+      if(lines.length)this.commsSubspaceCueLine(s,e=>s.cue.push(e));else{s.body.main=2;s.doneAt=now;}
+      return s;
+    }
+    commsSubspaceCueLine(s,emit) {
+      const f=this.data.fonts[s.fontId];this.commsSlowCue(s.body,s.lines[s.line],s.bodyBounds[0],s.bodyBounds[1]+f.ascent+s.line*(f.ascent+f.descent),emit);s.typingWait=0;
+    }
+    commsSubspaceTick(s,now,emit=()=>{}) {
+      let threadState;
+      if(s.alertWait)threadState=1;
+      else{
+        threadState=this.commsSlowTick(s.body,now,emit);
+        if(threadState===0&&s.line+1<s.lines.length){s.line++;this.commsSubspaceCueLine(s,emit);threadState=1;}
+      }
+      if(s.alertWait){if(((now-s.start)>>>0)>s.alertWait){s.start=now;s.alertWait=0;}}
+      else{
+        const state=this.commsSlowTick(s.head,now,emit);
+        if(state===0){
+          if(!s.headerPhase){
+            s.headerPhase=1;this.commsSlowCursor(s.head,false,emit);s.head.main=2;s.head.font='103';s.head.colour=[65280,0,0];
+            s.head.flash=true;s.head.flashPeriod=1500;s.head.flashRatio=70;
+            this.commsSlowCue(s.head,s.heading,s.bounds[2]-this.commsTextMeasure(s.heading,'103'),s.bounds[1]-35,emit);
+          }else{this.commsSlowCursor(s.head,false,emit);s.head.main=2;}
+        }
+        if(threadState===1&&((now-s.start)>>>0)>s.typingWait){
+          s.start=now;const id=(s.random()>>4)&1?1100:1101;emit({kind:'cue',cue:id});s.typingWait=this.data.commsSource.subspace.cueMilliseconds[id];
+        }
+      }
+      if(threadState===0&&s.doneAt===null)s.doneAt=now;
+      return threadState;
+    }
+    commsSubspaceArt() {
+      if(this.commsSubspaceImages?.layer===this.layer)return this.commsSubspaceImages;
+      const original=this.images['2605'],image=document.createElement('canvas');image.width=original.width;image.height=original.height;
+      const ctx=image.getContext('2d');ctx.drawImage(original,0,0);const pixels=ctx.getImageData(0,0,image.width,image.height);
+      const palette=new Map(this.data.commsSource.subspace.logoPalette.map(([a,b])=>[a.join(','),b]));
+      for(let i=0;i<pixels.data.length;i+=4){const rgb=palette.get(Array.from(pixels.data.slice(i,i+3)).join(','));if(rgb){pixels.data[i]=rgb[0];pixels.data[i+1]=rgb[1];pixels.data[i+2]=rgb[2];}}
+      ctx.putImageData(pixels,0,0);return this.commsSubspaceImages={layer:this.layer,logo:image};
+    }
+    commsSubspacePaint(g,event) {
+      const source=this.data.commsSource.subspace,colour=source.inks[event.colour?.join(',')];
+      if(event.kind==='fill'){g.fillStyle=colour;g.fillRect(event.rect[0],event.rect[1],event.rect[2]-event.rect[0],event.rect[3]-event.rect[1]);}
+      else if(event.kind==='text'){
+        const f=this.data.fonts[event.font];this.bitmapText(g,event.text,event.xy[0],event.xy[1]-f.ascent,1e7,Number(event.font),colour);
+      }else if(event.kind==='image'){
+        const rect=event.rect;g.drawImage(this.commsSubspaceArt().logo,rect[0],rect[1],rect[2]-rect[0],rect[3]-rect[1]);
+      }
+    }
+    drawCommsSubspace(g,s) {
+      if(s.canvas)g.drawImage(s.canvas,0,0);
+      else{g.fillStyle='#000';g.fillRect(0,0,s.width,s.height);for(const event of s.commands)this.commsSubspacePaint(g,event);}
+    }
+    commsSubspace(g,dt) {
+      const selected=this.setting('message','Random'),custom=this.setting('custom-message','Live long and prosper.'),style=this.setting('style','Subspace 24');
+      const presets=this.data.strings['1701']||['Out to lunch.'],labels=['Out to Lunch','Gone...','Neutral Zone','Nomad','Spock','Herbert!','Destruct','Lower Shields'];
+      const key=style+'\0'+selected+'\0'+custom,width=Math.floor(this.w),height=Math.floor(this.h);let s=this.commsSubspaceScene,ctx;
+      const emit=event=>{if(event.kind==='cue')this.cue(event.cue);else this.commsSubspacePaint(ctx,event);};
+      const start=()=>{
+        const index=selected==='Random'?this.index%presets.length:Math.max(0,labels.indexOf(selected));
+        s=this.commsSubspaceCreate(width,height,selected==='Custom'?custom:presets[index%presets.length],style==='Subspace 10'?'101':'103');
+        const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;
+        ctx.fillStyle='#000';ctx.fillRect(0,0,width,height);Object.assign(s,{canvas,layer:this.layer,key,clock:0,accum:0});this.commsSubspaceScene=s;
+        window.AfterDarkAudio?.stopChannel?.('star-trek:'+this.mode);for(const event of [...s.blank,...s.cue])emit(event);this.commsSubspaceTick(s,0,emit);
+      };
+      if(!s||s.layer!==this.layer||s.key!==key||s.width!==width||s.height!==height)start();
+      else if(s.doneAt!==null&&s.clock-s.doneAt>this.data.commsSource.subspace.idle){this.index++;start();}
+      else{
+        ctx=s.canvas.getContext('2d');s.accum+=clamp(dt,0,.25)*1000;
+        while(s.accum>=20-1e-8){s.accum-=20;s.clock+=20;this.commsSubspaceTick(s,s.clock,emit);}
+      }
+      this.drawCommsSubspace(g,s);
     }
     commsHorta(g,dt) {
       const selected=this.setting('message','Random'),custom=this.setting('custom-message','Live long and prosper.');
@@ -1892,16 +2307,19 @@
     drawCommsHorta(g,s) {
       const source=this.data.commsSource.horta,art=this.commsHortaAtlas();g.fillStyle='#000';g.fillRect(0,0,s.width,s.height);
       for(const row of s.visible){
+        g.save();if(row.clip){g.beginPath();g.rect(row.clip[0],row.clip[1],row.clip[2]-row.clip[0],row.clip[3]-row.clip[1]);g.clip();}
         const [x,y,right,bottom]=row.rect;g.fillStyle='#000';g.fillRect(x,y,right-x,bottom-y);
         if(row.glyph===null)g.drawImage(art.tile,x,y);
         else this.bitmapText(g,row.glyph,x,y,10000,104,source.ink);
+        g.restore();
       }
       const paint=(actor,bank)=>{const [x,y,r,b]=actor.rect,[sx,sy,sr,sb]=actor.image;
         if(r<=0||x>=s.width||b<=0||y>=s.height)return;
         g.drawImage(bank[s.direction?0:1],sx,sy,sr-sx,sb-sy,x,y,r-x,b-y);
       };
       // Retain opaque black actor pixels when covering carved lettering.
-      paint(s.redshirt,art.redshirt);paint(s.horta,art.horta);
+      // Actual COMMS ctor list order is redshirt,Horta;47 paints in reverse.
+      paint(s.horta,art.horta);paint(s.redshirt,art.redshirt);
     }
     commsHortaMeasure(text) {
       const font=this.data.fonts['104'],width=this.data.bitmaps[font.bitmap].w;
@@ -1941,6 +2359,9 @@
         hortaLast:now,redshirtLast:now,soundLast:0,soundWait:0,lead:0,lag:0,velocity:0,position:0,
         horta:{image:[0,0,50,24],mask:[0,0,50,24],rect:[-50,0,0,24]},
         redshirt:{image:[0,0,29,33],mask:[0,0,29,33],rect:[-29,24,0,57]}};
+      const sprite=(actor,id)=>({id,rect:actor.rect.slice(),next:actor.rect.slice(),size:[actor.rect[2]-actor.rect[0],actor.rect[3]-actor.rect[1]],
+        resize:0,image:1,move:0,selected:0,hidden:1,restore:1,saved:true});
+      s.background={maximum:[62,36],pending:1,restore:1,sprites:[sprite(s.redshirt,'redshirt'),sprite(s.horta,'horta')]};
       if(s.lines.length)this.commsHortaCue(s,now);else{s.main=2;s.doneAt=now;}
       return s;
     }
@@ -1950,6 +2371,7 @@
       s.gag=Number((s.random()>>4)%100<50);s.phase=0;s.hortaLast=s.redshirtLast=now;s.gagStarted=0;
       const width=s.horta.rect[2]-s.horta.rect[0],height=s.horta.rect[3]-s.horta.rect[1],x=s.direction?-width:s.width;
       s.horta.rect=[x,s.y-height,x+width,s.y];s.soundLast=0;s.soundActive=0;s.special=0;
+      this.tholianBackgroundSprite(s.background,1,'moveTo',s.horta.rect);this.commsHortaValidate(s);
       // LineBreaker36 cues the final line, then calls virtual Done. Horta's
       // override5:2403 marks its final-line encounter before base Done.
       if(s.line===s.lines.length-1)s.special=1;
@@ -2007,8 +2429,20 @@
       s.char=(s.char+(s.direction?1:-1))&65535;if(s.direction?s.char>=s.text.length:(s.char&32768)!==0)s.main=0;
     }
     commsHortaTick(s,now,emit=()=>{}) {
-      if(s.lines.length)this.commsHortaTime(s,now,emit);
-      if(s.pending){
+      const previous={horta:{image:s.horta.image.slice(),rect:s.horta.rect.slice()},redshirt:{image:s.redshirt.image.slice(),rect:s.redshirt.rect.slice()}};
+      if(s.lines.length){
+        this.commsHortaTime(s,now,emit);
+        for(const [index,name]of ['redshirt','horta'].entries()){
+          const actor=s[name],old=previous[name];
+          if(actor.image.some((value,i)=>value!==old.image[i])){
+            this.tholianBackgroundSprite(s.background,index,'imageRect',actor.image);
+            this.tholianBackgroundSprite(s.background,index,'maskRect',actor.mask);
+          }
+          if(actor.rect.some((value,i)=>value!==old.rect[i]))this.tholianBackgroundSprite(s.background,index,'moveTo',actor.rect);
+        }
+        this.commsHortaValidate(s);
+      }
+      if(s.pending?.clip){
         const rect=s.pending.rect;emit({kind:'copy',target:'screen',source:'canvas6',sourceRect:[0,0,rect[2]-rect[0],rect[3]-rect[1]],destRect:rect});
         s.visible.push(s.pending);s.pending=null;
       }
@@ -2020,6 +2454,15 @@
         emit({kind:'stop'});s.soundLast=now;
         if(s.phase===2){emit({kind:'cue',cue:1700});s.soundWait=Math.trunc(this.data.commsSource.horta.cueMilliseconds['1700']*((s.random()>>4)%121+20)/100);}
       }
+    }
+    commsHortaValidate(s) {
+      let clip=null;
+      this.tholianBackgroundValidate(s.background,event=>{
+        if(event.kind==='background')clip=event.rect;
+        // COMMS8 clears its pending flag at this original slot16 call, before
+        // AdvanceFrame.47:0ae2 copies only this invalid rectangle to screen.
+        if(event.kind==='sprite'&&event.slot===16&&event.id==='horta'&&s.pending&&!s.pending.clip)s.pending.clip=clip.slice();
+      });
     }
     firstCommsCursor(text,x,y,width,id) {
       const font=this.data.fonts?.[String(id)],image=font&&this.images[font.bitmap];

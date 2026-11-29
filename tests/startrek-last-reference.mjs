@@ -69,15 +69,18 @@ function fixture(slug,settings={}) {
   draws.length=0;sim.stateTime=90;sim.spock(g,0);assert.ok(draws.some(draw=>draw.id===3310),'Original Nomad encounter');
 }
 {
-  const {sim,draws,g}=fixture('tholian-web');
-  records.length=0;sim.stateTime=12;sim.tholian_web(g,0);
-  assert.ok(draws.some(draw=>draw.id===1811),'Perspective Enterprise');
-  assert.ok(draws.some(draw=>draw.id===2405),'Actual Tholian ship artwork');
-  const early=records.filter(([op])=>op==='lineTo').length;
-  records.length=0;sim.stateTime=300;sim.tholian_web(g,0);
-  assert.ok(records.filter(([op])=>op==='lineTo').length>early,'Threads build over minutes');
-  assert.equal(records.filter(([op])=>op==='ellipse').length,0,'No invented ellipse/chord web');
-  assert.equal(sim.stateTime,300,'No early 50-second reset');
+  const {sim,g}=fixture('tholian-web');
+  records.length=0;sim.tholian_web(g,0);
+  const scene=sim.tholianScene,output=scene.graphics.output;
+  assert.deepEqual(Array.from(scene.graphics.byId.keys()),[2,1,0],'Original sprite order');
+  assert.equal(scene.graphics.surfaces.screen.pixels.length,640*360,'Native resolution indexed framebuffer');
+  for(let frame=0;frame<120;frame++)sim.tholian_web(g,1/60);
+  assert.equal(sim.tholianScene,scene,'Controller persists across animation frames');
+  assert.equal(scene.graphics.output,output,'Cached output canvas');
+  assert.equal(scene.clock,scene.now,'Source Time advances independently of display refresh');
+  assert.equal(scene.accumulator<1e-6,true,'Display frames consume forty explicit50ms callbacks');
+  assert.equal(records.filter(([op])=>op==='ellipse'||op==='lineTo').length,0,'Original texture stamps replace invented web geometry');
+
 }
 {
   const {sim,draws,g}=fixture('tribbles',{reproduce:'Never',klingon:'Never'});

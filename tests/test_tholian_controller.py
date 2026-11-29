@@ -45,6 +45,8 @@ class TholianControllerOracleTests(unittest.TestCase):
             initialization=profile['initialization']
             self.assertEqual([e['depth']for e in initialization if e['kind']=='offscreen'],[8,8,1,1])
             self.assertEqual([e['monochrome']for e in initialization if e['kind']=='image'],[False,False,True,True])
+            self.assertFalse(any(e['kind']=='sprite-init' for e in initialization),
+                             'SetLarge rebuilds art and calls mode setters; it must not reinitialize Sprite flags')
             self.assertEqual(profile['sprite']['imageRect'],profile['sprite']['maskRect'])
             self.assertEqual(profile['words'][8],profile['mode'])
 
@@ -53,5 +55,41 @@ class TholianControllerOracleTests(unittest.TestCase):
         expected=json.loads((ROOT/'tests/fixtures/tholian-timing-source.json').read_text())
         self.assertEqual(actual,expected)
         self.assertEqual(len(actual['cases']),6656)
+
+    def test_original_factory_and_reset_draw_order_and_retained_fields(self):
+        expected=json.loads((ROOT/'tests/fixtures/tholian-initialize-source.json').read_text())
+        self.assertEqual(len(expected['cases']),16)
+        with tempfile.TemporaryDirectory() as temp:
+            output=Path(temp)/'result.json'
+            for row in expected['cases']:
+                result=subprocess.run([sys.executable,str(ROOT/'tools/trace_tholian_controller.py'),str(SOURCE),
+                    '--mode','initialize','--seed',str(row['seed']),'--width',str(row['viewport'][2]),
+                    '--height',str(row['viewport'][3]),'--reset-ms',str(row['resetNow']),'--output',str(output)],
+                    capture_output=True,text=True,timeout=30)
+                self.assertEqual(result.returncode,0,result.stderr)
+                self.assertEqual(json.loads(output.read_text()),row)
+
+    def run_dirty_summary(self,duration):
+        with tempfile.TemporaryDirectory() as temp:
+            output=Path(temp)/'result.json'
+            result=subprocess.run([sys.executable,str(ROOT/'tools/trace_tholian_controller.py'),str(SOURCE),
+                '--mode','timeline','--dirty','--summary','--duration-ms',str(duration),'--output',str(output)],
+                capture_output=True,text=True,timeout=1200)
+            self.assertEqual(result.returncode,0,result.stderr)
+            return json.loads(output.read_text())
+
+    def test_original_literal_dirty_whole_controller_prefix(self):
+        expected=json.loads((ROOT/'tests/fixtures/tholian-scene-source.json').read_text())
+        actual=self.run_dirty_summary(5000)
+        self.assertEqual(actual['frameCount'],101)
+        self.assertEqual(actual['stateSha256'],expected['prefixSha256']['101'])
+        self.assertEqual(actual['sourceHashes'],expected['sourceHashes'])
+
+    @unittest.skipUnless(os.environ.get('AD_STAR_TREK_FULL_THOLIAN')=='1','Explicit slow full-scene original execution opt-in')
+    def test_original_full_tholian_scene(self):
+        expected=json.loads((ROOT/'tests/fixtures/tholian-scene-source.json').read_text())
+        actual=self.run_dirty_summary(expected['durationMilliseconds'])
+        for key in ['frameCount','stateSha256','prefixSha256','samples','plays','sourceHashes']:
+            self.assertEqual(actual[key],expected[key],key)
 
 if __name__=='__main__':unittest.main()

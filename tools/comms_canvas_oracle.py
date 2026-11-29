@@ -26,7 +26,9 @@ parser.add_argument('--step',type=int,default=20)
 parser.add_argument('--message',default='Captain, we are entering the Neutral Zone.')
 parser.add_argument('--width',type=int,default=640)
 parser.add_argument('--height',type=int,default=480)
+parser.add_argument('--seed',type=int,default=1)
 options=parser.parse_args()
+if not 0<=options.seed<=0xffffffff:raise ValueError('Bounded32-bit Borland random seed')
 if not 1<=options.ticks<=10000 or not 1<=options.step<=1000 or len(options.message)>2048:raise ValueError('Bounded input limit')
 if not 200<=options.width<=2048 or not 100<=options.height<=1024:raise ValueError('Bounded canvas dimensions')
 SOURCE_HASHES={
@@ -91,6 +93,9 @@ for i,s in enumerate(m.segs,1):
    at=struct.unpack_from('<H',s['data'],at)[0]
 for s,o,name in [(1,0x17b4,'setjmp'),(13,0,'catchptr'),(13,57,'catchpop')]:traps[base(s)+o]=name
 fontmap={};metrics={};soundmap={};ds=base(14)
+# The original module owns a DWORD Borland RNG state at DS:05fe. An
+# explicit initial state exercises branches without replacing its generator.
+u.mem_write(ds+0x5fe,struct.pack('<I',options.seed))
 canvas=alloc(4);vt=alloc(512);u.mem_write(canvas,struct.pack('<HH',*ptr(vt)))
 canvas_bounds={canvas:[0,0,options.width,options.height]}
 for slot in range(0,512,4):u.mem_write(vt+slot,struct.pack('<HH',*trap('canvas-'+str(slot))))

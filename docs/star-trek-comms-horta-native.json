@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "module": "communications",
+  "style": "Hortavetica22",
+  "capture": "captures/star-trek-1992/communications/cirrus256-bitmap/hortavetica-22/take-001/frames/000075.png",
+  "captureSHA256": "0b4d85bdff194685fb06bad5369f76741be32dbded87f1c1695685e00cc14edd",
+  "poseSHA256": "06f974948abb51d25bff2e8b996e758a7218e91cedfdffd813f0f666b39fbece",
+  "rgbSHA256": "08eb257f5ca1dacb22b1cc6185e7b54557b11dba40f363c913858afc9d22c949",
+  "comparedPixels": 307200,
+  "differentPixels": 0,
+  "scope": "One recovered visible glyph/actor state; original47 invalidRect clipping and reverse list order. No native RNG, callback cadence or AV sync claim.",
+  "productionDifferentPixels": 0
+}

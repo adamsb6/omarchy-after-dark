@@ -15,6 +15,7 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'tools'))
 from compare_comms_typography import qualify
 from adcomms import attach_comms
+from compare_comms_native import compose_horta,qualify_horta,compose_subspace,qualify_subspace
 
 
 class CommunicationsOriginalTests(unittest.TestCase):
@@ -69,6 +70,31 @@ class CommunicationsOriginalTests(unittest.TestCase):
         self.assertEqual(sum(row['opaquePixels']for row in proof['actors']),4009)
         self.assertEqual(sum(row['differentPixels']for row in proof['actors']),0)
 
+    def test_native_whole_horta_compositor_fixture(self):
+        proof=json.loads((ROOT/'docs/star-trek-comms-horta-native.json').read_text())
+        self.assertEqual(hashlib.sha256(compose_horta().tobytes()).hexdigest(),proof['rgbSHA256'])
+        self.assertEqual(proof['comparedPixels'],307200)
+        self.assertEqual(proof['productionDifferentPixels'],0)
+
+    def test_native_whole_subspace_compositor_fixtures(self):
+        for proof in json.loads((ROOT/'docs/star-trek-comms-subspace-native.json').read_text()):
+            size=int(proof['style'].removeprefix('Subspace'))
+            with self.subTest(size=size):
+                self.assertEqual(hashlib.sha256(compose_subspace(size).tobytes()).hexdigest(),proof['rgbSHA256'])
+                self.assertEqual(proof['comparedPixels'],307200)
+                self.assertEqual(proof['productionDifferentPixels'],0)
+
+    @unittest.skipUnless(os.getenv('AD_STAR_TREK_REFERENCE_VM'),'Requires private original Windows captures')
+    def test_native_subspace_compositors_are_reproducible(self):
+        for expected in json.loads((ROOT/'docs/star-trek-comms-subspace-native.json').read_text()):
+            expected.pop('productionDifferentPixels')
+            self.assertEqual(qualify_subspace(Path(os.environ['AD_STAR_TREK_REFERENCE_VM']),int(expected['style'].removeprefix('Subspace'))),expected)
+
+    @unittest.skipUnless(os.getenv('AD_STAR_TREK_REFERENCE_VM'),'Requires private original Windows captures')
+    def test_native_horta_compositor_is_reproducible(self):
+        expected=json.loads((ROOT/'docs/star-trek-comms-horta-native.json').read_text());expected.pop('productionDifferentPixels')
+        self.assertEqual(qualify_horta(Path(os.environ['AD_STAR_TREK_REFERENCE_VM'])),expected)
+
     @unittest.skipUnless(os.getenv('AD_STAR_TREK_REFERENCE_VM'),'Requires private original Windows captures')
     def test_native_font_masks_and_finite_realized_inks(self):
         expected=json.loads((ROOT/'docs/star-trek-comms-typography.json').read_text())
@@ -100,6 +126,23 @@ class CommunicationsOriginalTests(unittest.TestCase):
                         '--width',str(case['width']),'--height',str(case['height']),'--message',case['message']],
                         check=True,capture_output=True,timeout=30)
                     data=json.loads(output.read_text());digest=hashlib.sha256()
+                    for frame in data['frames']:digest.update((json.dumps(frame,sort_keys=True,separators=(',',':'))+'\n').encode())
+                    self.assertEqual(digest.hexdigest(),case['traceSHA256'])
+
+    @unittest.skipUnless(os.getenv('AD_STAR_TREK_SOURCE')and importlib.util.find_spec('unicorn'),
+                         'Requires supplied originals and optional research Unicorn')
+    def test_extended_original_subspace_replay_digests(self):
+        with tempfile.TemporaryDirectory()as tmp:
+            for case in json.loads((ROOT/'tests/fixtures/comms-subspace-replays.json').read_text()):
+                with self.subTest(name=case['name']):
+                    output=Path(tmp)/'frames.json'
+                    subprocess.run([sys.executable,str(ROOT/'tools/comms_text_oracle.py'),
+                        os.environ['AD_STAR_TREK_SOURCE'],'--style',case['style'],'--output',str(output),
+                        '--ticks',str(case['ticks']),'--step',str(case['step']),'--seed',str(case['seed']),
+                        '--width',str(case['width']),'--height',str(case['height']),'--message',case['message']],
+                        check=True,capture_output=True,timeout=30)
+                    data=json.loads(output.read_text());digest=hashlib.sha256()
+                    self.assertEqual(data['bounds'],case['bounds']);self.assertEqual(data['blank'],case['blank']);self.assertEqual(data['cue'],case['cue'])
                     for frame in data['frames']:digest.update((json.dumps(frame,sort_keys=True,separators=(',',':'))+'\n').encode())
                     self.assertEqual(digest.hexdigest(),case['traceSHA256'])
 

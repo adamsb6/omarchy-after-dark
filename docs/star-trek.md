@@ -31,11 +31,13 @@ show Macintosh After Dark 4.03, a different release from these Windows floppies.
 | Sounder | Original JIM.WAV, the shared Star Trek sound library, or WAV files from a user-selected local folder; order, shuffle, random and delay controls. |
 | Space | Original cloud joins, rejection/placement, indexed palettes and star sampler/RNG; cached sky density follows five native guest measurements. Thirteen ship controllers remain under reconstruction. |
 | Spock | Composed head, torso, arms and legs, walking and original props; lyrette, scanning, Horta and phaser encounters. |
-| Tholian Web | Two Tholian ships weave full-width pink parallel threads, followed by diagonal passes around the original perspective Enterprise. |
+| Tholian Web | Original two-ship controller, textured web, cycling palette, moving Enterprise, saved backgrounds and departure dissolve;10,001 original whole-controller callbacks qualified. Native host cadence and small diagonal raster sampling remain qualified separately. |
 | Tribbles | Original full-size tribbles fall into collision piles; the original Klingon window startles them. |
 
 These translations are reference-checked, not verified frame-for-frame replicas.
 Space has [separate sky evidence](star-trek-space.json): 2,048 original cloud layouts, 48 placement profiles, 260 star updates, one complete native cloud frame and five complete native star fields. Its logical source colors remain distinct from the documented Windows hardware palette edge.
+
+The shared [XEnterprise painter evidence](star-trek-enterprise33.json) covers original front/side animation banks, masks and independent on/offscreen clocks: 1,236 original callbacks and 24 source RGB/mask poses. Chromium matches all 614,400 comparison pixels. Native Windows display-palette and front-mask edge sampling still need independent validation.
 Fine composition, physics, camera/gag selection and audio cue timing still contain
 reconstructions. All eight Ship Panels instruments have separate native-pixel and source-controller evidence: [Shuttle](star-trek-shuttle-windows.json), [Chronometer](star-trek-clock-windows.json), [Coolant](star-trek-coolant-windows.json), [Intercom](star-trek-intercom-windows.json), [M-5](star-trek-m5-windows.json), [Spock’s Screen](star-trek-panels-spock.json), [Engineering](star-trek-panels-engineering.json) and [Food Dispenser](star-trek-food-windows.json). Their [shared director](star-trek-panels-director.json) is verified against 10,180 original full-frame callbacks. Scotty's Files now uses original constructor/layout/annotation programs; its complete
 transition and beep scheduling remain unqualified. The Mission and Spock do not yet reproduce

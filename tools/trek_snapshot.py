@@ -18,7 +18,7 @@ from threading import Thread
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def snapshot(module, output, seconds=15, width=640, height=360, seed=1992, options=None, actions=None, brain_pose=None, kirk_pose=None, tube_pose=None,tube_effects=None,clock_pose=None,kirk_background=None,m5_pose=None,spocks_pose=None,engineering_pose=None,food_pose=None,space_sky=None,enterprise33_pose=None):
+def snapshot(module, output, seconds=15, width=640, height=360, seed=1992, options=None, actions=None, brain_pose=None, kirk_pose=None, tube_pose=None,tube_effects=None,clock_pose=None,kirk_background=None,m5_pose=None,spocks_pose=None,engineering_pose=None,food_pose=None,space_sky=None,enterprise33_pose=None,comms_pose=None):
     from PIL import Image
     chromium = shutil.which('chromium') or shutil.which('chromium-browser')
     if not chromium:
@@ -91,6 +91,28 @@ def snapshot(module, output, seconds=15, width=640, height=360, seed=1992, optio
                 or any(not isinstance(v.get(k),int) or not -4096<=v[k]<=4096 for k in ['x','y']) for v in enterprise33_pose.get('views',[]))
             or any(v is not None for v in [brain_pose,kirk_pose,tube_pose,tube_effects,clock_pose,kirk_background,m5_pose,spocks_pose,engineering_pose,food_pose,space_sky])):
         raise ValueError('XEnterprise pose requires Space/Tholian, a bounded list of original views, and no other frozen pose')
+    if comms_pose is not None:
+        rectangle=lambda value:isinstance(value,list)and len(value)==4 and all(isinstance(v,int)and -8192<=v<=8192 for v in value)
+        horta=(isinstance(comms_pose,dict)and comms_pose.get('kind')=='horta')
+        subspace=(isinstance(comms_pose,dict)and comms_pose.get('kind')=='subspace')
+        if (module!='communications' or not(horta or subspace)
+                or comms_pose.get('width')!=width or comms_pose.get('height')!=height
+                or horta and(comms_pose.get('direction')not in [0,1]
+                or not isinstance(comms_pose.get('visible'),list)or len(comms_pose['visible'])>2048
+                or any(not isinstance(row,dict)or not rectangle(row.get('rect'))or not rectangle(row.get('clip'))
+                       or row.get('glyph')is not None and(not isinstance(row['glyph'],str)or len(row['glyph'])!=1)for row in comms_pose['visible'])
+                or any(not isinstance(comms_pose.get(actor),dict)or not rectangle(comms_pose[actor].get('rect'))
+                       or not rectangle(comms_pose[actor].get('image'))for actor in ['horta','redshirt']))
+                or subspace and(not isinstance(comms_pose.get('commands'),list)or len(comms_pose['commands'])>5000
+                    or any(not isinstance(row,dict)or row.get('kind')not in ['image','fill','text']
+                        or row['kind']=='image'and(row.get('rid')!='2605'or not rectangle(row.get('rect')))
+                        or row['kind']=='fill'and not rectangle(row.get('rect'))
+                        or row['kind']=='text'and(row.get('font')not in ['101','103']or not isinstance(row.get('text'),str)
+                            or len(row['text'])>2048 or not rectangle((row.get('xy')or[])*2))
+                        or row['kind']in ['fill','text']and row.get('colour')not in [[0,0,0],[65535,65535,65535],[65280,48128,4352],[65280,0,0]]
+                        for row in comms_pose['commands']))
+                or any(v is not None for v in [brain_pose,kirk_pose,tube_pose,tube_effects,clock_pose,kirk_background,m5_pose,spocks_pose,engineering_pose,food_pose,space_sky,enterprise33_pose])):
+            raise ValueError('Communications pose requires bounded Horta actor or Subspace command state matching the viewport and no other frozen pose')
     script = '''<!doctype html><meta charset="utf-8"><style>
 html,body{margin:0;background:black;overflow:hidden}canvas{display:block}
 </style><canvas id="frame" width="WIDTH" height="HEIGHT"></canvas>
@@ -119,8 +141,10 @@ AfterDark.setting=(_,name)=>setting[name]??null;
    isPlaying:id=>(playing.get(String(id))||0)>(sim?.t||0)};
   sim=new AfterDarkStarTrek({});sim.loaded(data,images);sim.resize(WIDTH,HEIGHT);
   const ctx=document.getElementById('frame').getContext('2d');
-  const actions=ACTIONS,brainPose=BRAIN_POSE,kirkPose=KIRK_POSE,tubePose=TUBE_POSE,tubeEffects=TUBE_EFFECTS,clockPose=CLOCK_POSE,kirkBackground=KIRK_BACKGROUND,m5Pose=M5_POSE,spocksPose=SPOCKS_POSE,engineeringPose=ENGINEERING_POSE,foodPose=FOOD_POSE,spaceSky=SPACE_SKY,enterprise33Pose=ENTERPRISE33_POSE;let action=0;
-  if(enterprise33Pose){
+  const actions=ACTIONS,brainPose=BRAIN_POSE,kirkPose=KIRK_POSE,tubePose=TUBE_POSE,tubeEffects=TUBE_EFFECTS,clockPose=CLOCK_POSE,kirkBackground=KIRK_BACKGROUND,m5Pose=M5_POSE,spocksPose=SPOCKS_POSE,engineeringPose=ENGINEERING_POSE,foodPose=FOOD_POSE,spaceSky=SPACE_SKY,enterprise33Pose=ENTERPRISE33_POSE,commsPose=COMMS_POSE;let action=0;
+  if(commsPose){
+   ctx.imageSmoothingEnabled=false;if(commsPose.kind==='horta')sim.drawCommsHorta(ctx,commsPose);else sim.drawCommsSubspace(ctx,commsPose);
+  }else if(enterprise33Pose){
    ctx.fillStyle=enterprise33Pose.background||'#000000';ctx.fillRect(0,0,WIDTH,HEIGHT);ctx.imageSmoothingEnabled=false;
    for(const view of enterprise33Pose.views)ctx.drawImage(sim.enterprise33Frame(view.kind,view.phase,!!view.flip,!!view.masked),view.x,view.y);
   }else if(spaceSky){
@@ -161,7 +185,7 @@ AfterDark.setting=(_,name)=>setting[name]??null;
  } catch(error) {document.title='trek-snapshot-error';document.body.append(String(error));}
 })();</script>'''
     for key, value in {'WIDTH': width, 'HEIGHT': height, 'SEED': seed,
-                       'SECONDS': seconds, 'SETTINGS': settings, 'ACTIONS': actions, 'BRAIN_POSE': brain_pose, 'KIRK_POSE': kirk_pose,'TUBE_POSE':tube_pose,'TUBE_EFFECTS':tube_effects,'CLOCK_POSE':clock_pose,'KIRK_BACKGROUND':kirk_background,'M5_POSE':m5_pose,'SPOCKS_POSE':spocks_pose,'ENGINEERING_POSE':engineering_pose,'FOOD_POSE':food_pose,'SPACE_SKY':space_sky,'ENTERPRISE33_POSE':enterprise33_pose}.items():
+                       'SECONDS': seconds, 'SETTINGS': settings, 'ACTIONS': actions, 'BRAIN_POSE': brain_pose, 'KIRK_POSE': kirk_pose,'TUBE_POSE':tube_pose,'TUBE_EFFECTS':tube_effects,'CLOCK_POSE':clock_pose,'KIRK_BACKGROUND':kirk_background,'M5_POSE':m5_pose,'SPOCKS_POSE':spocks_pose,'ENGINEERING_POSE':engineering_pose,'FOOD_POSE':food_pose,'SPACE_SKY':space_sky,'ENTERPRISE33_POSE':enterprise33_pose,'COMMS_POSE':comms_pose}.items():
         script = script.replace(key, json.dumps(value).replace('<', '\\u003c').replace('&', '\\u0026'))
 
     class QuietHandler(SimpleHTTPRequestHandler):
@@ -243,6 +267,7 @@ if __name__ == '__main__':
     parser.add_argument('--food-pose',type=Path,help='Draw Food Dispenser directly from JSON containing doors,food choices,lamps and button state')
     parser.add_argument('--space-sky',type=Path,help='Draw a recovered Space sky state directly for source/native pixel comparisons')
     parser.add_argument('--enterprise33-pose',type=Path,help='Draw original shared XEnterprise front/side phases and masks from JSON')
+    parser.add_argument('--comms-pose',type=Path,help='Draw bounded original Communications glyph/actor state from JSON')
     args = parser.parse_args()
     if not 0 <= args.seconds <= 600 or not 160 <= args.width <= 4096 or not 120 <= args.height <= 4096:
         parser.error('Time must be 0–600 seconds and dimensions 160–4096 by 120–4096')
@@ -257,4 +282,5 @@ if __name__ == '__main__':
                    json.loads(args.engineering_pose.read_text()) if args.engineering_pose else None,
                    json.loads(args.food_pose.read_text()) if args.food_pose else None,
                    json.loads(args.space_sky.read_text()) if args.space_sky else None,
-                   json.loads(args.enterprise33_pose.read_text()) if args.enterprise33_pose else None))
+                   json.loads(args.enterprise33_pose.read_text()) if args.enterprise33_pose else None,
+                   json.loads(args.comms_pose.read_text()) if args.comms_pose else None))

@@ -80,7 +80,8 @@ assert.ok(!sprites.some(draw=>[3430,3330].includes(draw.id)),'Viewscreen frame i
 
 const comms=make('communications',{style:'Subspace 24'}),commsSprites=[];
 comms.draw=(_g,id)=>commsSprites.push(id);comms.stateTime=10;comms.communications(ctx,.1);
-assert.ok(commsSprites.includes(2605),'Subspace messages carry the original Starfleet delta');
+assert.ok(comms.commsSubspaceScene.blank.some(event=>event.kind==='image'&&event.rid==='2605'),'Source Subspace blank draws the colored Starfleet delta');
+assert.equal(comms.commsSubspaceScene.fontId,'103','Original large Subspace uses source font103');
 comms.el.settings.style='Hortavetica 22';commsSprites.length=0;let hortaText;
 comms.drawCommsHorta=(_g,state)=>{hortaText=state;};comms.communications(ctx,0);
 assert.deepEqual(Array.from(comms.data.commsSource.horta.horta.frames),[1640,1641,1642]);

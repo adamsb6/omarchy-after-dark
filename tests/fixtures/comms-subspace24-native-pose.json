@@ -1,0 +1,88 @@
+{
+  "kind": "subspace",
+  "width": 640,
+  "height": 480,
+  "commands": [
+    {
+      "kind": "image",
+      "canvas": "screen",
+      "rid": "2605",
+      "rect": [
+        62,
+        30,
+        119,
+        120
+      ]
+    },
+    {
+      "kind": "text",
+      "text": "Captain, we're",
+      "xy": [
+        126,
+        208
+      ],
+      "font": "103",
+      "colour": [
+        65280,
+        48128,
+        4352
+      ]
+    },
+    {
+      "kind": "text",
+      "text": "entering the Neutral",
+      "xy": [
+        126,
+        234
+      ],
+      "font": "103",
+      "colour": [
+        65280,
+        48128,
+        4352
+      ]
+    },
+    {
+      "kind": "text",
+      "text": "Zone.",
+      "xy": [
+        126,
+        260
+      ],
+      "font": "103",
+      "colour": [
+        65280,
+        48128,
+        4352
+      ]
+    },
+    {
+      "kind": "text",
+      "text": "-- Spock",
+      "xy": [
+        126,
+        286
+      ],
+      "font": "103",
+      "colour": [
+        65280,
+        48128,
+        4352
+      ]
+    },
+    {
+      "kind": "text",
+      "text": "OFFICIAL STARFLEET COMMUNIQUE",
+      "xy": [
+        186,
+        409
+      ],
+      "font": "101",
+      "colour": [
+        65535,
+        65535,
+        65535
+      ]
+    }
+  ]
+}

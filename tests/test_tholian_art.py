@@ -41,6 +41,15 @@ class TholianTextureTests(unittest.TestCase):
    self.assertEqual(hashlib.sha256(native).hexdigest(),row['nativePixelSha256'],str(row['phase']))
   self.assertEqual(proof['totalNativePixels'],2304)
 
+ def test_native_fixed_star_pixels(self):
+  from PIL import Image
+  proof=json.loads((ROOT/'docs/star-trek-tholian-native-stars.json').read_text())
+  star=Image.open(ROOT/'all/art/startrek/tholian-web/4000.png').convert('RGBA')
+  q={int(k):v for k,v in proof['finiteNativeChannels'].items()}
+  pixels=bytes(q[channel]for pixel in star.get_flattened_data()if pixel[3]for channel in pixel[:3])*len(proof['positions'])
+  self.assertEqual(len(pixels)//3,proof['opaquePixels'])
+  self.assertEqual(hashlib.sha256(pixels).hexdigest(),proof['opaquePixelSha256'])
+
  @unittest.skipUnless(os.getenv('AD_STAR_TREK_SOURCE'),'Requires private original media')
  def test_imported_source_indices_masks_and_palette(self):
   data=json.loads((ROOT/'all/art/startrek/tholian-web/index.json').read_text())['webSource']

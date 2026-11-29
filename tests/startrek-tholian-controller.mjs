@@ -62,3 +62,14 @@ for(const row of timing.cases){
  assert.deepEqual(actual,expected,JSON.stringify(p));assert.deepEqual(calls,row.calls,JSON.stringify(p));
 }
 console.log(`ok — ${timing.cases.length} original2 master timing/ordering cases and${timing.timers.length} timer/reseed boundaries`);
+const initialize=JSON.parse(readFileSync(new URL('tests/fixtures/tholian-initialize-source.json',root)));
+const snapshot=state=>plain({ships:state.ships.map(ship=>Object.fromEntries([...fields,'rect'].map(key=>[key,typeof ship[key]==='boolean'?+ship[key]:ship[key]]))),
+ enterprise:{phase:state.enterprise.phase,directions:state.enterprise.directions,rect:state.enterprise.rect},cache:state.cache,protected:state.protected,
+ maximumRows:state.maximumRows,rowCount:state.rowCount,slider:state.slider,refresh:+state.refresh,random:state.random.seed,order:state.order,
+ ...Object.fromEntries(['nextShip','nextBlink','nextEnterprise','nextPalette'].map(key=>[key,state[key]]))});
+for(const row of initialize.cases){
+ const state=sim.tholianDirectorCreate(row.seed,row.viewport);assert.deepEqual(snapshot(state),row.initial,'Original2 constructor '+row.seed+'/'+row.viewport);
+ state.ships.forEach((ship,i)=>Object.assign(ship,{phase:100,direction:1-i,counter:i===0?43:10,rowFill:i}));state.enterprise.phase=3;state.rowCount=7;state.order=state.order.filter(i=>i!==2);
+ sim.tholianDirectorReset(state,row.resetNow);assert.deepEqual(snapshot(state),row.reset,'Original2 reset '+row.seed+'/'+row.viewport);
+}
+console.log(`ok — ${initialize.cases.length} original2 constructor/reset profiles preserve RNG order, viewport placement and retained per-ship fields`);
