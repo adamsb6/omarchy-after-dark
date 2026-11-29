@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "module": "communications",
+  "style": "Zap Klingon30",
+  "sourceHashes": {
+    "ST_SND.DLL": "127044f4e7c86ed7b6a024061f80bbd7b153235ded34465ba6b46b095908cd17",
+    "COMMS.AD": "18519debd33ec0b32df6b27561391ab121ef83b2ef97f5b40df8d07b7dc29e85",
+    "AD_MOD.DLL": "dbed8f20d028f94420dba25b34fea97785901f5517911f2a70a8639a0b3f3306",
+    "ST_RESDB.DLL": "6d877ba1d72b901e1f97ad1d3c95bfb42a4edb7653f0b26539fa4b20a5907656"
+  },
+  "originalControllerFrames": 18500,
+  "hashByteCases": 256,
+  "mixedHashCases": 4,
+  "extendedReplayCases": 12,
+  "logicalStepMilliseconds": 20,
+  "catchupCapMilliseconds": 250,
+  "displayRateChecks": [
+    30,
+    60,
+    144
+  ],
+  "restart": "Strict source9000ms hold begins at final wrapped-line completion;restart boundary processed on the fixed logical clock,retaining remaining caller time.",
+  "source": "COMMS6:02c9 constructor/07f9 hash/107e blank/0fce Cue/1020 Time/19eb drawframe;AD_MOD36/39/41 originalLineBreaker/slowHeader.",
+  "audio": "Only source1100/1101 wrapped-line typing cues;no1910 incoming alert. Existing globalmute/exclusiveStarTrek/pending-decode cancellation remain authoritative;nativePCM/AV timing unqualified.",
+  "glyphRaster": {
+    "nativeGoldPixels": 3158,
+    "productionDifferentPixels": 0,
+    "scope": "Frozen original gold-glyph body mask only;not full native scene."
+  },
+  "logoRasterGap": "docs/star-trek-comms-klingon-native-gap.json",
+  "reproduce": [
+    "node tests/startrek-comms-klingon.mjs",
+    "AD_STAR_TREK_SOURCE=PRIVATE_ORIGINAL_DIRECTORY PYTHONPATH=OPTIONAL_UNICORN_SITE_PACKAGES python -m unittest discover -s tests -p test_comms_klingon.py -v"
+  ]
+}

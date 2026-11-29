@@ -12,14 +12,18 @@ import struct
 from spock_director_oracle import SpockDirectorOracle,HASHES
 
 class SpockScanOracle(SpockDirectorOracle):
-    def __init__(self,source):
-        super().__init__(source,(1,5,7,13,15));self.execute_segments=[1,7]
+    def __init__(self,source,segments=(1,5,7,13,15)):
+        super().__init__(source,segments);self.execute_segments=[1,7]
         for offset,name in [(0x24a4,'pose-table'),(0x1d79,'transport-out')]:self.traps[self.bases[5]+offset]=name
 
     def hook(self,u,address,size,extra):
         name=self.traps.get(address)
         if name=='pose':self.events.append(['pose',*self.args()[:2]]);self.ret()
-        elif name=='pose-table':self.events.append(['table',*self.args(9)[6:9]]);self.ret()
+        elif name=='pose-table':
+            args=self.args(9);tables=getattr(self,'table_sequences',None)
+            sequence=next((label for start,end,label in tables if start<=args[0]+16*args[1]<end),None) if tables else getattr(self,'table_sequence','scan')
+            if sequence is None:raise RuntimeError('Unqualified original pose table pointer')
+            self.events.append(['table',sequence,*args[6:9]]);self.ret()
         elif name in ['transport','transport-out']:
             self.events.append([name]);self.word(self.bases[13]+0x84,int(name=='transport'));self.ret()
         elif name=='internal:4:0000':self.events.append(['clear']);self.ret()

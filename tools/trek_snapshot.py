@@ -96,7 +96,8 @@ def snapshot(module, output, seconds=15, width=640, height=360, seed=1992, optio
         rectangle=lambda value:isinstance(value,list)and len(value)==4 and all(isinstance(v,int)and -8192<=v<=8192 for v in value)
         horta=(isinstance(comms_pose,dict)and comms_pose.get('kind')=='horta')
         subspace=(isinstance(comms_pose,dict)and comms_pose.get('kind')=='subspace')
-        if (module!='communications' or not(horta or subspace)
+        klingon=(isinstance(comms_pose,dict)and comms_pose.get('kind')=='klingon')
+        if (module!='communications' or not(horta or subspace or klingon)
                 or comms_pose.get('width')!=width or comms_pose.get('height')!=height
                 or horta and(comms_pose.get('direction')not in [0,1]
                 or not isinstance(comms_pose.get('visible'),list)or len(comms_pose['visible'])>2048
@@ -104,16 +105,23 @@ def snapshot(module, output, seconds=15, width=640, height=360, seed=1992, optio
                        or row.get('glyph')is not None and(not isinstance(row['glyph'],str)or len(row['glyph'])!=1)for row in comms_pose['visible'])
                 or any(not isinstance(comms_pose.get(actor),dict)or not rectangle(comms_pose[actor].get('rect'))
                        or not rectangle(comms_pose[actor].get('image'))for actor in ['horta','redshirt']))
-                or subspace and(not isinstance(comms_pose.get('commands'),list)or len(comms_pose['commands'])>5000
-                    or any(not isinstance(row,dict)or row.get('kind')not in ['image','fill','text']
+                or (subspace or klingon)and(not isinstance(comms_pose.get('commands'),list)or len(comms_pose['commands'])>5000
+                    or any(not isinstance(row,dict)or row.get('kind')not in (['copy','fill','text']if klingon else['image','fill','text'])
                         or row['kind']=='image'and(row.get('rid')!='2605'or not rectangle(row.get('rect')))
+                        or row['kind']=='copy'and(row.get('source')not in ['canvas1','canvas2']or row.get('target')not in ['screen','canvas2']
+                            or not rectangle(row.get('sourceRect'))or not rectangle(row.get('destRect'))
+                            or row['sourceRect'][0]<0 or row['sourceRect'][1]<0
+                            or row['sourceRect'][2]>(281 if row['source']=='canvas1'else 86)
+                            or row['sourceRect'][3]>(35 if row['source']=='canvas1'else 108)
+                            or row['sourceRect'][2]-row['sourceRect'][0]!=row['destRect'][2]-row['destRect'][0]
+                            or row['sourceRect'][3]-row['sourceRect'][1]!=row['destRect'][3]-row['destRect'][1])
                         or row['kind']=='fill'and not rectangle(row.get('rect'))
                         or row['kind']=='text'and(row.get('font')not in ['101','103']or not isinstance(row.get('text'),str)
                             or len(row['text'])>2048 or not rectangle((row.get('xy')or[])*2))
                         or row['kind']in ['fill','text']and row.get('colour')not in [[0,0,0],[65535,65535,65535],[65280,48128,4352],[65280,0,0]]
                         for row in comms_pose['commands']))
                 or any(v is not None for v in [brain_pose,kirk_pose,tube_pose,tube_effects,clock_pose,kirk_background,m5_pose,spocks_pose,engineering_pose,food_pose,space_sky,enterprise33_pose])):
-            raise ValueError('Communications pose requires bounded Horta actor or Subspace command state matching the viewport and no other frozen pose')
+            raise ValueError('Communications pose requires bounded Horta actors or Subspace/Klingon commands matching the viewport and no other frozen pose')
     if space_ships_pose is not None and (module!='space' or not isinstance(space_ships_pose,dict)
             or not re.fullmatch(r'#[0-9a-fA-F]{6}',space_ships_pose.get('background','#000000'))
             or not isinstance(space_ships_pose.get('ships'),list) or len(space_ships_pose['ships'])>16
@@ -168,7 +176,7 @@ AfterDark.setting=(_,name)=>setting[name]??null;
    for(const pose of spaceShipsPose.ships){const ship=sim.spaceShipCreate(pose.factory);Object.assign(ship,pose,{active:1});
     if(ship.enterprise)ship.enterprise.phase=pose.phase||0;sim.spaceShipPaint(ctx,ship,{seed:0},0,false);}
   }else if(commsPose){
-   ctx.imageSmoothingEnabled=false;if(commsPose.kind==='horta')sim.drawCommsHorta(ctx,commsPose);else sim.drawCommsSubspace(ctx,commsPose);
+   ctx.imageSmoothingEnabled=false;if(commsPose.kind==='horta')sim.drawCommsHorta(ctx,commsPose);else if(commsPose.kind==='klingon')sim.drawCommsKlingon(ctx,commsPose);else sim.drawCommsSubspace(ctx,commsPose);
   }else if(enterprise33Pose){
    ctx.fillStyle=enterprise33Pose.background||'#000000';ctx.fillRect(0,0,WIDTH,HEIGHT);ctx.imageSmoothingEnabled=false;
    for(const view of enterprise33Pose.views)ctx.drawImage(sim.enterprise33Frame(view.kind,view.phase,!!view.flip,!!view.masked),view.x,view.y);

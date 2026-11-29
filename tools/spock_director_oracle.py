@@ -81,7 +81,7 @@ class SpockDirectorOracle:
             return
         if 'GetMilliseconds' in name:self.ret(self.input['now'])
         elif name in ['internal:2:0650','internal:2:06bc']:self.ret(0) # declared normal selection branch
-        elif name=='internal:8:1640':self.ret(int(self.input['flowerReady']))
+        elif name=='internal:8:1640':self.ret(int(self.input.get('phaserPositionReady',self.input.get('flowerReady',False))))
         elif name in ['internal:6:0000','internal:6:0039']or 'POPFARCATCH' in name:self.ret()
         elif name=='setjmp'or 'PUSHFARCATCH' in name:self.ret(0,4)
         elif name=='internal:4:0000':self.events.append('clear');self.ret()

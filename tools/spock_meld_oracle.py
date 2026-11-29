@@ -21,6 +21,7 @@ class SpockMeldOracle(SpockHortaOracle,SpockScanOracle):
         if address==self.bases[4]+0xc7d:self.events.append(['horta-mode',self.args(3)[2]])
         super().hook(u,address,size,extra)
 
+    table_sequences=[(0xa0008,0xa004e,'mind-meld'),(0xc0006,0xc0068,'scan')]
     def run(self,state):
         self.input=state;self.events=[]
         for segment,contents in self.initial.items():self.u.mem_write(self.bases[segment],contents)

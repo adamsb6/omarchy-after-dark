@@ -14,12 +14,17 @@ from spock_scan_oracle import SpockScanOracle,HASHES
 class SpockDropOracle(SpockScanOracle):
     def __init__(self,source):
         super().__init__(source);self.traps[self.bases[5]+0x232b]='part-center'
+        from unicorn import UC_HOOK_MEM_WRITE
+        self.recordWrites=False;self.u.hook_add(UC_HOOK_MEM_WRITE,self.write_hook)
+    def write_hook(self,u,access,address,size,value,extra):
+        if self.recordWrites and size==2 and address in [0x90074,0x900d8]:self.events.append(['image'if address==0x90074 else'bank',9,value if value<32768 else value-65536])
     def hook(self,u,address,size,extra):
         name=self.traps.get(address)
         if name=='internal:4:21a5':self.events.append(['poof-step']);self.ret(int(self.input['poofDone']))
-        elif name in ['internal:4:275f','internal:4:281f']:self.events.append(['poof-hide'if name.endswith('275f')else'poof-show']);self.ret()
+        elif name in ['internal:4:275f','internal:4:281f']:self.events.append(['poof-next-symbols'if name.endswith('275f')else'poof-hide']);self.ret()
         elif name=='part-center':self.events.append(['part-center',*self.args(3)]);self.ret()
         else:super().hook(u,address,size,extra)
+    table_sequences=[(0xa0008,0xa00a2,'drop-tricorder'),(0xc0006,0xc0068,'scan')]
     def run(self,state):
         self.input=state;self.events=[]
         for segment,contents in self.initial.items():self.u.mem_write(self.bases[segment],contents)
@@ -38,7 +43,7 @@ class SpockDropOracle(SpockScanOracle):
         for offset,key in [(0x196,'scanDeadline'),(0x1a4,'propDeadline')]:self.u.mem_write(scan+offset,struct.pack('<I',q[key]))
         for offset,key in [(0xd8,'heldBank'),(0x74,'heldFrame')]:self.word(0x90000+offset,state[key])
         for register,value in [(self.reg.UC_X86_REG_DS,ds//16),(self.reg.UC_X86_REG_SS,0xe000),(self.reg.UC_X86_REG_SP,0xff00),(self.reg.UC_X86_REG_BP,0),(self.reg.UC_X86_REG_SI,0x4321),(self.reg.UC_X86_REG_DI,0x5678),(self.reg.UC_X86_REG_CS,self.bases[7]//16),(self.reg.UC_X86_REG_IP,0x2a11)]:self.u.reg_write(register,value)
-        self.u.mem_write(0xeff00,struct.pack('<4H',0,0xf000,0,0xa000));self.u.emu_start(self.bases[7]+0x2a11,0xfffff,count=500000,timeout=1000000)
+        self.u.mem_write(0xeff00,struct.pack('<4H',0,0xf000,0,0xa000));self.recordWrites=True;self.u.emu_start(self.bases[7]+0x2a11,0xfffff,count=500000,timeout=1000000);self.recordWrites=False
         if self.u.reg_read(self.reg.UC_X86_REG_CS)!=0xf000 or self.u.reg_read(self.reg.UC_X86_REG_SP)!=0xff04 or self.u.reg_read(self.reg.UC_X86_REG_SI)!=0x4321 or self.u.reg_read(self.reg.UC_X86_REG_DI)!=0x5678:raise RuntimeError('Original drop execution/ABI limit')
         signed=lambda address:struct.unpack('<h',self.u.mem_read(address,2))[0];dword=lambda address:struct.unpack('<I',self.u.mem_read(address,4))[0]
         output=dict(result=self.u.reg_read(self.reg.UC_X86_REG_AX),current=self.read(p+0x7a),present=self.read(p+0x84),deadline=dword(p+0x7c),seed=dword(ds+0x14f2),events=self.events)

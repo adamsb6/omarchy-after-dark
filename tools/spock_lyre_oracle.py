@@ -9,6 +9,13 @@ from spock_scan_oracle import SpockScanOracle,HASHES
 class SpockLyreOracle(SpockScanOracle):
     def __init__(self,source):
         super().__init__(source);self.traps[self.bases[5]+0x232b]='part-center'
+        from unicorn import UC_HOOK_MEM_WRITE
+        self.u.hook_add(UC_HOOK_MEM_WRITE,self.sprite_write)
+    def sprite_write(self,u,access,address,size,value,extra):
+        writes={0x90066:('image',2),0x90074:('image',9),0x900d8:('bank',9)}
+        if address in writes:
+            if size!=2:raise RuntimeError('Unexpected original sprite write size')
+            self.events.append([*writes[address],(value+32768)%65536-32768])
     def hook(self,u,address,size,extra):
         name=self.traps.get(address);word=lambda v:(v+32768)%65536-32768
         if name=='internal:4:11c0':self.events.append(['prop-step']);self.ret(int(self.input['propDone']))
@@ -21,6 +28,7 @@ class SpockLyreOracle(SpockScanOracle):
         elif name=='_OffsetXRect':
             args=self.args(4);p=args[0]+16*args[1];x,y=[word(v)for v in args[2:4]];rect=struct.unpack('<4h',self.u.mem_read(p,8));self.u.mem_write(p,struct.pack('<4h',*[word(v+(x if i%2==0 else y))for i,v in enumerate(rect)]));self.events.append(['offset-arm',x,y]);self.ret()
         else:super().hook(u,address,size,extra)
+    table_sequence='lyre'
     def run(self,state):
         self.input=state;self.events=[]
         for segment,contents in self.initial.items():self.u.mem_write(self.bases[segment],contents)

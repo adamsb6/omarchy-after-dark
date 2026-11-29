@@ -7,6 +7,7 @@ import struct
 from spock_scan_oracle import SpockScanOracle,HASHES
 
 class SpockCommunicatorOracle(SpockScanOracle):
+    table_sequence='communicator'
     def run(self,state):
         self.input=state;self.events=[]
         for segment,contents in self.initial.items():self.u.mem_write(self.bases[segment],contents)

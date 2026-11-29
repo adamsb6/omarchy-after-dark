@@ -1,0 +1,2687 @@
+[
+  {
+    "name": "case-0",
+    "style": "klingon30",
+    "width": 640,
+    "height": 480,
+    "message": "Captain, we're entering the Neutral Zone.\r-- Spock",
+    "seed": 0,
+    "ticks": 1500,
+    "step": 20,
+    "bounds": [
+      138,
+      173,
+      514,
+      277
+    ],
+    "blank": [
+      {
+        "kind": "copy",
+        "target": "canvas2",
+        "source": "canvas2",
+        "sourceRect": [
+          0,
+          0,
+          86,
+          108
+        ],
+        "destRect": [
+          0,
+          0,
+          86,
+          108
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas2",
+        "sourceRect": [
+          0,
+          0,
+          86,
+          108
+        ],
+        "destRect": [
+          8,
+          26,
+          94,
+          134
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          51,
+          0,
+          86,
+          35
+        ],
+        "destRect": [
+          138,
+          173,
+          173,
+          208
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          111,
+          0,
+          145,
+          35
+        ],
+        "destRect": [
+          175,
+          173,
+          209,
+          208
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          86,
+          0,
+          111,
+          35
+        ],
+        "destRect": [
+          211,
+          173,
+          236,
+          208
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          20,
+          0,
+          51,
+          35
+        ],
+        "destRect": [
+          238,
+          173,
+          269,
+          208
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          202,
+          0,
+          224,
+          35
+        ],
+        "destRect": [
+          308,
+          173,
+          330,
+          208
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          224,
+          0,
+          257,
+          35
+        ],
+        "destRect": [
+          332,
+          173,
+          365,
+          208
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          111,
+          0,
+          145,
+          35
+        ],
+        "destRect": [
+          367,
+          173,
+          401,
+          208
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          168,
+          0,
+          202,
+          35
+        ],
+        "destRect": [
+          403,
+          173,
+          437,
+          208
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          86,
+          0,
+          111,
+          35
+        ],
+        "destRect": [
+          439,
+          173,
+          464,
+          208
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          86,
+          0,
+          111,
+          35
+        ],
+        "destRect": [
+          466,
+          173,
+          491,
+          208
+        ]
+      },
+      {
+        "kind": "fill",
+        "colour": [
+          65535,
+          65535,
+          65535
+        ],
+        "rect": [
+          174,
+          386,
+          181,
+          394
+        ]
+      }
+    ],
+    "cue": [],
+    "traceSHA256": "288fe5aef2db67ad0d6514fae0528cfac94578a5d87c4a42d1cbc399ac83a931"
+  },
+  {
+    "name": "case-1",
+    "style": "klingon30",
+    "width": 853,
+    "height": 360,
+    "message": "Spock: Why? Yes! Hyphen-words; test.\rCaptain.",
+    "seed": 1,
+    "ticks": 1500,
+    "step": 20,
+    "bounds": [
+      210,
+      156,
+      673,
+      234
+    ],
+    "blank": [
+      {
+        "kind": "copy",
+        "target": "canvas2",
+        "source": "canvas2",
+        "sourceRect": [
+          0,
+          0,
+          86,
+          108
+        ],
+        "destRect": [
+          0,
+          0,
+          86,
+          108
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas2",
+        "sourceRect": [
+          0,
+          0,
+          86,
+          108
+        ],
+        "destRect": [
+          62,
+          8,
+          148,
+          116
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          86,
+          0,
+          111,
+          35
+        ],
+        "destRect": [
+          210,
+          156,
+          235,
+          191
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          224,
+          0,
+          257,
+          35
+        ],
+        "destRect": [
+          274,
+          156,
+          307,
+          191
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          0,
+          0,
+          20,
+          35
+        ],
+        "destRect": [
+          309,
+          156,
+          329,
+          191
+        ]
+      },
+      {
+        "kind": "fill",
+        "colour": [
+          65535,
+          65535,
+          65535
+        ],
+        "rect": [
+          280,
+          277,
+          287,
+          285
+        ]
+      }
+    ],
+    "cue": [],
+    "traceSHA256": "6473cfa27a3e4a1f1d8d498c668554c2909cde5ff0d5cf680da32deecfb08ea7"
+  },
+  {
+    "name": "case-1992",
+    "style": "klingon30",
+    "width": 1200,
+    "height": 800,
+    "message": "A somewhat longer message to test the atlas placement around multiple rows. A somewhat longer message to test the atlas placement around multiple rows. A somewhat longer message to test the atlas placement around multiple rows. A somewhat longer message to test the atlas placement around multiple rows. A somewhat longer message to test the atlas placement around multiple rows. A somewhat longer message to test the atlas placement around multiple rows. A somewhat longer message to test the atlas placement around multiple rows. A somewhat longer message to test the atlas placement around multiple rows. A somewhat longer message to test the atlas placement around multiple rows. A somewhat longer message to test the atlas placement around multiple rows. A somewhat longer message to test the atlas placement around multiple rows. A somewhat longer message to test the atlas placement around multiple rows. ",
+    "seed": 1992,
+    "ticks": 1500,
+    "step": 20,
+    "bounds": [
+      345,
+      416,
+      945,
+      780
+    ],
+    "blank": [
+      {
+        "kind": "copy",
+        "target": "canvas2",
+        "source": "canvas2",
+        "sourceRect": [
+          0,
+          0,
+          86,
+          108
+        ],
+        "destRect": [
+          0,
+          0,
+          86,
+          108
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas2",
+        "sourceRect": [
+          0,
+          0,
+          86,
+          108
+        ],
+        "destRect": [
+          40,
+          46,
+          126,
+          154
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          111,
+          0,
+          145,
+          35
+        ],
+        "destRect": [
+          345,
+          416,
+          379,
+          451
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          86,
+          0,
+          111,
+          35
+        ],
+        "destRect": [
+          418,
+          416,
+          443,
+          451
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          20,
+          0,
+          51,
+          35
+        ],
+        "destRect": [
+          445,
+          416,
+          476,
+          451
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          224,
+          0,
+          257,
+          35
+        ],
+        "destRect": [
+          478,
+          416,
+          511,
+          451
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          257,
+          0,
+          281,
+          35
+        ],
+        "destRect": [
+          550,
+          416,
+          574,
+          451
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          20,
+          0,
+          51,
+          35
+        ],
+        "destRect": [
+          613,
+          416,
+          644,
+          451
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          20,
+          0,
+          51,
+          35
+        ],
+        "destRect": [
+          646,
+          416,
+          677,
+          451
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          20,
+          0,
+          51,
+          35
+        ],
+        "destRect": [
+          716,
+          416,
+          747,
+          451
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          168,
+          0,
+          202,
+          35
+        ],
+        "destRect": [
+          749,
+          416,
+          783,
+          451
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          145,
+          0,
+          168,
+          35
+        ],
+        "destRect": [
+          785,
+          416,
+          808,
+          451
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          20,
+          0,
+          51,
+          35
+        ],
+        "destRect": [
+          810,
+          416,
+          841,
+          451
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          111,
+          0,
+          145,
+          35
+        ],
+        "destRect": [
+          843,
+          416,
+          877,
+          451
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          86,
+          0,
+          111,
+          35
+        ],
+        "destRect": [
+          879,
+          416,
+          904,
+          451
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          20,
+          0,
+          51,
+          35
+        ],
+        "destRect": [
+          906,
+          416,
+          937,
+          451
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          202,
+          0,
+          224,
+          35
+        ],
+        "destRect": [
+          345,
+          456,
+          367,
+          491
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          257,
+          0,
+          281,
+          35
+        ],
+        "destRect": [
+          406,
+          456,
+          430,
+          491
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          224,
+          0,
+          257,
+          35
+        ],
+        "destRect": [
+          432,
+          456,
+          465,
+          491
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          20,
+          0,
+          51,
+          35
+        ],
+        "destRect": [
+          467,
+          456,
+          498,
+          491
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          111,
+          0,
+          145,
+          35
+        ],
+        "destRect": [
+          500,
+          456,
+          534,
+          491
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          168,
+          0,
+          202,
+          35
+        ],
+        "destRect": [
+          536,
+          456,
+          570,
+          491
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          20,
+          0,
+          51,
+          35
+        ],
+        "destRect": [
+          572,
+          456,
+          603,
+          491
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          257,
+          0,
+          281,
+          35
+        ],
+        "destRect": [
+          642,
+          456,
+          666,
+          491
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          168,
+          0,
+          202,
+          35
+        ],
+        "destRect": [
+          668,
+          456,
+          702,
+          491
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          202,
+          0,
+          224,
+          35
+        ],
+        "destRect": [
+          704,
+          456,
+          726,
+          491
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          0,
+          0,
+          20,
+          35
+        ],
+        "destRect": [
+          728,
+          456,
+          748,
+          491
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          86,
+          0,
+          111,
+          35
+        ],
+        "destRect": [
+          750,
+          456,
+          775,
+          491
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          111,
+          0,
+          145,
+          35
+        ],
+        "destRect": [
+          777,
+          456,
+          811,
+          491
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          20,
+          0,
+          51,
+          35
+        ],
+        "destRect": [
+          850,
+          456,
+          881,
+          491
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          224,
+          0,
+          257,
+          35
+        ],
+        "destRect": [
+          345,
+          496,
+          378,
+          531
+        ]
+      },
+      {
+        "kind": "fill",
+        "colour": [
+          65535,
+          65535,
+          65535
+        ],
+        "rect": [
+          454,
+          782,
+          461,
+          790
+        ]
+      }
+    ],
+    "cue": [],
+    "traceSHA256": "e3ae577a662c0dbae76d1ac5507a3df3d4a88e7989f8f25ddac551f6cb3bc084"
+  },
+  {
+    "name": "case-3",
+    "style": "klingon30",
+    "width": 640,
+    "height": 480,
+    "message": "Alpha",
+    "seed": 3,
+    "ticks": 1500,
+    "step": 20,
+    "bounds": [
+      127,
+      179,
+      503,
+      205
+    ],
+    "blank": [
+      {
+        "kind": "copy",
+        "target": "canvas2",
+        "source": "canvas2",
+        "sourceRect": [
+          0,
+          0,
+          86,
+          108
+        ],
+        "destRect": [
+          0,
+          0,
+          86,
+          108
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas2",
+        "sourceRect": [
+          0,
+          0,
+          86,
+          108
+        ],
+        "destRect": [
+          23,
+          20,
+          109,
+          128
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          51,
+          0,
+          86,
+          35
+        ],
+        "destRect": [
+          127,
+          179,
+          162,
+          214
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          145,
+          0,
+          168,
+          35
+        ],
+        "destRect": [
+          201,
+          179,
+          224,
+          214
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          257,
+          0,
+          281,
+          35
+        ],
+        "destRect": [
+          226,
+          179,
+          250,
+          214
+        ]
+      },
+      {
+        "kind": "fill",
+        "colour": [
+          65535,
+          65535,
+          65535
+        ],
+        "rect": [
+          174,
+          414,
+          181,
+          422
+        ]
+      }
+    ],
+    "cue": [
+      {
+        "kind": "text",
+        "text": "",
+        "xy": [
+          0,
+          0
+        ],
+        "font": "103",
+        "colour": [
+          65280,
+          48128,
+          4352
+        ]
+      }
+    ],
+    "traceSHA256": "c08eeb57fd079ee4dfda801ce6fb927f3054b910f2dcf596c91ab8fbc28c0fa4"
+  },
+  {
+    "name": "case-4",
+    "style": "klingon30",
+    "width": 640,
+    "height": 480,
+    "message": "Alpha! Beta? Gamma; Delta: Epsilon-Zeta. Alpha! Beta? Gamma; Delta: Epsilon-Zeta. Alpha! Beta? Gamma; Delta: Epsilon-Zeta. Alpha! Beta? Gamma; Delta: Epsilon-Zeta. Alpha! Beta? Gamma; Delta: Epsilon-Zeta. Alpha! Beta? Gamma; Delta: Epsilon-Zeta. Alpha! Beta? Gamma; Delta: Epsilon-Zeta. Alpha! Beta? Gamma; Delta: Epsilon-Zeta. ",
+    "seed": 4,
+    "ticks": 1500,
+    "step": 20,
+    "bounds": [
+      115,
+      182,
+      491,
+      390
+    ],
+    "blank": [
+      {
+        "kind": "copy",
+        "target": "canvas2",
+        "source": "canvas2",
+        "sourceRect": [
+          0,
+          0,
+          86,
+          108
+        ],
+        "destRect": [
+          0,
+          0,
+          86,
+          108
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas2",
+        "sourceRect": [
+          0,
+          0,
+          86,
+          108
+        ],
+        "destRect": [
+          28,
+          21,
+          114,
+          129
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          111,
+          0,
+          145,
+          35
+        ],
+        "destRect": [
+          115,
+          182,
+          149,
+          217
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          111,
+          0,
+          145,
+          35
+        ],
+        "destRect": [
+          188,
+          182,
+          222,
+          217
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          202,
+          0,
+          224,
+          35
+        ],
+        "destRect": [
+          224,
+          182,
+          246,
+          217
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          20,
+          0,
+          51,
+          35
+        ],
+        "destRect": [
+          248,
+          182,
+          279,
+          217
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          257,
+          0,
+          281,
+          35
+        ],
+        "destRect": [
+          281,
+          182,
+          305,
+          217
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          86,
+          0,
+          111,
+          35
+        ],
+        "destRect": [
+          344,
+          182,
+          369,
+          217
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          224,
+          0,
+          257,
+          35
+        ],
+        "destRect": [
+          408,
+          182,
+          441,
+          217
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          0,
+          0,
+          20,
+          35
+        ],
+        "destRect": [
+          443,
+          182,
+          463,
+          217
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          51,
+          0,
+          86,
+          35
+        ],
+        "destRect": [
+          115,
+          222,
+          150,
+          257
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          145,
+          0,
+          168,
+          35
+        ],
+        "destRect": [
+          152,
+          222,
+          175,
+          257
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          20,
+          0,
+          51,
+          35
+        ],
+        "destRect": [
+          177,
+          222,
+          208,
+          257
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          51,
+          0,
+          86,
+          35
+        ],
+        "destRect": [
+          210,
+          222,
+          245,
+          257
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          168,
+          0,
+          202,
+          35
+        ],
+        "destRect": [
+          247,
+          222,
+          281,
+          257
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          224,
+          0,
+          257,
+          35
+        ],
+        "destRect": [
+          320,
+          222,
+          353,
+          257
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          202,
+          0,
+          224,
+          35
+        ],
+        "destRect": [
+          392,
+          222,
+          414,
+          257
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          168,
+          0,
+          202,
+          35
+        ],
+        "destRect": [
+          416,
+          222,
+          450,
+          257
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          0,
+          0,
+          20,
+          35
+        ],
+        "destRect": [
+          452,
+          222,
+          472,
+          257
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          168,
+          0,
+          202,
+          35
+        ],
+        "destRect": [
+          115,
+          262,
+          149,
+          297
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          224,
+          0,
+          257,
+          35
+        ],
+        "destRect": [
+          151,
+          262,
+          184,
+          297
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          257,
+          0,
+          281,
+          35
+        ],
+        "destRect": [
+          186,
+          262,
+          210,
+          297
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          145,
+          0,
+          168,
+          35
+        ],
+        "destRect": [
+          249,
+          262,
+          272,
+          297
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          51,
+          0,
+          86,
+          35
+        ],
+        "destRect": [
+          311,
+          262,
+          346,
+          297
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          168,
+          0,
+          202,
+          35
+        ],
+        "destRect": [
+          348,
+          262,
+          382,
+          297
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          20,
+          0,
+          51,
+          35
+        ],
+        "destRect": [
+          421,
+          262,
+          452,
+          297
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          168,
+          0,
+          202,
+          35
+        ],
+        "destRect": [
+          115,
+          302,
+          149,
+          337
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          20,
+          0,
+          51,
+          35
+        ],
+        "destRect": [
+          188,
+          302,
+          219,
+          337
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          51,
+          0,
+          86,
+          35
+        ],
+        "destRect": [
+          221,
+          302,
+          256,
+          337
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          202,
+          0,
+          224,
+          35
+        ],
+        "destRect": [
+          258,
+          302,
+          280,
+          337
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          20,
+          0,
+          51,
+          35
+        ],
+        "destRect": [
+          282,
+          302,
+          313,
+          337
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          224,
+          0,
+          257,
+          35
+        ],
+        "destRect": [
+          352,
+          302,
+          385,
+          337
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          145,
+          0,
+          168,
+          35
+        ],
+        "destRect": [
+          387,
+          302,
+          410,
+          337
+        ]
+      },
+      {
+        "kind": "fill",
+        "colour": [
+          65535,
+          65535,
+          65535
+        ],
+        "rect": [
+          174,
+          402,
+          181,
+          410
+        ]
+      }
+    ],
+    "cue": [],
+    "traceSHA256": "6df876193ef607417173d9cfd84db7a040e1af6a15a3bad0a8b2a2c33ad2a5ec"
+  },
+  {
+    "name": "case-5",
+    "style": "klingon30",
+    "width": 640,
+    "height": 480,
+    "message": "0123456789 ABC xyz",
+    "seed": 5,
+    "ticks": 1500,
+    "step": 20,
+    "bounds": [
+      112,
+      184,
+      488,
+      236
+    ],
+    "blank": [
+      {
+        "kind": "copy",
+        "target": "canvas2",
+        "source": "canvas2",
+        "sourceRect": [
+          0,
+          0,
+          86,
+          108
+        ],
+        "destRect": [
+          0,
+          0,
+          86,
+          108
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas2",
+        "sourceRect": [
+          0,
+          0,
+          86,
+          108
+        ],
+        "destRect": [
+          33,
+          23,
+          119,
+          131
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          224,
+          0,
+          257,
+          35
+        ],
+        "destRect": [
+          112,
+          184,
+          145,
+          219
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          111,
+          0,
+          145,
+          35
+        ],
+        "destRect": [
+          184,
+          184,
+          218,
+          219
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          145,
+          0,
+          168,
+          35
+        ],
+        "destRect": [
+          220,
+          184,
+          243,
+          219
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          111,
+          0,
+          145,
+          35
+        ],
+        "destRect": [
+          245,
+          184,
+          279,
+          219
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          111,
+          0,
+          145,
+          35
+        ],
+        "destRect": [
+          281,
+          184,
+          315,
+          219
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          0,
+          0,
+          20,
+          35
+        ],
+        "destRect": [
+          354,
+          184,
+          374,
+          219
+        ]
+      },
+      {
+        "kind": "fill",
+        "colour": [
+          65535,
+          65535,
+          65535
+        ],
+        "rect": [
+          174,
+          392,
+          181,
+          400
+        ]
+      }
+    ],
+    "cue": [],
+    "traceSHA256": "7a0abbde564c7f39f21d49250d12e89fbcc75eebf540c74b1f59baa8c78f3ac7"
+  },
+  {
+    "name": "case-6",
+    "style": "klingon30",
+    "width": 640,
+    "height": 480,
+    "message": "\r\r\r",
+    "seed": 6,
+    "ticks": 1500,
+    "step": 20,
+    "bounds": [
+      151,
+      186,
+      527,
+      290
+    ],
+    "blank": [
+      {
+        "kind": "copy",
+        "target": "canvas2",
+        "source": "canvas2",
+        "sourceRect": [
+          0,
+          0,
+          86,
+          108
+        ],
+        "destRect": [
+          0,
+          0,
+          86,
+          108
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas2",
+        "sourceRect": [
+          0,
+          0,
+          86,
+          108
+        ],
+        "destRect": [
+          38,
+          25,
+          124,
+          133
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          20,
+          0,
+          51,
+          35
+        ],
+        "destRect": [
+          151,
+          186,
+          182,
+          221
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          168,
+          0,
+          202,
+          35
+        ],
+        "destRect": [
+          221,
+          186,
+          255,
+          221
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          224,
+          0,
+          257,
+          35
+        ],
+        "destRect": [
+          257,
+          186,
+          290,
+          221
+        ]
+      },
+      {
+        "kind": "fill",
+        "colour": [
+          65535,
+          65535,
+          65535
+        ],
+        "rect": [
+          174,
+          441,
+          181,
+          449
+        ]
+      }
+    ],
+    "cue": [],
+    "traceSHA256": "f51e35a8bb7b97c27b6ea6c4747f70bf4d9c1111645dd19ab94cb271bb028e55"
+  },
+  {
+    "name": "case-7",
+    "style": "klingon30",
+    "width": 640,
+    "height": 480,
+    "message": "   spacing   , punctuation\r\nNext line",
+    "seed": 7,
+    "ticks": 1500,
+    "step": 20,
+    "bounds": [
+      147,
+      189,
+      523,
+      293
+    ],
+    "blank": [
+      {
+        "kind": "copy",
+        "target": "canvas2",
+        "source": "canvas2",
+        "sourceRect": [
+          0,
+          0,
+          86,
+          108
+        ],
+        "destRect": [
+          0,
+          0,
+          86,
+          108
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas2",
+        "sourceRect": [
+          0,
+          0,
+          86,
+          108
+        ],
+        "destRect": [
+          43,
+          15,
+          129,
+          123
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          0,
+          0,
+          20,
+          35
+        ],
+        "destRect": [
+          147,
+          189,
+          167,
+          224
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          86,
+          0,
+          111,
+          35
+        ],
+        "destRect": [
+          169,
+          189,
+          194,
+          224
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          257,
+          0,
+          281,
+          35
+        ],
+        "destRect": [
+          196,
+          189,
+          220,
+          224
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          51,
+          0,
+          86,
+          35
+        ],
+        "destRect": [
+          222,
+          189,
+          257,
+          224
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          145,
+          0,
+          168,
+          35
+        ],
+        "destRect": [
+          259,
+          189,
+          282,
+          224
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          145,
+          0,
+          168,
+          35
+        ],
+        "destRect": [
+          321,
+          189,
+          344,
+          224
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          202,
+          0,
+          224,
+          35
+        ],
+        "destRect": [
+          346,
+          189,
+          368,
+          224
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          20,
+          0,
+          51,
+          35
+        ],
+        "destRect": [
+          370,
+          189,
+          401,
+          224
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          202,
+          0,
+          224,
+          35
+        ],
+        "destRect": [
+          403,
+          189,
+          425,
+          224
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          257,
+          0,
+          281,
+          35
+        ],
+        "destRect": [
+          427,
+          189,
+          451,
+          224
+        ]
+      },
+      {
+        "kind": "fill",
+        "colour": [
+          65535,
+          65535,
+          65535
+        ],
+        "rect": [
+          174,
+          424,
+          181,
+          432
+        ]
+      }
+    ],
+    "cue": [],
+    "traceSHA256": "5eb17960a9f498bc65a5d79679c671035367912ff7969aaacb2cd575116728d1"
+  },
+  {
+    "name": "small",
+    "style": "klingon30",
+    "width": 320,
+    "height": 240,
+    "message": "Empty?",
+    "seed": 11,
+    "ticks": 1500,
+    "step": 20,
+    "bounds": [
+      42,
+      116,
+      290,
+      142
+    ],
+    "blank": [
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          86,
+          0,
+          111,
+          35
+        ],
+        "destRect": [
+          42,
+          116,
+          67,
+          151
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          202,
+          0,
+          224,
+          35
+        ],
+        "destRect": [
+          106,
+          116,
+          128,
+          151
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          202,
+          0,
+          224,
+          35
+        ],
+        "destRect": [
+          130,
+          116,
+          152,
+          151
+        ]
+      }
+    ],
+    "cue": [
+      {
+        "kind": "text",
+        "text": "",
+        "xy": [
+          0,
+          0
+        ],
+        "font": "103",
+        "colour": [
+          65280,
+          48128,
+          4352
+        ]
+      }
+    ],
+    "traceSHA256": "a88c6278a512752fb6d0a82b020503ba3b5b7a665bee6a933c50dfc6ab0e9360"
+  },
+  {
+    "name": "nologo",
+    "style": "klingon30",
+    "width": 320,
+    "height": 480,
+    "message": "Long test line with wrapping",
+    "seed": 12,
+    "ticks": 1500,
+    "step": 20,
+    "bounds": [
+      32,
+      200,
+      280,
+      252
+    ],
+    "blank": [
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          20,
+          0,
+          51,
+          35
+        ],
+        "destRect": [
+          32,
+          200,
+          63,
+          235
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          0,
+          0,
+          20,
+          35
+        ],
+        "destRect": [
+          65,
+          200,
+          85,
+          235
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          20,
+          0,
+          51,
+          35
+        ],
+        "destRect": [
+          87,
+          200,
+          118,
+          235
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          20,
+          0,
+          51,
+          35
+        ],
+        "destRect": [
+          120,
+          200,
+          151,
+          235
+        ]
+      },
+      {
+        "kind": "fill",
+        "colour": [
+          65535,
+          65535,
+          65535
+        ],
+        "rect": [
+          14,
+          431,
+          21,
+          439
+        ]
+      }
+    ],
+    "cue": [],
+    "traceSHA256": "12b5a90613cd400ca0dd5f0ee23753f1e5669977fecd2c3a23d824e79737405c"
+  },
+  {
+    "name": "minimum",
+    "style": "klingon30",
+    "width": 350,
+    "height": 250,
+    "message": "A\rB",
+    "seed": 13,
+    "ticks": 1500,
+    "step": 20,
+    "bounds": [
+      52,
+      103,
+      312,
+      155
+    ],
+    "blank": [
+      {
+        "kind": "copy",
+        "target": "canvas2",
+        "source": "canvas2",
+        "sourceRect": [
+          0,
+          0,
+          86,
+          108
+        ],
+        "destRect": [
+          0,
+          0,
+          86,
+          108
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas2",
+        "sourceRect": [
+          0,
+          0,
+          86,
+          108
+        ],
+        "destRect": [
+          19,
+          14,
+          105,
+          122
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          224,
+          0,
+          257,
+          35
+        ],
+        "destRect": [
+          52,
+          103,
+          85,
+          138
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          145,
+          0,
+          168,
+          35
+        ],
+        "destRect": [
+          87,
+          103,
+          110,
+          138
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          145,
+          0,
+          168,
+          35
+        ],
+        "destRect": [
+          112,
+          103,
+          135,
+          138
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          20,
+          0,
+          51,
+          35
+        ],
+        "destRect": [
+          137,
+          103,
+          168,
+          138
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          51,
+          0,
+          86,
+          35
+        ],
+        "destRect": [
+          170,
+          103,
+          205,
+          138
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          86,
+          0,
+          111,
+          35
+        ],
+        "destRect": [
+          207,
+          103,
+          232,
+          138
+        ]
+      },
+      {
+        "kind": "fill",
+        "colour": [
+          65535,
+          65535,
+          65535
+        ],
+        "rect": [
+          29,
+          182,
+          36,
+          190
+        ]
+      }
+    ],
+    "cue": [],
+    "traceSHA256": "784f2296ddcca9ca2336993fd211eccd4e88dbcb88133abb0e740152fa06742c"
+  },
+  {
+    "name": "latin1",
+    "style": "klingon30",
+    "width": 640,
+    "height": 480,
+    "message": "Café, ÉCOLE: naïve Straße 123",
+    "seed": 14,
+    "ticks": 1500,
+    "step": 20,
+    "bounds": [
+      141,
+      205,
+      517,
+      257
+    ],
+    "blank": [
+      {
+        "kind": "copy",
+        "target": "canvas2",
+        "source": "canvas2",
+        "sourceRect": [
+          0,
+          0,
+          86,
+          108
+        ],
+        "destRect": [
+          0,
+          0,
+          86,
+          108
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas2",
+        "sourceRect": [
+          0,
+          0,
+          86,
+          108
+        ],
+        "destRect": [
+          13,
+          4,
+          99,
+          112
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          20,
+          0,
+          51,
+          35
+        ],
+        "destRect": [
+          141,
+          205,
+          172,
+          240
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          224,
+          0,
+          257,
+          35
+        ],
+        "destRect": [
+          174,
+          205,
+          207,
+          240
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          145,
+          0,
+          168,
+          35
+        ],
+        "destRect": [
+          209,
+          205,
+          232,
+          240
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          145,
+          0,
+          168,
+          35
+        ],
+        "destRect": [
+          271,
+          205,
+          294,
+          240
+        ]
+      },
+      {
+        "kind": "copy",
+        "target": "screen",
+        "source": "canvas1",
+        "sourceRect": [
+          51,
+          0,
+          86,
+          35
+        ],
+        "destRect": [
+          296,
+          205,
+          331,
+          240
+        ]
+      },
+      {
+        "kind": "fill",
+        "colour": [
+          65535,
+          65535,
+          65535
+        ],
+        "rect": [
+          174,
+          441,
+          181,
+          449
+        ]
+      }
+    ],
+    "cue": [],
+    "traceSHA256": "2e83c55154510240b8755082fe856dda14b192e7d4cce41e615a2a2edcf737ce"
+  }
+]

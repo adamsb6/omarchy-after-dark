@@ -29,7 +29,7 @@ class SpockNomadGraphOracle(SpockNomadOracle):
     a=self.args(6);point=lambda x:list(struct.unpack('<2h',self.u.mem_read(x[0]+x[1]*16,4)));self.events.append(['nomad-path',point(a[2:4]),point(a[4:6])])
   name=self.traps.get(address)
   if name=='pose':self.events.append(['pose',*self.args(2)]);self.ret()
-  elif name=='pose-table':self.events.append(['table',*self.args(9)[6:9]]);self.ret()
+  elif name=='pose-table':self.events.append(['table','scan',*self.args(9)[6:9]]);self.ret()
   elif name in ['transport','transport-out']:
    self.events.append([name]);self.word(self.bases[13]+0x84,int(name=='transport'));self.ret()
   elif name=='look':

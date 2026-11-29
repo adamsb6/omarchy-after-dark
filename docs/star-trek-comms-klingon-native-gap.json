@@ -1,0 +1,184 @@
+{
+  "schemaVersion": 1,
+  "module": "communications",
+  "effect": "Zap Klingon30 monochrome2600 logo",
+  "sourceHashes": {
+    "ST_SND.DLL": "127044f4e7c86ed7b6a024061f80bbd7b153235ded34465ba6b46b095908cd17",
+    "COMMS.AD": "18519debd33ec0b32df6b27561391ab121ef83b2ef97f5b40df8d07b7dc29e85",
+    "AD_MOD.DLL": "dbed8f20d028f94420dba25b34fea97785901f5517911f2a70a8639a0b3f3306",
+    "ST_RESDB.DLL": "6d877ba1d72b901e1f97ad1d3c95bfb42a4edb7653f0b26539fa4b20a5907656"
+  },
+  "windowsGdiSHA256": "928b30373155e71219715cb961952b9ec4e158ec88a74a57b6280ffa550b37b5",
+  "profile": "Private Windows3.11/Cirrus256,FontCaching0,DeviceBitmapOff; separate copy of qualified stopped snapshot; no host playback/network/shared folders.",
+  "sourceTrace": {
+    "entry": "COMMS6:1306 CopyPixels;130b immediate return",
+    "adapter": "/tmp/comms_dc_trace.py",
+    "source": "Real AD_MOD17 GraphicsState,14 DeviceContext,15 LRU,25 OffScreenCanvas,26 OffScreenPixels.GetHdc,27 DrawImage and31/21 CopyPixels execute with bounded namedGDI contracts; font/region rasterization remains explicitly opaque.",
+    "state": {
+      "logicalDepth": 8,
+      "paletteRemapFlag": 0,
+      "sourceMonoDepth": 1,
+      "sourcePenRGB": [
+        0,
+        0,
+        0
+      ],
+      "sourceBackgroundRGB": [
+        136,
+        119,
+        144
+      ],
+      "targetPenRGB": [
+        136,
+        119,
+        144
+      ],
+      "targetBackgroundRGB": [
+        0,
+        0,
+        0
+      ],
+      "targetPenMode": 0
+    }
+  },
+  "nativeQueries": {
+    "method": "Local Unix QEMU hardware breakpoints leave original executable bytes unchanged. NativeWindows APIs were invoked with bounded far-call frames and returned to the preserved original caller/stack. API diagnostic changes were explicitly restored before original module exit.",
+    "bitBlt": {
+      "entry": "GDI1:4bfa",
+      "rawWords": [
+        32,
+        204,
+        0,
+        0,
+        16130,
+        108,
+        86,
+        1,
+        6,
+        2974
+      ],
+      "stackOffset": 29442,
+      "stackSelector": 4431,
+      "stackBase": 2158295200,
+      "schema": [
+        "ropLow",
+        "ropHigh",
+        "ySource",
+        "xSource",
+        "sourceHDC",
+        "height",
+        "width",
+        "yDestination",
+        "xDestination",
+        "destinationHDC"
+      ],
+      "sourceRect": [
+        0,
+        0,
+        86,
+        108
+      ],
+      "destinationRect": [
+        6,
+        1,
+        92,
+        109
+      ],
+      "sourceBitmap": 16186,
+      "returnValue": 1,
+      "note": "This naturally restarted page has a different random destination from the earlierDemo page(42,12)-(128,120)."
+    },
+    "getObject": {
+      "returnBytes": 14,
+      "raw": "000056006c000c00010100000000",
+      "type": 0,
+      "width": 86,
+      "height": 108,
+      "stride": 12,
+      "planes": 1,
+      "bpp": 1
+    },
+    "getBitmapBits": {
+      "returnBytes": 1296,
+      "sha256": "bf7fbdc7d81a905b5675594ed28ddd758e8fb2286a6381f2de22fa5de3b9ce14",
+      "meaningfulPixels": 9288,
+      "differentFromInverseOriginal2600": 0,
+      "padding": "Unused bits outside the86 visible columns are excluded from the pixel comparison."
+    },
+    "getClipBox": {
+      "target": {
+        "result": 2,
+        "rect": [
+          0,
+          0,
+          640,
+          480
+        ]
+      },
+      "source": {
+        "result": 2,
+        "rect": [
+          0,
+          0,
+          86,
+          108
+        ]
+      },
+      "note": "Independently executed originalAPI results agree with savedGDI-region decoding. Clip queries followed the explicitly labeled source-background diagnostic; it did not alter clipping."
+    },
+    "getSystemPaletteEntries": {
+      "result": 256,
+      "index": 61,
+      "rgb": [
+        136,
+        119,
+        144
+      ],
+      "targetCachedPhysicalTextIndex": 61
+    },
+    "getPixel": {
+      "sourceBackground": [
+        255,
+        255,
+        255
+      ],
+      "sourceForeground": [
+        0,
+        0,
+        0
+      ],
+      "destinationExpectedForeground": [
+        0,
+        0,
+        0
+      ],
+      "note": "Surface queries followed explicit sourceBGwhite diagnostic; originalsource bitmap was unchanged."
+    }
+  },
+  "nativeObservations": {
+    "fullscreen": {
+      "grayPixelsImmediatelyAfterOriginalCopy": 0,
+      "capture": "comms-native-full-copy-after.png",
+      "sha256": "441da7236f6ffdd8fb4cdfa2d9ce7b8d8df8cf2f7a8e82c530714d92266ce613"
+    },
+    "demo": {
+      "grayPixelsImmediatelyAfterOriginalCopy": 96,
+      "grayBounds": [
+        43,
+        111,
+        99,
+        120
+      ],
+      "capture": "comms-native-copy-after.png",
+      "sha256": "caa4a7c8e55c0c332274a778d250d8ba87c74ac2ba83fb6f107196f0942f752f"
+    },
+    "diagnostics": [
+      "Repeating the exact originalCopyPixels call with preserved arguments did not change theDemo result.",
+      "Executing originalSetBkColor on the sourceDC towhite, independently verifying its logical/physical caches, did not restore the fullscreen logo.",
+      "Executing originalSetROP2(sourceDC,13) and repeating the exactGDI BitBlt likewise did not restore it. These are counterfactual diagnostics, not normal module behavior."
+    ]
+  },
+  "scope": "The module really constructs/inverts/copies2600. Actualsource bitmap,dimensions,selected surface,colors,palette and both API clip boxes are verified. The remaining native BitBlt raster discrepancy is unresolved; these observations do not establish a generic driver fault or a rule to suppress the logo. ModernCanvas preserves the source copy; complete nativeZap-frame raster equivalence is not claimed.",
+  "privateArtifacts": "driver-media/comms-gdi-probe/copy-state-001/FILES.json",
+  "shutdown": "OriginalDC background/mode restored; debugger detached; originalmodule exited; AfterDark quit; Windows cleanDOS observed; dedicatedQMPquit. Base snapshots and otherVMs preserved."
+}

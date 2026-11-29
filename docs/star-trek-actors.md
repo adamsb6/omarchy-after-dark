@@ -800,8 +800,9 @@ still need integration before replacing the current presentation.
 Spock constructor integration
 -----------------------------
 
-`spockScanCreate`, `spockLyreCreate` and `spockPlace` translate original
-`7:0000`, `7:19a5` and `5:2286`. The212 executed constructor cases cover absent
+`spockScanCreate`, `spockLyreCreate`, `spockMeldCreate`, `spockHortaCreate` and
+`spockPlace` translate original `7:0000`, `7:19a5`, `7:0f56`, `4:038b` and
+`5:2286`. The244 executed constructor cases cover absent
 and present figures, both sound-loading outcomes, direction changes, four
 calling actions, multiple seed/bounds combinations and nonzero viewport origins.
 Actual source table copies and random placement run in the bounded oracle.
@@ -813,8 +814,40 @@ phrase selection and initial head/arm coins retain their source ordering.
 Imported `theirSoundDatabase` is an explicit private data cell, retaining its
 far pointer's offset/selector words0/2; it does not alias a code trap. Catch
 services preserve the source Pascal cleanup and every call checks SP/SI/DI.
-The input object storage is deliberately cleared. Unwritten fields in that
-storage do not establish native allocator behavior; the corresponding phase
-controllers initialize them before use. Subordinate Flower/prop constructors,
+The input object storage is cleared in accordance with the original allocator
+wrapper: nine bounded calls to `AD_MOD37:007b` establish `GlobalAlloc` flags
+`0x42` (moveable, zero initialized), followed by `GlobalLock`. These Windows
+services are modeled successful API contracts, not native API executions. This
+heap contract does not initialize stack locals. In particular, lyre prop setup
+still needs its real caller stack context. Subordinate Flower/prop constructors,
 bitmap mirroring and sound loading remain declared services. Their own random
 and raster effects must be integrated before a complete actor is claimed.
+
+Spock figure composition
+-------------------------
+
+`spockSpritePose`, `spockSpriteTable`, `spockSpriteCenter`, `spockSpriteLook` and the clear/union
+helpers translate original `5:267d/24a4/232b` and `4:0000/0021`. Their 5,133
+executed-source operations cover all pose selectors, all seven actor tables,
+ten persistent slots, both sentinel-resolution modes, mirrored head order,
+429 look-at targets,
+signed coordinate wrapping and bounds after clearing. Bitmap-bank queries
+supply the original color resource dimensions read independently from
+`SPOCK.AD`; this is a geometry proof, not a native bitmap-bank raster proof.
+
+Clearing hides banks while preserving previous image/rectangle fields. With
+resolution enabled, groups, images and centers scan backward independently;
+a hidden bank returns before image/center changes. Centers containing either
+`-100` coordinate do not update a rectangle. Absolute rectangles use integer
+half-width/height and reverse the horizontal center offset when facing1.
+The controller table events now identify their source sequence explicitly, so
+nested scanning cannot be mistaken for a mind-meld or dropped-tricorder table.
+These helpers are building blocks for the source director; the old presentation
+remains active until its remaining actor/transport contracts are connected.
+
+`spockCloudMaskCommands` executes the source geometry of `5:29d2`: original
+integer/sqrt conversion, two RNG draws per row, drifting edges and corrective
+canvas-margin steps. Forty-eight original-code profiles cover multiple sizes,
+seeds, nonzero origins and degenerate rectangles. The oracle initializes x87
+control/tag words explicitly. GDI line endpoints, clipping and final pixels
+remain a separate native qualification.

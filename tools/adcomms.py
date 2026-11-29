@@ -8,6 +8,7 @@ from admission import sound_lengths
 TABLES=Path(__file__).with_name('startrek-comms-horta.json')
 SUBSPACE=Path(__file__).with_name('startrek-comms-subspace.json')
 GDI=Path(__file__).with_name('startrek-comms-gdi.json')
+KLINGON=Path(__file__).with_name('startrek-comms-klingon.json')
 
 
 def attach_comms(source,manifest):
@@ -40,3 +41,10 @@ def attach_comms(source,manifest):
         if any(manifest['bitmaps'][rid][key]!=value for key,value in expected.items()):
             raise ValueError('Communications Klingon original glyph bounds changed: '+rid)
     manifest['commsSource']['klingon']=proof['klingon']
+    proof=json.loads(KLINGON.read_text())
+    for name,expected in proof['sourceHashes'].items():
+        if hashlib.sha256((source/name).read_bytes()).hexdigest()!=expected:
+            raise ValueError('Communications Klingon hash requires qualified original '+name)
+    if len(proof['hashByByte'])!=256 or any(not isinstance(n,int)or not 0<=n<=255 for n in proof['hashByByte']):
+        raise ValueError('Original Klingon byte classification changed')
+    manifest['commsSource']['klingon']['hashByByte']=proof['hashByByte']

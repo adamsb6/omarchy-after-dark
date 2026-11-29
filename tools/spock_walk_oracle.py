@@ -23,7 +23,7 @@ class SpockWalkOracle(SpockDirectorOracle):
         name=self.traps.get(address)
         if name=='pose':self.events.append(['pose',*self.args()[:2]]);self.ret()
         elif name=='pose-table':
-            args=self.args(9);self.events.append(['table',*args[6:9]]);self.ret()
+            args=self.args(9);self.events.append(['table','walk',*args[6:9]]);self.ret()
         elif name in ['transport','transport-out']:
             self.events.append([name]);self.word(self.bases[13]+0x84,int(name=='transport'));self.ret()
         elif name and 'GetSoundLength' in name:self.ret(self.input['soundLength'])
