@@ -71,7 +71,7 @@
     group(g,id,frame,x,y,opts={}) {const frames=this.frames(id);if(frames.length)this.draw(g,frames[((Math.floor(frame)%frames.length)+frames.length)%frames.length],x,y,opts);}
     text(g,text,x,y,size=16,colour='#7bd6ff',align='left') {g.font=size+'px monospace';g.fillStyle=colour;g.textAlign=align;g.textBaseline='top';g.fillText(String(text),x,y);}
     technicalFont(size,bold) {
-      const id=bold?'102':size<=12?'100':'101';
+      const id=this.mode==='final-exam'&&bold?'105':bold?'102':size<=12?'100':'101';
       return this.data?.fonts?.[id];
     }
     technicalMeasure(text,size=14,bold=false) {
@@ -162,40 +162,74 @@
       const max=Math.max(1,1+labels.indexOf(this.setting('max-cells','Many'))*2);
       if(this.brainPurge?.layer!==this.layer)this.brainPurge=null;
       if(!this.brainPurge && this.stateTime>this.duration('clear-every',60)){
-        this.brainPurge={start:this.t,layer:this.layer};
+        this.brainPurge={start:this.t,layer:this.layer,nextSound:this.t+1.776326+rand(0,3.5)};
         this.cue(1902);
         this.people.forEach((cell,i)=>{cell.detach={x:cell.x,y:cell.y,dx:rand(-10,10),delay:i*.35};});
       }
-      // Cells enter one at a time, tumble continuously, and travel across the
-      // desktop. They do not stop in place after an arbitrary lifetime.
+      // Native Windows One/Cleared footage holds a breathing cell in place
+      // for 12–20s, then makes a brief fast trip. The random path distribution
+      // is reconstructed; constant slow drifting contradicts that recording.
       if(this.brainArrival===undefined)this.brainArrival=this.t+6;
       if(!this.brainPurge && this.people.length<max && this.t>=this.brainArrival){
-        const right=Math.random()<.5;
-        this.people.push({x:right?this.w+35:-35,y:rand(35,this.h-35),a:rand(0,17),vx:(right?-1:1)*rand(12,24),vy:rand(-7,7)});
-        this.brainArrival=this.t+rand(4,8);this.cue(1803,{cooldown:3});
+        const right=Math.random()<.5,cell={x:right?this.w+35:-35,y:rand(50,this.h-50),a:0,brainVariant:Math.floor(rand(0,4))};
+        this.startBrainTrip(cell,true);this.people.push(cell);
+        this.brainArrival=this.t+rand(4,8);
       }
       for(const cell of this.people){cell.a+=dt*4;
         if(this.brainPurge){
-          const elapsed=this.t-this.brainPurge.start-cell.detach.delay,p=clamp(elapsed/.65,0,1);
+          const elapsed=this.t-this.brainPurge.start-cell.detach.delay,p=clamp((elapsed-4)/.65,0,1);
           // BRAINCEL 4:45da sends detached cells toward the bottom with small
-          // horizontal jitter. Use a straight path, without invented gravity.
+          // horizontal jitter. Exact detach deadlines remain reconstructed.
           cell.x=cell.detach.x+cell.detach.dx*p;cell.y=cell.detach.y+(this.h+65-cell.detach.y)*p;
           cell.dropped=p>=1;
-        } else {
-          cell.x+=cell.vx*dt;cell.y+=cell.vy*dt;
-          if(cell.x < -60)cell.x=this.w+60;if(cell.x>this.w+60)cell.x=-60;
-          if(cell.y<25 || cell.y>this.h-25)cell.vy*=-1;
-        }
+        } else this.advanceBrainCell(cell);
+        const step=this.brainPurge?Math.floor((this.t-this.brainPurge.start)*20)%20:0;
+        cell.whiten=Math.min(step,20-step);
         if(!cell.dropped)this.drawBrainCell(g,cell);}
       if(this.brainPurge){
-        // Original 3:17b1..18ab ramps every palette entry toward white and
-        // back over twenty 50ms steps, repeating until the cells detach.
-        const step=Math.floor((this.t-this.brainPurge.start)*20)%20,alpha=Math.min(step,20-step)/11;
-        g.save();g.globalAlpha=alpha;g.fillStyle='#ffffff';g.fillRect(0,0,this.w,this.h);g.restore();
+        // Original 3:1746..17ac repeats 1902 after 2*soundLength+random%3500ms,
+        // independently of the 20-step palette flash. 1902 is 0.888163s long.
+        if(this.t>=this.brainPurge.nextSound){this.cue(1902);this.brainPurge.nextSound=this.t+1.776326+rand(0,3.5);}
         this.people=this.people.filter(cell=>!cell.dropped);
         if(!this.people.length){this.brainPurge=null;this.stateTime=0;this.brainArrival=this.t+4;}
       }
       if(!this.brainPurge && this.people.length && this.t>this.speech){this.cue(1800+this.soundIndex++%3);this.speech=this.t+rand(1.5,2.5);}
+    }
+    startBrainTrip(cell,entering=false) {
+      const edge=!entering&&Math.random()<.25,side=Math.floor(rand(0,4));
+      let x=rand(65,this.w-65),y=rand(55,this.h-55),edgePose=null;
+      if(edge){
+        if(side===0){x=0;edgePose=15;}else if(side===1){x=this.w;edgePose=12;}
+        else if(side===2){y=0;edgePose=9;}else {y=this.h;edgePose=19;}
+      }
+      const travel=clamp(Math.hypot(x-cell.x,y-cell.y)/rand(250,420),.4,3);
+      cell.trip={start:this.t,fromX:cell.x,fromY:cell.y,x,y,travel,edgePose,entering};
+      cell.vx=x-cell.x;cell.phase='travel';cell.poseState=entering?2:7;
+      this.cue(1803,{cooldown:3});
+    }
+    advanceBrainCell(cell) {
+      if(!cell.phase)this.startBrainTrip(cell);
+      if(cell.phase==='hold'){
+        if(this.t>=cell.holdUntil){this.startBrainTrip(cell);return;}
+        if(cell.edgePose!==null){cell.poseState=cell.edgePose;return;}
+        if(this.t>=cell.breatheAt){
+          cell.poseState=cell.poseState===8?7:8;
+          cell.breatheAt=this.t+(cell.poseState===8?rand(.2,.5):rand(.8,1.8));
+        }
+        return;
+      }
+      const trip=cell.trip,elapsed=this.t-trip.start,depart=trip.entering?0:.55;
+      const arrival=elapsed-depart-trip.travel;
+      const p=clamp((elapsed-depart)/trip.travel,0,1);
+      cell.x=trip.fromX+(trip.x-trip.fromX)*p;cell.y=trip.fromY+(trip.y-trip.fromY)*p;
+      if(elapsed<depart)cell.poseState=[7,6,5,4,3,0,1,2][Math.min(7,Math.floor(elapsed/depart*8))];
+      else if(arrival<0)cell.poseState=2;
+      else if(arrival<.55)cell.poseState=[1,0,3,4,5,6,7][Math.min(6,Math.floor(arrival/.55*7))];
+      else {
+        cell.phase='hold';cell.edgePose=trip.edgePose;cell.poseState=trip.edgePose??7;
+        cell.holdUntil=this.t+(trip.edgePose===null?rand(12,24):rand(6,10));
+        cell.breatheAt=this.t+rand(.8,1.8);
+      }
     }
     brainCellParts(cell,state) {
       const composition=this.data.cellComposition;
@@ -204,14 +238,26 @@
       const variant=cell.brainVariant,sequence=composition.variants[(variant>>1)+':'+(variant&1)];
       // The source's 17 pictures are art pieces, not 17 complete animation
       // frames. Pose timing remains separate from original part geometry.
-      const poses=[4,4,5,6,7,8,8,8,7,6,5,4];
-      const pose=state??cell.poseState??poses[Math.floor(cell.a)%poses.length];
+      const pose=state??cell.poseState??7;
       return composition.poses[sequence[pose]]||[];
+    }
+    brainCellImage(id,white=0) {
+      const image=this.images[String(id)];if(!image||!white)return image;
+      this.brainFlashImages??={};const key=id+':'+white;
+      if(!this.brainFlashImages[key]){
+        const canvas=document.createElement('canvas');canvas.width=image.width;canvas.height=image.height;
+        const g=canvas.getContext('2d');g.drawImage(image,0,0);
+        // Preserve mask transparency and the background. Native fullscreen
+        // keeps black black throughout its purge; only cell colors flash.
+        g.globalCompositeOperation='source-atop';g.fillStyle='rgba(255,255,255,'+(white/11)+')';
+        g.fillRect(0,0,canvas.width,canvas.height);this.brainFlashImages[key]=canvas;
+      }
+      return this.brainFlashImages[key];
     }
     drawBrainCell(g,cell,state) {
       g.save();g.translate(cell.x,cell.y);if(cell.vx<0)g.scale(-1,1);
       for(const [id,sx,sy,sw,sh,x,y,w,h,flip] of this.brainCellParts(cell,state)){
-        const image=this.images[String(id)];if(!image)continue;
+        const image=this.brainCellImage(id,cell.whiten);if(!image)continue;
         g.save();g.translate(x+(flip&1?w:0),y+(flip&2?h:0));g.scale(flip&1?-1:1,flip&2?-1:1);
         g.drawImage(image,sx,sy,sw,sh,0,0,w,h);g.restore();
       }
@@ -424,32 +470,99 @@
       return this.tints[key];
     }
     final_frontier(g,dt) {
-      this.starfield(g);const cycle=this.stateTime%270;
-      // The original is a slow, straight Enterprise flypast. Its title drifts
-      // along the bottom; it does not contain actor credits or an invented sun.
-      if(cycle>=16 && cycle<70){const p=(cycle-16)/54;this.draw(g,1810,-130+p*(this.w+260),this.h*.59,{scale:1});}
-      else if(cycle>=145 && cycle<210){const p=(cycle-145)/65;this.draw(g,1810,this.w+130-p*(this.w+260),this.h*.64,{flip:true});}
-      if(this.flag('show-title',true) && cycle>=75 && cycle<135){const p=(cycle-75)/60;this.draw(g,1880,this.w*(.65-.35*p),this.h-75,{scale:1});}
-      if(cycle>=210){
-        const crescent=cycle>=255,phase=crescent?'crescent':'partial',local=cycle-(crescent?255:210);
-        if(this.firstFrontierState?.layer!==this.layer || this.firstFrontierState.phase!==phase){
-          this.firstFrontierState={layer:this.layer,phase,angle:Math.floor(rand(0,360)),x:crescent?rand(0,Math.max(1,this.w-256)):rand(0,Math.max(1,(this.w-128)/2))};
+      if(this.firstFrontierState?.layer!==this.layer){
+        this.firstFrontierEnter(1);this.firstFrontierState.duration=11.15;
+      }
+      let remaining=dt;
+      // FRONTIER 9:139b rejects the previous rand()%5 selection. States 0/1
+      // prepare resources over a moving starfield; they are not a fixed movie.
+      for(let transitions=0;transitions<16;transitions++){
+        const state=this.firstFrontierState,advance=Math.min(remaining,state.duration-state.age);
+        state.age+=advance;remaining-=advance;
+        if(state.age<state.duration)break;
+        if(state.kind==='stars' && state.target===1)this.firstFrontierEnter(1,true);
+        else this.firstFrontierEnter(this.firstFrontierChoose(state.selection));
+        if(remaining<=0)break;
+      }
+      const state=this.firstFrontierState;
+      this.firstFrontierStarfield(g);
+      if(state.kind==='flyby'){
+        const index=Math.min(29,Math.floor(state.age/.028)),frame=this.firstFrontierFlybyFrames()[index];
+        const start=index<15?this.w/2:state.flip?this.w:0;
+        const end=index<15?state.flip?0:this.w:this.w/2;
+        const part=index%15,cx=start+Math.trunc((end-start)*part/15);
+        const y0=index<15?this.h/2:this.h/4,y1=index<15?this.h/4:this.h/2;
+        const cy=y0+Math.trunc((y1-y0)*part/15),image=this.images[String(frame.id)];
+        if(image){g.save();g.translate(cx,cy);if(state.flip)g.scale(-1,1);g.drawImage(image,-frame.w/2,-frame.h/2,frame.w,frame.h);g.restore();}
+      } else if(state.kind==='title'){
+        if(this.flag('show-title',true))this.draw(g,1880,this.w/2,this.h*.75);
+      } else if(state.kind==='partial' || state.kind==='crescent'){
+        const crescent=state.kind==='crescent';
+        // SpinGlobe's sign follows the mirrored front view (5:0700). A
+        // nominal 20 updates/second preserves the existing browser cadence;
+        // original frame-rate-dependent spin and CIRC projection remain gaps.
+        if(this.flag('spin-planets'))state.angle=(state.angle+dt*20*(crescent&&!state.flip?-1:1)+360)%360;
+        const id=crescent?2011:2010,key=id+':'+Math.floor(state.angle);
+        if(state.key!==key){state.key=key;state.canvas=this.firstFrontierGlobe(id,Math.floor(state.angle),crescent);}
+        if(state.canvas)g.drawImage(state.canvas,state.x,state.y);
+        if(crescent)this.draw(g,1803,state.shipX+102.5,state.shipY+55,{flip:state.flip});
+        else {
+          const x=state.flip?this.w-Math.floor(state.age/.05):-247+Math.floor(state.age/.05);
+          this.draw(g,1810,x+(state.flip?0:5)+121,state.shipY+37.5,{flip:state.flip});
         }
-        const state=this.firstFrontierState;
-        // FRONTIER 11:088b and 5:06ee gate SpinGlobe only. Both setup routines
-        // draw their planet even when control 1 (Spin Planets) is off.
-        if(this.flag('spin-planets'))state.angle=(state.angle+dt*20*(crescent?-1:1)+360)%360;
-        const id=crescent?2011:2010,angle=Math.floor(state.angle),key=id+':'+angle;
-        if(state.key!==key){state.key=key;state.canvas=this.firstFrontierGlobe(id,angle,crescent);}
-        const y=crescent?200:this.h-50;
-        if(state.canvas)g.drawImage(state.canvas,state.x,y);
-        // Original partial-globe mode uses a side view; the crescent mode uses
-        // the front view. Their relative positions follow the original setup.
-        if(crescent)this.draw(g,1803,state.x+176,y+22,{scale:1});
-        else this.draw(g,1810,-242+local*20,y-42,{scale:1});
-      } else this.firstFrontierState=null;
+      }
       // FRONTIER 9:0a52 loads (1000,5) and plays it once during startup.
       if(!this.frontierSoundStarted){this.frontierSoundStarted=true;this.cue(1005);}
+    }
+    firstFrontierChoose(previous,draw=Math.random) {
+      // Equivalent to retrying rand()%5 until it differs from the previous
+      // selection; control0 also rejects title state4 (FRONTIER 8:0010).
+      const choices=[0,1,2,3,4].filter(mode=>mode!==previous&&(mode!==4||this.flag('show-title',true)));
+      return choices[Math.min(choices.length-1,Math.floor(draw()*choices.length))];
+    }
+    firstFrontierStarfield(g) {
+      //9:0957 allocates1200 bytes;9:0970/12:010c divide by24=>50 stars.
+      //Four RGB colors are literal words at data15:00bc, not a blue gradient.
+      g.fillStyle='#000';g.fillRect(0,0,this.w,this.h);
+      const colours=['#ffff66','#aaaaaa','#ffffff','#ff9966'];
+      this.stars.slice(0,50).forEach((star,index)=>{g.fillStyle=colours[index%4];g.fillRect(Math.floor(star.x*this.w),Math.floor(star.y*this.h),1,1);});
+    }
+    firstFrontierEnter(selection,ready=false,draw=Math.random) {
+      const integer=max=>Math.floor(draw()*Math.max(1,Math.floor(max)));
+      const state={layer:this.layer,selection,age:0,flip:draw()<.5};
+      if(selection<2 && !ready){state.kind='stars';state.target=selection;state.duration=6.15;}
+      else if(selection===1){state.kind='flyby';state.duration=30*.028;}
+      else if(selection===2){
+        state.kind='partial';state.duration=(this.w+247)*.05;
+        state.x=integer(Math.floor(this.w/2)-128)>>1;state.y=this.h-50;
+        const half=Math.floor((state.y-75)/2);state.shipY=half+integer(half);
+        state.angle=integer(360);
+      } else if(selection===3){
+        state.kind='crescent';state.duration=15;
+        state.x=integer(this.w-(256+205-80))+(state.flip?0:80);state.y=200;
+        state.shipX=state.flip?state.x+256-80:state.x-205+80;state.shipY=200-110+20;
+        state.angle=integer(360);
+      } else {state.kind='title';state.duration=20;}
+      this.firstFrontierState=state;
+      return state;
+    }
+    firstFrontierFlybyFrames() {
+      if(this.firstFrontierFrames)return this.firstFrontierFrames;
+      const frames=[],sizes=[1800,1801,1802,1803,1804].map(id=>this.data.bitmaps[String(id)]);
+      // FRONTIER 10:16b1-18fe constructs 30 bounds using Q16 increments.
+      for(let group=0;group<2;group++){
+        const a=sizes[group],b=sizes[group+1];
+        const dw=Math.trunc((b.w-a.w)*65536/5),dh=Math.trunc((b.h-a.h)*65536/5);
+        let w=a.w*65536-(group?0:2*dw),h=a.h*65536-(group?0:2*dh);
+        for(let i=0;i<8;i++,w+=dw,h+=dh)frames[group*7+i]={id:1800+group,w:Math.floor(w/65536),h:Math.floor(h/65536)};
+      }
+      const dw=Math.trunc((sizes[3].w-sizes[4].w)*65536/7),dh=Math.trunc((sizes[3].h-sizes[4].h)*65536/7);
+      let w=sizes[3].w*65536+4*dw,h=sizes[3].h*65536+4*dh;
+      for(let i=0;i<15;i++,w-=dw,h-=dh)frames[15+i]={id:i<12?1803:1804,w:Math.floor(w/65536),h:Math.floor(h/65536)};
+      // The loading code scales each family from its middle frame (indices
+      // 2,7,12), avoiding repeated scaling of previously scaled images.
+      for(let i=0;i<15;i++)frames[i].id=1800+Math.floor(i/5);
+      return this.firstFrontierFrames=frames;
     }
     firstFrontierGlobe(id,angle,crescent) {
       const image=this.images[String(id)];if(!image)return null;
@@ -634,30 +747,19 @@
         if(!this.interactive && !this.outcome)this.resetQuestion();
       }
       const textOnly=this.flag('text-only');
-      // Console coordinates follow the 640x360 reference. Scale its layout,
-      // fonts and circular lamps together; a 480-high design clips the question
-      // or squashes the original glyphs and controls on wide displays.
-      g.save();g.scale(this.w/640,this.h/360);
-      if(!textOnly){
-        g.fillStyle='#817a73';g.fillRect(8,0,624,360);g.fillStyle='#373330';g.fillRect(22,0,596,343);
-        g.fillStyle='#605a54';g.beginPath();g.roundRect(37,-11,566,339,25);g.fill();
-        g.fillStyle='#504a45';g.beginPath();g.roundRect(47,-15,546,329,18);g.fill();
-        g.fillStyle='#20778c';g.beginPath();g.roundRect(149,8,342,296,17);g.fill();
-        g.fillStyle='#90a2a2';g.beginPath();g.roundRect(153,11,334,290,14);g.fill();
-        g.fillStyle='#000';g.beginPath();g.roundRect(156,13,328,286,12);g.fill();
-        this.firstConsoleLamp(g,94,45,35,'#26241f');
-        ['#9f1436','#aa5420','#067c60','#001755'].forEach((c,i)=>this.firstConsoleLamp(g,94,116+i*46.5,19,c));
-        g.fillStyle='#383530';g.beginPath();g.roundRect(513,14,61,287,23);g.fill();
-        for(let row=0;row<10;row++)for(let col=0;col<2;col++)this.firstConsoleLamp(g,532+col*24,39+row*26.25,8,['#cc315d','#183978','#1e8871','#177267','#d37c26'][(row*2+col)%5]);
-      }
-      const tx=textOnly?45:184,ty=textOnly?41:29,tw=textOnly?550:282,size=textOnly?17:14;
-      this.firstTechnicalWrap(g,this.q[0],tx,ty,tw,size,4,'#c5d4d4');
+      // Native Windows framebuffer and recovered FONT105 establish this
+      // console's 640x480 coordinates. Its question display is separate from
+      // the original hardware artwork, so text remains live and interactive.
+      g.save();g.scale(this.w/640,this.h/480);
+      if(!textOnly && this.images.console)g.drawImage(this.images.console,0,0,640,480);
+      const tx=textOnly?45:182,ty=textOnly?41:82,tw=textOnly?550:300,size=textOnly?17:13;
+      this.firstTechnicalWrap(g,this.q[0],tx,ty,tw,size,4,'#ffffff');
       for(let i=0;i<this.answers.length;i++){
         const correct=this.answers[i]===this.q[1],reveal=this.outcome && this.flag('show-answer',true);
-        this.firstTechnicalWrap(g,(i+1)+'. '+this.answers[i],tx,(textOnly?120:109)+i*(textOnly?43.5:46.5),tw,size,3,reveal&&correct?'#7fe488':this.answer===i?'#ff8a76':'#c5d4d4');
+        this.firstTechnicalWrap(g,(i+1)+'. '+this.answers[i],tx,(textOnly?120:165)+i*(textOnly?60:49),tw,size,3,reveal&&correct?'#7fe488':this.answer===i?'#ff8a76':'#ffffff');
       }
       const hint=this.interactive?'1–4: answer · Score '+this.score:window.AfterDarkInteraction?.available===false?'Review mode':'Press '+(window.AfterDarkInteraction?.keyName||'NumLock')+' to take the exam';
-      this.technicalText(g,this.outcome||hint,320,textOnly?323:285,textOnly?12:8,'#c89b6a','center');
+      this.technicalText(g,this.outcome||hint,320,textOnly?450:345,textOnly?12:7,'#ffffff','center');
       g.restore();
     }
     firstConsoleLamp(g,x,y,r,colour) {
@@ -667,10 +769,10 @@
     firstTechnicalWrap(g,text,x,y,width,size,maxLines,colour) {
       let line='',row=0;
       for(const word of String(text).split(/\s+/)){const candidate=line+(line?' ':'')+word;
-        if(line && this.technicalMeasure(candidate,size,true)>width){this.technicalText(g,line,x,y+row*size*1.2,size,colour,'left',true);line=word;if(++row>=maxLines)return;}
+        if(line && this.technicalMeasure(candidate,size,true)>width){this.technicalText(g,line,x,y+row*size,size,colour,'left',true);line=word;if(++row>=maxLines)return;}
         else line=candidate;
       }
-      if(row<maxLines)this.technicalText(g,line,x,y+row*size*1.2,size,colour,'left',true);
+      if(row<maxLines)this.technicalText(g,line,x,y+row*size,size,colour,'left',true);
     }
     ship_panels(g,dt) {
       const names=['Chronometer','Coolant Temp.','Eng. Panel','Food Disp.','Intercom','M-5 Computer','Shuttle Panel',"Spock's Screen"];

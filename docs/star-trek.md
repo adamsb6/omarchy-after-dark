@@ -17,10 +17,10 @@ show Macintosh After Dark 4.03, a different release from these Windows floppies.
 
 | Module | Recovered material and current behavior |
 | --- | --- |
-| Brain Cells | Progressive edge arrivals and continuous motion using original creatures; population and clearing controls. |
+| Brain Cells | Original multipart creatures and resized breathing poses; stationary holds between trips, population and clearing controls. |
 | Communications | Original messages and six bitmap fonts; distinct transmission mastheads, footer, Horta/redshirt drawing and beam effects. |
-| Final Exam | Original 224 questions and interactive scoring inside the recorded gray console, replacing the invented starfield/title. |
-| Final Frontier | Original Enterprise, bottom title and planet artwork; slow straight flybys. |
+| Final Exam | Original 224 questions and interactive scoring, native Windows console artwork and original FONT105 glyphs. |
+| Final Frontier | Original randomized scene chooser, timed approach/recede frames, title and planet scenes; CIRC projection remains approximate. |
 | Horta | Original actors and textures on persistent horizontal green tubes/platforms, replacing the invented brown cavern. |
 | Ion Storm | Original signed fixed-point complex-orbit math, scan order, bounded point history and color-speed steps; palette generation remains approximate. |
 | The Mission | Separate Kirk, main viewscreen and Jefferies-tube camera scenes using original components. |
@@ -43,6 +43,14 @@ vector trace of the original recording. The Mission and Spock do not yet reprodu
 every original sequence. Atlas uses the original projection tables, with a remaining
 source border/last-row ambiguity. See the
 [per-module evidence and remaining gaps](star-trek-references.md).
+
+Final Exam's console is procedural artwork rendered by the original program.
+`tools/export_final_console.py` removes the live text from a native reference
+frame; the resulting hardware art keeps its original asset copyright. The
+production renderer reproduces every hardware pixel at the 640×480 reference
+size, while its questions and answers remain live. FONT105 also matches the
+native glyph pixels. Original lamp animation and typing cadence remain
+unimplemented; see [the comparison record](star-trek-final-exam-reference.json).
 
 ## Interaction and audio
 

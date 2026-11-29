@@ -1,0 +1,20 @@
+{
+  "module": "FINAL.AD",
+  "moduleSha256": "723dacbf2e579958073fcbf060381cd000d44f3b4a771fbee1b4f13615484c6d",
+  "sourceFrameSha256": "d9a813c49e1e1db1ba877d8ea8885cb24098d829bfab4e11f2f94a0aa03c6b26",
+  "source": "Original Windows1992 full-screen Final Exam, Windows3.11 VGA16",
+  "canonicalSize": [
+    640,
+    480
+  ],
+  "removedTextRectangle": [
+    175,
+    76,
+    488,
+    356
+  ],
+  "file": "console.png",
+  "sha256": "24e29d19fc6e7aef1120c560c6f6940972d31e004cb9edb6ad3acbf6699a0a1f",
+  "scope": "Static console hardware artwork; lamp animation remains separate",
+  "copyright": "TM, R & C1992 Paramount Pictures. Berkeley Systems Authorized User. See NOTICE."
+}

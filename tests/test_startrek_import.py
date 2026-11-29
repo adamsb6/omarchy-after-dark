@@ -140,7 +140,7 @@ class StarTrekImportTests(unittest.TestCase):
     def test_bitmap_fonts_exclude_the_two_registration_rows(self):
         for path in (ROOT / 'all/art/startrek').glob('*/index.json'):
             manifest = json.loads(path.read_text())
-            self.assertEqual(len(manifest['fonts']), 6 if path.parent.name == 'communications' else 3)
+            self.assertEqual(len(manifest['fonts']), 6 if path.parent.name in ('communications', 'final-exam') else 3)
             for font in manifest['fonts'].values():
                 bitmap = manifest['bitmaps'][font['bitmap']]
                 with Image.open(path.parent / bitmap['file']) as image:

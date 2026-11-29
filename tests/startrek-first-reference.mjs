@@ -21,13 +21,22 @@ const brain=make('brain-cells',{'max-cells':'Swarms','clear-every':'Never'});
 brain.brain_cells(ctx,.1);assert.equal(brain.people.length,0,'Brain Cells must start empty and arrive progressively');
 for(let i=0;i<300;i++){brain.t+=.1;brain.brain_cells(ctx,.1);}
 assert.ok(brain.people.length>0&&brain.people.length<21);
-const cell=brain.people[0];cell.x=200;cell.vx=15;brain.brain_cells(ctx,1);
-assert.equal(cell.x,215,'Cells continue traveling after 24 seconds');
+const cell=brain.people[0];cell.x=200;cell.y=200;cell.phase='hold';cell.edgePose=null;
+cell.poseState=7;cell.holdUntil=brain.t+10;cell.breatheAt=brain.t+.4;
+brain.t+=.2;brain.brain_cells(ctx,.2);
+assert.equal(cell.x,200);assert.equal(cell.y,200,'Native cells breathe at a fixed center between trips');
+brain.t+=.3;brain.brain_cells(ctx,.3);assert.equal(cell.poseState,8,'A held cell contracts into the original smaller breathing state');
+cell.holdUntil=brain.t;brain.brain_cells(ctx,0);assert.equal(cell.phase,'travel');
+const from=[cell.x,cell.y];brain.t+=1;brain.brain_cells(ctx,1);
+assert.ok(Math.hypot(cell.x-from[0],cell.y-from[1])>0,'The next brief trip advances after its departure pose');
 brain.el.settings['clear-every']='1 Minute';brain.stateTime=61;brain.brain_cells(ctx,.1);
 assert.ok(brain.brainPurge&&brain.people.length,'Clear Every detaches cells instead of deleting them immediately');
 const drop=brain.people[0],dropY=drop.y;brain.t+=.3;brain.brain_cells(ctx,.3);
+assert.equal(drop.y,dropY,'The native purge flashes before detaching cells');
+assert.ok(drop.whiten>0,'The cell artwork still receives the palette flash');
+assert.ok(!log.some(entry=>entry[0]==='fillRect'&&entry[1]===0&&entry[2]===0&&entry[3]===640&&entry[4]===480),'Palette changes never paint a white rectangle over the background');
+brain.t+=4;brain.brain_cells(ctx,4);
 assert.ok(drop.y>dropY,'A purged cell travels toward the bottom');
-assert.ok(log.some(entry=>entry[0]==='fillRect'&&entry[1]===0&&entry[2]===0&&entry[3]===640&&entry[4]===480),'The palette flash covers the scene');
 for(let i=0;i<100;i++){brain.t+=.1;brain.brain_cells(ctx,.1);if(!brain.brainPurge)break;}
 assert.equal(brain.people.length,0);assert.equal(brain.brainPurge,null,'The clear cycle finishes after cells drop off');
 
@@ -43,18 +52,18 @@ assert.notEqual(horta.hortaPaths,old,'Same-size resize creates fresh tube artwor
 
 const frontier=make('final-frontier',{'show-title':'yes'}),draws=[],texts=[];
 frontier.draw=(_g,id,x,y,o)=>draws.push({id,x,y,o});frontier.text=(_g,text)=>texts.push(text);
-frontier.stateTime=90;frontier.final_frontier(ctx,.1);
+frontier.firstFrontierEnter(4);frontier.final_frontier(ctx,.1);
 assert.ok(draws.some(d=>d.id===1880&&d.y>350),'The title belongs at the bottom of the original scene');
 assert.ok(!texts.length,'No unobserved actor credits');
 const globes=[];
 frontier.firstFrontierGlobe=(id,angle,crescent)=>{globes.push({id,angle,crescent});return {width:256,height:crescent?256:50};};
-frontier.el.settings['spin-planets']='no';frontier.stateTime=220;frontier.final_frontier(ctx,1);
+frontier.el.settings['spin-planets']='no';frontier.firstFrontierEnter(2);frontier.final_frontier(ctx,1);
 assert.equal(globes.at(-1).id,2010,'The partial horizon uses original red frame 2010');
 const fixedAngle=frontier.firstFrontierState.angle;
 frontier.final_frontier(ctx,1);assert.equal(frontier.firstFrontierState.angle,fixedAngle,'Disabled spin freezes the texture, without hiding its planet');
 frontier.el.settings['spin-planets']='yes';frontier.final_frontier(ctx,1);
 assert.equal(frontier.firstFrontierState.angle,(fixedAngle+20)%360,'Spin Planets rotates the partial globe');
-frontier.stateTime=260;frontier.final_frontier(ctx,1);assert.equal(globes.at(-1).id,2011,'Crescent scene uses original blue frame 2011');
+frontier.firstFrontierEnter(3,false,()=>.75);frontier.final_frontier(ctx,1);assert.equal(globes.at(-1).id,2011,'Crescent scene uses original blue frame 2011');
 const crescentAngle=frontier.firstFrontierState.angle;frontier.final_frontier(ctx,1);
 assert.equal(frontier.firstFrontierState.angle,(crescentAngle-20+360)%360,'Crescent spins in the opposite direction');
 frontier.el.settings['spin-planets']='no';frontier.final_frontier(ctx,1);const frozen=frontier.firstFrontierState.angle;

@@ -42,9 +42,9 @@ class Qmp:
             if 'return' in reply:
                 return reply['return']
 
-    def keys(self, keys):
+    def keys(self, keys, hold_ms=50):
         return self.call('send-key', {'keys': [dict(type='qcode', data=k)
-                                              for k in keys.split('-')], 'hold-time': 50})
+                                              for k in keys.split('-')], 'hold-time': hold_ms})
 
     def text(self, value):
         special = {' ': 'spc', ':': 'shift-semicolon', '\\': 'backslash',
@@ -126,7 +126,9 @@ def main():
             print(qmp.screenshot(args.output))
         elif args.command == 'keys':
             for sequence in args.keys:
-                qmp.keys(sequence); time.sleep(.12)
+                # Old Windows message handling can miss short repeated menu
+                # keys under instruction counting. Leave a distinct key-up.
+                qmp.keys(sequence, hold_ms=150); time.sleep(.35)
         elif args.command == 'type':
             qmp.text(args.text)
         elif args.command == 'hmp':

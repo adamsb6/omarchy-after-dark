@@ -170,6 +170,16 @@ def export_fonts(resources, images, out, manifest, ids):
             space=max(3,round(rgba.height*.35)))
 
 
+def attach_final_console(out, manifest):
+    """Retain the console artwork recovered by export_final_console.py."""
+    provenance = json.loads(Path(__file__).with_name('startrek-final-console.json').read_text())
+    image = out / provenance['file']
+    if hashlib.sha256(image.read_bytes()).hexdigest() != provenance['sha256']:
+        raise ValueError('Final Exam console differs from its recorded native extraction')
+    manifest['bitmaps']['console'] = dict(file=provenance['file'], w=640, h=480, monochrome=False)
+    manifest['console'] = provenance
+
+
 def planet_metadata(resources, classes):
     """PLNT is five words, copied into the module object at offset 0x1f0.
 
@@ -200,7 +210,8 @@ def export_metadata(source):
         manifest['groups'] = animation_groups(resources, classes, manifest['bitmaps'])
         if original == 'BRAINCEL': manifest['cellComposition'] = brain_composition_data(manifest['bitmaps'])
         export_fonts(font_resources, font_images, path.parent, manifest,
-            range(100, 106) if original == 'COMMS' else range(100, 103))
+            range(100, 106) if original in ('COMMS', 'FINAL') else range(100, 103))
+        if original == 'FINAL': attach_final_console(path.parent, manifest)
         if original == 'SICKBAY': manifest.update(sickbay_data(resources, classes))
         if original == 'PLANETS':
             records = planet_metadata(resources, classes)
@@ -257,7 +268,8 @@ def export(source):
         manifest['groups'] = animation_groups(resources, classes, manifest['bitmaps'])
         if original == 'BRAINCEL': manifest['cellComposition'] = brain_composition_data(manifest['bitmaps'])
         export_fonts(font_resources, font_images, out, manifest,
-            range(100, 106) if original == 'COMMS' else range(100, 103))
+            range(100, 106) if original in ('COMMS', 'FINAL') else range(100, 103))
+        if original == 'FINAL': attach_final_console(out, manifest)
         if original == 'PLANETS':
             records = planet_metadata(resources, classes)
             texts = {r.id: r.data.split(b'\0')[0].decode('cp1252', 'replace') for r in resources if classes.get(r.type) == 'TEXT'}

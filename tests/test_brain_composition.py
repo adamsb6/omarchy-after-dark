@@ -59,6 +59,21 @@ class BrainCompositionTests(unittest.TestCase):
         self.assertEqual(self.data['sourceSizes']['1405'], [63, 83])
         self.assertEqual(self.manifest['groups']['1400']['frameRects']['1405'], [0, 0, 78, 113])
 
+    def test_original_breathing_state_uses_resized_body_banks(self):
+        # BRAINCEL4:0bf8..0c9e constructs smaller copies with Inset(1,2).
+        # The native Windows One/Cleared capture alternates101x96 and97x92.
+        pose = self.data['poses'][self.data['variants']['0:0'][8]]
+        self.assertEqual(pose, [
+            [1404, 0, 0, 56, 96, -54, -46, 54, 92, 0],
+            [1406, 0, 0, 45, 84, 0, -34, 43, 80, 0],
+            [1412, 0, 0, 54, 48, -33, -18, 54, 48, 0]])
+        canvas = Image.new('RGBA', (160, 160))
+        for rid, sx, sy, sw, sh, x, y, w, h, flip in pose:
+            with Image.open(self.root / f'{rid}.png') as image:
+                image = image.resize((w, h), Image.Resampling.NEAREST)
+                canvas.alpha_composite(image, (x + 80, y + 80))
+        self.assertEqual(canvas.getchannel('A').getbbox(), (26, 34, 123, 126))
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -51,7 +51,7 @@ and globe lookup tables are recovered from the original code; no synthetic
 sine textures, guessed bump normals or added Lambert lighting remain.
 
 This is still a translation. Full Mission/Spock state machines and audio
-synchronization, Frontier's random mode selection and CIRC projection, Shuttle
+synchronization, Frontier's CIRC projection and star motion, Shuttle
 Panel's layout, Space's cloud generator, Sickbay profile semantics and Tribble
 visit/clearing timing are not fully reproduced. The audit calls out these gaps.
 Recovered 1992 palettes also differ visibly from the later recording in places.

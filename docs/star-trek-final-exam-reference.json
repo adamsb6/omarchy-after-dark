@@ -1,0 +1,71 @@
+{
+  "scope": "Original Windows Final Exam console artwork and bitmap font; not a full behavioral-equivalence claim",
+  "originalModuleSha256": "723dacbf2e579958073fcbf060381cd000d44f3b4a771fbee1b4f13615484c6d",
+  "sourceFrame": "final-exam/vga16/default/take-001/frames/000149.png",
+  "sourceFrameSha256": "d9a813c49e1e1db1ba877d8ea8885cb24098d829bfab4e11f2f94a0aa03c6b26",
+  "console": {
+    "module": "FINAL.AD",
+    "moduleSha256": "723dacbf2e579958073fcbf060381cd000d44f3b4a771fbee1b4f13615484c6d",
+    "sourceFrameSha256": "d9a813c49e1e1db1ba877d8ea8885cb24098d829bfab4e11f2f94a0aa03c6b26",
+    "source": "Original Windows1992 full-screen Final Exam, Windows3.11 VGA16",
+    "canonicalSize": [
+      640,
+      480
+    ],
+    "removedTextRectangle": [
+      175,
+      76,
+      488,
+      356
+    ],
+    "file": "console.png",
+    "sha256": "24e29d19fc6e7aef1120c560c6f6940972d31e004cb9edb6ad3acbf6699a0a1f",
+    "scope": "Static console hardware artwork; lamp animation remains separate",
+    "copyright": "TM, R & C1992 Paramount Pictures. Berkeley Systems Authorized User. See NOTICE."
+  },
+  "fontProof": {
+    "resource": "ST_RESDB.DLL FONT105",
+    "file": "font105.png",
+    "sha256": "9172d9a14542270fdb5031f74bad51e3ef172a89888b2da1a6011a017c2dbea0",
+    "word": "According",
+    "glyphOrigin": [
+      182,
+      82
+    ],
+    "glyphPixels": 352,
+    "matchingOpaquePixels": 352,
+    "nativeHeight": 13,
+    "nativeAdvance": 82
+  },
+  "nativeLayout": {
+    "questionOrigin": [
+      182,
+      82
+    ],
+    "questionWidth": 300,
+    "lineHeight": 13,
+    "answerOrigin": [
+      182,
+      165
+    ],
+    "answerSpacing": 49,
+    "canonicalSize": [
+      640,
+      480
+    ]
+  },
+  "productionComparison": {
+    "stage": [
+      640,
+      480
+    ],
+    "unchangedHardwarePixels": 219560,
+    "hardwarePixelDifferences": 0,
+    "note": "Production browser screenshot compared against curated native hardware art outside the live text rectangle"
+  },
+  "limitations": [
+    "Console lamps are currently static; their original changing colors are not reproduced.",
+    "Original question/answer typing and exact reveal timing remain reconstructed.",
+    "The status prompt names the configured interactive key rather than hard-coding Num Lock."
+  ]
+}

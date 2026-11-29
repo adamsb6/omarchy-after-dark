@@ -16,6 +16,9 @@ assert.deepEqual(draws.map(([,image])=>image.id),['1400','1402'],'A complete cel
 assert.deepEqual(draws.map(call=>call.slice(2)),[[0,0,46,81,0,0,46,81],[0,0,39,72,0,0,39,72]]);
 assert.ok(calls.some(call=>call[0]==='translate'&&call[1]===-46&&call[2]===-40));
 assert.ok(calls.some(call=>call[0]==='translate'&&call[1]===0&&call[2]===-31));
+calls.length=0;sim.drawBrainCell(g,cell,8);
+draws=calls.filter(([name])=>name==='drawImage');
+assert.deepEqual(draws.map(call=>call.slice(2)),[[0,0,56,96,0,0,54,92],[0,0,45,84,0,0,43,80],[0,0,54,48,0,0,54,48]],'Breathing uses the original resized banks, not a full-size body underneath the overlay');
 for(let variant=0;variant<4;variant++)for(let state=0;state<22;state++){
   calls.length=0;cell.brainVariant=variant;sim.drawBrainCell(g,cell,state);
   draws=calls.filter(([name])=>name==='drawImage');assert.ok(draws.length>=1&&draws.length<=4);
@@ -28,4 +31,4 @@ for(let frame=0;frame<100;frame++){
   cell.a=frame/4;const parts=sim.brainCellParts(cell);
   assert.ok(parts.length>=2,'Ordinary animation never mistakes an isolated half for a complete cell');
 }
-console.log('ok — all 88 Brain Cells state/variant combinations, complete source halves and bounded browser crops');
+console.log('ok — all 88 Brain Cells state/variant combinations, resized breathing banks and bounded browser crops');

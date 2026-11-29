@@ -1,0 +1,194 @@
+{
+  "source": "Original1992 Windows FRONTIER.AD from supplied floppy edition.",
+  "sha256": "0f73ec0fedfd072212593624be594071b6816a459dee6e2bd580f7aa292c7663",
+  "status": "Original chooser, startup/scene clocks, Q16 frame sizes and setup geometry ported. Full visual/frame timing equivalence is not qualified.",
+  "initialization": {
+    "state": 0,
+    "target": 1,
+    "waitMilliseconds": 11150,
+    "evidence": "9:09f5 enters7:0000;9:0a9a overrides wrapper clock;9:0b05 sets target1."
+  },
+  "chooser": {
+    "evidence": "9:139b-15b9, exported Flyby::ChooseNextState",
+    "selection": "rand()%5, retry if equal to previous state. Title-off rejects4 in8:0010. Browser selects uniformly from this eligible set.",
+    "modes": {
+      "0": "Moving-star preparation wrapper;6150ms then rechoose.",
+      "1": "6150ms star preparation then30-frame approach/recede flyby at28ms/frame. Startup uses11150ms instead.",
+      "2": "Red partial globe; side Enterprise crosses until padded rectangle no longer intersects viewport.",
+      "3": "Blue crescent with front/rear Enterprise;15000ms.",
+      "4": "Title image centered at(halfwidth,threequarterheight);20000ms."
+    }
+  },
+  "flyby": {
+    "evidence": "10:16b1-18fe creates30 Q16 bounds;10:0bc0-0d64 centers them;10:0d7f-10fd renders and schedules.",
+    "sourceGroup": 1800,
+    "approachSourceFrameIndices": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      2,
+      2,
+      2,
+      2
+    ],
+    "recedeSourceFrameIndices": [
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      4,
+      4,
+      4
+    ],
+    "approachBounds": "Q16 delta=(next-current)/5; first group starts current-2delta,8 entries at0..7; second starts current,8 entries at7..14.",
+    "recedeBounds": "Q16 delta=(frame3-frame4)/7; starts frame3+4delta, subtract per frame15..29.",
+    "centers": "Approach: center=>left/rightedge,quarterheight in15 steps; recede: oppositeedge,quarterheight=>center in15 steps; original uses integer truncation."
+  },
+  "partial": {
+    "evidence": "11:041c-0878 setup;11:0879-0a5d movement/end.",
+    "planetTexture": 2010,
+    "planetOutput": [
+      256,
+      50
+    ],
+    "planetX": "(rand()%(halfViewportWidth-128))>>1",
+    "planetY": "viewportHeight-50",
+    "paddedSideSize": [
+      247,
+      75
+    ],
+    "sidePaddingLeft": 5,
+    "shipInitialX": "mirrored?viewportWidth:-247",
+    "shipY": "half=(planetTop-75)>>1;half+rand()%half",
+    "nominalMotion": "1pixel/50ms, direction follows mirror. Original lateness adaptation can raise speed to3; not reproduced."
+  },
+  "crescent": {
+    "evidence": "5:02d8-0400 setup;5:0579 deadline;5:06ee-0720 spin sign.",
+    "planetTexture": 2011,
+    "planetOutput": [
+      256,
+      256
+    ],
+    "planetY": 200,
+    "planetX": "rand()%(viewportWidth-(256+205-80)) + (mirrored?0:80)",
+    "shipX": "mirrored?planetX+176:planetX-125",
+    "shipY": 110,
+    "durationMilliseconds": 15000,
+    "spinSign": "mirrored?+1:-1"
+  },
+  "remainingGaps": [
+    "Original compressed CIRC planet projection remains approximated analytically.",
+    "Original3D starfield projection and loading-time/resource-memory fallbacks are not ported; browser art is predecoded.",
+    "Original frame-dependent globe spin uses nominal20 updates/second in browser.",
+    "Partial-scene lateness-dependent speed adaptation is not ported.",
+    "Native opening footage confirms rear asset1803 followed by side1810/redcap; it is not global asset1811. Guest VGA16 dithering differs from retained original indexed PNG palette.",
+    "QEMU WAV silence elision prevents using audio-stream positions for frame synchronization."
+  ],
+  "witnesses": [
+    {
+      "segment": 9,
+      "offset": 5245,
+      "bytes": "9affff0000bb050099f7fb",
+      "meaning": "Random modulo5 selector."
+    },
+    {
+      "segment": 9,
+      "offset": 5276,
+      "bytes": "26837f18007503e90801",
+      "meaning": "Reject immediately previous state0; analogous comparisons reject1..4."
+    },
+    {
+      "segment": 9,
+      "offset": 2714,
+      "bytes": "9affff0000058e2b83d200",
+      "meaning": "Asynchronous startup wait11150ms."
+    },
+    {
+      "segment": 7,
+      "offset": 87,
+      "bytes": "9affff000005061883d200",
+      "meaning": "Starfield wrapper wait6150ms."
+    },
+    {
+      "segment": 10,
+      "offset": 4320,
+      "bytes": "9affff0000051c0083d200",
+      "meaning": "Flyby next frame clock28ms."
+    },
+    {
+      "segment": 5,
+      "offset": 1401,
+      "bytes": "9affff000005983a83d200",
+      "meaning": "Crescent end clock15000ms."
+    },
+    {
+      "segment": 8,
+      "offset": 403,
+      "bytes": "9affff000005204e83d200",
+      "meaning": "Title end clock20000ms."
+    },
+    {
+      "segment": 11,
+      "offset": 2297,
+      "bytes": "83c232150000",
+      "meaning": "Partial side movement interval50ms."
+    },
+    {
+      "segment": 10,
+      "offset": 5916,
+      "bytes": "6a006a058b46f42b46fc506a009aff",
+      "meaning": "Q16 size increment divides image width difference by5."
+    },
+    {
+      "segment": 10,
+      "offset": 6209,
+      "bytes": "6a006a078b46f42b46fc506a009affff",
+      "meaning": "Recede size increment divides frame3/frame4 width difference by7."
+    },
+    {
+      "segment": 9,
+      "offset": 2391,
+      "bytes": "68b004",
+      "meaning": "Star storage1200bytes."
+    },
+    {
+      "segment": 9,
+      "offset": 2416,
+      "bytes": "6a18",
+      "meaning": "Star record stride24bytes."
+    },
+    {
+      "segment": 15,
+      "offset": 188,
+      "bytes": "ffffffff6666aaaaaaaaaaaaffffffffffffffff99996666",
+      "meaning": "Four literal RGB16 star colors."
+    }
+  ],
+  "starfield": {
+    "count": 50,
+    "colours": [
+      "#ffff66",
+      "#aaaaaa",
+      "#ffffff",
+      "#ff9966"
+    ],
+    "evidence": "9:0957 allocates1200bytes;9:0970 supplies24byte stride;12:010c divides handle size by stride. Four original RGB16 triples at data15:00bc..00d3.",
+    "motion": "Original3D projection not ported; retained static points are an explicit remaining gap."
+  }
+}

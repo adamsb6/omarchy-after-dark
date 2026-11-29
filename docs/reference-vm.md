@@ -57,8 +57,11 @@ use the failed Cirrus framebuffer as an artwork or palette reference.
 
 Research files live outside the repository in
 `/home/adamsb6/Work/after-dark-reference-vm/`. Do not commit Windows images,
-After Dark installation media, installed guest disks, captured original
-framebuffers or original sound recordings.
+After Dark installation media, installed guest disks, raw reference
+framebuffers or original sound recordings. Deliberately extracted module artwork
+is separate: Final Exam's console has its live text removed, an extraction tool,
+source hashes and the original asset notice. It is not a redistributed guest
+desktop or reference recording.
 
 | Path under the research directory | Purpose |
 | --- | --- |

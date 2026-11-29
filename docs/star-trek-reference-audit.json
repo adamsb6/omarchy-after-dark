@@ -35,7 +35,7 @@
         120
       ],
       "observed": [
-        "Initially empty, first cell enters from an edge around 8–10s; more arrive progressively. Cells continue tumbling and moving after 24s.",
+        "Initially empty, first cell enters from an edge around 8\u201310s; more arrive progressively. Cells continue tumbling and moving after 24s.",
         "Desktop backdrop is visible until settings change; clear-screen-first later produces black."
       ],
       "implementation_and_uncertainty": [
@@ -52,7 +52,8 @@
         ],
         "implementation": "Clear Every now animates a white palette-style flash while cells detach and travel toward the bottom. Cells remain visible during detachment, then disappear; new arrivals resume after the clear cycle. Straight paths approximate the original target-based movement, without adding gravity.",
         "remaining_uncertainty": "Exact cell attachment/path interpolation and simultaneous-detachment scheduling are not yet ported. Existing normal travel/tumble behavior remains approximate."
-      }
+      },
+      "windows_reference": "Original Windows native full-screen One/Cleared capture establishes multipart breathing and holds between trips. See star-trek-windows-comparison.json for exact pose matches, resized-bank sampling differences and motion limits."
     },
     {
       "module": "communications",
@@ -91,8 +92,8 @@
         "Question at top, four numbered answers spaced vertically, small Caps Lock prompt inside bottom of screen. No starfield or academy title."
       ],
       "implementation_and_uncertainty": [
-        "Console vector geometry replaces invented starfield/title; original quiz data and existing interactive/review logic retained.",
-        "Fine lamp highlights/console texture and precise reveal timing approximate. Uses recovered shared technical bitmap font. Text-only remains configurable."
+        "The development branch uses procedural console artwork extracted from the actual Windows1992 guest, with live text removed; production hardware pixels agree at640x480. See star-trek-final-exam-reference.json.",
+        "Original FONT105 matches native glyph pixels; questions and answers use measured native coordinates. Lamp animation and typewriter timing remain unimplemented."
       ]
     },
     {
@@ -115,8 +116,8 @@
         "Title appears toward bottom, drifts left between 90 and120s. No actor credits observed anywhere in recording."
       ],
       "implementation_and_uncertainty": [
-        "Slow flypasts and bottom title follow recording; original red partial and blue crescent textures, sizes and positions recovered from code. Spin Planets gates rotation only.",
-        "Scene selection/timing and compressed CIRC projection remain reconstructed; original random five-mode state machine is not yet ported."
+        "Original Windows chooser, startup/scene clocks, 30-frame Q16 approach/recede flyby, planet/Enterprise setup geometry and title placement now follow FRONTIER.AD code. Native Windows opening footage confirms rear asset1803 followed by side1810 and the red partial globe. See star-trek-frontier-state.json.",
+        "The earlier Macintosh recording describes another host/release. It no longer supplies a fixed270-second Windows sequence. CIRC projection, 3D star motion, frame-dependent spin cadence, resource-loading fallbacks and lateness speed adaptation remain gaps."
       ],
       "code_audit": {
         "input": "FRONTIER.AD, original 1992 Windows NE executable",
@@ -171,7 +172,7 @@
         "Fine colored chaotic trajectories accumulate into a cloud; no repeated sine-wave ellipsoid outline. Palette changes demonstrated through original control panel."
       ],
       "implementation_and_uncertainty": [
-        "Signed Q16 z=z²+c orbit iteration, starting z=c, escape threshold four, original row/column scan, bounded point FIFO and six color-speed increments ported from IONSTORM.AD segment3.",
+        "Signed Q16 z=z\u00b2+c orbit iteration, starting z=c, escape threshold four, original row/column scan, bounded point FIFO and six color-speed increments ported from IONSTORM.AD segment3.",
         "Palette anchor generation, frame pacing and user-facing label-to-slider quantization remain approximations."
       ]
     },
@@ -196,7 +197,7 @@
       ],
       "observed": [
         "Camera cuts between seated Kirk against sparse gray/black bridge strips, gray beveled main viewscreen with blue inner outline and red console rails, and Scotty in Jefferies tube.",
-        "Nomad emerges at35s; Enterprise traverses viewscreen70–90s; Scotty repairs at120s; alien appears in viewscreen140s.",
+        "Nomad emerges at35s; Enterprise traverses viewscreen70\u201390s; Scotty repairs at120s; alien appears in viewscreen140s.",
         "Kirk and Scotty are not simultaneously pasted around a generic bridge console."
       ],
       "implementation_and_uncertainty": [
@@ -300,7 +301,7 @@
       "observed": [
         "Plain black background; heavy amber heading, white technical drawings, dark magenta labels and leader lines.",
         "First page: MainBridge cross section looking to port.",
-        "Constitution page shows top view upperleft, particulars upperright, side lowerleft, front lowerright (20–45s).",
+        "Constitution page shows top view upperleft, particulars upperright, side lowerleft, front lowerright (20\u201345s).",
         "Tricorder60s; Klingon forward/aft75s; EarReceiver105s; MedicalScanner135s; Communicator150s; MainBridge deckplan165s; UniversalTranslator195s; VulcanLyrette210s; MainBridge forward225s; Klingon top255s; Transporter270s; HandPhaser280s.",
         "Each view contains multiple precisely offset bitmap pieces. Group-wide centered overlays combine unrelated views and are incorrect.",
         "Lyrette visible view is2875/2876/2877; thin2878..2880 are different views. Klingon top is2946/2947/2948;2949..2951 are a different view. Communicator visible side/front uses2860..2862 and2869..2871."
@@ -409,7 +410,7 @@
         "Six calibrated vertical red/yellow/green scales fill the lower two thirds.",
         "Two red respiration/pulse lamps and recorder buttons sit in the centre gap.",
         "At top, DIAGNOSIS/SYMPTOMS/CURE/NOTE lines type in over several seconds.",
-        "ElasianTearEffect at1–20s, AlkaloidPoisoning30s, VeganChoriomeningitis60s, VulcanPonFarr90s, SakuroDisease120s, CelebiumRadiation300s, RadiationPoisoning600s.",
+        "ElasianTearEffect at1\u201320s, AlkaloidPoisoning30s, VeganChoriomeningitis60s, VulcanPonFarr90s, SakuroDisease120s, CelebiumRadiation300s, RadiationPoisoning600s.",
         "No invented blue/orange frame, four ECG traces or human-normal status footer."
       ],
       "implemented": [
@@ -463,8 +464,8 @@
         500
       ],
       "observed": [
-        "Dense stationary backdrop contains tiny stars and larger cross-shaped stars. Identical nebula positions persist across1–300s.",
-        "Nebulae are dark magenta at1–300s and blue at500s after backdrop redraw.",
+        "Dense stationary backdrop contains tiny stars and larger cross-shaped stars. Identical nebula positions persist across1\u2013300s.",
+        "Nebulae are dark magenta at1\u2013300s and blue at500s after backdrop redraw.",
         "Ships, station, Nomad buoy, shuttle, comet, Tholian craft and rotating coloured cube move across the scene in both directions.",
         "Small Enterprise views rotate; large shared ships retain their original bitmap appearance."
       ],
@@ -527,8 +528,8 @@
       ],
       "observed": [
         "Spock beams in with stipple at2s, stands at4s.",
-        "Lyrette drops6s; playing8–18s; discarded20s; looks around24s; walks offleft26–28s; blank30–34s.",
-        "Walks in36–38s, scans incoming Horta40–52s, bends down/mindmelds54–58s.",
+        "Lyrette drops6s; playing8\u201318s; discarded20s; looks around24s; walks offleft26\u201328s; blank30\u201334s.",
+        "Walks in36\u201338s, scans incoming Horta40\u201352s, bends down/mindmelds54\u201358s.",
         "Nomad visible90s.",
         "Large dark irregular coloured patches accumulate in later frames120/300/600s.",
         "Reference uniform is teal; extracted default bitmap palette appears more saturated blue."
@@ -573,8 +574,8 @@
       ],
       "observed": [
         "Perspective Enterprise1811 floats near upper middle, not side-profile1810.",
-        "Two Tholian2405 craft approach, then separate, spinning a pink horizontal thread between them (3–10s).",
-        "Parallel horizontal threads extend across the entire screen (20–90s).",
+        "Two Tholian2405 craft approach, then separate, spinning a pink horizontal thread between them (3\u201310s).",
+        "Parallel horizontal threads extend across the entire screen (20\u201390s).",
         "Later angled passes add crosshatching (120/300/500s).",
         "Dense web at540/560s clears between560s and570s; new weave starts580s."
       ],
