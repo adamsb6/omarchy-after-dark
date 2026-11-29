@@ -417,7 +417,9 @@ def export_metadata(source):
         classes = resource_classes(resources)
         path = ROOT / 'all/art/startrek' / slug / 'index.json'
         manifest = json.loads(path.read_text())
-        manifest['groups'] = animation_groups(resources, classes, manifest['bitmaps'])
+        manifest['groups'] = {
+            **animation_groups(font_resources, resource_classes(font_resources), manifest['bitmaps']),
+            **animation_groups(resources, classes, manifest['bitmaps'])}
         if original == 'BRAINCEL':
             manifest['cellComposition'] = brain_composition_data(manifest['bitmaps'])
             manifest['cellController'] = brain_controller_data(resources)
@@ -499,7 +501,9 @@ def export(source):
             elif kind == 'PAL' and len(data) >= 4:
                 count = struct.unpack_from('<H',data,2)[0]
                 if 0 < count <= 256 and 4+count*4 <= len(data): manifest['palettes'][rid] = [list(data[4+i*4:7+i*4]) for i in range(count)]
-        manifest['groups'] = animation_groups(resources, classes, manifest['bitmaps'])
+        manifest['groups'] = {
+            **animation_groups(font_resources, resource_classes(font_resources), manifest['bitmaps']),
+            **animation_groups(resources, classes, manifest['bitmaps'])}
         if original == 'BRAINCEL':
             manifest['cellComposition'] = brain_composition_data(manifest['bitmaps'])
             manifest['cellController'] = brain_controller_data(resources)

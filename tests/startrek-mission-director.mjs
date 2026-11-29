@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 const root=new URL('../',import.meta.url),data=JSON.parse(readFileSync(new URL('all/art/startrek/mission/index.json',root)));
 const cameras=new Set(),encounters=new Set();let scenes=0,extended=0,cues=0;
-for(const seed of [.01,.25,.72,.48]){
+for(const seed of [.01,.25,.72,.48,.9,.66]){
   const math=Object.create(Math);math.random=()=>seed;
   const window={addEventListener(){},AfterDark:{define(){},setting:(el,name)=>el.settings[name]??null}};
   vm.runInNewContext(readFileSync(new URL('all/modules/startrek.js',root),'utf8'),{window,console,document:{},Math:math});
@@ -35,8 +35,12 @@ for(const seed of [.01,.25,.72,.48]){
   sim.layer={};const restarted=sim.firstMissionDirectorTick(600020);
   assert.equal(restarted.camera,2,'A resized stage starts with the source Kirk camera');
   assert.equal(restarted.scene.actor.start,600020);
+  const beforeDiagnostic=cues;
+  restarted.phase=1;restarted.camera=0;restarted.scene={encounter:{events:[{kind:'load',cue:1301},{kind:'play',cue:1304}]},sent:0};
+  sim.firstMissionEncounterTick=()=>{};sim.firstMissionDirectorTick(600040);
+  assert.equal(cues,beforeDiagnostic+1,'Source diagnostic load events never play as audio cues');
 }
 assert.deepEqual([...cameras].sort(),[0,2,3]);
-assert.deepEqual([...encounters].sort((a,b)=>a-b),[0,1,2,3,5,6,7,8,9,10,11,12,13,14]);
+assert.deepEqual([...encounters].sort((a,b)=>a-b),Array.from({length:15},(_,i)=>i));
 assert.ok(scenes>50&&cues>80&&extended>100,'Long runs exercise camera changes, genuine cues and pose-duration restoration');
-console.log(`ok — ${scenes} source-directed scenes over 40 simulated minutes, all three cameras, fourteen proven encounters, audio identities and resize restart`);
+console.log(`ok — ${scenes} source-directed scenes over 60 simulated minutes, all three cameras, all fifteen source encounters, audio identities and resize restart`);

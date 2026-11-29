@@ -2580,7 +2580,7 @@
         if(scene.encounter.done){director.phase=5;director.voiceBusy=false;}
       }
       const events=director.scene.plan?.events||director.scene.encounter?.events||[];
-      while(director.scene.sent<events.length){const event=events[director.scene.sent++];if(this.flag('sound',true))this.cue(event.cue);}
+      while(director.scene.sent<events.length){const event=events[director.scene.sent++];if(event.kind==='play'&&this.flag('sound',true))this.cue(event.cue);}
       return director;
     }
     firstMissionPaintEncounter(g,state) {
@@ -2601,7 +2601,20 @@
         return;
       }
       const image=this.images[state.bitmap],visible=image&&!state.removed&&state.visible!==false;
-      if(visible){g.save();g.translate(state.flip?state.x+state.width:state.x,state.y);if(state.flip)g.scale(-1,1);g.drawImage(image,0,0);g.restore();}
+      if(visible){
+        let painted=image;
+        if(state.id===4&&state.meltMask&&typeof document.createElement==='function'){
+          if(!state.meltCanvas){state.meltCanvas=document.createElement('canvas');state.meltCanvas.width=state.width;state.meltCanvas.height=state.height;}
+          if(state.paintedMelt!==state.meltVersion){
+            const canvas=state.meltCanvas.getContext('2d');canvas.clearRect(0,0,state.width,state.height);canvas.drawImage(image,0,0);
+            const pixels=canvas.getImageData(0,0,state.width,state.height);
+            for(let i=0;i<state.meltMask.length;i++)if(!state.meltMask[i])pixels.data[i*4+3]=0;
+            canvas.putImageData(pixels,0,0);state.paintedMelt=state.meltVersion;
+          }
+          painted=state.meltCanvas;
+        }
+        g.save();g.translate(state.flip?state.x+state.width:state.x,state.y);if(state.flip)g.scale(-1,1);g.drawImage(painted,0,0);g.restore();
+      }
       if(state.id===1&&state.sporeVisible){
         const {size}=this.data.missionSource.plantController.spores,[width,height]=size;
         const x=state.x+state.flower[0]-state.sporeOrigin[0],y=state.y+state.flower[1]-state.sporeOrigin[1];
@@ -2827,10 +2840,14 @@
     }
     firstMissionEncounter(id,bounds,pool,now=0) {
       const source=this.data.missionSource,scaled=n=>Math.trunc(this.firstMissionRandom()*n/32768);
-      const sizes={0:[3006,54,208],1:[4249,96,131],2:[4231,80,109],3:[3000,112,95],5:[4239,128,132],6:[4232,112,92],7:[3008,60,54],8:[4240,35,49],9:[3007,194,59],10:[3004,175,118],11:[3005,213,53],12:[4243,177,209],13:[3003,238,50],14:[3002,202,106]};
+      const sizes={0:[3006,54,208],1:[4249,96,131],2:[4231,80,109],3:[3000,112,95],4:[3001,162,43],5:[4239,128,132],6:[4232,112,92],7:[3008,60,54],8:[4240,35,49],9:[3007,194,59],10:[3004,175,118],11:[3005,213,53],12:[4243,177,209],13:[3003,238,50],14:[3002,202,106]};
       const [bitmap,width,height]=sizes[id],halfW=Math.trunc(width/2),halfH=Math.trunc(height/2);
       const [left,top,right,bottom]=bounds;
       const state={id,bitmap,width,height,bounds:bounds.slice(),start:now,last:now,phase:1,done:false,removed:false,events:[],flip:false,nextMove:now};
+      if(id===4){
+        Object.assign(state,{pool,shrinking:scaled(2)!==0,phase:0,visible:false,x:0,y:0,phaseClock:now,
+          phaseDuration:0,meltDuration:0,starfieldDivisor:5,bankFrame:0,preparation:0,meltRequests:[],meltVersion:0});return state;
+      }
       if(id===1){
         const spores=source.plantController.spores;
         Object.assign(state,{pool,phase:0,visible:false,x:0,y:0,sporeOrigin:spores.origin.slice(),sporeVelocity:spores.velocityRect.slice(),
@@ -3219,12 +3236,94 @@
       }else if(state.phase===5)state.done=true;
       if(oldBeam!==state.beamActive)state.beamRequests.push({time:now-state.start,active:state.beamActive,target:[state.x+state.target[0],state.y+state.target[1]]});
     }
+    firstMissionMeltCommands(bounds,level,resolution,seed=1) {
+      const f=Math.fround,operations=[{rect:bounds.slice(),color:[0,0,0],origin:[0,0]}];
+      for(let i=resolution-1;i>=0;i--){
+        const value=f(f(level/65535*2)-Math.sqrt(f(i/(resolution-1))));
+        const shade=value>1?65535:value<0?0:Math.trunc(value*65535),origin=[];
+        for(let axis=0;axis<2;axis++){seed=(Math.imul(seed,0x15a4e35)+1)>>>0;origin.push((seed>>>16&32767)%64);}
+        const x=Math.trunc(Math.trunc((bounds[2]-bounds[0])*(resolution-i-1)/resolution)/2),
+          y=Math.trunc(Math.trunc((bounds[3]-bounds[1])*(resolution-i-1)/resolution)/2);
+        const rect=[bounds[0]+x,bounds[1]+y,bounds[2]-x,bounds[3]-y].map((v,a)=>v-origin[a%2]);
+        operations.push({rect,color:[shade,shade,shade],origin});
+      }
+      return {operations,finalRandom:seed};
+    }
+    firstMissionMeltMask(width,height,commands) {
+      const lookup=this.data.missionSource.enterpriseController.melt.brushes;
+      if(!this.missionBrushes){
+        const patterns=lookup.patterns.map(s=>Array.from({length:8},(_,i)=>parseInt(s.slice(i*2,i*2+2),16)));
+        this.missionBrushes=Array.from({length:16384},(_,i)=>patterns[parseInt(lookup.indices.slice(i*4,i*4+4),16)]);
+      }
+      const pixels=new Uint8Array(width*height);let previous=[0,0];
+      for(const op of commands){
+        const rect=op.rect.map((v,i)=>v+op.origin[i%2]),mod=n=>(n%8+8)%8;
+        const phaseX=mod(previous[0]-rect[0]),phaseY=mod(previous[1]);previous=op.origin;
+        const tile=this.missionBrushes[(phaseY*8+phaseX)*256+(op.color[0]>>>8)];
+        for(let y=Math.max(0,rect[1]);y<Math.min(height,rect[3]);y++)
+          for(let x=Math.max(0,rect[0]);x<Math.min(width,rect[2]);x++)pixels[y*width+x]=+(!!(tile[y%8]&(128>>(x%8))));
+      }
+      return pixels;
+    }
+    firstMissionEnterpriseMelt(state,now,level) {
+      const source=this.data.missionSource.enterpriseController.melt,rect=[0,0,162,43];
+      state.meltRequests.push({time:now-state.start,level,resolution:source.resolution,minimumChange:source.minimumChange,rect});
+      const commands=this.firstMissionMeltCommands(rect,level,source.resolution,this.firstMissionMeltSeed??source.librarySeed);
+      this.firstMissionMeltSeed=commands.finalRandom;state.meltMask=this.firstMissionMeltMask(162,43,commands.operations);
+      state.lastMelt=level;state.meltVersion++;
+    }
+    firstMissionEnterpriseFrame(state,index) {
+      const bank=this.data.missionSource.enterpriseController.banks[+state.shrinking],rect=bank.rects[index];
+      const center=[state.x+Math.trunc(state.width/2),state.y+Math.trunc(state.height/2)];
+      state.bitmap=bank.images[index];state.bankFrame=index;state.width=rect[2];state.height=rect[3];
+      state.x=center[0]-Math.trunc(state.width/2);state.y=center[1]-Math.trunc(state.height/2);
+    }
+    firstMissionEnterpriseTick(state,now) {
+      const source=this.data.missionSource.enterpriseController,age=now-state.phaseClock,
+        scaled=n=>Math.trunc(this.firstMissionRandom()*n/32768);
+      if(state.phase===0){state.phase=1;state.phaseClock=now;state.phaseDuration=source.preparationMilliseconds;}
+      else if(state.phase===1||state.phase===2){
+        if(age<source.preparationMilliseconds)state.starfieldDivisor=15+Math.trunc(age*85/(8000-age));
+        if(state.phase===1){if(++state.preparation>source.preparationSteps)state.phase=2;}
+        else if(age>=source.preparationMilliseconds){
+          state.starfieldDivisor=100;const slots=[];
+          if(scaled(4)===0)slots.push(source.optionalSlots[scaled(2)]);
+          const fixed=scaled(2);slots.push(...source.fixedSlots.slice(0,fixed));
+          const times=slots.map((_,i)=>2000+i*2000),more=1+scaled(2);
+          for(let i=0;i<more;i++){slots.push(this.firstMissionNext(state.pool)&0x3fff);times.push(this.firstMissionRange(source.cueOffsetRange));}
+          state.voice=this.firstMissionEncounterTimeline(slots,times,now);
+          state.phaseDuration=state.voice.duration;state.meltDuration=Math.min(source.melt.maximumMilliseconds,Math.trunc(state.phaseDuration*3/4));state.phase=3;
+        }
+      }else if(state.phase===3){
+        const [l,t,r,b]=state.bounds;let box=[l+81,t+21,r-81,b-21],end;
+        if(state.shrinking){
+          end=[box[0]+Math.trunc((box[2]-box[0])/2),box[1]+Math.trunc((box[3]-box[1])/2)];
+          const w=Math.trunc((box[2]-box[0])/2),h=Math.trunc((box[3]-box[1])/2),left=end[0]-Math.trunc(w/2),top=end[1]-Math.trunc(h/2);
+          box=[left,top,left+w,top+h];
+        }else {end=[Math.trunc((box[0]+box[2])/2),box[3]];box[1]=box[3]=Math.trunc((box[1]+box[3])/2);}
+        const start=[box[0]+scaled(box[2]-box[0]),box[1]+scaled(box[3]-box[1])];
+        state.path=[...this.firstMissionLinear(start,end,source.pathPoints-1),end];state.x=start[0]-81;state.y=start[1]-21;
+        state.phaseClock=now;this.firstMissionEnterpriseMelt(state,now,0);state.phase=4;state.visible=true;
+      }else if(state.phase===4){
+        if(age<state.meltDuration){
+          const level=Math.trunc(65535*age/state.meltDuration),delta=(state.lastMelt-level)<<16>>16;
+          if(level!==state.lastMelt&&(level===0||level===65535||Math.abs(delta)>source.melt.minimumChange))this.firstMissionEnterpriseMelt(state,now,level);
+        }else {state.phaseClock=now;state.phaseDuration-=state.meltDuration;state.meltMask=null;this.firstMissionEnterpriseFrame(state,0);state.phase=5;}
+      }else if(state.phase===5){
+        if(age<state.phaseDuration){
+          if(state.shrinking)state.starfieldDivisor=-90+Math.trunc(age*75/(age+Math.trunc(state.phaseDuration/8)));
+          const point=state.path[Math.trunc(age*source.pathPoints/state.phaseDuration)];state.x=point[0]-Math.trunc(state.width/2);state.y=point[1]-Math.trunc(state.height/2);
+          this.firstMissionEnterpriseFrame(state,Math.trunc(age*source.banks[0].rects.length/state.phaseDuration));
+        }else state.phase=6;
+      }else if(state.phase===6)state.done=true;
+    }
     firstMissionEncounterTick(state,now) {
       //24:+148 controls49's signed starfield velocity divisor, not this
       //encounter's callback cadence.10 stamps on every actual invocation.
       this.firstMissionEncounterSound(state,now);
       const {id,width,height,bounds}=state,[left,top,right,bottom]=bounds,elapsed=now-state.start;
       if(id===1)this.firstMissionPlantTick(state,now);
+      else if(id===4)this.firstMissionEnterpriseTick(state,now);
       else if(id===14)this.firstMissionCruiserTick(state,now);
       else if(id===0||id===9){
         if(state.phase<3){

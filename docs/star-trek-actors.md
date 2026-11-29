@@ -146,13 +146,12 @@ delay, and restores the adjusted duration after the actor returns to idle.
 Its420 original-code branch/boundary cases include strict time comparisons and
 all request/ready/return modes. No native audio is played by these tests.
 
-Fourteen original encounter IDs are active:0 Nomad,1 plant,2 red humanoid,3 Romulan,5 energy hand,6 Amoeba,7 Tholian,8 green faces,9 Botany Bay,10 Space
-Station,11 Planet Killer,12 Balok,13 Klingon and14 battlecruiser. Fifty-one controlled source runs compare every one of66,465 browser
-updates against original rectangles, phases, completion and audio events.
-Factory4, the Enterprise dissolve, is currently omitted; the selector retries until
-it finds a supported original entry. This deliberately changes the encounter
-distribution while recovery continues. It does not replace missing originals
-with guessed scenes. Planet Killer's recovered controller and master beam
+All15 original encounter IDs are active:0 Nomad,1 plant,2 red humanoid,3 Romulan,
+4 Enterprise,5 energy hand,6 Amoeba,7 Tholian,8 green faces,9 Botany Bay,10 Space
+Station,11 Planet Killer,12 Balok,13 Klingon and14 battlecruiser. Fifty-five
+controlled source runs compare every one of69,105 browser updates against
+original rectangles, phases, completion and audio events. The selector now uses
+the original15-entry draw without retrying or substituting entries. Planet Killer's recovered controller and master beam
 geometry/impact animation are active; native GDI line tie pixels remain a raster
 qualification. The rare embedded Nomad during Kirk's close-up now uses the
 source15 arrival/quote guards and the source28 movement controller (see below).
@@ -491,8 +490,8 @@ without a net mirrored bank matches its source commands. Eleven derived banks
 reuse the same GDI sampler. The original starfield divisor changes during the
 entrance; these fixtures use explicit20ms invocation times. Full Windows/device
 callback cadence and arbitrary GDI bank pixels remain native qualifications,
-not claims implied by successful controller comparisons. Factory4 remains
-omitted explicitly; the original15-entry selection pool is retained.
+not claims implied by successful controller comparisons. The Enterprise procedure
+and its native brush qualification are described below.
 
 The red humanoid (`--encounter red-humanoid`, factory2, original
 `2:02dc–12f6`) now executes its separate source controller. It prepares12
@@ -506,7 +505,7 @@ and2000ms tail. Four full original-code runs compare5,203 updates through
 Done, including rectangles, phase transitions, cue identities/times, original
 15–100 starfield divisors and final random state. These are comparisons at
 supplied20ms and100ms callbacks, not proof of the complete Windows master callback
-cadence or native preflipped GDI raster pixels. Factory4 remains omitted explicitly.
+cadence or native preflipped GDI raster pixels. The Enterprise procedure is described below.
 
 The energy hand (`--encounter energy-hand`, factory5, original
 `13:0300–1161`) now follows its own initializer, images and voice plan. Ten
@@ -547,7 +546,7 @@ projectile rectangles/phases/frame selectors, cue events, beam requests, Done
 and final RNG state. Fifteen derived bank images preserve flip-before-stretch.
 These are arithmetic/controller proofs at supplied20ms calls. Native arbitrary
 GDI stretch/line raster and full Windows callback/AV timing remain separate
-qualifications. Factory4 remains explicitly unsupported.
+qualifications. The Enterprise procedure is described below.
 
 The plant (`--encounter plant`, factory1, original `12:00dc–0aa8`) now uses
 the full fitted frame and the same original foreground/behind-console choice
@@ -574,3 +573,34 @@ callback/device timing remain separate qualifications.
 An isolated640×480 Chromium composite at26.2s matches the original bitmap
 and65 source-generated spore pixels with zero differing RGBA pixels; its
 scope, source command and hashes are recorded in `star-trek-plant-source.json`.
+
+
+The Enterprise (`--encounter enterprise`, factory4, original `39:02dc–13ca`)
+now follows its actual preparation, materialization and flight controller.
+It independently chooses growth from162×43 to324×86 or shrinkage to20×5,
+prepares18 image/mask banks in72 steps, and waits at least4000ms before
+constructing its voice plan. Its optional18/19 slots, fixed6 slot and general
+voice-pool draws preserve the original order. Materialization lasts three quarters
+of the voice duration, capped at5000ms. The original256-point integer path,
+18-bank selector, signed starfield-divisor changes and extra Done callback are
+preserved. Four source runs compare2,640 complete callbacks, both directions,
+20/100ms timing and a16ms case that skips unchanged Melt levels.
+
+Materialization uses the original `AD_MOD46` nested gray rectangles, float32
+shades and a separate library random generator. It draws opaque black/white
+procedural pixels; no alpha fade replaces this effect. The lookup comes from
+16,384 genuine Win3.11 monochrome GDI brush realizations captured by a compiled
+Win16 probe on the isolated Cirrus256 bitmap-off reference guest. The probe,
+strict importer and generated data are in `tools/reference_gdi_brushes.c`,
+`tools/mission_gdi.py` and `tools/data/mission-gdi-brushes.json`. The original
+MeltChange implementation is executed in the controller oracle; rendering requests
+use its strict256-level threshold and original reset behavior.
+
+Native whole-mask comparisons cover2,560,000 pixels:43 of50 masks are identical.
+The remaining10,206 pixels are a one-pixel phase difference in the exactRGB128
+checker, affected by native brush history. This narrow driver-phase qualification
+remains explicit; the lookup is not a claim of universal Windows-driver identity.
+Library random state begins at the original literal seed1 and persists between
+Enterprise encounters; exact whole-module consumption before its first use is
+not yet qualified. Whole-module Windows callback and AV timing remain separate
+from the source-controlled fixtures.

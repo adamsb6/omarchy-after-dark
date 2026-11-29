@@ -8,7 +8,7 @@ const document={};
 vm.runInNewContext(readFileSync(new URL('all/modules/startrek.js',root),'utf8'),{window,console,document});
 const sim=new window.AfterDarkStarTrek({settings:{module:'mission'}});
 sim.loaded(JSON.parse(readFileSync(new URL('all/art/startrek/mission/index.json',root))),{});
-const ids={nomad:0,plant:1,'red-humanoid':2,romulan:3,'energy-hand':5,amoeba:6,tholian:7,'green-face':8,'botany-bay':9,station:10,'planet-killer':11,balok:12,klingon:13,battlecruiser:14};
+const ids={nomad:0,plant:1,'red-humanoid':2,romulan:3,enterprise:4,'energy-hand':5,amoeba:6,tholian:7,'green-face':8,'botany-bay':9,station:10,'planet-killer':11,balok:12,klingon:13,battlecruiser:14};
 let samples=0;
 for(const trace of JSON.parse(readFileSync(new URL('tests/fixtures/mission-encounters-source.json',root)))){
   sim.firstMissionSeed=trace.seed;
@@ -18,11 +18,16 @@ for(const trace of JSON.parse(readFileSync(new URL('tests/fixtures/mission-encou
   if(id===1)assert.equal(createHash('sha256').update(JSON.stringify(state.particles)).digest('hex'),trace.initialPlant.particlesSha256,'Original125 initial particle states and RNG order');
   if(id===12)assert.deepEqual([state.x,state.y,state.x+state.width,state.y+state.height],trace.rasterRequests[0].destinationRect,'Original direct masked-canvas placement');
   for(const sample of trace.samples){
-    if(sample.time||id===1)sim.firstMissionEncounterTick(state,sample.time);
+    if(sample.time||id===1||id===4)sim.firstMissionEncounterTick(state,sample.time);
     const label=`${trace.encounter}/${trace.seed}/${sample.time}`;
     if(id!==12&&id!==8)assert.deepEqual([state.x,state.y,state.x+state.width,state.y+state.height],sample.rect,`Original rectangle ${label}`);
     assert.equal(state.phase,sample.phase,`Original phase ${label}`);
     assert.equal(state.done,sample.done,`Original completion ${label}`);samples++;
+    if(id===4){
+      for(const key of ['starfieldDivisor','phaseClock','phaseDuration','meltDuration'])assert.equal(state[key],sample[key],`Original Enterprise ${key} ${label}`);
+      assert.equal(state.bankFrame,sample.imageFrame,`Original18-bank selection ${label}`);
+      assert.equal(sim.firstMissionSeed,sample.random,`Original complete Enterprise RNG ${label}`);
+    }
     if(id===1){
       assert.equal(createHash('sha256').update(JSON.stringify(state.particles)).digest('hex'),sample.plant.particlesSha256,`Original125 complete particle states ${label}`);
       assert.equal(createHash('sha256').update(state.sporeMask).digest('hex'),sample.plant.maskSha256,`Original49 persistent monochrome mask and pixel write order ${label}`);
@@ -55,6 +60,10 @@ for(const trace of JSON.parse(readFileSync(new URL('tests/fixtures/mission-encou
     }
   }
   assert.equal(JSON.stringify(state.events),JSON.stringify(trace.events),`Original sound events ${trace.encounter}/${trace.seed}`);
+  if(id===4){
+    assert.equal(state.shrinking,trace.initialEnterprise.shrinking,'Original growth/shrink draw');
+    assert.equal(JSON.stringify(state.meltRequests),JSON.stringify(trace.meltRequests),'Original Melt-change strict256 threshold and every request');
+  }
   if(id===8){
     assert.equal(JSON.stringify(state.stamps.map(stamp=>({time:stamp.time,frame:stamp.frame,rect:stamp.rect}))),
       JSON.stringify(trace.rasterRequests.map(row=>({time:row.time,frame:row.frame,rect:row.destinationRect}))),
@@ -92,6 +101,21 @@ for(const trace of JSON.parse(readFileSync(new URL('tests/fixtures/mission-encou
   }
 }
 console.log(`ok — ${samples} executed-source encounter updates, complete cue timelines, clip phases and Done predicates`);
+const melt=JSON.parse(readFileSync(new URL('tests/fixtures/mission-melt-source.json',root))),
+  masks=JSON.parse(readFileSync(new URL('tests/fixtures/mission-gdi-masks.json',root)));
+for(const [i,fixture] of melt.cases.entries()){
+  const result=sim.firstMissionMeltCommands(fixture.rect,fixture.level,fixture.resolution,fixture.seed);
+  assert.equal(JSON.stringify(result.operations),JSON.stringify(fixture.operations),'Every original46 ring, gray and library RNG draw');
+  assert.equal(result.finalRandom,fixture.finalRandom);
+  const pixels=sim.firstMissionMeltMask(320,160,result.operations),packed=Buffer.alloc(6400);
+  pixels.forEach((value,index)=>{if(value)packed[index>>3]|=128>>(index%8);});
+  assert.equal(createHash('sha256').update(packed).digest('hex'),masks.cases[i].sourceMaskSha256,'Qualified native GDI brush phase and clipping');
+}
+for(const fixture of melt.grayCases){
+  const result=sim.firstMissionMeltCommands([0,0,112,95],fixture.level,fixture.resolution);
+  assert.equal(JSON.stringify(result.operations.slice(1).reverse().map(op=>op.color[0])),JSON.stringify(fixture.shades),'Original float32 Melt gray boundary cases');
+}
+console.log('ok — 670 original Melt paint commands,620 gray boundaries and50 native-qualified procedural masks');
 
 // A native canvas stamp persists without replaying older stamps each frame.
 // A dense original trace exercises thousands of stamps, not a two-second gate.

@@ -204,6 +204,16 @@ def attach_mission_banks(out,manifest,stretch):
                 manifest['bitmaps'][name]=dict(file=name+'.png',w=size[0],h=size[1],monochrome=False,
                     derivedFrom=str(cruiser['bitmap']),source='MISSION14:046b-099a;37:0541;flip before GDI stretch sampler')
 
+    enterprise=manifest['missionSource']['enterpriseController']
+    with Image.open(out/manifest['bitmaps'][str(enterprise['bitmap'])]['file']) as image:
+        if image.size!=tuple(enterprise['imageSize']):raise ValueError('Unqualified Mission Enterprise image size')
+        for branch in enterprise['banks']:
+            for name,rect in zip(branch['images'],branch['rects']):
+                if name==str(enterprise['bitmap']):continue
+                size=(rect[2]-rect[0],rect[3]-rect[1]);stretch(image,size).save(out/(name+'.png'))
+                manifest['bitmaps'][name]=dict(file=name+'.png',w=size[0],h=size[1],monochrome=False,
+                    derivedFrom=str(enterprise['bitmap']),source='MISSION39:06db-076b;37:0541;GDI stretch sampler')
+
 
 def mission_view(path):
     source=segments(path);data=source[129][0];code,relocations=source[21]
@@ -251,7 +261,18 @@ def mission_view(path):
         factory.append(dict(index=index,target=f'22:{target:04x}',constructor=f'{constructor}:0000',
             primaryAssets=assets,calls=calls,bounds='fitted-frame' if index<2 else 'viewscreen',
             bottomInset=50 if index==5 else 0,boundsSource='22:1974' if index<2 else '22:19fb-1a12' if index==5 else '22:1ac4'))
+    from mission_gdi import brushes
+    enterprise_banks=[]
+    for shrinking in [False,True]:
+        rects=rectangle_sequence([0,0,162,43],[0,0,20,5] if shrinking else [0,0,324,86],18)
+        enterprise_banks.append(dict(rects=rects,images=[str(3001) if i==0 else f'mission-bank-3001-{r[2]}x{r[3]}' for i,r in enumerate(rects)]))
     result=dict(sourceSha256=SOURCE_HASHES[path.name],referenceSize=[640,480],
+        enterpriseController=dict(initializer='39:02dc-0912',controller='39:0913-13ca',bitmap=3001,imageSize=[162,43],
+            banks=enterprise_banks,preparationSteps=72,preparationMilliseconds=4000,pathPoints=256,
+            optionalSlots=words(source[97][0],0,2),fixedSlots=words(source[97][0],4,2),cueOffsetRange=22500,
+            melt=dict(source='AD_MOD46:13da/1514/15e8/16c5/1a13/1a78',resolution=16,minimumChange=256,
+                maximumMilliseconds=5000,librarySeed=1,brushes=brushes()),
+            qualification='Original initializer/preparation/voice/path/bank/Done and Melt-change arithmetic at supplied callbacks. Native procedural brush lookup; one-pixel RGB128 phase and whole-module library RNG initialization remain qualified separately.'),
         frame=dict(depths=[1,4,8],polygons=frame,source='22:32da-3497'),
         contentRect=words(data,0x20c,4),contentRectSource='130:020c;22:32aa-32cf transforms both corners',
         aspectFitSource='22:3193-32a7 preserves4:3 inside available bounds, then centers',
@@ -401,9 +422,9 @@ def mission_view(path):
                 weights=words(source[92][0],offset+count*2,count),source=f'93:{offset:04x}')
                 for label,offset,count in [('general',0x38,6),('ships',0x50,4)]},
             balokOptionalSlots=words(data,0x398,3),balokOptionalSource='130:0398;38:0444-0484'),
-        browserSupport=dict(encounters=[0,1,2,3,5,6,7,8,9,10,11,12,13,14],
-            policy='Unsupported factory entries are omitted by retrying the original15-entry draw; no guessed replacement scenes',
-            qualification='This supported subset changes the distribution; all15 original encounters are not yet ported'),
+        browserSupport=dict(encounters=list(range(15)),
+            policy='All15 original factory identifiers are active; no substitute encounters or selection retries',
+            qualification='Source encounter controllers qualified at supplied callbacks. Platform raster/callback and whole-module random-stream qualifications are documented separately'),
         cameraSelection=dict(initial='kirk',source='22:089b-08bd;22:1071-13d5',
             choices=['viewscreen']*5+['kirk']*3+['tube']*2,rejectPrevious=True,
             kirkForcedReturnDivisor=3,

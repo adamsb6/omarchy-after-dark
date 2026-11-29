@@ -203,6 +203,20 @@ class MissionCloseupProbeTests(unittest.TestCase):
                 if expected.get('rasterRequests'):self.assertEqual(actual['rasterRequests'],expected['rasterRequests'])
                 self.assertEqual([event for event in actual['events'] if event['kind']=='play'],expected['events'])
 
+    def test_enterprise_original_preparation_path_banks_and_melt_changes(self):
+        fixtures=json.loads((ROOT/'tests/fixtures/mission-encounters-source.json').read_text())
+        with tempfile.TemporaryDirectory() as temp:
+            output=Path(temp)/'enterprise.json'
+            for expected in [row for row in fixtures if row['encounter']=='enterprise']:
+                run=subprocess.run([sys.executable,str(ROOT/'tools/trace_mission_closeup.py'),str(SOURCE),
+                    '--encounter','enterprise','--seed',str(expected['seed']),'--clock-step-ms',str(expected['clockStepMilliseconds']),
+                    '--output',str(output)],capture_output=True,text=True,timeout=30)
+                self.assertEqual(run.returncode,0,run.stderr)
+                actual=json.loads(output.read_text())
+                for key in ['samples','initialEnterprise','trajectory','meltRequests','finalRandom','durationMilliseconds']:
+                    self.assertEqual(actual[key],expected[key],key)
+                self.assertEqual([event for event in actual['events'] if event['kind']=='play'],expected['events'])
+
     def test_shared_curve_math_positive_negative_and_power_of_two_steps(self):
         expected=json.loads((ROOT/'tests/fixtures/mission-curves-source.json').read_text())
         requests=[dict(count=curve['count'],controls=curve['controls']) for curve in expected]

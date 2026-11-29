@@ -231,6 +231,24 @@ class MissionSourceTests(unittest.TestCase):
         self.assertEqual({tuple(row['samples'][0]['plant']['origin']) for row in traces},{(10,46),(53,46)})
         self.assertTrue(any(not any(event['cue']==1909 for event in row['events']) for row in traces),'The no-burst branch is exercised')
 
+    def test_enterprise_preserves_both_eighteen_image_banks_and_original_pool(self):
+        controller=self.data['enterpriseController']
+        self.assertEqual(controller['imageSize'],[162,43])
+        self.assertEqual(controller['optionalSlots'],[18,19]);self.assertEqual(controller['fixedSlots'],[6,4])
+        self.assertEqual(controller['preparationSteps'],72)
+        self.assertEqual(controller['melt']['resolution'],16)
+        self.assertEqual(controller['melt']['minimumChange'],256)
+        manifest=json.loads((ROOT/'all/art/startrek/mission/index.json').read_text())
+        for branch in controller['banks']:
+            self.assertEqual(len(branch['rects']),18)
+            for name,rect in zip(branch['images'],branch['rects']):
+                bitmap=manifest['bitmaps'][name]
+                self.assertEqual([bitmap['w'],bitmap['h']],rect[2:])
+                self.assertTrue((ROOT/'all/art/startrek/mission'/bitmap['file']).is_file())
+        self.assertEqual(controller['banks'][0]['rects'][-1],[0,0,324,86])
+        self.assertEqual(controller['banks'][1]['rects'][-1],[0,0,20,5])
+        self.assertEqual(self.data['browserSupport']['encounters'],list(range(15)))
+
     def test_hash_qualifies_offsets(self):
         with tempfile.TemporaryDirectory() as temp:
             path=Path(temp)/'MISSION.AD';path.write_bytes(b'Unqualified original')

@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "scope": "Original39 controller plus original46 Melt commands and native-qualified monochrome brush lookup. Isolated Chromium composite, not a native whole-module frame",
+  "sourceSha256": "12cdbcc9f6142095be64f4859a1c4d6eb969464e4540be49e2609c17b6622e04",
+  "librarySha256": "dbed8f20d028f94420dba25b34fea97785901f5517911f2a70a8639a0b3f3306",
+  "fixture": "tests/fixtures/mission-encounters-source.json",
+  "fixtureSha256": "ca89ccda4c79830d6f1fab9875ffc956ab3f53dd7c3f2ddff006740df03ba65b",
+  "controllerUpdates": 2640,
+  "cases": [
+    {
+      "seed": 1992,
+      "callbackMilliseconds": 20,
+      "shrinking": true,
+      "updates": 717,
+      "meltRequests": 250
+    },
+    {
+      "seed": 42,
+      "callbackMilliseconds": 100,
+      "shrinking": false,
+      "updates": 219,
+      "meltRequests": 50
+    },
+    {
+      "seed": 12345,
+      "callbackMilliseconds": 20,
+      "shrinking": true,
+      "updates": 560,
+      "meltRequests": 250
+    },
+    {
+      "seed": 0,
+      "callbackMilliseconds": 16,
+      "shrinking": true,
+      "updates": 1144,
+      "meltRequests": 157
+    }
+  ],
+  "nativeBrushes": {
+    "probe": "tools/reference_gdi_brushes.c",
+    "importer": "tools/mission_gdi.py",
+    "data": "tools/data/mission-gdi-brushes.json",
+    "captureSha256": "4b5c38ff9cc37bf6635fa7b7c670ad2afd941a774abfe385f559f5aa78479c34",
+    "tiles": 16384,
+    "wholeMasks": 50,
+    "pixels": 2560000,
+    "exactMasks": 43,
+    "differingPixels": 10206,
+    "qualification": "Only exactRGB128 checker phase differs by one pixel for some native brush histories; all other gray rings match"
+  },
+  "composite": {
+    "seed": 1992,
+    "callbackMilliseconds": 20,
+    "timeMilliseconds": 6500,
+    "width": 640,
+    "height": 480,
+    "bodyRect": [
+      241,
+      213,
+      403,
+      256
+    ],
+    "maskSha256": "0f1e4bce79dd78965158d8be8006dab8aa772072e2bd8cf5f239f59ab9a54d09",
+    "expectedAndBrowserRgbaSha256": "6e5045c8e4ffd4d09698319ccc60a764c545f1d4de777395ef5c92a4142bd08c",
+    "differingPixels": 0
+  },
+  "qualifications": [
+    "Oracle executes original39/37/24 controller and originalAD_MOD46 setters/change/reset; MakeMeltImage is an explicit raster boundary, not native Windows execution.",
+    "Mask geometry, shades and library random draws are independently qualified against original46 commands. Native brush lookup is qualified for the recorded Cirrus256 bitmap-off guest, not universal drivers.",
+    "The browser composite checks original3001 artwork with independently computed commands and native brush lookup on black; full GDI/compositor/native whole-module seeded identity is not claimed.",
+    "Library random state begins at original literal1 and persists between Enterprise encounters; prior whole-module consumption and exact master callback timing remain separate work."
+  ]
+}

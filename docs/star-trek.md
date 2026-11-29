@@ -23,7 +23,7 @@ show Macintosh After Dark 4.03, a different release from these Windows floppies.
 | Final Frontier | Original randomized scenes, flyby and discrete CIRC planet projection; red and blue planet projections verified against native Windows pixels. |
 | Horta | Original caves, paths, walking and fertility/hatching controllers; original egg, shell and baby artwork, with fertility0–100. |
 | Ion Storm | Original signed fixed-point complex-orbit math, scan order, bounded point history and color-speed steps; five generated color styles now use the original word-color and interpolation arithmetic. System Colors remains an adapter-dependent approximation. |
-| The Mission | Original camera/voice scheduler, Kirk/Scotty pose controllers, electrical flashes and rare Nomad; fourteen source-backed encounters, with the Enterprise dissolve still omitted pending recovery. |
+| The Mission | Original camera/voice scheduler, Kirk/Scotty pose controllers, electrical flashes and rare Nomad; all15 source-backed encounters, including the original procedural Enterprise materialization (native RGB128 checker phase remains qualified). |
 | Ship Panels | All eight instruments use recovered native hardware, original controllers and native pixel evidence. The original shuffled director, placement and redraw timing share RNG with the instruments. |
 | Planetary Atlas | All 73 records, 69 original descriptions, original procedural texture maps and three original photographic maps; alternating title bands and typed text. |
 | Scotty's Files | Fourteen source drawing programs,61 original bitmap layers, original fonts/callout lines and actual local phaser art. |
