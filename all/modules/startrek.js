@@ -400,6 +400,7 @@
       if(!this.hortaPaths || this.hortaPaths.layer!==this.layer){
         this.firstHortaSeed=Math.floor(Math.random()*65536);
         this.hortaPaths=[];this.hortaPaths.layer=this.layer;this.hortaSlots=[];
+        this.hortaBabies=[];
         this.hortaSound={pending:true,after:0};
         layer.clearRect(0,0,this.w,this.h);
         const openingCount=Math.min(2,Math.floor(this.h/100)),clear=this.flag('clear-screen-first');
@@ -452,12 +453,14 @@
       }
       g.drawImage(this.layer,0,0);
       for(const horta of this.people)if(!horta.waiting)this.firstHortaDrawActor(g,horta);
+      for(const baby of this.hortaBabies){
+        for(let steps=0;steps<4 && baby.phase && this.t>=baby.nextTick;steps++)this.firstHortaAdvanceBaby(baby,layer);
+        if(baby.phase && baby.nextTick<this.t-.25)baby.nextTick=this.t+.2;
+        if(baby.phase)this.firstHortaDrawRect(g,baby.image,baby.rect,baby.image<1650 && baby.reverse);
+      }
       const redshirts=clamp(Number(this.setting('red-shirts','5'))||0,0,10);
       const openPaths=this.hortaPaths.filter(path=>path.opening || path.built);
       if(openPaths.length)for(let i=0;i<redshirts;i++){const path=openPaths[i%openPaths.length],point=path.points[Math.floor((i*79+this.t*18)%path.points.length)];this.draw(g,1615+Math.floor(this.t*6+i)%4,point.x,point.y-17);}
-      const fertility=['Never','Rarely','Seldom','Average','Often','Frequent','Explosive'].indexOf(this.setting('fertility','Average'));
-      if(fertility>0 && this.people.length && this.t>this.next){const point=this.firstHortaPoint(pick(this.people));this.marks.push({x:point.x,y:point.y});this.next=this.t+30/fertility;}
-      if(this.marks.length>45)this.marks.shift();for(const egg of this.marks)this.group(g,1660,0,egg.x,egg.y);
       this.firstHortaSound();
     }
     firstHortaSound() {
@@ -473,6 +476,7 @@
         if(actor.nextCursor>=path.path.length){actor.phase='exit';actor.transitionIndex=0;actor.pose=null;return;}
         actor.cursor=actor.nextCursor;actor.nextCursor+=4;actor.frame=(actor.frame+1)%3;actor.nextTick=at+actor.interval;
         if(actor.digging)this.firstHortaDrawStrips(layer,path.path,actor.nextCursor,actor.direction<0);
+        this.firstHortaFertility(actor,layer,at);
         return;
       }
       const exiting=actor.phase==='exit',pose=actor.transitions[exiting?1:0][actor.transitionIndex++];actor.pose=pose;
@@ -482,6 +486,7 @@
         if(pose.flags[0])this.firstHortaDrawRect(layer,1611,pose.hole,exiting?actor.direction<0:actor.direction>0);
         if(pose.flags[1])this.hortaSound.pending=true;
       }
+      if(pose.phase!==3 && !(pose.flags[0] && !path.visits))this.firstHortaFertility(actor,layer,at);
       if(pose.phase===2){
         actor.phase='walking';actor.pose=null;actor.cursor=8;actor.nextCursor=12;actor.frame=0;actor.nextTick=at+actor.interval;
         if(actor.digging)this.firstHortaDrawStrips(layer,path.path,12,actor.direction<0);
@@ -489,6 +494,69 @@
         path.active--;path.visits=(path.visits||0)+1;path.built=true;
         actor.waiting=true;actor.pose=null;actor.nextTick=at+1;
       } else actor.nextTick=at+.15;
+    }
+    firstHortaFertilityPeriod() {
+      const value=this.setting('fertility','51'),legacy=this.data?.hortaController?.sliders?.fertility;
+      const labels=legacy?.labels||['Never','Rarely','Seldom','Average','Often','Frequent','Explosive'];
+      const positions=legacy?.legacyPositions||[0,31,51,61,76,91,100];
+      const raw=clamp(Number.isFinite(Number(value))?Number(value):(positions[labels.indexOf(value)]??51),0,100);
+      return raw===0?0:301-3*Math.trunc(raw);
+    }
+    firstHortaEggStep(path,cursor,visits,opening,reverse,planned,period,acceptHatch=()=>false,draw=()=>this.firstHortaRandom(),pathIndex=0) {
+      //3:0cf9..0ea6. Keep draw ordering, including the period test while a
+      // brood is already queued. Setting zero stops new plans; queued eggs
+      // still complete, as in the source.
+      const commands=[],r=n=>draw()%n;
+      if(period && r(period)===0 && (visits || opening) && visits<5 && !planned)planned=1+r(5);
+      if(planned && (visits || opening)){
+        const index=cursor+5-r(11);
+        if(index>=50 && index<=path.length-50 && r(2)===0){
+          planned--;let accepted=false;
+          if(r(5)===0){commands.push({hatch:[pathIndex,cursor,Number(reverse)]});accepted=acceptHatch(pathIndex,cursor,reverse);}
+          if(!accepted){const [x,y]=path[reverse?path.length-index-1:index];commands.push({egg:[x-5,y-11,x+6,y]});}
+        }
+      }
+      return {commands,planned};
+    }
+    firstHortaFertility(actor,layer,at) {
+      const path=this.hortaPaths[actor.path],cursor=actor.phase==='walking'?actor.nextCursor:actor.phase==='exit'?actor.nextCursor:0;
+      const result=this.firstHortaEggStep(path.path,cursor,path.visits||0,!!path.opening,actor.direction<0,actor.brood||0,this.firstHortaFertilityPeriod(),
+        (index,position,reverse)=>{
+          const slot=this.hortaBabies.findIndex(baby=>!baby.phase);
+          if(slot<0 && this.hortaBabies.length>=3)return false;
+          const baby=this.firstHortaNewBaby(index,position,reverse,at);
+          if(slot>=0)this.hortaBabies[slot]=baby;else this.hortaBabies.push(baby);
+          return true;
+        },()=>this.firstHortaRandom(),actor.path);
+      actor.brood=result.planned;
+      for(const command of result.commands)if(command.egg)this.firstHortaDrawRect(layer,1600,command.egg);
+    }
+    firstHortaNewBaby(pathIndex,cursor,reverse,at=this.t) {
+      //8:09c5: at most three independent eggs wait20s+rand()%15000ms.
+      const path=this.hortaPaths[pathIndex].path,[x,y]=path[reverse?path.length-cursor-1:cursor];
+      const delay=(20000+this.firstHortaRandom()%15000)/1000;
+      return {path:pathIndex,cursor,reverse,phase:1,frame:0,image:1600,x,y,rect:[x-5,y-11,x+6,y],nextTick:at+delay,delay};
+    }
+    firstHortaAdvanceBaby(baby,layer) {
+      //8:05ac..0953: sixteen1px shakes, three hatch pictures, then a22x11
+      // two-frame hatchling advancing3 path pixels every200ms.
+      if(!baby.phase)return;
+      const path=this.hortaPaths[baby.path].path;
+      baby.nextTick+=.2;
+      if(baby.phase===1){
+        if(baby.frame<16){const dx=baby.frame%2?-1:1;baby.rect=[baby.rect[0]+dx,baby.rect[1],baby.rect[2]+dx,baby.rect[3]];baby.frame++;}
+        else if(baby.frame===19){
+          baby.phase=2;baby.frame=0;
+          if(layer)this.firstHortaDrawRect(layer,1602,baby.rect,baby.reverse);
+        } else {
+          const [w,h]=[[11,11],[11,12],[18,13]][baby.frame-16];baby.image=1600+baby.frame-16;
+          baby.rect=[baby.x-Math.trunc(w/2),baby.y-h,baby.x-Math.trunc(w/2)+w,baby.y];baby.frame++;
+        }
+      } else if(baby.cursor>=path.length){baby.phase=0;baby.frame=0;baby.nextTick=0;}
+      else {
+        const [x,y]=path[baby.reverse?path.length-baby.cursor-1:baby.cursor];baby.image=1650+baby.frame%2;
+        baby.rect=[x-11,y-11,x+11,y];baby.frame++;baby.cursor+=3;
+      }
     }
     firstHortaDrawRect(g,id,rect,flip=false) {
       const image=this.image(id),[left,top,right,bottom]=rect;if(!image || right<=left || bottom<=top)return;
@@ -501,7 +569,8 @@
         if(!path.visits && pose.flags[1])this.firstHortaDrawRect(g,1610,pose.cap,!reverse);
         if(pose.flags[2])this.firstHortaDrawRect(g,1640,pose.body,reverse);
       } else if(actor.phase==='walking'){
-        const point=this.firstHortaPoint(actor);this.draw(g,1640+actor.frame,point.x,point.y-12,{flip:reverse});
+        //3:076f..0780 raises the walking copy4pixels while burning a tube.
+        const point=this.firstHortaPoint(actor);this.draw(g,1640+actor.frame,point.x,point.y-12-(actor.digging?4:0),{flip:reverse});
       }
     }
     firstHortaRandom() {
@@ -1382,7 +1451,11 @@
       const names=['Chronometer','Coolant Temp.','Eng. Panel','Food Disp.','Intercom','M-5 Computer','Shuttle Panel',"Spock's Screen"];
       if(this.stateTime>this.duration('redraw-every',15)){this.stateTime=0;this.index++;}
       const choice=this.setting('display','Random'),index=choice==='Random'?this.index%8:Math.max(0,names.indexOf(choice));
-      if(this.lastPanelSound!==this.index+':'+index){this.lastPanelSound=this.index+':'+index;this.cue([1103,1108,1913,1905,1910,1110,1104,1107][index]);}
+      if(this.lastPanelSound!==this.index+':'+index){
+        this.lastPanelSound=this.index+':'+index;
+        if(index===6)this.shuttleState={position:10,velocity:10,next:0,soundNext:0,seed:(Math.random()*4294967296)>>>0};
+        else this.cue([1103,1108,1913,1905,1910,1110,1104,1107][index]);
+      }
       // These are independent, modestly sized physical instruments moving to a
       // new screen position at each redraw, with black space surrounding them.
       // PANELS 10:0c4d..0eed passes these literal dimensions to placement.
@@ -1390,6 +1463,12 @@
       const designW=[460,290,450,480,345,460,420,450],designH=[180,380,290,215,315,220,350,360];
       const W=designW[index],H=designH[index],seed=this.index+1;
       const x=(this.w-widths[index])*(.12+((seed*37)%79)/100),y=(this.h-heights[index])*(.1+((seed*53)%83)/100);
+      if(index===6&&this.data.shuttleSource){
+        this.draw(g,'shuttle',Math.floor(x)+150,Math.floor(y)+150);
+        this.shuttleTick(this.shuttleState,Math.floor(this.t*1000));
+        g.save();g.translate(Math.floor(x),Math.floor(y));g.beginPath();g.rect(95,50,105,200);g.clip();
+        this.shuttleRay(g,this.shuttleState.position);g.restore();return;
+      }
       g.save();g.translate(x,y);g.scale(widths[index]/W,heights[index]/H);
       const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h);};
       const label=(text,x,y,size=12,c='#e7ae55',align='left')=>this.technicalText(g,text,x,y,size,c,align);
@@ -1442,6 +1521,36 @@
         for(let row=0;row<5;row++)for(let col=0;col<12;col++)rect(110+col*17,90+row*24,4,3,Math.sin(this.t+row+col)>0?'#c5a33d':'#75594c');
       }
       g.restore();
+    }
+    shuttleTick(state,now) {
+      if(now<state.next)return;
+      state.next=now+10;
+      const random=()=>{state.seed=(Math.imul(state.seed,0x15a4e35)+1)>>>0;return(state.seed>>>16)&32767;};
+      if(random()%15===0){
+        if(Math.abs(state.velocity)===10)state.velocity=Math.trunc(state.velocity/-5);
+        else {
+          state.velocity*=-5;
+          if(now>state.soundNext){
+            const cue=random()%2?1104:1108;
+            state.soundNext=now+this.data.shuttleSource.cueMilliseconds[cue]+random()%5000;
+            this.cue(cue);
+          }
+        }
+      }
+      const next=state.position+state.velocity;
+      if(next>=84||next<=1)state.velocity=-state.velocity;
+      state.position=(state.position+state.velocity)&255;
+    }
+    shuttleRay(g,position) {
+      // Native GDI's steep, three-wide pen stamps a3x4 footprint. A browser
+      // stroke antialiases it; integer stamps reproduce the observed pixels.
+      g.fillStyle='#659800';
+      let x=95+position,y=50;const dx=195-x,dy=-200;let error=dx+dy;
+      while(x!==195||y!==250){
+        g.fillRect(x-1,y-1,3,4);const twice=2*error;
+        if(twice>=dy){error+=dy;x++;}
+        if(twice<=dx){error+=dx;y++;}
+      }
     }
     panel(g,label,x,y,w,h) {
       g.fillStyle='#173047';g.fillRect(x,y,w,h);g.fillStyle='#d79555';g.fillRect(x,y,w,25);g.fillStyle='#050b11';g.fillRect(x+10,y+35,w-20,h-45);
@@ -1719,34 +1828,117 @@
       g.putImageData(pixels,0,0);return c;
     }
     mission(g,dt) {
-      const W=this.w,H=this.h,cycle=this.stateTime%180;
-      const camera=cycle<28 || cycle>=40&&cycle<58 || cycle>=98&&cycle<112 || cycle>=150?'kirk':cycle>=112&&cycle<130?'tube':'viewscreen';
-      // The original cuts between three cameras. Kirk, Scotty, and the main
-      // viewscreen never occupy a fabricated composite bridge simultaneously.
-      if(camera==='kirk'){
-        this.firstMissionKirk(g,cycle);
-      } else if(camera==='tube'){
-        this.firstMissionTube(g);
-      } else {
-        const view=this.firstMissionViewGeometry();
-        const [left,top,right,bottom]=view.contentRect;
-        g.fillStyle='#000';g.fillRect(0,0,W,H);
-        g.save();g.beginPath();g.rect(left,top,right-left,bottom-top);g.clip();
-        this.starfield(g);
-        const episode=Math.floor(this.t/180)%8;
-        // Foreground Nomad is drawn after the frame, below.
-        if(cycle>=40 && cycle<98)this.draw(g,1810,left+((cycle-58)/40)*(right-left),H*.61,{flip:true,scale:.75});
-        else if(cycle>=98)this.draw(g,[4232,4230,4239,4243,4249,3002,3004,3000][episode],W*.5,H*.47,{scale:1.1});
+      const director=this.firstMissionDirectorTick(Math.floor(this.t*1000)),scene=director.scene;
+      g.fillStyle='#000';g.fillRect(0,0,this.w,this.h);
+      if(director.camera===2&&scene?.actor)this.firstMissionKirk(g,0,scene.actor);
+      else if(director.camera===3&&scene?.actor)this.firstMissionTube(g,scene.actor);
+      else {
+        const view=this.firstMissionViewGeometry(),[left,top,right,bottom]=view.contentRect;
+        g.save();g.beginPath();g.rect(left,top,right-left,bottom-top);g.clip();this.starfield(g);
+        if(scene?.encounter&&scene.encounter.id!==0)this.firstMissionPaintEncounter(g,scene.encounter);
         g.restore();
-        if(cycle<40){
-          const state=this.firstMissionNomadState(cycle-28);
-          this.firstMissionViewFrame(g,view,!state.behindConsoles);
+        const nomad=scene?.encounter?.id===0?scene.encounter:null;
+        this.firstMissionViewFrame(g,view,!nomad?.behindConsoles);
+        if(nomad){
           g.save();g.beginPath();g.rect(view.x,view.y,view.fittedRect[2]-view.x,view.fittedRect[3]-view.y);g.clip();
-          this.firstMissionNomad(g,cycle-28,view);g.restore();
-          if(state.behindConsoles)this.firstMissionConsoles(g,view);
-        }else this.firstMissionViewFrame(g,view);
+          this.firstMissionPaintEncounter(g,nomad);g.restore();
+          if(nomad.behindConsoles)this.firstMissionConsoles(g,view);
+        }
       }
-      this.firstMissionAmbient();
+      if(!director.voiceBusy)this.firstMissionAmbient();
+    }
+    firstMissionDirectorTick(now) {
+      let director=this.missionDirector;
+      if(!director||director.layer!==this.layer||director.w!==this.w||director.h!==this.h||now<director.last){
+        this.firstMissionSeed=Math.floor(Math.random()*65536);
+        const pools={},source=this.data.missionSource;
+        //22 initializes these four independent weighted pools once. Reusing
+        //their state across cameras matters; recreating pools alters repeats.
+        for(const name of ['kirk','tube','general','ships']){
+          const description=source.closeupAudio.pools[name]||source.encounterAudio.pools[name];
+          pools[name]=this.firstMissionPool(description.slots,description.weights);
+        }
+        director=this.missionDirector={layer:this.layer,w:this.w,h:this.h,last:now,phase:2,camera:2,previous:2,
+          pools,scene:null,serial:0,forcedReturn:false,voiceBusy:false,supportedEncounters:source.browserSupport.encounters};
+      }
+      director.last=now;
+      if(director.phase===5){
+        let camera;
+        do camera=this.firstMissionChooseCamera(director.previous,director.forcedReturn);
+        while(camera===3&&!this.firstMissionTubeCreate);
+        director.forcedReturn=false;director.phase=camera;return director;
+      }
+      if(director.phase===0){
+        director.camera=0;director.previous=0;director.scene=null;director.phase=1;return director;
+      }
+      if(director.phase===2||director.phase===3){
+        const camera=director.phase,key='mission-camera-'+(++director.serial);
+        director.forcedReturn=camera===2&&Math.trunc(this.firstMissionRandom()*3/32768)===0;
+        //The constructor's independent one-in25 embedded Nomad is still a
+        //separate fidelity gap. Preserve its draw; do not substitute an actor.
+        if(camera===2)this.firstMissionRandom();
+        const actor=camera===2?this.firstMissionKirkCreate(key,now):this.firstMissionTubeCreate(key,now);
+        const initial=this.firstMissionVoiceTimeline(director.pools[camera===2?'kirk':'tube'],
+          this.data.missionSource.soundLengths.milliseconds,director.forcedReturn,true);
+        const plan={cues:initial.cues,times:initial.initialCueTimesMilliseconds,
+          duration:initial.initialDurationMilliseconds,start:now,index:0,phase:0,events:[],
+          kinds:initial.cues.map(cue=>cue===this.data.missionSource.closeupAudio.forcedKirkReturnCue?1:0),quiet:[]};
+        actor.start=now;actor.duration=plan.duration;
+        director.scene={actor,plan,sent:0};director.camera=camera;director.previous=camera;director.phase=4;
+        director.voiceBusy=false;return director;
+      }
+      const scene=director.scene;
+      if(director.phase===4){
+        const done=director.camera===2?this.firstMissionKirkDone(scene.actor,now):((now-scene.actor.start)>>>0)>(scene.actor.duration>>>0);
+        if(done){director.phase=5;director.voiceBusy=false;return director;}
+        //22:1232-125e ticks shared26 before the active15/45 actor.
+        this.firstMissionVoiceTick(scene.plan,scene.actor,now);
+        if(director.camera===2)this.firstMissionKirkTick(scene.actor,now);
+        else this.firstMissionTubeTick(scene.actor,now);
+        director.voiceBusy=scene.plan.phase===2;
+      }else if(director.phase===1){
+        if(!scene){
+          let id;do id=Math.trunc(this.firstMissionRandom()*15/32768);while(!director.supportedEncounters.includes(id));
+          const view=this.firstMissionViewGeometry(),bounds=(id===0?view.fittedRect:view.contentRect).map(Math.trunc);
+          const behind=id===0&&Math.trunc(this.firstMissionRandom()*2/32768)===0;
+          const encounter=this.firstMissionEncounter(id,bounds,director.pools[id===3||id===13?'ships':'general'],now);
+          encounter.behindConsoles=behind;director.scene={encounter,sent:0};return director;
+        }
+        this.firstMissionEncounterTick(scene.encounter,now);director.voiceBusy=scene.encounter.voice.active;
+        if(scene.encounter.done){director.phase=5;director.voiceBusy=false;}
+      }
+      const events=director.scene.plan?.events||director.scene.encounter?.events||[];
+      while(director.scene.sent<events.length){const event=events[director.scene.sent++];if(this.flag('sound',true))this.cue(event.cue);}
+      return director;
+    }
+    firstMissionPaintEncounter(g,state) {
+      const image=this.images[state.bitmap];if(!image||state.removed)return;
+      g.save();g.translate(state.flip?state.x+state.width:state.x,state.y);if(state.flip)g.scale(-1,1);g.drawImage(image,0,0);g.restore();
+      if(state.id===0){
+        const source=this.data.missionSource.nomadMotion;
+        if(!state.lamps){state.lamps=source.lights.positions.map(()=>source.lights.offColor);state.nextLamp=state.start;}
+        if(state.last>state.nextLamp){
+          state.nextLamp=state.last+source.lights.milliseconds;
+          state.lamps=state.lamps.map(()=>Math.floor(Math.random()*2)?source.lights.colors[Math.floor(Math.random()*source.lights.colors.length)]:source.lights.offColor);
+        }
+        source.lights.positions.forEach(([x,y],i)=>{g.fillStyle='rgb('+state.lamps[i].join(',')+')';g.fillRect(state.x+x,state.y+y,...source.lights.sizes[i]);});
+      }
+      if(state.id===11&&state.beamActive){
+        const source=this.data.missionSource.beams,[left,top,right,bottom]=state.bounds;
+        const middle=Math.trunc((left+right)/2),inset=Math.trunc((right-left)/source.originDivisor);
+        const target=[state.x+state.target[0],state.y+state.target[1]];
+        for(const x of [middle-inset,middle+inset])for(const line of this.firstMissionBeamLines([x,bottom],target)){
+          g.fillStyle='rgb('+line.rgb.join(',')+')';
+          //Preserve integer1px lines and GDI's excluded final endpoint. Tie
+          //pixels of this Bresenham sampler remain a native-raster qualifier.
+          let [px,py]=line.origin;const [tx,ty]=line.target;
+          const dx=Math.abs(tx-px),dy=Math.abs(ty-py),sx=px<tx?1:-1,sy=py<ty?1:-1;let error=dx-dy;
+          while(px!==tx||py!==ty){g.fillRect(px,py,1,1);const twice=error*2;if(twice>-dy){error-=dy;px+=sx;}if(twice<dx){error+=dx;py+=sy;}}
+        }
+        const frame=Math.floor((state.last-state.beamStart)/source.impactMilliseconds)%source.impactBitmaps.length;
+        const impact=this.images[source.impactBitmaps[frame]];
+        if(impact)g.drawImage(impact,target[0]-Math.trunc(impact.width/2),target[1]-Math.trunc(impact.height/2));
+      }
     }
     firstMissionViewGeometry() {
       const source=this.data.missionSource,scale=Math.min(this.w/source.referenceSize[0],this.h/source.referenceSize[1]);
@@ -1831,6 +2023,218 @@
       //Nonpositive ranges return zero without advancing the source generator.
       return bound>0?(this.firstMissionRandom()*65536)%bound:0;
     }
+    firstMissionChooseCamera(previous,forcedReturn=false) {
+      //22:1361-13d5: source identifiers are0 viewscreen,2 Kirk,3 Scotty.
+      //A forced return consumes no random draw; retrying the last camera does.
+      if(forcedReturn)return 0;
+      for(;;){
+        const choice=Math.trunc(this.firstMissionRandom()*10/32768);
+        const camera=choice<5?0:choice<8?2:3;
+        if(camera!==previous)return camera;
+      }
+    }
+    firstMissionRectangles(start,end,count) {
+      //37:0541 builds the scaled image banks. This specifies rectangles;
+      //Windows stretch-raster pixels require separate qualification.
+      const wrap=value=>value<<16>>16,out=[start.slice()];
+      for(let i=1;i<count-1;i++)out.push(start.map((value,axis)=>wrap(value+Math.trunc(wrap(end[axis]-value)*i/(count-1)))));
+      out.push(end.slice());return out;
+    }
+    firstMissionPool(slots,weights=slots.map(()=>1),initialHistory=0) {
+      const pool={values:slots.flatMap((slot,i)=>Array(weights[i]).fill(slot)),history:initialHistory,index:0};
+      this.firstMissionShuffle(pool);pool.index=0;pool.history=-1;return pool;
+    }
+    firstMissionShuffle(pool) {
+      //47's original swap index omits the usual +i. History tracks the
+      //previous FIRST entry; GetNext does not replace it with the last cue.
+      for(let attempt=0;attempt<100;attempt++){
+        for(let i=0;i<pool.values.length-1;i++){
+          const j=Math.trunc(this.firstMissionRandom()*(pool.values.length-i)/32768);
+          [pool.values[i],pool.values[j]]=[pool.values[j],pool.values[i]];
+        }
+        if((pool.history===-1||pool.values[0]!==pool.history)&&pool.values.every((v,i)=>!i||v!==pool.values[i-1]))break;
+      }
+      pool.history=pool.values[0];
+    }
+    firstMissionNext(pool) {
+      const value=pool.values[pool.index++];
+      if(pool.index>=pool.values.length){this.firstMissionShuffle(pool);pool.index=0;}
+      return value;
+    }
+    firstMissionVoiceTimeline(pool,lengths,forcedReturn=false,soundDevice=true) {
+      //26:081b initializes this plan.26:055f readiness waits can subsequently
+      //shift its times/duration; these are not unconditional camera cutoffs.
+      if(!soundDevice)return {cues:[],initialCueTimesMilliseconds:[],initialDurationMilliseconds:5000+this.firstMissionRange(10000)};
+      const count=1+Math.trunc(this.firstMissionRandom()*2/32768);
+      const slots=Array.from({length:count},()=>this.firstMissionNext(pool));
+      const times=Array.from({length:count},()=>this.firstMissionRange(15000));
+      if(count===2&&times[0]>times[1]){times.reverse();slots.reverse();}
+      if(forcedReturn){slots.push(32);times.push(times.at(-1)+this.firstMissionRange(15000-times.at(-1))+750);}
+      const cues=slots.map(slot=>this.data.missionSource.cueSlots[slot&0x3fff].cue);
+      let next=0;
+      cues.forEach((cue,i)=>{times[i]=Math.max(times[i],next);next=times[i]+lengths[cue]+750;});
+      const duration=Math.max(5000,times.at(-1)+lengths[cues.at(-1)]+Math.trunc(this.firstMissionRandom()*5000/32768)+1000);
+      return {cues,initialCueTimesMilliseconds:times,initialDurationMilliseconds:duration};
+    }
+    firstMissionVoiceTick(plan,actor,now) {
+      const elapsed=(now-plan.start)>>>0,index=plan.index;
+      const shift=delta=>{
+        for(let i=plan.index;i<plan.times.length;i++)plan.times[i]=(plan.times[i]+delta)>>>0;
+        plan.savedDuration=(plan.savedDuration+delta)>>>0;
+      };
+      if(plan.phase===0&&index<plan.cues.length&&elapsed>plan.times[index]){
+        if(![3,4,8].includes(actor.baseMode))actor.baseMode=plan.quiet?.[index]?7:plan.kinds?.[index]?1:2;
+        plan.savedDuration=plan.duration;plan.duration=0xffffffff;plan.phase=1;
+      }else if(plan.phase===1&&[3,4,8].includes(actor.baseMode)){
+        shift((elapsed-plan.times[index])>>>0);
+        plan.voiceEnd=(elapsed+this.data.missionSource.soundLengths.milliseconds[plan.cues[index]])>>>0;
+        plan.savedDuration=Math.max(plan.savedDuration,plan.voiceEnd);
+        plan.events.push({kind:'play',time:now-plan.start,cue:plan.cues[index]});plan.phase=2;
+      }else if(plan.phase===2&&elapsed>plan.voiceEnd){
+        if(plan.quiet?.[index]){if(actor.baseMode===8)actor.baseMode=9;}
+        else if(actor.baseMode===3)actor.baseMode=6;
+        else if(actor.baseMode===4)actor.baseMode=5;
+        plan.index++;plan.phase=3;
+      }else if(plan.phase===3&&actor.baseMode===0){
+        shift((elapsed-plan.voiceEnd)>>>0);plan.duration=plan.savedDuration;plan.phase=0;
+      }
+      actor.duration=plan.duration;actor.start=plan.start;return plan;
+    }
+    firstMissionEncounterTimeline(slots,times,now) {
+      const lengths=this.data.missionSource.soundLengths.milliseconds;
+      const rows=slots.map((slot,i)=>({slot:slot&0x3fff,time:times[i]})).sort((a,b)=>a.time-b.time);
+      const expansion=rows.findIndex(row=>row.slot===4);
+      if(expansion>=0){
+        const base=rows[expansion].time;
+        rows.splice(expansion+1,0,...Array.from({length:4},(_,i)=>({slot:31,time:base+i+1})));
+      }
+      let next=0;
+      rows.forEach((row,i)=>{
+        row.cue=this.data.missionSource.cueSlots[row.slot].cue;
+        if(i)row.time=Math.max(row.time,next+1500);
+        row.length=lengths[row.cue];next=row.time+row.length;
+      });
+      return {rows,start:now,duration:next,index:0,phase:0,active:false,until:0};
+    }
+    firstMissionEncounterSound(state,now) {
+      const plan=state.voice;if(!plan)return;
+      const elapsed=now-plan.start,row=plan.rows[plan.index];
+      if(plan.phase===0&&row&&elapsed>=row.time){
+        plan.until=elapsed+row.length+750;plan.phase=1;plan.active=true;
+        state.events.push({kind:'play',time:now-state.start,cue:row.cue});
+      }else if(plan.phase===1&&elapsed>plan.until){plan.index++;plan.phase=0;plan.active=false;}
+    }
+    firstMissionEncounter(id,bounds,pool,now=0) {
+      const source=this.data.missionSource,scaled=n=>Math.trunc(this.firstMissionRandom()*n/32768);
+      const sizes={0:[3006,54,208],3:[3000,112,95],9:[3007,194,59],11:[3005,213,53],12:[4243,177,209],13:[3003,238,50]};
+      const [bitmap,width,height]=sizes[id],halfW=Math.trunc(width/2),halfH=Math.trunc(height/2);
+      const [left,top,right,bottom]=bounds;
+      const state={id,bitmap,width,height,bounds:bounds.slice(),start:now,last:now,phase:1,done:false,removed:false,events:[],flip:false,nextMove:now};
+      let slots=[],range=45000,tail=0;
+      const next=()=>this.firstMissionNext(pool)&0x3fff;
+      const point=rect=>[rect[0]+scaled(rect[2]-rect[0]),rect[1]+scaled(rect[3]-rect[1])];
+      if(id===0){
+        state.step=scaled(2)===0?4:-4;state.x=state.step>0?left-width:right+width;
+        state.y=bottom-Math.trunc(height/8)-height;state.baseY=state.y;
+        range=Math.trunc((right-left)*25/4);if(range>1000)range-=1000;
+        const extra=scaled(4)===0,count=1+scaled(2);
+        slots=Array.from({length:count},next);if(extra)slots.push(15);
+      }else if(id===9){
+        state.baseY=top+scaled(bottom-top-height-20);scaled(2); //5:0269 forces the consumed heading draw to zero.
+        state.x=left-width;state.y=state.baseY;state.step=4;
+        range=Math.trunc((right-left)*25/4);tail=1000;
+        slots=Array.from({length:1+scaled(2)},next);
+      }else if(id===3||id===13){
+        //23 expands Y outward;40 shrinks Y inward. Their otherwise similar
+        //controllers must not share a guessed endpoint-height rectangle.
+        const expanded=[left-halfW,top+(id===13?-halfH:halfH),right+halfW,bottom+(id===13?halfH:-halfH)];
+        const p0=point(expanded),p3=point(expanded);
+        p0[0]=expanded[0];p3[0]=expanded[2];
+        if(id===13||scaled(2)!==0){[p0[0],p3[0]]=[p3[0],p0[0]];state.flip=id===3;}
+        const middle=Math.trunc((p0[0]+p3[0])/2);
+        state.controls=[p0,[middle,p0[1]],[middle,p3[1]],p3];state.path=this.firstMissionCurve(state.controls);
+        state.x=state.path[0][0]-halfW;state.y=state.path[0][1]-halfH;
+        const count=1+scaled(2),extra=scaled(4)===0,more=scaled(2)!==0;
+        slots=Array.from({length:count},next);
+        if(extra)slots.push(source.shipControllers[id===3?'romulan':'klingon'].optionalSlots[scaled(2)]);
+        if(more)slots.push(6);tail=2000;
+      }else if(id===11){
+        //9:0161 initializer consumes BOTH target draws, including zero-heightY.
+        state.target=point([Math.trunc(width/3),halfH,width-Math.trunc(width/8),halfH]);
+        const y=top+scaled(bottom-top-height-20)+halfH;
+        state.from=[left-halfW,y];state.to=[right+halfW,y];
+        if(scaled(2)!==0){[state.from,state.to]=[state.to,state.from];state.flip=true;state.target[0]=width-state.target[0]-1;}
+        state.x=state.from[0]-halfW;state.y=state.from[1]-halfH;
+        slots=source.planetKillerController.slots.slice();
+        const shorter=scaled(5)+1;if(shorter<4)slots.length=shorter;
+        let insert=scaled(slots.length)+1;if(insert===slots.length-1)insert=slots.length;
+        slots.splice(insert,0,next());
+        state.beamRequests=[];state.beamActive=false;
+      }else if(id===12){
+        state.x=Math.trunc((left+right)/2)-halfW;
+        state.y=(bottom-top<height?top+halfH:bottom-halfH)-halfH;
+        const count=1+scaled(2),extra=scaled(4)===0,more=scaled(2)!==0;
+        slots=Array.from({length:count},next);
+        if(extra)slots.push(source.encounterAudio.balokOptionalSlots[scaled(2)]);
+        if(more)slots.push(source.encounterAudio.balokOptionalSlots[2]);tail=2000;
+      }
+      state.voice=this.firstMissionEncounterTimeline(slots,slots.map((_,i)=>id===11?1500+i*4000:this.firstMissionRange(range)),now);
+      state.duration=state.voice.duration+tail;
+      if(id===11){
+        state.duration=Math.trunc(state.voice.duration*(right-left+width)/Math.trunc((right-left)*3/4));
+        state.beamIndex=state.voice.rows.findIndex(row=>row.slot===16);
+      }
+      return state;
+    }
+    firstMissionEncounterTick(state,now) {
+      this.firstMissionEncounterSound(state,now);
+      const {id,width,height,bounds}=state,[left,top,right,bottom]=bounds,elapsed=now-state.start;
+      if(id===0||id===9){
+        if(state.phase<3){
+          if(now>state.nextMove){
+            state.x+=state.step;
+            const wave=id===0?this.data.missionSource.nomadMotion.wave:this.data.missionSource.botanyMotion.wave;
+            const middle=state.x+Math.trunc(width/2);
+            state.y=state.baseY+wave[Math.abs(Math.trunc(middle/8))%wave.length];state.nextMove=now+25;
+          }
+          if(id===0){
+            if(state.phase===1&&state.x>left&&state.x<right-width&&state.y>top&&state.y<bottom-height)state.phase=2;
+            else if(state.phase===2&&!(state.x>left-width&&state.x<right&&state.y>top-height&&state.y<bottom))state.phase=3;
+          }else if(state.x+Math.trunc(width/2)<left-width||state.x+Math.trunc(width/2)>right+width)state.phase=3;
+        }else if(elapsed>state.duration)state.done=true;
+      }else if(id===3||id===13){
+        if(state.phase===1){
+          if(elapsed<state.duration){
+            const point=state.path[Math.trunc(elapsed*256/state.duration)];state.x=point[0]-Math.trunc(width/2);state.y=point[1]-Math.trunc(height/2);
+          }else {state.phase=2;state.removed=true;}
+        }else if(state.phase===2)state.done=true;
+      }else if(id===11){
+        const active=state.voice.active&&state.voice.index===state.beamIndex;
+        if(state.phase===1||state.phase===2){
+          if(elapsed>=state.duration){state.removed=true;state.phase=3;}
+          else {
+            if(active)state.phase=2;
+            const position=state.from.map((n,i)=>n+Math.trunc((state.to[i]-n)*Math.trunc(elapsed*65535/state.duration)/65535));
+            const wave=this.data.missionSource.planetKillerController.wave;
+            position[1]+=wave[Math.abs(Math.trunc(position[0]/8))%wave.length];
+            state.x=position[0]-Math.trunc(width/2);state.y=position[1]-Math.trunc(height/2);
+          }
+        }else if(state.phase===3)state.done=true;
+        if(active!==state.beamActive){
+          state.beamRequests.push({time:now-state.start,active,target:[state.x+state.target[0],state.y+state.target[1]]});
+          if(active)state.beamStart=now;state.beamActive=active;
+        }
+      }else if(id===12){
+        if(state.phase===1&&elapsed>=state.duration)state.phase=2;
+        else if(state.phase===2)state.done=true;
+      }
+      state.last=now;return state;
+    }
+    firstMissionBeamLines(origin,target,alignTarget=this.data.missionSource.beams.alignTarget) {
+      const source=this.data.missionSource.beams;
+      return source.colors.map((rgb,i)=>({origin:[origin[0]+(alignTarget?0:i-Math.trunc(source.width/2)),origin[1]],
+        target:[target[0]+(alignTarget?i-Math.trunc(source.width/2):0),target[1]],rgb}));
+    }
     firstMissionCurve(controls) {
       const {a,b,count}=this.data.missionSource.curveGenerator.weights;
       // Original4 converts negative source integers with a one-unit decrement,
@@ -1857,7 +2261,172 @@
       const id=data.cues[Math.floor(draw()*data.cues.length)];state.playing=String(id);this.cue(id);
       state.phase+=1+Math.floor(draw()*4);if(state.phase>3)state.phase=0;
     }
-    firstMissionKirk(g,cycle) {
+    firstMissionKirkHeadReady(state) {
+      // Both original19:0309 and19:032a accept only logical poses0..9.
+      return state.head<=this.data.actorData.kirk.headReadyMaximum;
+    }
+    firstMissionKirkSpeechReady(state) {
+      // Shared26:04a1, distinct from head19 readiness and camera Done.
+      return state.baseMode===3||state.baseMode===4||state.baseMode===8;
+    }
+    firstMissionKirkBlocked(state) {
+      // Original15:185b is an idle-effect/pose guard, not the camera Done
+      // function or shared26's separate speech readiness predicate.
+      return state.pose>13 || state.pose===13&&state.baseMode===2 ||
+        state.pose===8&&state.subphase===0 || state.pose===7&&!state.chance || !!state.blink;
+    }
+    firstMissionKirkDone(state,now) {
+      if(state.nomadPresent && state.nomadPointer && (!state.embeddedNomadDone || now<state.nomadDeadline))return false;
+      // Original26:0507 uses unsigned elapsed and a strict greater test.
+      return ((now-state.start)>>>0)>(state.duration>>>0);
+    }
+    firstMissionKirkSelectHead(state,head) {
+      if(state.head===head)return;
+      state.head=head;
+      //19:034b preserves overlay positions while the head turns through
+      // transitional10..14. It selects overlay poses only when ready.
+      if(this.firstMissionKirkHeadReady(state))state.overlayPose=head;
+    }
+    firstMissionKirkInitializePose(state,now,random=()=>this.firstMissionRandom()) {
+      const data=this.data.actorData.kirk,parts=data.poseComponents[state.pose-1];
+      if(!parts)throw Error('Invalid original Kirk pose '+state.pose);
+      //21:0000 consumes the hold random value even on a fixed100ms pose.
+      const hold=now+Math.floor(random()*data.holdRandomMilliseconds/32768);
+      this.firstMissionKirkSelectHead(state,parts[0]);state.torso=parts[1];state.arm=parts[2];
+      if([1,10,12,15].includes(state.pose))state.effect=0;
+      if(state.pose===21){
+        if(state.effect || ![2,7].includes(state.baseMode))throw Error('Invalid original Kirk effect entry');
+        state.effect=state.baseMode===2?1:2;
+      }
+      const turning=state.baseMode===2||state.baseMode===7;
+      const long=state.pose===1?!(state.previous===2&&turning):
+        state.pose===2?state.chance||state.previous===10:
+        state.pose===4?turning||state.chance||state.previous===12:
+        state.pose===5||state.pose===7?state.chance:
+        state.pose===10?state.chance||state.previous===2:
+        [3,6,8,9,11,12,13].includes(state.pose);
+      state.deadline=long?hold:now+data.poseMilliseconds;return state.deadline;
+    }
+    firstMissionKirkNextPose(state,now,random=()=>this.firstMissionRandom()) {
+      // Literal21:089a graph. Branches depend on the previous global pose,
+      // a continuation flag and shared26 mode; never a uniform frame cycle.
+      const {pose,previous,chance,baseMode}=state;
+      const choose=values=>values[Math.floor(random()*values.length/32768)];
+      const invalid=()=>{throw Error('Invalid original Kirk transition '+pose+'/'+previous+'/'+baseMode);};
+      switch(pose){
+        case 1:
+          if(baseMode===0)return choose([2,4,15,13]);
+          if(baseMode===1)return 1;
+          if(baseMode===2||baseMode===7)return 4;
+          if(baseMode===5||baseMode===9){state.baseMode=0;return 1;}return invalid();
+        case 2:
+          if(previous===1)return chance?choose([10,1]):3;
+          if(previous===3)return chance?choose([10,3]):1;
+          if(previous===10)return chance?10:choose([1,3]);return invalid();
+        case 3:return chance&&previous!==11?11:2;
+        case 4:
+          if(baseMode===2||baseMode===7)return 17;
+          if(previous===1)return chance?choose([12,1]):5;
+          if(previous===5)return chance?choose([12,5]):1;
+          if(previous===12)return chance?12:choose([5,1]);return invalid();
+        case 5:
+          if(previous===4)return chance?4:6;
+          if(previous===6)return chance?6:4;return invalid();
+        case 6:return 5;
+        case 7:
+          if(previous===8||previous===9)return 16;
+          if(previous===16)return chance?16:8;return invalid();
+        case 8:case 9:return baseMode===2||baseMode===7?7:choose([7,14]);
+        case 10:
+          if(previous===11)return chance?choose([11,2]):13;
+          if(previous===13)return chance?choose([2,13]):11;
+          if(previous===2)return chance?2:choose([13,11]);return invalid();
+        case 11:return chance&&previous!==3?3:10;
+        case 12:return choose([13,4]);
+        case 13:
+          if([0,5,9].includes(baseMode))return choose([1,10,12,15]);
+          if(baseMode===1||baseMode===8)return 13;
+          if(baseMode===2){
+            if(state.effect!==1)return 1;
+            if(!state.nomadPresent || now<=state.nomadStart || now>state.nomadEnd)state.baseMode=4;
+            return 13;
+          }
+          if(baseMode===7){if(state.effect===2){state.baseMode=8;return 13;}return 1;}return invalid();
+        case 14:
+          if(previous===8)return 9;
+          if(previous===9)return 8;return invalid();
+        case 15:
+          if(previous===1||previous===13)return 16;
+          if(previous===16)return choose([13,1]);return invalid();
+        case 16:
+          if(previous===7)return 15;
+          if(previous===15)return 7;return invalid();
+        case 17:return 18;
+        case 18:return 19;
+        case 19:return 21;
+        case 20:return 13;
+        case 21:return 20;
+        default:return invalid();
+      }
+    }
+    firstMissionKirkTick(state,now,random=()=>this.firstMissionRandom()) {
+      const data=this.data.actorData.kirk,scaled=count=>Math.floor(random()*count/32768);
+      const speaking=()=>state.baseMode===3||state.baseMode===4;
+      if(state.pose===0){
+        state.pose=1;state.head=2;state.torso=0;state.arm=0;state.overlayPose=2;
+        state.subphase=0;state.effect=0;state.blink=false;state.blinkDeadline=now;
+      }
+      // The master22 director ticks shared26 BEFORE15 at this timestamp.
+      // Request1 waits for a stable head and the embedded Nomad quote window.
+      if(state.baseMode===1 && this.firstMissionKirkHeadReady(state) &&
+        (!state.nomadPresent || now<=state.nomadStart || now>state.nomadEnd)){
+        state.baseMode=3;state.deadline=now-1;
+      }
+      if(!state.blink && now>state.blinkDeadline && this.firstMissionKirkHeadReady(state) && !this.firstMissionKirkBlocked(state)){
+        state.blinkDeadline=now+scaled(300);state.deadline=now-1;state.blink=true;
+      }
+      if(speaking()&&now>state.deadline){state.mouthVisible=!state.mouthVisible;state.deadline=now+data.mouthMilliseconds;}
+      if(state.blink&&now>state.deadline){state.eyesVisible=!state.eyesVisible;state.deadline=now+data.blinkMilliseconds;}
+      if(!state.blink&&!speaking()&&state.baseMode!==6){
+        if(state.subphase===0){
+          state.chance=scaled(5)===0;
+          this.firstMissionKirkInitializePose(state,now,random);state.subphase=1;
+        }else if(state.subphase===1){
+          if(now>state.deadline)state.subphase=2;
+        }else if(state.subphase===2){
+          if(state.chance)state.chance=scaled(3)===0;
+          const next=this.firstMissionKirkNextPose(state,now,random);
+          state.previous=state.pose;state.pose=next;state.subphase=0;state.chance=false;
+        }
+      }
+      // These close-mouth and blink-completion branches follow the source
+      // pose/effect updates, not a second independent animation interval.
+      if(state.baseMode===6){state.baseMode=0;state.mouthVisible=false;}
+      if(state.baseMode===5)state.mouthVisible=false;
+      if(state.blink&&now>state.blinkDeadline){state.blink=false;state.blinkDeadline=now+scaled(6000);state.eyesVisible=false;}
+      state.last=now;state.speechReady=this.firstMissionKirkSpeechReady(state);
+      state.blocked=this.firstMissionKirkBlocked(state);state.done=this.firstMissionKirkDone(state,now);return state;
+    }
+    firstMissionKirkCreate(key,now) {
+      let state=this.kirkSourceState;
+      if(!state || state.key!==key || state.layer!==this.layer || state.w!==this.w || state.h!==this.h || now<state.last){
+        //15:0a0a initializes head2, torso0 and arm0. Rare embedded Nomad's
+        // controller belongs to the master; its flag/timers are explicit inputs.
+        state=this.kirkSourceState={key,layer:this.layer,w:this.w,h:this.h,last:now,start:now,duration:0xffffffff,
+          pose:0,previous:0,subphase:0,effect:0,chance:false,head:2,torso:0,arm:0,overlayPose:2,
+          deadline:now,blink:false,blinkDeadline:now,eyesVisible:false,mouthVisible:false,baseMode:0,
+          nomadPresent:false,nomadPointer:false,embeddedNomadDone:false,nomadDeadline:0,nomadStart:0,nomadEnd:0};
+      }
+      return state;
+    }
+    firstMissionKirkState(key,now,voice={},random=()=>this.firstMissionRandom()) {
+      const state=this.firstMissionKirkCreate(key,now);
+      for(const field of ['baseMode','start','duration','nomadPresent','nomadPointer','embeddedNomadDone','nomadDeadline','nomadStart','nomadEnd']){
+        if(Object.hasOwn(voice,field))state[field]=voice[field];
+      }
+      return this.firstMissionKirkTick(state,now,random);
+    }
+    firstMissionKirk(g,cycle,state=null) {
       const data=this.data.actorData;if(!data)return;
       const cx=Math.trunc(this.w/2),cy=Math.trunc(this.h/2);
       // MISSION 17:090e selects the eight-bit bank for a colour canvas.
@@ -1881,27 +2450,112 @@
         const phase=Math.floor(this.t*.7)+panel;
         for(let light=0;light<3;light++)paint(3500+(light+phase)%3,[left+1+((phase+light*3)%6)*7,top+1+((phase*2+light)%7)*4]);
       }
-      const kirk=data.kirk,body=Math.floor(this.t/8)%2,head=Math.floor(this.t/4)%9,arm=cycle<8?Math.floor(this.t*2)%4:4;
+      const kirk=data.kirk;
+      state=state||this.firstMissionKirkState('legacy-camera',Math.floor(this.t*1000));
       paint(kirk.legs.bitmap,kirk.legs.xy);
-      paint(kirk.torso.bitmap+kirk.torso.frames[body],kirk.torso.positions[body]);
-      paint(kirk.head.bitmap+kirk.head.frames[head],kirk.head.positions[head]);
-      paint(kirk.arm.bitmap+kirk.arm.frames[arm],kirk.arm.positions[arm]);
+      paint(kirk.torso.bitmap+kirk.torso.frames[state.torso],kirk.torso.positions[state.torso]);
+      paint(kirk.head.bitmap+kirk.head.frames[state.head],kirk.head.positions[state.head]);
+      if(state.eyesVisible)paint(kirk.eyes.bitmap+kirk.eyes.frames[state.overlayPose],kirk.eyes.positions[state.overlayPose]);
+      if(state.mouthVisible&&this.flag('sound',true))paint(kirk.mouth.bitmap+kirk.mouth.frames[state.overlayPose],kirk.mouth.positions[state.overlayPose]);
+      //15 initializes torso, head (which adds eyes then mouth), then arm.
+      // The foreground arm can cover an overlay in the communicator pose.
+      paint(kirk.arm.bitmap+kirk.arm.frames[state.arm],kirk.arm.positions[state.arm]);
     }
-    firstMissionTube(g) {
+    firstMissionTubeCreate(key,now) {
+      let state=this.tubeSourceState;
+      if(!state || state.key!==key || state.layer!==this.layer || state.w!==this.w || state.h!==this.h || now<state.last){
+        state=this.tubeSourceState={key,layer:this.layer,w:this.w,h:this.h,last:now,start:now,duration:0xffffffff,
+          initialized:false,baseMode:0,head:0,arm:0,sleeve:0,headPhase:2,armPhase:2,headSteps:0,armSteps:0,
+          headDeadline:now,armDeadline:now,flashPhase:0,flashSteps:0,flashDeadline:now,paletteDeadline:now,
+          paletteSwapped:false,electricalOn:false,lightningOn:false};
+      }
+      return state;
+    }
+    firstMissionTubeTick(state,now,random=()=>this.firstMissionRandom()) {
+      const source=this.data.actorData.tube.controller,scaled=count=>Math.floor(random()*count/32768);
+      state.events=[];
+      if(!state.initialized){
+        state.head=state.arm=state.sleeve=0;state.headPhase=state.armPhase=2;
+        state.headDeadline=now+scaled(source.headHoldRandomMilliseconds);
+        state.armDeadline=now+scaled(source.armHoldRandomMilliseconds);
+        state.flashDeadline=now+scaled(source.flashHoldRandomMilliseconds);state.initialized=true;
+      }
+      //45:08d5 acknowledges the shared26 request on the next actor tick;
+      // there is no fabricated head/arm wait or independent speaking loop.
+      if(state.baseMode===1)state.baseMode=3;
+      else if(state.baseMode===2)state.baseMode=4;
+      else if(state.baseMode===5||state.baseMode===6)state.baseMode=0;
+      const electrical=()=>{state.electricalOn=!state.electricalOn;state.events.push('electrical');};
+      const lightning=()=>{state.lightningOn=!state.lightningOn;state.events.push('lightning');};
+      switch(state.flashPhase){
+        case 0:
+          if(now>state.flashDeadline){
+            state.flashSteps=(scaled(3)+1)*2;electrical();state.flashPhase=1;state.flashDeadline=now+source.flashStepMilliseconds;
+          }break;
+        case 1:
+          if(state.flashSteps===0){
+            electrical();state.flashPhase=0;state.flashDeadline=now+scaled(source.flashHoldRandomMilliseconds);
+          }else if(now>state.flashDeadline){
+            lightning();state.flashPhase=2;state.flashSteps=(state.flashSteps-1)&65535;
+            state.flashDeadline=now+source.flashStepMilliseconds;state.paletteSwapped=false;state.paletteDeadline=now+source.paletteStepMilliseconds;
+          }break;
+        case 2:
+          if(now>state.flashDeadline&&!state.paletteSwapped){
+            lightning();state.flashPhase=1;state.flashSteps=(state.flashSteps-1)&65535;state.flashDeadline=now+source.flashStepMilliseconds;
+          }else if(now>state.paletteDeadline){
+            state.paletteSwapped=!state.paletteSwapped;state.events.push('paletteSwap');state.paletteDeadline=now+source.paletteStepMilliseconds;
+          }break;
+        default:throw Error('Invalid original Scotty flash phase');
+      }
+      switch(state.headPhase){
+        case 2:
+          if(now>state.headDeadline){state.headSteps=scaled(5);state.headPhase=scaled(2)===0?1:0;state.headDeadline=now+source.headStepMilliseconds;}break;
+        case 0:case 1:
+          if(state.head===(state.headPhase===0?0:4)||state.headSteps===0){
+            state.headPhase=2;state.headDeadline=now+scaled(source.headHoldRandomMilliseconds);
+          }else if(now>state.headDeadline){
+            state.head+=state.headPhase===0?-1:1;state.headDeadline=now+source.headStepMilliseconds;state.headSteps--;
+          }break;
+        default:throw Error('Invalid original Scotty head phase');
+      }
+      switch(state.armPhase){
+        case 2:
+          if(now>state.armDeadline){state.armSteps=scaled(7);state.armPhase=scaled(2)===0?1:0;state.armDeadline=now+source.armStepMilliseconds;}break;
+        case 0:case 1:
+          if(state.armSteps===0){state.armPhase=2;state.armDeadline=now+scaled(source.armHoldRandomMilliseconds);}
+          else if(state.arm===(state.armPhase===0?0:3)){state.armPhase=1-state.armPhase;}
+          else if(now>state.armDeadline){
+            state.arm+=state.armPhase===0?-1:1;
+            if(state.armPhase===0&&state.arm===1)state.sleeve=0;
+            if(state.armPhase===1&&state.arm===2)state.sleeve=1;
+            state.armDeadline=now+source.armStepMilliseconds;state.armSteps--;
+          }break;
+        default:throw Error('Invalid original Scotty arm phase');
+      }
+      state.last=now;state.speechReady=this.firstMissionKirkSpeechReady(state);
+      //45's vtable binds Done directly to26:0507, without a Kirk/Nomad gate.
+      state.done=((now-state.start)>>>0)>(state.duration>>>0);return state;
+    }
+    firstMissionTube(g,state=null) {
       const data=this.data.actorData?.tube;if(!data)return;
       const cx=Math.trunc(this.w/2),cy=Math.trunc(this.h/2);
       for(const polygon of data.polygons[1]){
         g.fillStyle='rgb('+polygon.rgb.join(',')+')';g.beginPath();
         polygon.points.forEach(([x,y],i)=>i?g.lineTo(cx+x,cy+y):g.moveTo(cx+x,cy+y));g.closePath();g.fill();
       }
+      //46:1e80 paints this source ellipse after its cached polygon background;
+      // it is the oval backplate behind Scotty, not transparent torso artwork.
+      const ellipse=data.backplateEllipse,[left,top,right,bottom]=ellipse.rect;
+      g.fillStyle='rgb('+ellipse.depthColors[2].join(',')+')';g.beginPath();
+      g.ellipse(cx+(left+right)/2,cy+(top+bottom)/2,(right-left)/2,(bottom-top)/2,0,0,Math.PI*2);g.fill();
       const paint=(id,xy)=>{const image=this.images[String(id)];if(image)g.drawImage(image,cx+xy[0],cy+xy[1]);};
-      // 42:0099/00d6,43:0099/00d6,44/45 load these independent parts.
+      //41 sleeve,42 torso,43 arm and44 head load independent source parts.
       // Positions are original data99,101,103,105; no oversized cutout actor.
       paint(data.torso.bitmap,data.torso.xy);
-      const sleeve=Math.floor(this.t*2)%2,arm=Math.floor(this.t*2)%4,head=Math.floor(this.t*2)%5;
-      paint(data.sleeve.bitmap+data.sleeve.frames[sleeve],data.sleeve.positions[sleeve]);
-      paint(data.arm.bitmap+data.arm.frames[arm],data.arm.positions[arm]);
-      paint(data.head.bitmap+data.head.frames[head],data.head.positions[head]);
+      state=state||this.firstMissionTubeTick(this.firstMissionTubeCreate('legacy-camera',Math.floor(this.t*1000)),Math.floor(this.t*1000));
+      paint(data.sleeve.bitmap+data.sleeve.frames[state.sleeve],data.sleeve.positions[state.sleeve]);
+      paint(data.arm.bitmap+data.arm.frames[state.arm],data.arm.positions[state.arm]);
+      paint(data.head.bitmap+data.head.frames[state.head],data.head.positions[state.head]);
     }
     sounder(g,dt) {
       const audio=window.AfterDarkAudio;

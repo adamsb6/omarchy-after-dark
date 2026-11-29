@@ -4,7 +4,7 @@ Version 0.4 adds all **16 modules** from the user's two 1992 Windows Star Trek
 Edition floppies. Search for **Star Trek** in the native panel or tray picker.
 They participate in the normal preview, idle, shuffle, lock and privacy controls.
 Playback does not load Windows programs. Artwork, bitmap fonts, text, questions,
-planet records, palettes and sounds are recovered resources. Version 0.4.3 checks
+planet records, palettes and sounds are recovered resources. Version 0.4.4 checks
 the staging against [recordings of all sixteen originals](star-trek-references.md)
 and recovers additional drawing behavior from the original code. Browser animation
 and scene layout remain JavaScript translations.
@@ -21,10 +21,10 @@ show Macintosh After Dark 4.03, a different release from these Windows floppies.
 | Communications | Original messages and six bitmap fonts; distinct transmission mastheads, footer, Horta/redshirt drawing and beam effects. |
 | Final Exam | Original 224 questions and interactive scoring, native Windows console artwork and original FONT105 glyphs. |
 | Final Frontier | Original randomized scenes, flyby and discrete CIRC planet projection; red and blue planet projections verified against native Windows pixels. |
-| Horta | Original opening rock tiles, collision-checked paths and textured digging strips, with source emergence/exit and walking clocks. |
+| Horta | Original caves, paths, walking and fertility/hatching controllers; original egg, shell and baby artwork, with fertility0–100. |
 | Ion Storm | Original signed fixed-point complex-orbit math, scan order, bounded point history and color-speed steps; palette generation remains approximate. |
-| The Mission | Separate Kirk, main viewscreen and Jefferies-tube camera scenes using original components. |
-| Ship Panels | Standalone instruments on black, matching the recording's clock, coolant gauges, intercom, scanner and other displays. |
+| The Mission | Original camera/voice scheduler and Kirk/Scotty pose controllers; six source-backed encounters, with nine still omitted pending recovery. |
+| Ship Panels | Shuttle Panel now uses recovered native artwork, the original scanner/sound controller and native pixel footprints. The other seven instruments remain reconstructions. |
 | Planetary Atlas | All 73 records, 69 original descriptions, original procedural texture maps and three original photographic maps; alternating title bands and typed text. |
 | Scotty's Files | Fourteen source drawing programs,61 original bitmap layers, original fonts/callout lines and actual local phaser art. |
 | Sickbay | Six original vertical scales, pulse/respiration lamps and 22 recovered diagnostic records, replacing the invented ECG panel. |
@@ -36,7 +36,7 @@ show Macintosh After Dark 4.03, a different release from these Windows floppies.
 
 These translations are reference-checked, not verified frame-for-frame replicas.
 Fine composition, physics, camera/gag selection and audio cue timing still contain
-reconstructions. Ship Panels' Shuttle layout remains unverified. Scotty's Files now uses original constructor/layout/annotation programs; its complete
+reconstructions. Shuttle Panel has separate [native pixel and source controller evidence](star-trek-shuttle-windows.json). Scotty's Files now uses original constructor/layout/annotation programs; its complete
 transition and beep scheduling remain unqualified. The Mission and Spock do not yet reproduce
 every original sequence. Atlas uses the original projection tables, with a remaining
 source border/last-row ambiguity. See the

@@ -66,4 +66,45 @@ assert.ok(actor.waiting);assert.equal(sim.hortaPaths[0].active,0);assert.equal(s
 settings['clear-screen-first']='no';sim.resize(640,480);draws.length=0;sim.horta(ctx,.1);
 assert.ok(!draws.some(draw=>draw.id===1676),'Desktop mode must not paint opaque black mineral rectangles');
 assert.equal(sim.hortaPaths.filter(path=>path.opening).length,0);
-console.log('ok — original Horta cave plans, collision/strip geometry,240 transition states, sound pending and desktop mode');
+for(const [value,period] of [['Never',0],['Seldom',148],['Explosive',1],['0',0],['1',298],['51',148],['100',1]]){
+ settings.fertility=value;assert.equal(sim.firstHortaFertilityPeriod(),period,'Original full raw range and safe legacy labels');
+}
+const eggs=JSON.parse(readFileSync(new URL('tests/fixtures/horta-original-fertility.json',root)));
+for(const {input,expected} of eggs.cases){
+ sim.firstHortaSeed=input.seed;
+ const actual=sim.firstHortaEggStep(eggs.path,input.cursor,input.visits,input.opening,input.reverse,input.planned,input.period,()=>input.success);
+ assert.deepEqual(JSON.parse(JSON.stringify({...actual,randomState:sim.firstHortaSeed})),expected,'Original fertility decisions, egg positions, slot fallback and RNG order');
+}
+const babies=JSON.parse(readFileSync(new URL('tests/fixtures/horta-original-babies.json',root)));
+sim.hortaPaths=[{path:babies.path}];
+for(const sample of babies.cases){
+ sim.firstHortaSeed=sample.seed;
+ const baby=sim.firstHortaNewBaby(0,sample.cursor,sample.reverse,0),states=[];
+ assert.equal(Math.round(baby.delay*1000),sample.initialDelay);assert.equal(sim.firstHortaSeed,sample.randomState);
+ for(let i=0;i<sample.ticks;i++){
+  sim.firstHortaAdvanceBaby(baby);
+  states.push({phase:baby.phase,frame:baby.frame,cursor:baby.cursor,rect:[...baby.rect]});
+ }
+ assert.equal(hash(states),sample.statesSha256,'Original complete egg shake/hatch/walking/disappearance state sequence');
+ assert.equal(baby.phase,0,'Original finite baby slots become reusable');
+}
+const spawnCase=eggs.cases.find(sample=>sample.input.success && sample.expected.commands.some(command=>command.hatch));
+const birthInput=spawnCase.input;
+settings.fertility=String(birthInput.period?Math.round((301-birthInput.period)/3):0);
+sim.hortaPaths=[{path:eggs.path,visits:birthInput.visits,opening:birthInput.opening}];sim.hortaBabies=[];
+const birthActor={path:0,phase:'walking',nextCursor:birthInput.cursor,direction:birthInput.reverse?-1:1};
+const rectDraws=[],originalRect=sim.firstHortaDrawRect;sim.firstHortaDrawRect=(_g,id)=>rectDraws.push(id);
+for(let i=0;i<4;i++){birthActor.brood=birthInput.planned;sim.firstHortaSeed=birthInput.seed;sim.firstHortaFertility(birthActor,ctx,0);}
+assert.equal(sim.hortaBabies.length,3,'Only three original baby slots may be active');
+assert.ok(rectDraws.includes(1600),'A full baby-slot pool leaves an original static egg instead');
+sim.hortaBabies[0].phase=0;birthActor.brood=birthInput.planned;sim.firstHortaSeed=birthInput.seed;sim.firstHortaFertility(birthActor,ctx,0);
+assert.equal(sim.hortaBabies.length,3);assert.ok(sim.hortaBabies.every(baby=>baby.phase));sim.firstHortaDrawRect=originalRect;
+sim.hortaPaths=[{points:[{x:100,y:200}]}];draws.length=0;
+sim.firstHortaDrawActor(ctx,{path:0,cursor:0,phase:'walking',direction:1,frame:0,digging:true});
+assert.equal(draws.at(-1).y,184,'Original DrawPart raises a digging body four pixels above the normal floor');
+const fields=JSON.parse(readFileSync(new URL('desktop/extra-modules.json',root))).modules.find(m=>m.id==='star-trek-horta').fields;
+const fertility=fields.find(f=>f.name==='fertility');assert.equal(fertility.default,'51');assert.equal(fertility.type,'range');
+assert.equal(fields.find(f=>f.name==='red-shirts').default,'5','Original raw50 yields five redshirts, rather than resource-caption index4');
+assert.ok(fields.find(f=>f.name==='red-shirts').values.includes('0'));
+assert.ok(Object.keys(fertility.legacyValues).every(value=>!/^\d+$/.test(value)),'Numeric count choices must not become ambiguous range migrations');
+console.log('ok — Horta cave geometry,240 transition states,512 fertility cases,2370 baby states, raw controls and desktop privacy');

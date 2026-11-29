@@ -26,6 +26,11 @@ parser.add_argument('--forced-return',action='store_true')
 parser.add_argument('--no-sound-device',action='store_true')
 parser.add_argument('--range-input',type=Path,help='JSON list of {seed,bound} inputs for original27:0014')
 parser.add_argument('--curve-input',type=Path,help='JSON list of {controls,count} inputs for original4:0000')
+parser.add_argument('--rect-input',type=Path,help='JSON list of {start,end,count} inputs for original37:0541')
+parser.add_argument('--camera-input',type=Path,help='JSON list of {seed,previous,forcedReturn} camera transition inputs')
+parser.add_argument('--pool-input',type=Path,help='JSON list of {seed,slots,weights,count} original47 pool inputs')
+parser.add_argument('--voice-tick-input',type=Path,help='JSON list of controlled original26:055f scheduler state inputs')
+parser.add_argument('--beam-input',type=Path,help='JSON list of original31:0798 {origin,target,clip,alignTarget} geometry inputs')
 parser.add_argument('--encounter',choices=['nomad','botany-bay','planet-killer','romulan','klingon','balok'])
 parser.add_argument('--botany',action='store_true',help='Probe original5:018c Botany Bay drift controller')
 parser.add_argument('--nomad',action='store_true',help='Run original28:019e Nomad movement/sound/clip controller')
@@ -43,6 +48,11 @@ encounter=options.nomad or options.botany or options.planet_killer or options.sh
 if options.bounds and not encounter:parser.error('Caller bounds belong to an encounter probe')
 if options.range_input and (encounter or options.curve_input or options.forced_return or options.no_sound_device):parser.error('Range probe runs separately')
 if options.curve_input and (encounter or options.forced_return or options.no_sound_device):parser.error('Curve probe runs separately')
+if options.rect_input and (encounter or options.curve_input or options.range_input or options.forced_return or options.no_sound_device):parser.error('Rectangle probe runs separately')
+if options.camera_input and (encounter or options.curve_input or options.rect_input or options.range_input or options.forced_return or options.no_sound_device):parser.error('Camera transition probe runs separately')
+if options.pool_input and (encounter or options.curve_input or options.rect_input or options.camera_input or options.range_input or options.forced_return or options.no_sound_device):parser.error('Pool probe runs separately')
+if options.voice_tick_input and (encounter or options.pool_input or options.curve_input or options.rect_input or options.camera_input or options.range_input or options.forced_return or options.no_sound_device):parser.error('Voice tick probe runs separately')
+if options.beam_input and (encounter or options.voice_tick_input or options.pool_input or options.curve_input or options.rect_input or options.camera_input or options.range_input or options.forced_return or options.no_sound_device):parser.error('Beam probe runs separately')
 if options.forced_return and options.camera!='kirk':parser.error('Forced return belongs to Kirk')
 if not 1<=options.clock_step_ms<=100:parser.error('Clock step must be1..100ms')
 if encounter and (options.forced_return or options.no_sound_device):parser.error('Nomad probe has its own sound timeline')
@@ -145,23 +155,36 @@ for i,s in enumerate(m.segs,1):
 lengths={}
 for cue in extract(ROOT/'ST_SND.DLL')[1]:
  with wave.open(io.BytesIO(cue.data)) as f:lengths[cue.id]=f.getnframes()*1000//f.getframerate()
-objects={};handles={};curve_requests=[];raster_requests=[];seed=1992;clock=0;events=[]
+objects={};handles={};curve_requests=[];raster_requests=[];beam_lines=[];beam_pen=[0,0,0];beam_frame=0;seed=1992;clock=0;events=[]
 def args(n=14):
  sp=u.reg_read(UC_X86_REG_SP);ss=u.reg_read(UC_X86_REG_SS)*16;return list(struct.unpack('<'+'H'*n,u.mem_read(ss+sp+4,n*2)))
 def ret(v=0):
  sp=u.reg_read(UC_X86_REG_SP);ss=u.reg_read(UC_X86_REG_SS)*16;o,s=struct.unpack('<HH',u.mem_read(ss+sp,4));u.reg_write(UC_X86_REG_SP,sp+4);u.reg_write(UC_X86_REG_AX,v&65535);u.reg_write(UC_X86_REG_DX,v>>16);u.reg_write(UC_X86_REG_CS,s);u.reg_write(UC_X86_REG_IP,o)
 def hook(_,addr,size,__):
- global seed
+ global seed,beam_pen,beam_frame
  if addr==0xf0000:u.emu_stop();return
  name=traps.get(addr)
  if options.ship and addr==base(4):
   ar=args();controls=[list(struct.unpack('<2h',u.mem_read(ar[i]+ar[i+1]*16,4))) for i in [3,5,7,9]]
   curve_requests.append(dict(count=ar[2],controls=controls))
  if name is None:
-  if not any(base(s)<=addr<base(s)+len(m.segs[s-1]['data']) for s in ([1,4,11] if options.curve_input else [1,4,5,9,11,23,24,27,28,38,40,47] if encounter else [1,26,27,47])):raise RuntimeError(('forbidden',hex(addr),u.reg_read(UC_X86_REG_CS),u.reg_read(UC_X86_REG_IP)))
+  if not any(base(s)<=addr<base(s)+len(m.segs[s-1]['data']) for s in ([1,27,31] if options.beam_input else [1,22] if options.camera_input else [1,37] if options.rect_input else [1,4,11] if options.curve_input else [1,4,5,9,11,23,24,27,28,38,40,47] if encounter else [1,26,27,47])):raise RuntimeError(('forbidden',hex(addr),u.reg_read(UC_X86_REG_CS),u.reg_read(UC_X86_REG_IP)))
   return
  ar=args()
  if 'GetMilliseconds' in name:ret(clock)
+ elif name=='beam-frame-count':ret(3)
+ elif name=='beam-set-frame':beam_frame=ar[2];ret()
+ elif options.beam_input and 'Background@0AddSprite' in name:
+  u.mem_write(ar[2]+ar[3]*16+0x28,bytes(u.mem_read(ar[6]+ar[7]*16,8)));ret()
+ elif options.beam_input and (name=='beam-canvas-noop' or 'XCanvas@0GSave' in name or 'XCanvas@0GRestore' in name or 'XRegion@0RectRegion' in name or 'XRegion@0SectRegion' in name):ret()
+ elif name=='beam-color':beam_pen=[n>>8 for n in struct.unpack('<3H',u.mem_read(ar[2]+ar[3]*16,6))];ret()
+ elif name=='beam-line':
+  points=[list(struct.unpack('<2h',u.mem_read(ar[i]+ar[i+1]*16,4))) for i in [2,4]]
+  beam_lines.append(dict(origin=points[0],target=points[1],rgb=beam_pen));ret()
+ elif name=='sound-state':ret()
+ elif options.voice_tick_input and 'Play$' in name:events.append(dict(kind='play',time=clock,cue=objects[ar[2]+ar[3]*16]));ret()
+ elif name=='camera-service' or (options.camera_input and ('XHeap@0UseHeap' in name or 'XHeap@0RestoreHeap' in name or 'GetCapsLockChange' in name)):ret()
+ elif name=='_SetXRect':u.mem_write(ar[0]+ar[1]*16,struct.pack('<4H',*ar[2:6]));ret()
  elif 'XSound@0$bctr' in name:
   off,seg=alloc();objects[off+seg*16]=None;ret(off+seg*65536)
  elif 'XSound@0LoadSound' in name:objects[ar[0]+ar[1]*16]=ar[2]+ar[3];events.append(dict(kind='load',cue=ar[2]+ar[3]));ret()
@@ -216,7 +239,109 @@ obj=0x90000;pool=0x92000
 seed=options.seed
 if not 0<=seed<=65535:raise ValueError("Original srand takes an unsigned16-bit seed")
 w(base(130)+0x798,seed);w(base(130)+0x79a,0)
-if options.range_input:
+if options.beam_input:
+ for offset in [0x44,0x48,0x50,0x0c,0x18,0x58]:
+  o,t=trap('beam-color' if offset==0x18 else 'beam-line' if offset==0x58 else 'beam-canvas-noop')
+  w(0x70000+offset,o);w(0x70000+offset+2,t)
+ w(0x71000,0);w(0x71002,0x7000)
+ values=[]
+ for request in json.loads(options.beam_input.read_text()):
+  origin,target,clip=request['origin'],request['target'],request['clip']
+  if len(origin)!=2 or len(target)!=2 or len(clip)!=4 or any(not isinstance(n,int) or not -32768<=n<=32767 for n in origin+target+clip) or clip[2]<=clip[0] or clip[3]<=clip[1]:raise ValueError('Beam probe requires signed16-bit points and a nonempty clip rectangle')
+  u.mem_write(obj+0x9c,struct.pack('<4h',*origin,*target));w(obj+0xd4,4);w(obj+0xd8,int(request.get('alignTarget',False)))
+  u.mem_write(obj+0xa4,bytes(u.mem_read(base(93)+0x74,24)));u.mem_write(0x95000,struct.pack('<4h',*clip))
+  beam_lines=[];call(31,0x798,[*ptr(obj),*ptr(0x71000),*ptr(0x95000),*ptr(0x95000),0])
+  value=dict(input=request,lines=beam_lines.copy())
+  if 'times' in request:
+   times=request['times']
+   if not 1<=len(times)<=512 or any(not isinstance(n,int) or not 0<=n<=60000 for n in times) or times!=sorted(times):raise ValueError('Beam times must be1..512 increasing bounded millisecond values')
+   w(obj+0xda,0);w(obj+0xd6,1);w(obj+0xe4,0)
+   u.mem_write(obj+0x88,struct.pack('<HH',*ptr(0x71000)));u.mem_write(obj+0x8c,struct.pack('<4h',*clip))
+   u.mem_write(obj+0x94,struct.pack('<4h',target[0]-11,target[1]-13,target[0]+11,target[1]+13))
+   traps[base(33)+0x3a8]='beam-frame-count';traps[base(33)+0x26c]='beam-set-frame';beam_frame=0
+   timing=[]
+   for clock in times:
+    call(31,0x49f,[*ptr(obj)]);timing.append(dict(time=clock,phase=r(obj+0xda),impactFrame=beam_frame))
+   value['timing']=timing
+  values.append(value)
+ result=dict(sourceSha256=SOURCE_HASHES['MISSION.AD'],controller='31:0798/0967',values=values,
+  qualifications=['Original line geometry, RGB selection and point-offset instructions execute; canvas/region services are trapped.',
+   'Line endpoint coordinates are recorded; Windows GDI clipping/raster pixels are not emulated.'])
+elif options.voice_tick_input:
+ #Initialize a real two-cue1303/1304 plan, then restore its valid private
+ #sound objects for each controlled boundary case. No original actor runs.
+ w(base(130)+0x798,12345);w(base(130)+0x79a,0);w(obj+0x3e,1)
+ call(47,0x99,[*ptr(pool),0x28,sel(93),0x30,sel(93),4]);call(26,0x81b,[*ptr(obj),*ptr(pool),0])
+ baseline=bytes(u.mem_read(obj,256));traps[base(27)+0x544]='sound-state'
+ def put_long(p,n):w(p,n);w(p+2,n>>16)
+ def get_long(p):return r(p)+r(p+2)*65536
+ values=[]
+ for request in json.loads(options.voice_tick_input.read_text()):
+  phase,mode,clock=request['phase'],request['mode'],request['now']
+  if phase not in range(5) or mode not in range(10) or not 0<=clock<=60000:raise ValueError('Controlled voice state out of bounds')
+  u.mem_write(obj,baseline);w(obj+0x3c,phase);w(obj+6,mode);w(obj+0x34,1 if phase==3 else 0)
+  put_long(obj+0x38,0);put_long(obj+8,0xffffffff if phase in [1,2,3] else 10000)
+  put_long(obj+0x1c,500);put_long(obj+0x20,3000)
+  w(obj+0x28,int(request.get('kind',0)));w(obj+0x2e,int(request.get('quiet',False)))
+  put_long(base(130)+0x87a,1000);put_long(base(130)+0x87e,10000)
+  events=[];call(26,0x55f,[*ptr(obj)])
+  values.append(dict(input=request,phase=r(obj+0x3c),mode=r(obj+6),index=r(obj+0x34),
+   times=[get_long(obj+0x1c),get_long(obj+0x20)],duration=get_long(obj+8),
+   voiceEnd=get_long(base(130)+0x87a),savedDuration=get_long(base(130)+0x87e),events=events))
+ result=dict(sourceSha256=SOURCE_HASHES['MISSION.AD'],controller='26:055f',values=values,
+  qualifications=['Original two-cue objects initialized by26:081b; controlled scheduler/mode/timer states are restored before each tick.',
+   'Source actor readiness is supplied as mode; Windows/audio services are trapped and no actor/render code executes.'])
+elif options.pool_input:
+ values=[]
+ for request in json.loads(options.pool_input.read_text()):
+  before,slots,count=request['seed'],request['slots'],request['count'];weights=request.get('weights',[1]*len(slots))
+  if not 0<=before<=65535 or len(slots)!=len(weights) or not 1<=sum(weights)<=32 or not 1<=count<=128 or any(not isinstance(n,int) or not 0<=n<=65535 for n in slots+weights):
+   raise ValueError('Bounded original pool needs a16-bit seed,1..32 weighted entries and1..128 draws')
+  u.mem_write(pool,bytes(1024));u.mem_write(0x95000,struct.pack('<'+'H'*len(slots),*slots));u.mem_write(0x95100,struct.pack('<'+'H'*len(weights),*weights))
+  w(base(130)+0x798,before);w(base(130)+0x79a,0)
+  call(47,0x99,[*ptr(pool),*ptr(0x95000),*ptr(0x95100),len(slots)])
+  initial=list(struct.unpack('<'+'H'*sum(weights),u.mem_read(pool+4,sum(weights)*2)))
+  draws=[]
+  for i in range(count):
+   call(47,0x129,[*ptr(pool),*ptr(0x96000),*ptr(0x96002),*ptr(0x96004)])
+   draws.append(r(0x96000)|r(0x96002)|r(0x96004))
+  values.append(dict(seed=before,slots=slots,weights=weights,count=count,initialValues=initial,draws=draws,
+   finalValues=list(struct.unpack('<'+'H'*sum(weights),u.mem_read(pool+4,sum(weights)*2))),
+   index=r(pool+0x46),history=r(pool+0x48),seedAfter=r(base(130)+0x798)+r(base(130)+0x79a)*65536))
+ result=dict(sourceSha256=SOURCE_HASHES['MISSION.AD'],controller='47:0099/0129/023e',values=values,
+  qualification='Pool memory is explicitly zeroed before original initialization; this qualifies controlled pool behavior, not whole-module heap/random state.')
+elif options.camera_input:
+ for segment,offset in [(55,0),(55,0x40),(1,0xcdc)]:traps[base(segment)+offset]='exception'
+ #Run the complete22:0ea2 stack frame, entering state5 with no live
+ #encounter. Ambient22:304d is separately qualified and omitted here, so
+ #these draws qualify the chooser, not whole-module random consumption.
+ traps[base(22)+0x304d]='camera-service'
+ for off in [0x44,0x48]:
+  o,t=trap('camera-service');w(0x70000+off,o);w(0x70000+off+2,t)
+ w(0x71000,0);w(0x71002,0x7000)
+ u.mem_write(base(93),struct.pack('<HH',*ptr(0x71000)))
+ values=[]
+ for request in json.loads(options.camera_input.read_text()):
+  before,previous=request['seed'],request['previous'];forced=bool(request.get('forcedReturn',False))
+  if not 0<=before<=65535 or previous not in [0,2,3]:raise ValueError('Camera probe needs a16-bit seed and source camera0/2/3')
+  w(base(130)+0x798,before);w(base(130)+0x79a,0);w(base(130)+0x86c,previous)
+  w(obj+0x78,5);w(obj+6,int(forced));call(22,0xea2,[*ptr(obj)])
+  values.append(dict(seed=before,previous=previous,forcedReturn=forced,nextCamera=r(obj+0x78),
+   seedAfter=r(base(130)+0x798)+r(base(130)+0x79a)*65536,forcedReturnAfter=r(obj+6)))
+ result=dict(sourceSha256=SOURCE_HASHES['MISSION.AD'],controller='22:0ea2;1361-13d5',values=values,
+  qualification='Original camera selection executes with no active encounter; ambient random draws, rendering and heap operations are excluded.')
+elif options.rect_input:
+ values=[]
+ for request in json.loads(options.rect_input.read_text()):
+  start,end,count=request['start'],request['end'],request['count']
+  if any(len(v)!=4 or any(not isinstance(n,int) or not -32768<=n<=32767 for n in v) for v in [start,end]) or not 2<=count<=64:
+   raise ValueError('Rectangle probe needs signed16-bit rectangles and2..64 frames')
+  u.mem_write(0x95000,struct.pack('<8h',*start,*end))
+  call(37,0x541,[*ptr(0x96000),*ptr(0x95000),*ptr(0x95008),count])
+  values.append(dict(start=start,end=end,count=count,rectangles=list(map(list,struct.iter_unpack('<4h',u.mem_read(0x96000,count*8))))))
+ result=dict(sourceSha256=SOURCE_HASHES['MISSION.AD'],generator='37:0541',values=values,
+  qualification='Original image-bank rectangle arithmetic only; Windows stretch rasterization is outside this probe.')
+elif options.range_input:
  values=[]
  for request in json.loads(options.range_input.read_text()):
   before=request['seed'];bound=request['bound']
@@ -262,7 +387,8 @@ elif encounter:
   for segment,offset in [(55,0),(55,0x40),(1,0xcdc)]:traps[base(segment)+offset]='exception'
   for off in range(0,36,4):o,t=trap('handle-method-'+str(off));w(0x70000+off,o);w(0x70000+off+2,t)
   traps[base(33)+0x3cb]='sprite-flip'
- if options.planet_killer:w(obj+0x158,65535);w(obj+0x15c,0)
+ if options.planet_killer:
+  w(obj+0x158,65535);w(obj+0x15c,0);traps[base(33)+0x3cb]='sprite-flip'
  if options.balok:
   #38:0121-01eb stores the image/mask canvas pointers and the2000ms tail.
   #Canvas lock/unlock have no arithmetic/state effects.32:049f is the
@@ -321,6 +447,7 @@ else:
   seed=options.seed,camera=options.camera,forcedReturn=options.forced_return,soundDevice=not options.no_sound_device,
   cues=[event['cue'] for event in events],initialCueTimesMilliseconds=[d(obj+0x1c+i*4) for i in range(count)],
   initialDurationMilliseconds=d(obj+8),
+  seedAfter=r(base(130)+0x798)+r(base(130)+0x79a)*65536,
   qualifications=['Only original scheduler initialization/arithmetic/shuffling execute.',
   'Timer, sound allocation/loading and length queries are trapped; no host audio plays.',
   'Injected lengths are floor(original PCM sample count*1000/sample rate), as XSound.GetSoundLength computes.',

@@ -142,6 +142,30 @@ private slots:
         QVERIFY(backend.replaceConfig(numeric)); QCOMPARE(backend.value("max-cells"), QString("37"));
         backend.resetModule(); QCOMPARE(backend.value("max-cells"), QString("51"));
     }
+    void hortaFertilityMigrationKeepsNumericCountsUnambiguous() {
+        QTemporaryDir dir; const auto path = dir.filePath("settings.json");
+        Backend initial(root, path); initial.select("star-trek-horta");
+        auto legacy = initial.config();
+        legacy["settings"] = QJsonObject{{"star-trek-horta", QJsonObject{{"horta", "2"}, {"red-shirts", "0"}, {"fertility", "Seldom"}}}};
+        const auto originalBytes = QJsonDocument(legacy).toJson();
+        { QFile file(path); QVERIFY(file.open(QIODevice::WriteOnly)); file.write(originalBytes); }
+        Backend backend(root, path); QVERIFY2(backend.valid(), qPrintable(backend.error())); QVERIFY(!backend.dirty());
+        QCOMPARE(backend.value("horta"), QString("2")); QCOMPARE(backend.value("red-shirts"), QString("0"));
+        QCOMPARE(backend.value("fertility"), QString("51"));
+        { QFile file(path); QVERIFY(file.open(QIODevice::ReadOnly)); QCOMPARE(file.readAll(), originalBytes); }
+        for (int value = 0; value <= 100; ++value) {
+            backend.setValue("fertility", QString::number(value)); QCOMPARE(backend.value("fertility"), QString::number(value));
+        }
+        for (int value = 0; value <= 10; ++value) {
+            backend.setValue("red-shirts", QString::number(value)); QCOMPARE(backend.value("red-shirts"), QString::number(value));
+        }
+        backend.revert(); QCOMPARE(backend.value("red-shirts"), QString("0"));
+        backend.setValue("fertility", "Never"); QCOMPARE(backend.value("fertility"), QString("0"));
+        QVERIFY(backend.save());
+        Backend reload(root, path); QCOMPARE(reload.value("horta"), QString("2"));
+        QCOMPARE(reload.value("red-shirts"), QString("0")); QCOMPARE(reload.value("fertility"), QString("0"));
+        reload.resetModule(); QCOMPARE(reload.value("red-shirts"), QString("5"));
+    }
     void customTextIsEncodedAndRoundTrips() {
         QTemporaryDir dir; Backend backend(root, dir.filePath("settings.json"));
         for (const auto &m : backend.modules()) for (const auto &f : m.toMap()["fields"].toList()) {

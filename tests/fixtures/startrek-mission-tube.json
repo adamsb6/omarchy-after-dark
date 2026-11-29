@@ -1,0 +1,120 @@
+{
+  "sourceSha256": "12cdbcc9f6142095be64f4859a1c4d6eb969464e4540be49e2609c17b6622e04",
+  "suites": {
+    "initialize": {
+      "cases": 100,
+      "fields": [
+        "baseMode",
+        "initialized",
+        "head",
+        "arm",
+        "sleeve",
+        "headPhase",
+        "armPhase",
+        "headSteps",
+        "armSteps",
+        "headDeadline",
+        "armDeadline",
+        "flashPhase",
+        "flashSteps",
+        "flashDeadline",
+        "paletteSwapped",
+        "paletteDeadline",
+        "randomCalls"
+      ],
+      "sha256": "8c925a7fab38340f3ef60a35d904eb99fe3aa281d0786876e7afdcb0b1f22ec7"
+    },
+    "head": {
+      "cases": 1125,
+      "fields": [
+        "baseMode",
+        "initialized",
+        "head",
+        "arm",
+        "sleeve",
+        "headPhase",
+        "armPhase",
+        "headSteps",
+        "armSteps",
+        "headDeadline",
+        "armDeadline",
+        "flashPhase",
+        "flashSteps",
+        "flashDeadline",
+        "paletteSwapped",
+        "paletteDeadline",
+        "randomCalls"
+      ],
+      "sha256": "0261b9e83451ae8410a86492015a5e3fcba498c097baeaebe53c954a9e7e745a"
+    },
+    "arm": {
+      "cases": 2520,
+      "fields": [
+        "baseMode",
+        "initialized",
+        "head",
+        "arm",
+        "sleeve",
+        "headPhase",
+        "armPhase",
+        "headSteps",
+        "armSteps",
+        "headDeadline",
+        "armDeadline",
+        "flashPhase",
+        "flashSteps",
+        "flashDeadline",
+        "paletteSwapped",
+        "paletteDeadline",
+        "randomCalls"
+      ],
+      "sha256": "d77d515f7d882c4476d9bf888b1e98565c354ff5a2570d90a3be1481bd400633"
+    },
+    "flash": {
+      "cases": 1890,
+      "fields": [
+        "baseMode",
+        "initialized",
+        "head",
+        "arm",
+        "sleeve",
+        "headPhase",
+        "armPhase",
+        "headSteps",
+        "armSteps",
+        "headDeadline",
+        "armDeadline",
+        "flashPhase",
+        "flashSteps",
+        "flashDeadline",
+        "paletteSwapped",
+        "paletteDeadline",
+        "randomCalls"
+      ],
+      "sha256": "fe51b23af3fe57928340f7c276e04a2ec7023d7114e1414b2ac5df3c6d470980"
+    },
+    "coupled": {
+      "cases": 5400,
+      "fields": [
+        "baseMode",
+        "initialized",
+        "head",
+        "arm",
+        "sleeve",
+        "headPhase",
+        "armPhase",
+        "headSteps",
+        "armSteps",
+        "headDeadline",
+        "armDeadline",
+        "flashPhase",
+        "flashSteps",
+        "flashDeadline",
+        "paletteSwapped",
+        "paletteDeadline",
+        "randomCalls"
+      ],
+      "sha256": "05fc5018be516702b92e7558cf378e592bbd7444b5b463c84af630b784655e22"
+    }
+  }
+}

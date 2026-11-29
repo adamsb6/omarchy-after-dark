@@ -5,11 +5,28 @@ Reads the hash-qualified NE binary. No original instructions or Windows APIs run
 This standalone exporter intentionally does not change the active port manifest.
 """
 import argparse
+import hashlib
+import io
 import json
 from pathlib import Path
 import struct
+import wave
 
 from adstartrek_actors import SOURCE_HASHES, segments, words, pairs
+
+
+def sound_lengths(path):
+    """Original XSound.GetSoundLength truncates PCM frames*1000/rate."""
+    from adextract import extract
+    expected='127044f4e7c86ed7b6a024061f80bbd7b153235ded34465ba6b46b095908cd17'
+    if hashlib.sha256(path.read_bytes()).hexdigest()!=expected:
+        raise ValueError('Mission audio timing is qualified only for the original1992 ST_SND.DLL')
+    result={}
+    for cue in extract(path)[1]:
+        with wave.open(io.BytesIO(cue.data)) as stream:
+            result[str(cue.id)]=stream.getnframes()*1000//stream.getframerate()
+    return dict(sourceSha256=expected,milliseconds=result,
+        source='AD_MOD13:0320 sampleCount*1000/sampleRate, integer truncation')
 
 
 def random_step(seed):
@@ -22,6 +39,16 @@ def random_range(seed,bound):
     if bound<=0:return seed,0
     seed,draw=random_step(seed)
     return seed,(draw<<16)%bound
+
+
+def camera_choice(seed,previous,forced_return=False):
+    """Original22:1361-13d5; camera identifiers0/2/3 are source state values."""
+    if previous not in [0,2,3]:raise ValueError('Unknown source camera identifier')
+    if forced_return:return seed,0
+    while True:
+        seed,draw=random_step(seed);choice=(draw*10)//32768
+        camera=0 if choice<5 else 2 if choice<8 else 3
+        if camera!=previous:return seed,camera
 
 
 def bezier_weights(count=255):
@@ -62,6 +89,29 @@ def bezier_points(controls,count=255):
         result.append(point)
     #4 writes the first endpoint;40:0320-033c explicitly writes the last.
     result.append(list(controls[3]));return result
+
+
+def rectangle_sequence(start,end,count):
+    """Original37:0541 interpolation used by the encounter image banks.
+
+    Each endpoint difference first wraps as a signed16-bit subtraction;
+    intermediate division truncates toward zero. Endpoints are copied whole.
+    This qualifies the bank rectangles, not Windows' eventual stretch pixels.
+    """
+    if not 2<=count<=64 or any(len(v)!=4 for v in [start,end]):
+        raise ValueError('A bounded rectangle bank needs two rectangles and2..64 frames')
+    if any(not isinstance(n,int) or not -32768<=n<=32767 for v in [start,end] for n in v):
+        raise ValueError('Original rectangle coordinates are signed16-bit integers')
+    wrap=lambda n:((n+32768)%65536)-32768
+    result=[list(start)]
+    for i in range(1,count-1):
+        rect=[]
+        for a,b in zip(start,end):
+            product=wrap(b-a)*i
+            step=(-1 if product<0 else 1)*(abs(product)//(count-1))
+            rect.append(wrap(a+step))
+        result.append(rect)
+    result.append(list(end));return result
 
 
 def mission_view(path):
@@ -110,7 +160,7 @@ def mission_view(path):
         factory.append(dict(index=index,target=f'22:{target:04x}',constructor=f'{constructor}:0000',
             primaryAssets=assets,calls=calls,bounds='fitted-frame' if index<2 else 'viewscreen',
             bottomInset=50 if index==5 else 0,boundsSource='22:1974' if index<2 else '22:19fb-1a12' if index==5 else '22:1ac4'))
-    return dict(sourceSha256=SOURCE_HASHES[path.name],referenceSize=[640,480],
+    result=dict(sourceSha256=SOURCE_HASHES[path.name],referenceSize=[640,480],
         frame=dict(depths=[1,4,8],polygons=frame,source='22:32da-3497'),
         contentRect=words(data,0x20c,4),contentRectSource='130:020c;22:32aa-32cf transforms both corners',
         aspectFitSource='22:3193-32a7 preserves4:3 inside available bounds, then centers',
@@ -130,21 +180,29 @@ def mission_view(path):
                 colors=[rgb(0x344+i*6) for i in range(4)],offColor=rgb(0x530),milliseconds=300,
                 source='28:058f-0737;130:031c/0330/0344/0530'),
             source='28:0248-029d;28:048f-0507',
-            qualification='Motion and blinking follow source; complete camera/episode choice and cue scheduler remain separate work'),
+            qualification='Source movement/clip/voice controller active; lamp shared-random consumption and complete module identity remain separate work'),
         botanyMotion=dict(controller='5:018c-0536',bitmap=3007,bounds='viewscreen',
             boundsSource='22:1a38-1a41/1ac4',wave=words(data,0x60,32),waveSource='130:0060',
             horizontalStep=4,stepMilliseconds=25,wavePitch=8,
             heading='left-to-right',headingSource='5:0269 XOR AX,AX overrides the preceding random draw',
             altitudeInset=20,voiceTailMilliseconds=1000,
-            qualification='Original controller executable in the bounded probe; runtime episode integration remains pending'),
+            qualification='Source movement/voice/completion controller active and compared against complete bounded original-code traces'),
         planetKillerController=dict(controller='9:01dd-0726',bitmap=3005,bounds='viewscreen',
             wave=words(data,0xb6,32),waveSource='130:00b6',
+            slots=words(source[56][0],0,5),slotsSource='57:0000;9:03b6-0518',
             relativeTargetRect=[71,26,187,26],targetSource='9:0161-019b;27:009b',
             masterEffectWhileCueSlot=16,masterEffectCue=sum(words(data,0x432+16*4,2)),
             scriptExpansion=dict(slot=4,followingSlots=[31]*4,
                 followingCue=sum(words(data,0x432+31*4,2)),source='24:05bf-0678'),
             source='9:0219-0232;22:1757-1784',
-            qualification='Controller/timeline/beam-request probe; master beam rendering and runtime episode integration remain pending'),
+            qualification='Source movement/voice/completion/beam requests active and compared against complete bounded original-code traces'),
+        beams=dict(masterSource='22:1c43-1e40',controller='31:025d/049f/0798/0967',
+            origins='viewscreen centerX ± trunc(width/8), bottomY',originDivisor=8,
+            colors=[[(n&65535)>>8 for n in words(source[92][0],0x74+i*6,3)] for i in range(4)],
+            colorSource='93:0074;22:1e48/1e5e',width=4,alignTarget=False,
+            impactBitmaps=[4230+n for n in words(data,0x2ee,words(data,0x2f4,1)[0])],
+            impactSource='130:02ee/02f4;31:03a8-03e0',impactMilliseconds=150,
+            qualification='Source four-line geometry and impact frames; Windows GDI line rasterization requires separate native qualification'),
         cueSlots=[dict(base=words(data,0x432+i*4,2)[0],variant=words(data,0x432+i*4,2)[1],
             cue=sum(words(data,0x432+i*4,2))) for i in range(34)],
         curveGenerator=dict(source='4:0000-05ac;11:0000/00fd',
@@ -155,11 +213,18 @@ def mission_view(path):
             durationTailMilliseconds=2000,cueOffsetRange=45000,poolSlots=words(source[92][0],0x50,4),
             optionalSlots=words(data,extra,3),
             direction='random-with-horizontal-flip' if name=='romulan' else 'right-to-left',
-            qualification='Original motion/timeline probe available; runtime director integration pending')
+            qualification='Source movement/voice/completion controller active and compared against complete bounded original-code traces')
             for name,segment,bitmap,extra in [('romulan',40,3000,0x3a6),('klingon',23,3003,0x2c6)]},
         randomHelpers=dict(source='1:041d;27:0014',multiplier=0x15a4e35,increment=1,
             outputShift=16,outputMask=32767,rangeFormula='(draw <<16) % positiveBound',
             nonpositiveBoundConsumesDraw=False),
+        encounterAudio=dict(pools={label:dict(slots=words(source[92][0],offset,count),
+                weights=words(source[92][0],offset+count*2,count),source=f'93:{offset:04x}')
+                for label,offset,count in [('general',0x38,6),('ships',0x50,4)]},
+            balokOptionalSlots=words(data,0x398,3),balokOptionalSource='130:0398;38:0444-0484'),
+        browserSupport=dict(encounters=[0,3,9,11,12,13],
+            policy='Unsupported factory entries are omitted by retrying the original15-entry draw; no guessed replacement scenes',
+            qualification='This supported subset changes the distribution; all15 original encounters are not yet ported'),
         cameraSelection=dict(initial='kirk',source='22:089b-08bd;22:1071-13d5',
             choices=['viewscreen']*5+['kirk']*3+['tube']*2,rejectPrevious=True,
             kirkForcedReturnDivisor=3,
@@ -174,6 +239,9 @@ def mission_view(path):
             tailMilliseconds=[1000,6000],minimumMilliseconds=5000,
             qualifications=['Source timer can be extended by the actor pose/speech controller.',
                 'No sound-device branch instead chooses 5000+random(10000) milliseconds.']))
+    sound=path.with_name('ST_SND.DLL')
+    if sound.exists():result['soundLengths']=sound_lengths(sound)
+    return result
 
 
 if __name__=='__main__':

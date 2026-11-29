@@ -66,14 +66,16 @@ frontier.final_frontier(ctx,1);assert.equal(frontier.firstFrontierState.angle,fr
 const mission=make('mission'),sprites=[],missionImageIds=new Map(Object.entries(mission.images).map(([id,image])=>[image,Number(id)]));
 const missionContext=new Proxy({drawImage:(image,...xy)=>sprites.push({id:missionImageIds.get(image),xy})},{get:(target,key)=>target[key]??(()=>{})});
 mission.draw=(_g,id)=>sprites.push({id});
-mission.stateTime=10;mission.mission(missionContext,.1);
-for(const id of [3430,3450,3404,3480,3481,3490,3560])assert.ok(sprites.some(draw=>draw.id===id),`Original Kirk component ${id}`);
+mission.firstMissionKirk(missionContext,0);
+// Original15 initializes logicalhead2/torso0/arm0. Calendar time does not
+// select raw head images or arbitrarily put Kirk's hand against his face.
+for(const id of [3430,3452,3400,3480,3481,3490,3560])assert.ok(sprites.some(draw=>draw.id===id),`Original Kirk component ${id}`);
 assert.ok(!sprites.some(draw=>draw.id===3330),'Scotty is absent from the Kirk camera');
 assert.deepEqual(sprites.find(draw=>draw.id===3560).xy,[265,270],'Original legs are drawn at native size and center-relative location');
-sprites.length=0;mission.stateTime=120;mission.mission(missionContext,.1);
+sprites.length=0;mission.firstMissionTube(missionContext);
 assert.ok(sprites.some(draw=>draw.id===3330));assert.ok(!sprites.some(draw=>draw.id===3430),'Kirk is absent from the Jefferies tube camera');
-sprites.length=0;mission.stateTime=140;mission.mission(missionContext,.1);
-assert.ok(sprites.some(draw=>draw.id===4232));assert.ok(!sprites.some(draw=>[3430,3330].includes(draw.id)),'Viewscreen is a separate camera');
+sprites.length=0;mission.firstMissionViewFrame(missionContext);
+assert.ok(!sprites.some(draw=>[3430,3330].includes(draw.id)),'Viewscreen frame is a separate camera');
 
 const comms=make('communications',{style:'Subspace 24'}),commsSprites=[];
 comms.draw=(_g,id)=>commsSprites.push(id);comms.stateTime=10;comms.communications(ctx,.1);

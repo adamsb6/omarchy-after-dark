@@ -1,0 +1,247 @@
+{
+  "sourceSha256": "12cdbcc9f6142095be64f4859a1c4d6eb969464e4540be49e2609c17b6622e04",
+  "controller": "22:0ea2;1361-13d5",
+  "values": [
+    {
+      "seed": 0,
+      "previous": 0,
+      "forcedReturn": false,
+      "nextCamera": 2,
+      "seedAfter": 1153135800,
+      "forcedReturnAfter": 0
+    },
+    {
+      "seed": 0,
+      "previous": 0,
+      "forcedReturn": true,
+      "nextCamera": 0,
+      "seedAfter": 0,
+      "forcedReturnAfter": 0
+    },
+    {
+      "seed": 0,
+      "previous": 2,
+      "forcedReturn": false,
+      "nextCamera": 0,
+      "seedAfter": 1,
+      "forcedReturnAfter": 0
+    },
+    {
+      "seed": 0,
+      "previous": 2,
+      "forcedReturn": true,
+      "nextCamera": 0,
+      "seedAfter": 0,
+      "forcedReturnAfter": 0
+    },
+    {
+      "seed": 0,
+      "previous": 3,
+      "forcedReturn": false,
+      "nextCamera": 0,
+      "seedAfter": 1,
+      "forcedReturnAfter": 0
+    },
+    {
+      "seed": 0,
+      "previous": 3,
+      "forcedReturn": true,
+      "nextCamera": 0,
+      "seedAfter": 0,
+      "forcedReturnAfter": 0
+    },
+    {
+      "seed": 1992,
+      "previous": 0,
+      "forcedReturn": false,
+      "nextCamera": 3,
+      "seedAfter": 1933512638,
+      "forcedReturnAfter": 0
+    },
+    {
+      "seed": 1992,
+      "previous": 0,
+      "forcedReturn": true,
+      "nextCamera": 0,
+      "seedAfter": 1992,
+      "forcedReturnAfter": 0
+    },
+    {
+      "seed": 1992,
+      "previous": 2,
+      "forcedReturn": false,
+      "nextCamera": 0,
+      "seedAfter": 2259717225,
+      "forcedReturnAfter": 0
+    },
+    {
+      "seed": 1992,
+      "previous": 2,
+      "forcedReturn": true,
+      "nextCamera": 0,
+      "seedAfter": 1992,
+      "forcedReturnAfter": 0
+    },
+    {
+      "seed": 1992,
+      "previous": 3,
+      "forcedReturn": false,
+      "nextCamera": 0,
+      "seedAfter": 2259717225,
+      "forcedReturnAfter": 0
+    },
+    {
+      "seed": 1992,
+      "previous": 3,
+      "forcedReturn": true,
+      "nextCamera": 0,
+      "seedAfter": 1992,
+      "forcedReturnAfter": 0
+    },
+    {
+      "seed": 42,
+      "previous": 0,
+      "forcedReturn": false,
+      "nextCamera": 2,
+      "seedAfter": 3724055312,
+      "forcedReturnAfter": 0
+    },
+    {
+      "seed": 42,
+      "previous": 0,
+      "forcedReturn": true,
+      "nextCamera": 0,
+      "seedAfter": 42,
+      "forcedReturnAfter": 0
+    },
+    {
+      "seed": 42,
+      "previous": 2,
+      "forcedReturn": false,
+      "nextCamera": 0,
+      "seedAfter": 953210035,
+      "forcedReturnAfter": 0
+    },
+    {
+      "seed": 42,
+      "previous": 2,
+      "forcedReturn": true,
+      "nextCamera": 0,
+      "seedAfter": 42,
+      "forcedReturnAfter": 0
+    },
+    {
+      "seed": 42,
+      "previous": 3,
+      "forcedReturn": false,
+      "nextCamera": 0,
+      "seedAfter": 953210035,
+      "forcedReturnAfter": 0
+    },
+    {
+      "seed": 42,
+      "previous": 3,
+      "forcedReturn": true,
+      "nextCamera": 0,
+      "seedAfter": 42,
+      "forcedReturnAfter": 0
+    },
+    {
+      "seed": 12345,
+      "previous": 0,
+      "forcedReturn": false,
+      "nextCamera": 2,
+      "seedAfter": 3785644967,
+      "forcedReturnAfter": 0
+    },
+    {
+      "seed": 12345,
+      "previous": 0,
+      "forcedReturn": true,
+      "nextCamera": 0,
+      "seedAfter": 12345,
+      "forcedReturnAfter": 0
+    },
+    {
+      "seed": 12345,
+      "previous": 2,
+      "forcedReturn": false,
+      "nextCamera": 0,
+      "seedAfter": 1002789326,
+      "forcedReturnAfter": 0
+    },
+    {
+      "seed": 12345,
+      "previous": 2,
+      "forcedReturn": true,
+      "nextCamera": 0,
+      "seedAfter": 12345,
+      "forcedReturnAfter": 0
+    },
+    {
+      "seed": 12345,
+      "previous": 3,
+      "forcedReturn": false,
+      "nextCamera": 0,
+      "seedAfter": 1002789326,
+      "forcedReturnAfter": 0
+    },
+    {
+      "seed": 12345,
+      "previous": 3,
+      "forcedReturn": true,
+      "nextCamera": 0,
+      "seedAfter": 12345,
+      "forcedReturnAfter": 0
+    },
+    {
+      "seed": 65535,
+      "previous": 0,
+      "forcedReturn": false,
+      "nextCamera": 2,
+      "seedAfter": 1289400780,
+      "forcedReturnAfter": 0
+    },
+    {
+      "seed": 65535,
+      "previous": 0,
+      "forcedReturn": true,
+      "nextCamera": 0,
+      "seedAfter": 65535,
+      "forcedReturnAfter": 0
+    },
+    {
+      "seed": 65535,
+      "previous": 2,
+      "forcedReturn": false,
+      "nextCamera": 0,
+      "seedAfter": 900449698,
+      "forcedReturnAfter": 0
+    },
+    {
+      "seed": 65535,
+      "previous": 2,
+      "forcedReturn": true,
+      "nextCamera": 0,
+      "seedAfter": 65535,
+      "forcedReturnAfter": 0
+    },
+    {
+      "seed": 65535,
+      "previous": 3,
+      "forcedReturn": false,
+      "nextCamera": 2,
+      "seedAfter": 1289400780,
+      "forcedReturnAfter": 0
+    },
+    {
+      "seed": 65535,
+      "previous": 3,
+      "forcedReturn": true,
+      "nextCamera": 0,
+      "seedAfter": 65535,
+      "forcedReturnAfter": 0
+    }
+  ],
+  "qualification": "Original camera selection executes with no active encounter; ambient random draws, rendering and heap operations are excluded."
+}

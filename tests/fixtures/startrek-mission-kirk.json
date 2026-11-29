@@ -1,0 +1,93 @@
+{
+  "sourceSha256": "12cdbcc9f6142095be64f4859a1c4d6eb969464e4540be49e2609c17b6622e04",
+  "suites": {
+    "next": {
+      "cases": 36960,
+      "accepted": 23632,
+      "normalizedFields": [
+        "value",
+        "head",
+        "torso",
+        "arm",
+        "effect",
+        "baseMode",
+        "randomCalls"
+      ],
+      "sha256": "65511e2707eeeb23f31ea5428468097695164b10dabb5600ea7f7901e63f9ac8"
+    },
+    "initialize": {
+      "cases": 882,
+      "accepted": 868,
+      "normalizedFields": [
+        "value",
+        "head",
+        "torso",
+        "arm",
+        "effect",
+        "baseMode",
+        "randomCalls"
+      ],
+      "sha256": "1af4fb64b75e36031418017a2549c933ad83e53cc643e7420b5f95bf3a59694e"
+    },
+    "effects": {
+      "cases": 1296,
+      "accepted": 1104,
+      "normalizedFields": [
+        "value",
+        "head",
+        "torso",
+        "arm",
+        "effect",
+        "baseMode",
+        "randomCalls"
+      ],
+      "sha256": "4b9a944e1dc9818b937ccb5f0d2383af5e6750589658970e118c1bf5d3e496b1"
+    },
+    "headReady": {
+      "cases": 15,
+      "accepted": 15,
+      "normalizedFields": [
+        "value"
+      ],
+      "sha256": "cebd669003f164bbf9cd9b81a4e0de9b6a7d84edfb419a3a9f02cf6b0c722287"
+    },
+    "blocked": {
+      "cases": 2640,
+      "accepted": 2640,
+      "normalizedFields": [
+        "value"
+      ],
+      "sha256": "24f4462a63b97a936c1ca8731537ac7926f08a3ad67ce0e66458e47b2606001a"
+    },
+    "done": {
+      "cases": 76,
+      "accepted": 76,
+      "normalizedFields": [
+        "value"
+      ],
+      "sha256": "3d5122f2b07ad0bac48b327fad39fdf5ba656a8824faf82f782ff4c20a73a2f4"
+    },
+    "tick": {
+      "cases": 6600,
+      "accepted": 6542,
+      "normalizedFields": [
+        "head",
+        "torso",
+        "arm",
+        "effect",
+        "baseMode",
+        "pose",
+        "previous",
+        "subphase",
+        "chance",
+        "blink",
+        "deadline",
+        "blinkDeadline",
+        "eyesVisible",
+        "mouthVisible",
+        "randomCalls"
+      ],
+      "sha256": "1a7a1d6e40cc488d627ed5bb5791340c1112e0b4a57ee31c0f9e474de0e1b53c"
+    }
+  }
+}

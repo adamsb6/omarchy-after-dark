@@ -1,0 +1,1314 @@
+{
+  "sourceSha256": "12cdbcc9f6142095be64f4859a1c4d6eb969464e4540be49e2609c17b6622e04",
+  "controller": "31:0798/0967",
+  "values": [
+    {
+      "input": {
+        "origin": [
+          268,
+          318
+        ],
+        "target": [
+          380,
+          248
+        ],
+        "clip": [
+          106,
+          75,
+          536,
+          318
+        ],
+        "alignTarget": false,
+        "times": [
+          0,
+          1,
+          149,
+          150,
+          151,
+          299,
+          300,
+          301,
+          449,
+          450,
+          451,
+          600,
+          700
+        ]
+      },
+      "lines": [
+        {
+          "origin": [
+            266,
+            318
+          ],
+          "target": [
+            380,
+            248
+          ],
+          "rgb": [
+            0,
+            0,
+            255
+          ]
+        },
+        {
+          "origin": [
+            267,
+            318
+          ],
+          "target": [
+            380,
+            248
+          ],
+          "rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "origin": [
+            268,
+            318
+          ],
+          "target": [
+            380,
+            248
+          ],
+          "rgb": [
+            255,
+            255,
+            0
+          ]
+        },
+        {
+          "origin": [
+            269,
+            318
+          ],
+          "target": [
+            380,
+            248
+          ],
+          "rgb": [
+            0,
+            0,
+            128
+          ]
+        }
+      ],
+      "timing": [
+        {
+          "time": 0,
+          "phase": 1,
+          "impactFrame": 0
+        },
+        {
+          "time": 1,
+          "phase": 1,
+          "impactFrame": 0
+        },
+        {
+          "time": 149,
+          "phase": 1,
+          "impactFrame": 0
+        },
+        {
+          "time": 150,
+          "phase": 1,
+          "impactFrame": 1
+        },
+        {
+          "time": 151,
+          "phase": 1,
+          "impactFrame": 1
+        },
+        {
+          "time": 299,
+          "phase": 1,
+          "impactFrame": 1
+        },
+        {
+          "time": 300,
+          "phase": 1,
+          "impactFrame": 2
+        },
+        {
+          "time": 301,
+          "phase": 1,
+          "impactFrame": 2
+        },
+        {
+          "time": 449,
+          "phase": 1,
+          "impactFrame": 2
+        },
+        {
+          "time": 450,
+          "phase": 1,
+          "impactFrame": 0
+        },
+        {
+          "time": 451,
+          "phase": 1,
+          "impactFrame": 0
+        },
+        {
+          "time": 600,
+          "phase": 1,
+          "impactFrame": 1
+        },
+        {
+          "time": 700,
+          "phase": 1,
+          "impactFrame": 1
+        }
+      ]
+    },
+    {
+      "input": {
+        "origin": [
+          268,
+          318
+        ],
+        "target": [
+          380,
+          248
+        ],
+        "clip": [
+          106,
+          75,
+          536,
+          318
+        ],
+        "alignTarget": true,
+        "times": [
+          0,
+          1,
+          149,
+          150,
+          151,
+          299,
+          300,
+          301,
+          449,
+          450,
+          451,
+          600,
+          700
+        ]
+      },
+      "lines": [
+        {
+          "origin": [
+            268,
+            318
+          ],
+          "target": [
+            378,
+            248
+          ],
+          "rgb": [
+            0,
+            0,
+            255
+          ]
+        },
+        {
+          "origin": [
+            268,
+            318
+          ],
+          "target": [
+            379,
+            248
+          ],
+          "rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "origin": [
+            268,
+            318
+          ],
+          "target": [
+            380,
+            248
+          ],
+          "rgb": [
+            255,
+            255,
+            0
+          ]
+        },
+        {
+          "origin": [
+            268,
+            318
+          ],
+          "target": [
+            381,
+            248
+          ],
+          "rgb": [
+            0,
+            0,
+            128
+          ]
+        }
+      ],
+      "timing": [
+        {
+          "time": 0,
+          "phase": 1,
+          "impactFrame": 0
+        },
+        {
+          "time": 1,
+          "phase": 1,
+          "impactFrame": 0
+        },
+        {
+          "time": 149,
+          "phase": 1,
+          "impactFrame": 0
+        },
+        {
+          "time": 150,
+          "phase": 1,
+          "impactFrame": 1
+        },
+        {
+          "time": 151,
+          "phase": 1,
+          "impactFrame": 1
+        },
+        {
+          "time": 299,
+          "phase": 1,
+          "impactFrame": 1
+        },
+        {
+          "time": 300,
+          "phase": 1,
+          "impactFrame": 2
+        },
+        {
+          "time": 301,
+          "phase": 1,
+          "impactFrame": 2
+        },
+        {
+          "time": 449,
+          "phase": 1,
+          "impactFrame": 2
+        },
+        {
+          "time": 450,
+          "phase": 1,
+          "impactFrame": 0
+        },
+        {
+          "time": 451,
+          "phase": 1,
+          "impactFrame": 0
+        },
+        {
+          "time": 600,
+          "phase": 1,
+          "impactFrame": 1
+        },
+        {
+          "time": 700,
+          "phase": 1,
+          "impactFrame": 1
+        }
+      ]
+    },
+    {
+      "input": {
+        "origin": [
+          374,
+          318
+        ],
+        "target": [
+          380,
+          248
+        ],
+        "clip": [
+          106,
+          75,
+          536,
+          318
+        ],
+        "alignTarget": false,
+        "times": [
+          0,
+          1,
+          149,
+          150,
+          151,
+          299,
+          300,
+          301,
+          449,
+          450,
+          451,
+          600,
+          700
+        ]
+      },
+      "lines": [
+        {
+          "origin": [
+            372,
+            318
+          ],
+          "target": [
+            380,
+            248
+          ],
+          "rgb": [
+            0,
+            0,
+            255
+          ]
+        },
+        {
+          "origin": [
+            373,
+            318
+          ],
+          "target": [
+            380,
+            248
+          ],
+          "rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "origin": [
+            374,
+            318
+          ],
+          "target": [
+            380,
+            248
+          ],
+          "rgb": [
+            255,
+            255,
+            0
+          ]
+        },
+        {
+          "origin": [
+            375,
+            318
+          ],
+          "target": [
+            380,
+            248
+          ],
+          "rgb": [
+            0,
+            0,
+            128
+          ]
+        }
+      ],
+      "timing": [
+        {
+          "time": 0,
+          "phase": 1,
+          "impactFrame": 0
+        },
+        {
+          "time": 1,
+          "phase": 1,
+          "impactFrame": 0
+        },
+        {
+          "time": 149,
+          "phase": 1,
+          "impactFrame": 0
+        },
+        {
+          "time": 150,
+          "phase": 1,
+          "impactFrame": 1
+        },
+        {
+          "time": 151,
+          "phase": 1,
+          "impactFrame": 1
+        },
+        {
+          "time": 299,
+          "phase": 1,
+          "impactFrame": 1
+        },
+        {
+          "time": 300,
+          "phase": 1,
+          "impactFrame": 2
+        },
+        {
+          "time": 301,
+          "phase": 1,
+          "impactFrame": 2
+        },
+        {
+          "time": 449,
+          "phase": 1,
+          "impactFrame": 2
+        },
+        {
+          "time": 450,
+          "phase": 1,
+          "impactFrame": 0
+        },
+        {
+          "time": 451,
+          "phase": 1,
+          "impactFrame": 0
+        },
+        {
+          "time": 600,
+          "phase": 1,
+          "impactFrame": 1
+        },
+        {
+          "time": 700,
+          "phase": 1,
+          "impactFrame": 1
+        }
+      ]
+    },
+    {
+      "input": {
+        "origin": [
+          374,
+          318
+        ],
+        "target": [
+          380,
+          248
+        ],
+        "clip": [
+          106,
+          75,
+          536,
+          318
+        ],
+        "alignTarget": true,
+        "times": [
+          0,
+          1,
+          149,
+          150,
+          151,
+          299,
+          300,
+          301,
+          449,
+          450,
+          451,
+          600,
+          700
+        ]
+      },
+      "lines": [
+        {
+          "origin": [
+            374,
+            318
+          ],
+          "target": [
+            378,
+            248
+          ],
+          "rgb": [
+            0,
+            0,
+            255
+          ]
+        },
+        {
+          "origin": [
+            374,
+            318
+          ],
+          "target": [
+            379,
+            248
+          ],
+          "rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "origin": [
+            374,
+            318
+          ],
+          "target": [
+            380,
+            248
+          ],
+          "rgb": [
+            255,
+            255,
+            0
+          ]
+        },
+        {
+          "origin": [
+            374,
+            318
+          ],
+          "target": [
+            381,
+            248
+          ],
+          "rgb": [
+            0,
+            0,
+            128
+          ]
+        }
+      ],
+      "timing": [
+        {
+          "time": 0,
+          "phase": 1,
+          "impactFrame": 0
+        },
+        {
+          "time": 1,
+          "phase": 1,
+          "impactFrame": 0
+        },
+        {
+          "time": 149,
+          "phase": 1,
+          "impactFrame": 0
+        },
+        {
+          "time": 150,
+          "phase": 1,
+          "impactFrame": 1
+        },
+        {
+          "time": 151,
+          "phase": 1,
+          "impactFrame": 1
+        },
+        {
+          "time": 299,
+          "phase": 1,
+          "impactFrame": 1
+        },
+        {
+          "time": 300,
+          "phase": 1,
+          "impactFrame": 2
+        },
+        {
+          "time": 301,
+          "phase": 1,
+          "impactFrame": 2
+        },
+        {
+          "time": 449,
+          "phase": 1,
+          "impactFrame": 2
+        },
+        {
+          "time": 450,
+          "phase": 1,
+          "impactFrame": 0
+        },
+        {
+          "time": 451,
+          "phase": 1,
+          "impactFrame": 0
+        },
+        {
+          "time": 600,
+          "phase": 1,
+          "impactFrame": 1
+        },
+        {
+          "time": 700,
+          "phase": 1,
+          "impactFrame": 1
+        }
+      ]
+    },
+    {
+      "input": {
+        "origin": [
+          0,
+          0
+        ],
+        "target": [
+          -40,
+          100
+        ],
+        "clip": [
+          -100,
+          -100,
+          200,
+          300
+        ],
+        "alignTarget": false,
+        "times": [
+          0,
+          1,
+          149,
+          150,
+          151,
+          299,
+          300,
+          301,
+          449,
+          450,
+          451,
+          600,
+          700
+        ]
+      },
+      "lines": [
+        {
+          "origin": [
+            -2,
+            0
+          ],
+          "target": [
+            -40,
+            100
+          ],
+          "rgb": [
+            0,
+            0,
+            255
+          ]
+        },
+        {
+          "origin": [
+            -1,
+            0
+          ],
+          "target": [
+            -40,
+            100
+          ],
+          "rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "origin": [
+            0,
+            0
+          ],
+          "target": [
+            -40,
+            100
+          ],
+          "rgb": [
+            255,
+            255,
+            0
+          ]
+        },
+        {
+          "origin": [
+            1,
+            0
+          ],
+          "target": [
+            -40,
+            100
+          ],
+          "rgb": [
+            0,
+            0,
+            128
+          ]
+        }
+      ],
+      "timing": [
+        {
+          "time": 0,
+          "phase": 1,
+          "impactFrame": 0
+        },
+        {
+          "time": 1,
+          "phase": 1,
+          "impactFrame": 0
+        },
+        {
+          "time": 149,
+          "phase": 1,
+          "impactFrame": 0
+        },
+        {
+          "time": 150,
+          "phase": 1,
+          "impactFrame": 1
+        },
+        {
+          "time": 151,
+          "phase": 1,
+          "impactFrame": 1
+        },
+        {
+          "time": 299,
+          "phase": 1,
+          "impactFrame": 1
+        },
+        {
+          "time": 300,
+          "phase": 1,
+          "impactFrame": 2
+        },
+        {
+          "time": 301,
+          "phase": 1,
+          "impactFrame": 2
+        },
+        {
+          "time": 449,
+          "phase": 1,
+          "impactFrame": 2
+        },
+        {
+          "time": 450,
+          "phase": 1,
+          "impactFrame": 0
+        },
+        {
+          "time": 451,
+          "phase": 1,
+          "impactFrame": 0
+        },
+        {
+          "time": 600,
+          "phase": 1,
+          "impactFrame": 1
+        },
+        {
+          "time": 700,
+          "phase": 1,
+          "impactFrame": 1
+        }
+      ]
+    },
+    {
+      "input": {
+        "origin": [
+          0,
+          0
+        ],
+        "target": [
+          -40,
+          100
+        ],
+        "clip": [
+          -100,
+          -100,
+          200,
+          300
+        ],
+        "alignTarget": true,
+        "times": [
+          0,
+          1,
+          149,
+          150,
+          151,
+          299,
+          300,
+          301,
+          449,
+          450,
+          451,
+          600,
+          700
+        ]
+      },
+      "lines": [
+        {
+          "origin": [
+            0,
+            0
+          ],
+          "target": [
+            -42,
+            100
+          ],
+          "rgb": [
+            0,
+            0,
+            255
+          ]
+        },
+        {
+          "origin": [
+            0,
+            0
+          ],
+          "target": [
+            -41,
+            100
+          ],
+          "rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "origin": [
+            0,
+            0
+          ],
+          "target": [
+            -40,
+            100
+          ],
+          "rgb": [
+            255,
+            255,
+            0
+          ]
+        },
+        {
+          "origin": [
+            0,
+            0
+          ],
+          "target": [
+            -39,
+            100
+          ],
+          "rgb": [
+            0,
+            0,
+            128
+          ]
+        }
+      ],
+      "timing": [
+        {
+          "time": 0,
+          "phase": 1,
+          "impactFrame": 0
+        },
+        {
+          "time": 1,
+          "phase": 1,
+          "impactFrame": 0
+        },
+        {
+          "time": 149,
+          "phase": 1,
+          "impactFrame": 0
+        },
+        {
+          "time": 150,
+          "phase": 1,
+          "impactFrame": 1
+        },
+        {
+          "time": 151,
+          "phase": 1,
+          "impactFrame": 1
+        },
+        {
+          "time": 299,
+          "phase": 1,
+          "impactFrame": 1
+        },
+        {
+          "time": 300,
+          "phase": 1,
+          "impactFrame": 2
+        },
+        {
+          "time": 301,
+          "phase": 1,
+          "impactFrame": 2
+        },
+        {
+          "time": 449,
+          "phase": 1,
+          "impactFrame": 2
+        },
+        {
+          "time": 450,
+          "phase": 1,
+          "impactFrame": 0
+        },
+        {
+          "time": 451,
+          "phase": 1,
+          "impactFrame": 0
+        },
+        {
+          "time": 600,
+          "phase": 1,
+          "impactFrame": 1
+        },
+        {
+          "time": 700,
+          "phase": 1,
+          "impactFrame": 1
+        }
+      ]
+    },
+    {
+      "input": {
+        "origin": [
+          -13,
+          50
+        ],
+        "target": [
+          655,
+          293
+        ],
+        "clip": [
+          -50,
+          0,
+          700,
+          400
+        ],
+        "alignTarget": false,
+        "times": [
+          0,
+          1,
+          149,
+          150,
+          151,
+          299,
+          300,
+          301,
+          449,
+          450,
+          451,
+          600,
+          700
+        ]
+      },
+      "lines": [
+        {
+          "origin": [
+            -15,
+            50
+          ],
+          "target": [
+            655,
+            293
+          ],
+          "rgb": [
+            0,
+            0,
+            255
+          ]
+        },
+        {
+          "origin": [
+            -14,
+            50
+          ],
+          "target": [
+            655,
+            293
+          ],
+          "rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "origin": [
+            -13,
+            50
+          ],
+          "target": [
+            655,
+            293
+          ],
+          "rgb": [
+            255,
+            255,
+            0
+          ]
+        },
+        {
+          "origin": [
+            -12,
+            50
+          ],
+          "target": [
+            655,
+            293
+          ],
+          "rgb": [
+            0,
+            0,
+            128
+          ]
+        }
+      ],
+      "timing": [
+        {
+          "time": 0,
+          "phase": 1,
+          "impactFrame": 0
+        },
+        {
+          "time": 1,
+          "phase": 1,
+          "impactFrame": 0
+        },
+        {
+          "time": 149,
+          "phase": 1,
+          "impactFrame": 0
+        },
+        {
+          "time": 150,
+          "phase": 1,
+          "impactFrame": 1
+        },
+        {
+          "time": 151,
+          "phase": 1,
+          "impactFrame": 1
+        },
+        {
+          "time": 299,
+          "phase": 1,
+          "impactFrame": 1
+        },
+        {
+          "time": 300,
+          "phase": 1,
+          "impactFrame": 2
+        },
+        {
+          "time": 301,
+          "phase": 1,
+          "impactFrame": 2
+        },
+        {
+          "time": 449,
+          "phase": 1,
+          "impactFrame": 2
+        },
+        {
+          "time": 450,
+          "phase": 1,
+          "impactFrame": 0
+        },
+        {
+          "time": 451,
+          "phase": 1,
+          "impactFrame": 0
+        },
+        {
+          "time": 600,
+          "phase": 1,
+          "impactFrame": 1
+        },
+        {
+          "time": 700,
+          "phase": 1,
+          "impactFrame": 1
+        }
+      ]
+    },
+    {
+      "input": {
+        "origin": [
+          -13,
+          50
+        ],
+        "target": [
+          655,
+          293
+        ],
+        "clip": [
+          -50,
+          0,
+          700,
+          400
+        ],
+        "alignTarget": true,
+        "times": [
+          0,
+          1,
+          149,
+          150,
+          151,
+          299,
+          300,
+          301,
+          449,
+          450,
+          451,
+          600,
+          700
+        ]
+      },
+      "lines": [
+        {
+          "origin": [
+            -13,
+            50
+          ],
+          "target": [
+            653,
+            293
+          ],
+          "rgb": [
+            0,
+            0,
+            255
+          ]
+        },
+        {
+          "origin": [
+            -13,
+            50
+          ],
+          "target": [
+            654,
+            293
+          ],
+          "rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "origin": [
+            -13,
+            50
+          ],
+          "target": [
+            655,
+            293
+          ],
+          "rgb": [
+            255,
+            255,
+            0
+          ]
+        },
+        {
+          "origin": [
+            -13,
+            50
+          ],
+          "target": [
+            656,
+            293
+          ],
+          "rgb": [
+            0,
+            0,
+            128
+          ]
+        }
+      ],
+      "timing": [
+        {
+          "time": 0,
+          "phase": 1,
+          "impactFrame": 0
+        },
+        {
+          "time": 1,
+          "phase": 1,
+          "impactFrame": 0
+        },
+        {
+          "time": 149,
+          "phase": 1,
+          "impactFrame": 0
+        },
+        {
+          "time": 150,
+          "phase": 1,
+          "impactFrame": 1
+        },
+        {
+          "time": 151,
+          "phase": 1,
+          "impactFrame": 1
+        },
+        {
+          "time": 299,
+          "phase": 1,
+          "impactFrame": 1
+        },
+        {
+          "time": 300,
+          "phase": 1,
+          "impactFrame": 2
+        },
+        {
+          "time": 301,
+          "phase": 1,
+          "impactFrame": 2
+        },
+        {
+          "time": 449,
+          "phase": 1,
+          "impactFrame": 2
+        },
+        {
+          "time": 450,
+          "phase": 1,
+          "impactFrame": 0
+        },
+        {
+          "time": 451,
+          "phase": 1,
+          "impactFrame": 0
+        },
+        {
+          "time": 600,
+          "phase": 1,
+          "impactFrame": 1
+        },
+        {
+          "time": 700,
+          "phase": 1,
+          "impactFrame": 1
+        }
+      ]
+    }
+  ],
+  "qualifications": [
+    "Original line geometry, RGB selection and point-offset instructions execute; canvas/region services are trapped.",
+    "Line endpoint coordinates are recorded; Windows GDI clipping/raster pixels are not emulated."
+  ]
+}

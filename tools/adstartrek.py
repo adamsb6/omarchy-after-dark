@@ -17,6 +17,7 @@ from adextract import extract, dib_to_bmp
 from adstartrek_actors import actor_data
 from admission import mission_view
 from adscotty import scotty_data
+from adpanels import attach_shuttle
 from adfrontier import projection_data as frontier_projection_data
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -221,6 +222,48 @@ def brain_control_fields(resources):
     return fields
 
 
+def horta_controller_data(resources):
+    """Keep the original fertility range and effective population controls.
+
+    HORTA2:105c..10b8 converts raw0..100 to1..3 Horta,0..10 redshirts,
+    and fertility301-3*raw (zero disables). Count choices already represent
+    every distinct result; retain them to avoid ambiguous numeric migrations.
+    """
+    sliders = {}
+    for rid, name, expected_count in ((1, 'horta', 3), (2, 'red-shirts', 11), (3, 'fertility', 7)):
+        data = next(r.data for r in resources if r.type == 1000 and r.id == rid)
+        count, default = struct.unpack_from('<HH', data, 22)
+        if struct.unpack_from('<H', data)[0] != 1 or count != expected_count or default > 100:
+            raise ValueError('Unexpected original Horta slider ' + name)
+        labels = [data[32 + i * 16:48 + i * 16].split(b'\0')[0].decode('cp1252') for i in range(count)]
+        cuts = list(struct.unpack_from('<' + 'H' * count, data, 32 + 16 * count))
+        selected = next((i for i, cut in enumerate(cuts) if default <= cut), count - 1)
+        positions = [min(100, 0 if i == 0 else cuts[i - 1] + 1) for i in range(count)]
+        positions[selected] = default
+        sliders[name] = dict(default=default, labels=labels, annotations=cuts, legacyPositions=positions)
+    return dict(version=1, source='HORTA2:105c..10b8 controls;3:0cf9..0ea6 eggs;8:05ac..0c43 hatchlings',
+        sliders=sliders, populationDefault=min(3, 1 + sliders['horta']['default'] * 3 // 101),
+        redshirtDefault=sliders['red-shirts']['default'] // 10, babySlots=3,
+        hatchDelayMilliseconds=20000, hatchDelayRandom=15000, babyTickMilliseconds=200,
+        fertilityPeriod='raw == 0 ? 0 : 301 - 3*raw')
+
+
+def horta_control_fields(resources):
+    fields = controls(resources)
+    data = horta_controller_data(resources)
+    for field in fields:
+        if field['name'] == 'horta':
+            field['default'] = str(data['populationDefault'])
+        elif field['name'] == 'red-shirts':
+            field['default'] = str(data['redshirtDefault'])
+        elif field['name'] == 'fertility':
+            slider = data['sliders']['fertility']
+            field.update(type='range', default=str(slider['default']), values=[], minimum=0, maximum=100, step=1,
+                annotations=[dict(value=value, label=label) for value, label in zip(slider['annotations'], slider['labels'])],
+                legacyValues={label: str(value) for label, value in zip(slider['labels'], slider['legacyPositions'])})
+    return fields
+
+
 def sickbay_data(resources, classes):
     """Decode the two original Sickbay record formats without assigning units.
 
@@ -379,12 +422,15 @@ def export_metadata(source):
             manifest['cellController'] = brain_controller_data(resources)
             attach_brain_banks(path.parent, manifest)
         export_fonts(font_resources, font_images, path.parent, manifest,
-            range(100, 106) if original in ('COMMS', 'FINAL') else range(100, 103))
+            range(100, 106) if original in ('COMMS', 'FINAL') else
+            (100, 101, 102, 105) if original == 'PANELS' else range(100, 103))
         if original == 'FINAL': attach_final_console(path.parent, manifest)
+        if original == 'PANELS': attach_shuttle(source, path.parent, manifest)
         if original in ('MISSION', 'SPOCK'): manifest['actorData'] = actor_data(source / (original+'.AD'))
         if original == 'MISSION': manifest['missionSource'] = mission_view(source / 'MISSION.AD')
         if original == 'SCOTTYS': manifest['scottySource'] = scotty_data(source / 'SCOTTYS.AD', manifest)
         if original == 'FRONTIER': manifest['frontierProjection'] = frontier_projection_data(resources, classes)
+        if original == 'HORTA': manifest['hortaController'] = horta_controller_data(resources)
         if original == 'SICKBAY':
             manifest.update(sickbay_data(resources, classes))
             attach_sickbay_art(path.parent, manifest, resources)
@@ -446,12 +492,15 @@ def export(source):
             manifest['cellController'] = brain_controller_data(resources)
             attach_brain_banks(out, manifest)
         export_fonts(font_resources, font_images, out, manifest,
-            range(100, 106) if original in ('COMMS', 'FINAL') else range(100, 103))
+            range(100, 106) if original in ('COMMS', 'FINAL') else
+            (100, 101, 102, 105) if original == 'PANELS' else range(100, 103))
         if original == 'FINAL': attach_final_console(out, manifest)
+        if original == 'PANELS': attach_shuttle(source, out, manifest)
         if original in ('MISSION', 'SPOCK'): manifest['actorData'] = actor_data(source / (original+'.AD'))
         if original == 'MISSION': manifest['missionSource'] = mission_view(source / 'MISSION.AD')
         if original == 'SCOTTYS': manifest['scottySource'] = scotty_data(source / 'SCOTTYS.AD', manifest)
         if original == 'FRONTIER': manifest['frontierProjection'] = frontier_projection_data(resources, classes)
+        if original == 'HORTA': manifest['hortaController'] = horta_controller_data(resources)
         if original == 'PLANETS':
             records = planet_metadata(resources, classes)
             texts = {r.id: r.data.split(b'\0')[0].decode('cp1252', 'replace') for r in resources if classes.get(r.type) == 'TEXT'}
@@ -465,7 +514,7 @@ def export(source):
                     **records[resource.id]})
         if original == 'SICKBAY': manifest.update(sickbay_data(resources, classes))
         (out / 'index.json').write_text(json.dumps(manifest, ensure_ascii=False, separators=(',', ':')) + '\n')
-        fields = brain_control_fields(resources) if original == 'BRAINCEL' else controls(resources)
+        fields = brain_control_fields(resources) if original == 'BRAINCEL' else horta_control_fields(resources) if original == 'HORTA' else controls(resources)
         def choice(name, label, values, default, editable=False): fields.append(dict(name=name,label=label,type='choice',values=values,default=default,editable=editable))
         if original == 'COMMS': choice('custom-message', 'Custom message', ['Live long and prosper.'], 'Live long and prosper.', True)
         if original == 'SOUNDER':

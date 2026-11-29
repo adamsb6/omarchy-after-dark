@@ -141,5 +141,77 @@ class MissionCloseupProbeTests(unittest.TestCase):
                 if events is not None:
                     self.assertEqual([(e['time'],e['cue']) for e in actual['events'] if e['kind']=='play'],events)
 
+    def test_balok_direct_masked_image_placement_and_sound_timeline(self):
+        cases=[(1992,None,[233,110,410,319],47140,[(9200,1500),(22260,1301),(44040,1304)]),
+            (42,None,[233,110,410,319],17700,[(14520,1306)]),
+            (12345,[106,75,536,175],[233,75,410,284],40580,
+                [(1500,1500),(26900,1301),(37480,1304)])]
+        with tempfile.TemporaryDirectory() as temp:
+            output=Path(temp)/'balok.json'
+            for seed,bounds,destination,duration,events in cases:
+                command=[sys.executable,str(ROOT/'tools/trace_mission_closeup.py'),str(SOURCE),
+                    '--encounter','balok','--seed',str(seed),'--output',str(output)]
+                if bounds:command+=['--bounds',*map(str,bounds)]
+                subprocess.run(command,check=True,capture_output=True,timeout=20)
+                actual=json.loads(output.read_text())
+                self.assertEqual(actual['controller'],'38:01f2')
+                self.assertEqual(actual['durationMilliseconds'],duration)
+                self.assertEqual(actual['rasterRequests'],[dict(time=0,
+                    sourceRect=[0,0,177,209],maskRect=[0,0,177,209],destinationRect=destination)])
+                self.assertEqual([(e['time'],e['cue']) for e in actual['events'] if e['kind']=='play'],events)
+                self.assertTrue(actual['samples'][-1]['done'])
+                #Independent integer halves in the original placement produce
+                #bottom319, not the viewport's318. Taller art anchors at top.
+                self.assertEqual(actual['samples'][-1]['phase'],2)
+
+    def test_original_scaled_image_bank_rectangles_include_negative_wrapping(self):
+        expected=json.loads((ROOT/'tests/fixtures/mission-rectangles-source.json').read_text())
+        with tempfile.TemporaryDirectory() as temp:
+            requests=Path(temp)/'rectangles.json'
+            requests.write_text(json.dumps([{key:row[key] for key in ['start','end','count']} for row in expected['values']]))
+            output=Path(temp)/'result.json'
+            subprocess.run([sys.executable,str(ROOT/'tools/trace_mission_closeup.py'),str(SOURCE),
+                '--rect-input',str(requests),'--output',str(output)],check=True,capture_output=True,timeout=10)
+            self.assertEqual(json.loads(output.read_text()),expected)
+
+    def test_master_camera_chooser_source_retry_and_forced_return_draws(self):
+        expected=json.loads((ROOT/'tests/fixtures/mission-cameras-source.json').read_text())
+        with tempfile.TemporaryDirectory() as temp:
+            requests=Path(temp)/'cameras.json'
+            requests.write_text(json.dumps([{key:row[key] for key in ['seed','previous','forcedReturn']} for row in expected['values']]))
+            output=Path(temp)/'result.json'
+            subprocess.run([sys.executable,str(ROOT/'tools/trace_mission_closeup.py'),str(SOURCE),
+                '--camera-input',str(requests),'--output',str(output)],check=True,capture_output=True,timeout=10)
+            self.assertEqual(json.loads(output.read_text()),expected)
+
+    def test_repeated_original_pool_epochs_and_weighted_flags(self):
+        expected=json.loads((ROOT/'tests/fixtures/mission-pool-source.json').read_text())
+        with tempfile.TemporaryDirectory() as temp:
+            requests=Path(temp)/'pools.json'
+            requests.write_text(json.dumps([{key:row[key] for key in ['seed','slots','weights','count']} for row in expected['values']]))
+            output=Path(temp)/'result.json'
+            subprocess.run([sys.executable,str(ROOT/'tools/trace_mission_closeup.py'),str(SOURCE),
+                '--pool-input',str(requests),'--output',str(output)],check=True,capture_output=True,timeout=10)
+            self.assertEqual(json.loads(output.read_text()),expected)
+
+    def test_original_voice_tick_branches_and_readiness_timer_shifts(self):
+        expected=json.loads((ROOT/'tests/fixtures/mission-voice-ticks-source.json').read_text())
+        with tempfile.TemporaryDirectory() as temp:
+            requests=Path(temp)/'ticks.json';requests.write_text(json.dumps([row['input'] for row in expected['values']]))
+            output=Path(temp)/'result.json'
+            subprocess.run([sys.executable,str(ROOT/'tools/trace_mission_closeup.py'),str(SOURCE),
+                '--voice-tick-input',str(requests),'--output',str(output)],check=True,capture_output=True,timeout=10)
+            self.assertEqual(json.loads(output.read_text()),expected)
+
+    def test_original_beam_geometry_colors_and_impact_frame_boundaries(self):
+        with tempfile.TemporaryDirectory() as temp:
+            for name in ['mission-beams-source.json','mission-beam-ticks-source.json']:
+                expected=json.loads((ROOT/'tests/fixtures'/name).read_text())
+                requests=Path(temp)/'beams.json';requests.write_text(json.dumps([row['input'] for row in expected['values']]))
+                output=Path(temp)/'result.json'
+                subprocess.run([sys.executable,str(ROOT/'tools/trace_mission_closeup.py'),str(SOURCE),
+                    '--beam-input',str(requests),'--output',str(output)],check=True,capture_output=True,timeout=10)
+                self.assertEqual(json.loads(output.read_text()),expected)
+
 
 if __name__=='__main__':unittest.main()

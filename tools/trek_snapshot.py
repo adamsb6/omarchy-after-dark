@@ -18,7 +18,7 @@ from threading import Thread
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def snapshot(module, output, seconds=15, width=640, height=360, seed=1992, options=None, actions=None, brain_pose=None):
+def snapshot(module, output, seconds=15, width=640, height=360, seed=1992, options=None, actions=None, brain_pose=None, kirk_pose=None, tube_pose=None):
     from PIL import Image
     chromium = shutil.which('chromium') or shutil.which('chromium-browser')
     if not chromium:
@@ -36,6 +36,12 @@ def snapshot(module, output, seconds=15, width=640, height=360, seed=1992, optio
             or not all(isinstance(value, int) for value in brain_pose)
             or not 0 <= brain_pose[0] < 22 or not 0 <= brain_pose[3] <= 10):
         raise ValueError('Brain pose requires brain-cells and integer STATE X Y WHITE (state0–21, white0–10)')
+    if kirk_pose is not None and (module!='mission' or len(kirk_pose)!=3 or not 1<=kirk_pose[0]<=21
+            or any(value not in [0,1] for value in kirk_pose[1:]) or brain_pose is not None):
+        raise ValueError('Kirk pose requires mission and POSE EYES MOUTH (pose1–21, flags0/1)')
+    if tube_pose is not None and (module!='mission' or len(tube_pose)!=3 or not 0<=tube_pose[0]<=4
+            or not 0<=tube_pose[1]<=3 or tube_pose[2] not in [0,1] or brain_pose is not None or kirk_pose is not None):
+        raise ValueError('Tube pose requires mission and HEAD ARM SLEEVE (0–4,0–3,0–1)')
     script = '''<!doctype html><meta charset="utf-8"><style>
 html,body{margin:0;background:black;overflow:hidden}canvas{display:block}
 </style><canvas id="frame" width="WIDTH" height="HEIGHT"></canvas>
@@ -64,10 +70,21 @@ AfterDark.setting=(_,name)=>setting[name]??null;
    isPlaying:id=>(playing.get(String(id))||0)>(sim?.t||0)};
   sim=new AfterDarkStarTrek({});sim.loaded(data,images);sim.resize(WIDTH,HEIGHT);
   const ctx=document.getElementById('frame').getContext('2d');
-  const actions=ACTIONS,brainPose=BRAIN_POSE;let action=0;
+  const actions=ACTIONS,brainPose=BRAIN_POSE,kirkPose=KIRK_POSE,tubePose=TUBE_POSE;let action=0;
   if(brainPose){
    const [state,x,y,white]=brainPose;ctx.imageSmoothingEnabled=false;
    sim.drawBrainCell(ctx,{x,y,whiten:white,brainVariant:0},state);
+  }else if(kirkPose){
+   const [pose,eyesVisible,mouthVisible]=kirkPose;
+   const [head,torso,arm]=data.actorData.kirk.poseComponents[pose-1];
+   // Source overlays retain their last stable pose through turns10..14.
+   // Direct turning-pose comparisons leave both overlays hidden.
+   if(head>9&&(eyesVisible||mouthVisible))throw Error('Turning poses require hidden overlays');
+   ctx.imageSmoothingEnabled=false;
+   sim.firstMissionKirk(ctx,0,{head,torso,arm,overlayPose:head,eyesVisible,mouthVisible});
+  }else if(tubePose){
+   const [head,arm,sleeve]=tubePose;ctx.imageSmoothingEnabled=false;
+   sim.firstMissionTube(ctx,{head,arm,sleeve});
   }else for(let frame=0;frame<Math.max(1,Math.round(SECONDS*30));frame++){
    while(action<actions.length && actions[action].at<=sim.t){sim.key({key:actions[action++].key,preventDefault(){}});}
    sim.step(1/30,ctx,WIDTH,HEIGHT);
@@ -76,7 +93,7 @@ AfterDark.setting=(_,name)=>setting[name]??null;
  } catch(error) {document.title='trek-snapshot-error';document.body.append(String(error));}
 })();</script>'''
     for key, value in {'WIDTH': width, 'HEIGHT': height, 'SEED': seed,
-                       'SECONDS': seconds, 'SETTINGS': settings, 'ACTIONS': actions, 'BRAIN_POSE': brain_pose}.items():
+                       'SECONDS': seconds, 'SETTINGS': settings, 'ACTIONS': actions, 'BRAIN_POSE': brain_pose, 'KIRK_POSE': kirk_pose,'TUBE_POSE':tube_pose}.items():
         script = script.replace(key, json.dumps(value).replace('<', '\\u003c').replace('&', '\\u0026'))
 
     class QuietHandler(SimpleHTTPRequestHandler):
@@ -143,6 +160,10 @@ if __name__ == '__main__':
     parser.add_argument('--actions', type=Path, help='JSON array of timed {at: seconds, key: name} inputs')
     parser.add_argument('--brain-pose', type=int, nargs=4, metavar=('STATE', 'X', 'Y', 'WHITE'),
                         help='Draw one original Brain Cells pose directly for native pixel comparisons')
+    parser.add_argument('--kirk-pose', type=int, nargs=3, metavar=('POSE','EYES','MOUTH'),
+                        help='Draw original Kirk pose1–21 with explicit eye/mouth overlay flags')
+    parser.add_argument('--tube-pose',type=int,nargs=3,metavar=('HEAD','ARM','SLEEVE'),
+                        help='Draw original Scotty tube component selectors without advancing the camera')
     args = parser.parse_args()
     if not 0 <= args.seconds <= 600 or not 160 <= args.width <= 4096 or not 120 <= args.height <= 4096:
         parser.error('Time must be 0–600 seconds and dimensions 160–4096 by 120–4096')
@@ -150,4 +171,4 @@ if __name__ == '__main__':
         parser.error('Options must use NAME=VALUE')
     print(snapshot(args.module, args.output, args.seconds, args.width, args.height,
                    args.seed, dict(option.split('=', 1) for option in args.option),
-                   json.loads(args.actions.read_text()) if args.actions else None, args.brain_pose))
+                   json.loads(args.actions.read_text()) if args.actions else None, args.brain_pose,args.kirk_pose,args.tube_pose))

@@ -1,0 +1,305 @@
+{
+  "sourceSha256": "12cdbcc9f6142095be64f4859a1c4d6eb969464e4540be49e2609c17b6622e04",
+  "soundSourceSha256": "127044f4e7c86ed7b6a024061f80bbd7b153235ded34465ba6b46b095908cd17",
+  "controller": "26:081b;47:0099/0129",
+  "pools": {
+    "kirk": {
+      "slots": [
+        0,
+        2,
+        3,
+        5
+      ],
+      "cues": [
+        1303,
+        1304,
+        1305,
+        1306
+      ],
+      "weights": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "source": "93:0028"
+    },
+    "tube": {
+      "slots": [
+        12,
+        10,
+        8,
+        7,
+        11
+      ],
+      "cues": [
+        1400,
+        1401,
+        1402,
+        1403,
+        1404
+      ],
+      "weights": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "source": "93:0060"
+    }
+  },
+  "slotCues": [
+    1303,
+    1300,
+    1304,
+    1305,
+    1302,
+    1306,
+    1301,
+    1403,
+    1402,
+    1913,
+    1401,
+    1404,
+    1400,
+    1501,
+    1500,
+    1003,
+    1901,
+    1000,
+    1001,
+    1002,
+    1107,
+    1108,
+    1105,
+    1106,
+    1104,
+    1102,
+    1103,
+    1110,
+    1909,
+    1006,
+    1007,
+    1906,
+    1307,
+    1911
+  ],
+  "lengthsMilliseconds": {
+    "1303": 1056,
+    "1304": 1087,
+    "1305": 1599,
+    "1307": 441,
+    "1400": 1071,
+    "1401": 1541,
+    "1402": 1394,
+    "1403": 1641
+  },
+  "values": [
+    {
+      "camera": "kirk",
+      "seed": 1992,
+      "forcedReturn": false,
+      "soundDevice": true,
+      "cues": [
+        1305
+      ],
+      "initialCueTimesMilliseconds": [
+        1984
+      ],
+      "initialDurationMilliseconds": 5978,
+      "seedAfter": 2746774913
+    },
+    {
+      "camera": "kirk",
+      "seed": 1992,
+      "forcedReturn": true,
+      "soundDevice": true,
+      "cues": [
+        1305,
+        1307
+      ],
+      "initialCueTimesMilliseconds": [
+        1984,
+        7278
+      ],
+      "initialDurationMilliseconds": 12833,
+      "seedAfter": 3914834358
+    },
+    {
+      "camera": "kirk",
+      "seed": 1992,
+      "forcedReturn": false,
+      "soundDevice": false,
+      "cues": [],
+      "initialCueTimesMilliseconds": [],
+      "initialDurationMilliseconds": 5272,
+      "seedAfter": 390131043
+    },
+    {
+      "camera": "kirk",
+      "seed": 42,
+      "forcedReturn": false,
+      "soundDevice": true,
+      "cues": [
+        1304,
+        1303
+      ],
+      "initialCueTimesMilliseconds": [
+        4320,
+        6464
+      ],
+      "initialDurationMilliseconds": 11755,
+      "seedAfter": 1389814845
+    },
+    {
+      "camera": "kirk",
+      "seed": 42,
+      "forcedReturn": true,
+      "soundDevice": true,
+      "cues": [
+        1304,
+        1303,
+        1307
+      ],
+      "initialCueTimesMilliseconds": [
+        4320,
+        6464,
+        8934
+      ],
+      "initialDurationMilliseconds": 11409,
+      "seedAfter": 444192418
+    },
+    {
+      "camera": "kirk",
+      "seed": 42,
+      "forcedReturn": false,
+      "soundDevice": false,
+      "cues": [],
+      "initialCueTimesMilliseconds": [],
+      "initialDurationMilliseconds": 5432,
+      "seedAfter": 1409857734
+    },
+    {
+      "camera": "kirk",
+      "seed": 12345,
+      "forcedReturn": false,
+      "soundDevice": true,
+      "cues": [
+        1303,
+        1304
+      ],
+      "initialCueTimesMilliseconds": [
+        1488,
+        7464
+      ],
+      "initialDurationMilliseconds": 9800,
+      "seedAfter": 2254753698
+    },
+    {
+      "camera": "kirk",
+      "seed": 12345,
+      "forcedReturn": true,
+      "soundDevice": true,
+      "cues": [
+        1303,
+        1304,
+        1307
+      ],
+      "initialCueTimesMilliseconds": [
+        1488,
+        7464,
+        10438
+      ],
+      "initialDurationMilliseconds": 13562,
+      "seedAfter": 722884747
+    },
+    {
+      "camera": "kirk",
+      "seed": 12345,
+      "forcedReturn": false,
+      "soundDevice": false,
+      "cues": [],
+      "initialCueTimesMilliseconds": [],
+      "initialDurationMilliseconds": 7304,
+      "seedAfter": 1101967871
+    },
+    {
+      "camera": "tube",
+      "seed": 1992,
+      "forcedReturn": false,
+      "soundDevice": true,
+      "cues": [
+        1401
+      ],
+      "initialCueTimesMilliseconds": [
+        13240
+      ],
+      "initialDurationMilliseconds": 16689,
+      "seedAfter": 390131043
+    },
+    {
+      "camera": "tube",
+      "seed": 1992,
+      "forcedReturn": false,
+      "soundDevice": false,
+      "cues": [],
+      "initialCueTimesMilliseconds": [],
+      "initialDurationMilliseconds": 14248,
+      "seedAfter": 728683221
+    },
+    {
+      "camera": "tube",
+      "seed": 42,
+      "forcedReturn": false,
+      "soundDevice": true,
+      "cues": [
+        1403,
+        1402
+      ],
+      "initialCueTimesMilliseconds": [
+        6416,
+        8807
+      ],
+      "initialDurationMilliseconds": 12235,
+      "seedAfter": 444192418
+    },
+    {
+      "camera": "tube",
+      "seed": 42,
+      "forcedReturn": false,
+      "soundDevice": false,
+      "cues": [],
+      "initialCueTimesMilliseconds": [],
+      "initialDurationMilliseconds": 9320,
+      "seedAfter": 3384186111
+    },
+    {
+      "camera": "tube",
+      "seed": 12345,
+      "forcedReturn": false,
+      "soundDevice": true,
+      "cues": [
+        1400,
+        1401
+      ],
+      "initialCueTimesMilliseconds": [
+        1896,
+        5024
+      ],
+      "initialDurationMilliseconds": 10080,
+      "seedAfter": 1080334161
+    },
+    {
+      "camera": "tube",
+      "seed": 12345,
+      "forcedReturn": false,
+      "soundDevice": false,
+      "cues": [],
+      "initialCueTimesMilliseconds": [],
+      "initialDurationMilliseconds": 8376,
+      "seedAfter": 3413416234
+    }
+  ],
+  "qualification": "Controlled zeroed pool and16-bit srand initialization, original truncated PCM lengths; subsequent pose/speech timer shifts excluded."
+}

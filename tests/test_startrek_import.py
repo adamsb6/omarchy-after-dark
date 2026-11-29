@@ -140,7 +140,12 @@ class StarTrekImportTests(unittest.TestCase):
     def test_bitmap_fonts_exclude_the_two_registration_rows(self):
         for path in (ROOT / 'all/art/startrek').glob('*/index.json'):
             manifest = json.loads(path.read_text())
-            self.assertEqual(len(manifest['fonts']), 6 if path.parent.name in ('communications', 'final-exam') else 3)
+            expected_fonts = {'100','101','102'}
+            if path.parent.name in ('communications','final-exam'):
+                expected_fonts.update(('103','104','105'))
+            elif path.parent.name == 'ship-panels':
+                expected_fonts.add('105')  # Original Chronometer/Coolant lettering.
+            self.assertEqual(set(manifest['fonts']), expected_fonts)
             for font in manifest['fonts'].values():
                 bitmap = manifest['bitmaps'][font['bitmap']]
                 with Image.open(path.parent / bitmap['file']) as image:

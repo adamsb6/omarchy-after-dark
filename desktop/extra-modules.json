@@ -338,7 +338,7 @@
           "name": "red-shirts",
           "label": "# Red Shirts",
           "type": "choice",
-          "default": "4",
+          "default": "5",
           "values": [
             "0",
             "1",
@@ -357,18 +357,52 @@
         {
           "name": "fertility",
           "label": "Fertility",
-          "type": "choice",
-          "default": "Seldom",
-          "values": [
-            "Never",
-            "Rarely",
-            "Seldom",
-            "Average",
-            "Often",
-            "Frequent",
-            "Explosive"
+          "type": "range",
+          "default": "51",
+          "values": [],
+          "editable": false,
+          "minimum": 0,
+          "maximum": 100,
+          "step": 1,
+          "annotations": [
+            {
+              "value": 30,
+              "label": "Never"
+            },
+            {
+              "value": 45,
+              "label": "Rarely"
+            },
+            {
+              "value": 60,
+              "label": "Seldom"
+            },
+            {
+              "value": 75,
+              "label": "Average"
+            },
+            {
+              "value": 90,
+              "label": "Often"
+            },
+            {
+              "value": 100,
+              "label": "Frequent"
+            },
+            {
+              "value": 100,
+              "label": "Explosive"
+            }
           ],
-          "editable": false
+          "legacyValues": {
+            "Never": "0",
+            "Rarely": "31",
+            "Seldom": "51",
+            "Average": "61",
+            "Often": "76",
+            "Frequent": "91",
+            "Explosive": "100"
+          }
         },
         {
           "name": "clear-screen-first",

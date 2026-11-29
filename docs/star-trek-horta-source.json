@@ -1,7 +1,7 @@
 {
   "source": "Original1992 Windows HORTA.AD from supplied floppy edition.",
   "sha256": "f30e779b6eec06c14dbadfcb73e7d0dbc9b220ab6280de5fa6de54af111abbeb",
-  "status": "Original cave planner/collision/strip geometry and six-phase actor transition rectangles ported and independently checked. Complete redshirt/fertility/chooser state machines are not yet qualified.",
+  "status": "Original cave geometry, actor transition rectangles, fertility decisions and hatchling state controller are ported and independently checked. Redshirt encounters, complete Sprite redraw coupling and chooser clearance remain unqualified.",
   "openingCaves": {
     "evidence": "7:026a..0295,0f54..18b9",
     "count": "min(2,floor(height/100)); not the Horta population.",
@@ -34,7 +34,9 @@
       "candidatePaths": 64,
       "collisionPredicates": 48,
       "progressiveStripUpdates": 80,
-      "actorTransitionStates": 240
+      "actorTransitionStates": 240,
+      "fertilityCases": 512,
+      "babyStates": 2370
     },
     "tests": [
       "tests/test_horta_caves.py (optional original media+Unicorn)",
@@ -106,9 +108,10 @@
   "remainingGaps": [
     "Exact backing-store Sprite clipping/rasterization during emergence/disappearance has not been compared pixel-for-pixel with the guest; state rectangles and flags are qualified.",
     "Original two-level path chooser retry/previous-selection behavior and redshirt clearance; occupied paths remain excluded, as in the original.",
-    "Redshirt state/reaction/eating/burning, hatch/birth placement and timing remain approximations.",
     "Opening egg Sprite overlay positions after tile construction are not yet reproduced.",
-    "Ten-minute reset/clear behavior and resource-memory failure fallbacks are not ported."
+    "Ten-minute reset/clear behavior and resource-memory failure fallbacks are not ported.",
+    "Redshirt movement, reaction/eating/burning and encounter state machines remain approximations.",
+    "Fertility is evaluated on logical actor update/redraw steps; complete native Sprite invalidation/redraw coupling and whole-scene birth rates/timing have not been qualified against a synchronized guest run."
   ],
   "actorTransitions": {
     "evidence": "3:14d9..1ae9 entry;3:0fa6..14d9 exit;3:1ae9 walking",
@@ -118,5 +121,17 @@
     "exit": "Original cap/body rectangles collapse, increments visit count, releases active path, then waits1000ms before selecting another.",
     "independentFixtureStates": 240,
     "oracleLimit": "A supplied path is treated as already selected. Chooser/base Sprite visibility side effects are not executed. Fixtures qualify rect/flag arithmetic, not whole-scene GDI raster equivalence."
+  },
+  "fertility": {
+    "evidence": "HORTA2:105c..10b8;3:0cf9..0ea6;8:0099..00e9,05ac..0953,0953..0c43",
+    "controls": {
+      "rawFertility": "Original 0..100, default 51; zero stops new plans, otherwise period=301-3*raw. Safe word-valued legacy mappings retained.",
+      "population": "Choices 1..3 retain every original floor(3*raw/101)+1 result; no ambiguous numeric-to-range migration.",
+      "redshirts": "Choices 0..10 retain every original floor(raw/10) result. Original default raw 50 means 5; prior resource-caption index 4 was incorrect."
+    },
+    "eggDecisions": "On opening or visited tunnels with fewer than 5 completed traversals, a successful period draw queues 1..5 eggs. Placement retains original cursor jitter, 50-pixel endpoint margins, half-chance draw, exact RNG ordering and 11x11 resource 1600. Existing queued eggs complete even after fertility is set to zero.",
+    "hatching": "One in five eligible eggs attempts one of three baby slots. If unavailable, original resource 1600 remains as a static egg. Accepted eggs wait 20000+rand()%15000 milliseconds, shake one pixel for 16 updates, show three original hatching pictures, then leave resource 1602 shell artwork.",
+    "walking": "Resources 1650/1651 alternate every 200ms, following the recorded path 3 pixels per update until leaving; the slot becomes reusable. The source uses this single body bank even for reversed paths.",
+    "validation": "512 independent original egg decision, placement and RNG cases and 2370 complete original baby states, including both directions, multiple cursors and seeds. Optional Python oracle reproduces fixture hashes. Scoped backend test verifies legacy labels, all 101 raw fertility values, zero redshirts and unchanged numeric count choices."
   }
 }

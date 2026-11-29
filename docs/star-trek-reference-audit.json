@@ -155,8 +155,8 @@
       ],
       "implementation_and_uncertainty": [
         "Original Windows HORTA7 opening rock/egg commands, variable integer walking paths, collision predicates, retry limits and progressive bitmap-strip copies replace inferred lane geometry; unchanged original palette/art is retained.",
-        "Independent bounded original-code fixtures cover80 opening plans,64 path candidates,48 collision cases,80 strip updates and240 emergence/exit states. See star-trek-horta-source.json for offsets, native evidence and proof limits.",
-        "Path chooser/redshirt clearance, redshirt encounters, fertility/hatching and exact native Sprite rasterization are still unqualified. The later Macintosh video is visual context, not Windows pixel/timing authority."
+        "Independent original-code fixtures cover80 opening plans,64 candidates,48 collision cases,80 strip updates,240 emergence/exit states,512 fertility decisions and2370 hatchling states. Original fertility range and all distinct population outcomes are available; see star-trek-horta-source.json.",
+        "Path chooser/redshirt clearance, redshirt encounters, full Sprite redraw coupling and exact native rasterization remain unqualified. A separate Cirrus256 guest confirms the retained teal palette; later Macintosh footage is visual context."
       ]
     },
     {
@@ -344,8 +344,9 @@
         "Red intercom at0s; circular rotating moire scanner20s; three-window food dispenser40s; two blue LCD chronometer60s; planet/monitor assembly80s; copper circuit panel100s; horizontal segmented coolant gauges120s."
       ],
       "implementation_and_uncertainty": [
-        "All eight instrument dispatches and native dimensions recovered from code; M-5 and Food use the correct original bitmaps.",
-        "Shuttle layout remains unverified; fine gauge behavior and procedural instrument drawing remain reconstructed."
+        "Shuttle Panel uses original native background artwork (89983 observed pixels;17 source-inferred solid-fill pixels),4048 original-code controller cases and22 exact native ray masks across58 frames. See star-trek-shuttle-windows.json.",
+        "The original scanner uses velocity\u00b12/\u00b110 and sound1104/1108 at original timer gates, rather than an immediate guessed launch cue. Cross-module RNG seed identity and historical CPU cadence remain unqualified.",
+        "The other seven instruments retain reconstructed graphics, animation and cue timing."
       ],
       "code_audit": {
         "input": "PANELS.AD, segment 10:0be5-0f16",

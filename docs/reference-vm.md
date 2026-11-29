@@ -60,6 +60,21 @@ a usable comparison. That disk was retained locally as
 `windows-3.11-cirrus-probe.raw`; the working disk was restored to VGA. Do not
 use the failed Cirrus framebuffer as an artwork or palette reference.
 
+A later, separate probe provides a working optional Cirrus profile by setting
+`[CL_WinAccel] fontcaching=0`. The existing VGA font files were present;
+disabling driver font caching restored readable Windows text without changing
+`linearaddr=64`. Original Horta then produced 33 simultaneous RGB colors in a
+45 second capture, with the retained teal cave palette. A second boot repeated
+the readable dialogs. This qualifies an optional configured 640×480, 8-bit
+reference path; it does not establish historical CPU performance or complete
+renderer equivalence. The stopped, read-only
+`windows-3.11-reference-cirrus256-ready.raw` is separate from the unchanged VGA
+snapshot and main guest. Configurations, hashes and limits are recorded in
+[star-trek-cirrus256-qualification.json](star-trek-cirrus256-qualification.json).
+Only Horta playback is qualified on this optional profile. A later Ship Panels
+Demo attempt did not initialize; those control-panel frames are not native scene
+baselines.
+
 ## Local inputs
 
 Research files live outside the repository in

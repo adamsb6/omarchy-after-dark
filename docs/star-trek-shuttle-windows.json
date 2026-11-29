@@ -1,0 +1,27 @@
+{
+  "scope": "Original Shuttle stationary art, controller and native scan-line footprints",
+  "controllerCases": 4048,
+  "nativeRayFixture": "tests/fixtures/panels-shuttle-rays.json",
+  "nativeExactFrames": 58,
+  "nativeDistinctPositions": 22,
+  "nativeRayOpaquePixels": 16549,
+  "stationaryArt": "tools/startrek-panels-shuttle.json",
+  "nativeObservedBackgroundPixels": 89983,
+  "sourceInferredSolidFillPixels": 17,
+  "productionScreenshotSha256": "9871c6cfbe2fed5053e088e6e0a4e5aa1ca3b4eee8cbc91b9ecb46cd8a220f11",
+  "productionCrop": [
+    166,
+    37,
+    466,
+    337
+  ],
+  "productionRayPosition": 54,
+  "productionRayPixelDifferences": 0,
+  "productionBackgroundDifferences": 0,
+  "sourceController": "PANELS11:1381..1839, Borland RNG1:0ee7; original PCM durations401/502ms",
+  "limitations": [
+    "Original cross-module/global RNG seed identity is not reproduced.",
+    "Modern rendering calls the original timer gate at browser callback frequency; historical CPU speed is not emulated.",
+    "Other seven Ship Panels instruments retain reconstructed graphics, animation and cue timing."
+  ]
+}

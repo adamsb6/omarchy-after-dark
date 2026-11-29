@@ -1,0 +1,549 @@
+{
+  "schema": 1,
+  "scope": "Stationary Shuttle Panel only",
+  "bitmap": "shuttle.png",
+  "sha256": "8021cd4d0a7d29c4d53ee0f3b474c7aa9823238137609ef09dc91075161c1f3b",
+  "crop": [
+    196,
+    106,
+    496,
+    406
+  ],
+  "sourceFrames": [
+    {
+      "frame": "captures/star-trek-1992/ship-panels/vga16/default/take-001/frames/000012.png",
+      "sha256": "4e5f2e811e5b15185167cf7d8303ea59696f05419ae86ab9367ccd4826f03ddd"
+    },
+    {
+      "frame": "captures/star-trek-1992/ship-panels/vga16/default/take-001/frames/000013.png",
+      "sha256": "17960f5b71d657cffecba39d8d6ee68c125ac533fb173fa8b0b60390c83c1b6f"
+    },
+    {
+      "frame": "captures/star-trek-1992/ship-panels/vga16/default/take-001/frames/000014.png",
+      "sha256": "e6d2475250bd589114d1534b52d6284e2042379d07c799b8382b821dfbb27649"
+    },
+    {
+      "frame": "captures/star-trek-1992/ship-panels/vga16/default/take-001/frames/000015.png",
+      "sha256": "d985d5ed3cfe842c3e1e7edf29ba07a1e7df1861adbd07afe3f21be90dafbe6e"
+    },
+    {
+      "frame": "captures/star-trek-1992/ship-panels/vga16/default/take-001/frames/000016.png",
+      "sha256": "18035a45421e0eda0fd7ec8c67f71fef697563d33ed917b3a338756580a90e8b"
+    },
+    {
+      "frame": "captures/star-trek-1992/ship-panels/vga16/default/take-001/frames/000017.png",
+      "sha256": "e6d2475250bd589114d1534b52d6284e2042379d07c799b8382b821dfbb27649"
+    },
+    {
+      "frame": "captures/star-trek-1992/ship-panels/vga16/default/take-001/frames/000018.png",
+      "sha256": "d985d5ed3cfe842c3e1e7edf29ba07a1e7df1861adbd07afe3f21be90dafbe6e"
+    },
+    {
+      "frame": "captures/star-trek-1992/ship-panels/vga16/default/take-001/frames/000019.png",
+      "sha256": "18035a45421e0eda0fd7ec8c67f71fef697563d33ed917b3a338756580a90e8b"
+    },
+    {
+      "frame": "captures/star-trek-1992/ship-panels/vga16/default/take-001/frames/000020.png",
+      "sha256": "e6d2475250bd589114d1534b52d6284e2042379d07c799b8382b821dfbb27649"
+    },
+    {
+      "frame": "captures/star-trek-1992/ship-panels/vga16/default/take-001/frames/000021.png",
+      "sha256": "d985d5ed3cfe842c3e1e7edf29ba07a1e7df1861adbd07afe3f21be90dafbe6e"
+    },
+    {
+      "frame": "captures/star-trek-1992/ship-panels/vga16/default/take-001/frames/000022.png",
+      "sha256": "18035a45421e0eda0fd7ec8c67f71fef697563d33ed917b3a338756580a90e8b"
+    },
+    {
+      "frame": "captures/star-trek-1992/ship-panels/vga16/default/take-001/frames/000023.png",
+      "sha256": "7b1310dc1eee744676ad4e3a5f9ce25cbbfb0a87aed69a645df8f3d84e5fa14b"
+    },
+    {
+      "frame": "captures/star-trek-1992/ship-panels/vga16/default/take-001/frames/000024.png",
+      "sha256": "d4824fc8dab2e004d36bcb8c23535834fc13ce495c361a2cd815fb2f15933ed7"
+    },
+    {
+      "frame": "captures/star-trek-1992/ship-panels/vga16/default/take-001/frames/000025.png",
+      "sha256": "3959d502d3ed46b07bffd0cba45b90fd0589d958060ad2e9da64a4c382dcb5b3"
+    },
+    {
+      "frame": "captures/star-trek-1992/ship-panels/vga16/default/take-001/frames/000026.png",
+      "sha256": "e6d2475250bd589114d1534b52d6284e2042379d07c799b8382b821dfbb27649"
+    },
+    {
+      "frame": "captures/star-trek-1992/ship-panels/vga16/default/take-001/frames/000027.png",
+      "sha256": "e6d2475250bd589114d1534b52d6284e2042379d07c799b8382b821dfbb27649"
+    },
+    {
+      "frame": "captures/star-trek-1992/ship-panels/vga16/default/take-001/frames/000028.png",
+      "sha256": "18035a45421e0eda0fd7ec8c67f71fef697563d33ed917b3a338756580a90e8b"
+    },
+    {
+      "frame": "captures/star-trek-1992/ship-panels/vga16/default/take-001/frames/000029.png",
+      "sha256": "d985d5ed3cfe842c3e1e7edf29ba07a1e7df1861adbd07afe3f21be90dafbe6e"
+    },
+    {
+      "frame": "captures/star-trek-1992/ship-panels/vga16/default/take-001/frames/000030.png",
+      "sha256": "e6d2475250bd589114d1534b52d6284e2042379d07c799b8382b821dfbb27649"
+    },
+    {
+      "frame": "captures/star-trek-1992/ship-panels/vga16/default/take-001/frames/000031.png",
+      "sha256": "17960f5b71d657cffecba39d8d6ee68c125ac533fb173fa8b0b60390c83c1b6f"
+    },
+    {
+      "frame": "captures/star-trek-1992/ship-panels/vga16/default/take-001/frames/000032.png",
+      "sha256": "4e5f2e811e5b15185167cf7d8303ea59696f05419ae86ab9367ccd4826f03ddd"
+    },
+    {
+      "frame": "captures/star-trek-1992/ship-panels/vga16/default/take-001/frames/000033.png",
+      "sha256": "c342fcb0b4013f82daebe2f38adc25590f8300ef63ed78f86ad1722ffc85b6af"
+    },
+    {
+      "frame": "captures/star-trek-1992/ship-panels/vga16/default/take-001/frames/000034.png",
+      "sha256": "ed28bac916282f966d7b0c89175dd23125c2c7dc81054a9572b9d7f3de8da184"
+    },
+    {
+      "frame": "captures/star-trek-1992/ship-panels/vga16/default/take-001/frames/000035.png",
+      "sha256": "c342fcb0b4013f82daebe2f38adc25590f8300ef63ed78f86ad1722ffc85b6af"
+    },
+    {
+      "frame": "captures/star-trek-1992/ship-panels/vga16/default/take-001/frames/000036.png",
+      "sha256": "18035a45421e0eda0fd7ec8c67f71fef697563d33ed917b3a338756580a90e8b"
+    },
+    {
+      "frame": "captures/star-trek-1992/ship-panels/vga16/default/take-001/frames/000037.png",
+      "sha256": "ab2e7648c7cd044816e8137d701d1c00d75b7783eedc87e27aebb674ac2a369c"
+    },
+    {
+      "frame": "captures/star-trek-1992/ship-panels/vga16/default/take-001/frames/000038.png",
+      "sha256": "6e8186ecaed68fab34e084fbcfbea9d8f87b56ae1acc14b0a59ef7bb45df6f1f"
+    },
+    {
+      "frame": "captures/star-trek-1992/ship-panels/vga16/default/take-001/frames/000039.png",
+      "sha256": "3959d502d3ed46b07bffd0cba45b90fd0589d958060ad2e9da64a4c382dcb5b3"
+    },
+    {
+      "frame": "captures/star-trek-1992/ship-panels/vga16/default/take-001/frames/000040.png",
+      "sha256": "d4824fc8dab2e004d36bcb8c23535834fc13ce495c361a2cd815fb2f15933ed7"
+    },
+    {
+      "frame": "captures/star-trek-1992/ship-panels/vga16/default/take-001/frames/000041.png",
+      "sha256": "7b1310dc1eee744676ad4e3a5f9ce25cbbfb0a87aed69a645df8f3d84e5fa14b"
+    },
+    {
+      "frame": "captures/star-trek-1992/ship-panels/vga16/default/take-001/frames/000042.png",
+      "sha256": "18035a45421e0eda0fd7ec8c67f71fef697563d33ed917b3a338756580a90e8b"
+    },
+    {
+      "frame": "captures/star-trek-1992/ship-panels/vga16/default/take-001/frames/000043.png",
+      "sha256": "d985d5ed3cfe842c3e1e7edf29ba07a1e7df1861adbd07afe3f21be90dafbe6e"
+    },
+    {
+      "frame": "captures/star-trek-1992/ship-panels/vga16/default/take-001/frames/000044.png",
+      "sha256": "7b1310dc1eee744676ad4e3a5f9ce25cbbfb0a87aed69a645df8f3d84e5fa14b"
+    },
+    {
+      "frame": "captures/star-trek-1992/ship-panels/vga16/default/take-001/frames/000045.png",
+      "sha256": "b8682a3f1e5161342cfa4c833580e05a0d0e1d1419a2d2fb65170110faf56805"
+    },
+    {
+      "frame": "captures/star-trek-1992/ship-panels/vga16/default/take-001/frames/000046.png",
+      "sha256": "d69f18efaea1cc5ead1e70a30a55d41c771944a351be1fd6434b9b642cc7411f"
+    },
+    {
+      "frame": "captures/star-trek-1992/ship-panels/vga16/default/take-001/frames/000047.png",
+      "sha256": "d69f18efaea1cc5ead1e70a30a55d41c771944a351be1fd6434b9b642cc7411f"
+    },
+    {
+      "frame": "captures/star-trek-1992/ship-panels/vga16/default/take-001/frames/000048.png",
+      "sha256": "b8682a3f1e5161342cfa4c833580e05a0d0e1d1419a2d2fb65170110faf56805"
+    },
+    {
+      "frame": "captures/star-trek-1992/ship-panels/vga16/default/take-001/frames/000049.png",
+      "sha256": "7b1310dc1eee744676ad4e3a5f9ce25cbbfb0a87aed69a645df8f3d84e5fa14b"
+    },
+    {
+      "frame": "captures/star-trek-1992/ship-panels/vga16/default/take-001/frames/000050.png",
+      "sha256": "4e5f2e811e5b15185167cf7d8303ea59696f05419ae86ab9367ccd4826f03ddd"
+    },
+    {
+      "frame": "captures/star-trek-1992/ship-panels/vga16/default/take-001/frames/000051.png",
+      "sha256": "7b1310dc1eee744676ad4e3a5f9ce25cbbfb0a87aed69a645df8f3d84e5fa14b"
+    },
+    {
+      "frame": "captures/star-trek-1992/ship-panels/vga16/default/take-001/frames/000052.png",
+      "sha256": "b8682a3f1e5161342cfa4c833580e05a0d0e1d1419a2d2fb65170110faf56805"
+    },
+    {
+      "frame": "captures/star-trek-1992/ship-panels/vga16/default/take-001/frames/000053.png",
+      "sha256": "afb4ef8d6a65956d34b1e43ebbe96fe980bb3a77c2dd07bce3a54624ea503de3"
+    },
+    {
+      "frame": "captures/star-trek-1992/ship-panels/vga16/default/take-001/frames/000054.png",
+      "sha256": "3863a3de5364d8baf4a1ab3a5143f7d9bf68be22f8c0059a038565f9206c48a8"
+    },
+    {
+      "frame": "captures/star-trek-1992/ship-panels/vga16/default/take-001/frames/000055.png",
+      "sha256": "6fa0359c66b837686af8ab0d37b3b59e3dd96fb50017ba460683b4abfd0b5ef2"
+    },
+    {
+      "frame": "captures/star-trek-1992/ship-panels/vga16/default/take-001/frames/000056.png",
+      "sha256": "4184ced9c776631e2e82cbda0a6f415b031f14b31c1e9665d7ce0cf849a4588b"
+    },
+    {
+      "frame": "captures/star-trek-1992/ship-panels/vga16/default/take-001/frames/000057.png",
+      "sha256": "6db7aa3e12f07295d2df5625f90102b57302bd042a423a11fea705b8fd6daf68"
+    },
+    {
+      "frame": "captures/star-trek-1992/ship-panels/vga16/default/take-001/frames/000058.png",
+      "sha256": "6db7aa3e12f07295d2df5625f90102b57302bd042a423a11fea705b8fd6daf68"
+    },
+    {
+      "frame": "captures/star-trek-1992/ship-panels/vga16/default/take-001/frames/000059.png",
+      "sha256": "4184ced9c776631e2e82cbda0a6f415b031f14b31c1e9665d7ce0cf849a4588b"
+    },
+    {
+      "frame": "captures/star-trek-1992/ship-panels/vga16/default/take-001/frames/000060.png",
+      "sha256": "6fa0359c66b837686af8ab0d37b3b59e3dd96fb50017ba460683b4abfd0b5ef2"
+    },
+    {
+      "frame": "captures/star-trek-1992/ship-panels/vga16/default/take-001/frames/000061.png",
+      "sha256": "6eab8f30b6fbeebffe1074a9d8964661237ae301cdff11ca5f9bf89bba3ce40f"
+    },
+    {
+      "frame": "captures/star-trek-1992/ship-panels/vga16/default/take-001/frames/000062.png",
+      "sha256": "8985e4535cd898e29e9e6ffaa7121c3b5ba5ebd1fa462b17f940be02ecea3678"
+    },
+    {
+      "frame": "captures/star-trek-1992/ship-panels/vga16/default/take-001/frames/000063.png",
+      "sha256": "4184ced9c776631e2e82cbda0a6f415b031f14b31c1e9665d7ce0cf849a4588b"
+    },
+    {
+      "frame": "captures/star-trek-1992/ship-panels/vga16/default/take-001/frames/000064.png",
+      "sha256": "6db7aa3e12f07295d2df5625f90102b57302bd042a423a11fea705b8fd6daf68"
+    },
+    {
+      "frame": "captures/star-trek-1992/ship-panels/vga16/default/take-001/frames/000065.png",
+      "sha256": "6db7aa3e12f07295d2df5625f90102b57302bd042a423a11fea705b8fd6daf68"
+    },
+    {
+      "frame": "captures/star-trek-1992/ship-panels/vga16/default/take-001/frames/000066.png",
+      "sha256": "4184ced9c776631e2e82cbda0a6f415b031f14b31c1e9665d7ce0cf849a4588b"
+    },
+    {
+      "frame": "captures/star-trek-1992/ship-panels/vga16/default/take-001/frames/000067.png",
+      "sha256": "5c89699d55ea651ce8bbabf7e95608586fcaaeeb687d0f4cdc5e18fb367f5f8c"
+    },
+    {
+      "frame": "captures/star-trek-1992/ship-panels/vga16/default/take-001/frames/000068.png",
+      "sha256": "2174a44549f2ec4c9af63970ff9e0feafed293202e0e882b74f3c5906c9e4702"
+    },
+    {
+      "frame": "captures/star-trek-1992/ship-panels/vga16/default/take-001/frames/000069.png",
+      "sha256": "4184ced9c776631e2e82cbda0a6f415b031f14b31c1e9665d7ce0cf849a4588b"
+    },
+    {
+      "frame": "captures/star-trek-1992/ship-panels/vga16/default/take-001/frames/000070.png",
+      "sha256": "c5fc35b0a5f7b5d324fa6dc5743093e4d9856c738b44fac163298760aefabbf0"
+    },
+    {
+      "frame": "captures/star-trek-1992/ship-panels/vga16/default/take-001/frames/000071.png",
+      "sha256": "10e1907a5f31be0309d555e7b3d58103a446ff17bd8bdd1fc3c1b6ce9c34fa79"
+    },
+    {
+      "frame": "captures/star-trek-1992/ship-panels/vga16/default/take-001/frames/000072.png",
+      "sha256": "4184ced9c776631e2e82cbda0a6f415b031f14b31c1e9665d7ce0cf849a4588b"
+    }
+  ],
+  "nativeObservedPixels": 89983,
+  "nativeTransientPixels": [
+    {
+      "x": 158,
+      "y": 150,
+      "votes": 57,
+      "observations": 58
+    },
+    {
+      "x": 157,
+      "y": 151,
+      "votes": 57,
+      "observations": 58
+    },
+    {
+      "x": 156,
+      "y": 152,
+      "votes": 57,
+      "observations": 58
+    },
+    {
+      "x": 155,
+      "y": 153,
+      "votes": 57,
+      "observations": 58
+    },
+    {
+      "x": 155,
+      "y": 154,
+      "votes": 57,
+      "observations": 58
+    },
+    {
+      "x": 154,
+      "y": 155,
+      "votes": 57,
+      "observations": 58
+    },
+    {
+      "x": 153,
+      "y": 156,
+      "votes": 57,
+      "observations": 58
+    },
+    {
+      "x": 154,
+      "y": 159,
+      "votes": 57,
+      "observations": 58
+    },
+    {
+      "x": 155,
+      "y": 159,
+      "votes": 57,
+      "observations": 58
+    },
+    {
+      "x": 156,
+      "y": 159,
+      "votes": 57,
+      "observations": 58
+    },
+    {
+      "x": 157,
+      "y": 159,
+      "votes": 57,
+      "observations": 58
+    },
+    {
+      "x": 159,
+      "y": 159,
+      "votes": 57,
+      "observations": 58
+    },
+    {
+      "x": 160,
+      "y": 159,
+      "votes": 57,
+      "observations": 58
+    },
+    {
+      "x": 161,
+      "y": 159,
+      "votes": 57,
+      "observations": 58
+    },
+    {
+      "x": 162,
+      "y": 159,
+      "votes": 57,
+      "observations": 58
+    }
+  ],
+  "inferredSolidFillPixels": [
+    [
+      193,
+      242
+    ],
+    [
+      193,
+      243
+    ],
+    [
+      193,
+      244
+    ],
+    [
+      193,
+      245
+    ],
+    [
+      193,
+      246
+    ],
+    [
+      194,
+      244
+    ],
+    [
+      194,
+      245
+    ],
+    [
+      194,
+      246
+    ],
+    [
+      194,
+      247
+    ],
+    [
+      194,
+      248
+    ],
+    [
+      194,
+      249
+    ],
+    [
+      195,
+      246
+    ],
+    [
+      195,
+      247
+    ],
+    [
+      195,
+      248
+    ],
+    [
+      195,
+      249
+    ],
+    [
+      196,
+      248
+    ],
+    [
+      196,
+      249
+    ]
+  ],
+  "inference": "PANELS11 draws a solid yellow plot here; all 17 pixels remain covered by the fixed ray endpoint.",
+  "palette": [
+    {
+      "native": [
+        32,
+        32,
+        32
+      ],
+      "original": [
+        34,
+        34,
+        34
+      ]
+    },
+    {
+      "native": [
+        168,
+        168,
+        168
+      ],
+      "original": [
+        170,
+        170,
+        170
+      ]
+    },
+    {
+      "native": [
+        119,
+        119,
+        119
+      ],
+      "original": [
+        119,
+        119,
+        119
+      ]
+    },
+    {
+      "native": [
+        71,
+        71,
+        71
+      ],
+      "original": [
+        68,
+        68,
+        68
+      ]
+    },
+    {
+      "native": [
+        184,
+        184,
+        184
+      ],
+      "original": [
+        187,
+        187,
+        187
+      ]
+    },
+    {
+      "native": [
+        16,
+        16,
+        16
+      ],
+      "original": [
+        17,
+        17,
+        17
+      ]
+    },
+    {
+      "native": [
+        255,
+        255,
+        255
+      ],
+      "original": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "native": [
+        255,
+        207,
+        0
+      ],
+      "original": [
+        255,
+        204,
+        0
+      ]
+    },
+    {
+      "native": [
+        103,
+        152,
+        0
+      ],
+      "original": [
+        101,
+        152,
+        0
+      ]
+    },
+    {
+      "native": [
+        192,
+        119,
+        0
+      ],
+      "original": [
+        195,
+        117,
+        0
+      ]
+    }
+  ],
+  "limitations": [
+    "The moving ray raster is not verified by this stationary extraction.",
+    "The original reference uses VGA16; original logical RGB colors are retained.",
+    "Other Ship Panels instruments remain reconstructed."
+  ]
+}

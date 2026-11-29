@@ -7,7 +7,7 @@ import unittest
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'tools'))
-from admission import mission_view,bezier_points,random_range
+from admission import mission_view,bezier_points,random_range,rectangle_sequence,camera_choice
 
 
 class MissionSourceTests(unittest.TestCase):
@@ -54,6 +54,13 @@ class MissionSourceTests(unittest.TestCase):
             for group in groups:
                 self.assertTrue(all(str(bitmap) in manifest['bitmaps'] for bitmap in group['bitmaps']))
         self.assertEqual(self.data['nomadMotion']['wave'],[1,2,3,4,5,4,3,4,5,4,3,2,1,0,-1,0])
+        encounter=self.data['encounterAudio']
+        self.assertEqual(encounter['pools']['general']['slots'],[0,2,3,5,16397,16398])
+        self.assertEqual(encounter['pools']['general']['weights'],[1,1,1,1,1,3])
+        self.assertEqual(encounter['balokOptionalSlots'],[17,15,6])
+        lengths=self.data['soundLengths']['milliseconds']
+        self.assertEqual(len(lengths),71)
+        self.assertEqual([lengths[str(cue)] for cue in [1303,1304,1307,1906]],[1056,1087,441,843])
 
     def test_source_reproduces_shipped_records(self):
         original=Path('/tmp/after-dark-new-media/startrek-expanded/MISSION.AD')
@@ -69,6 +76,23 @@ class MissionSourceTests(unittest.TestCase):
         fixture=json.loads((ROOT/'tests/fixtures/mission-ranges-source.json').read_text())
         for row in fixture['values']:
             self.assertEqual(random_range(row['seed'],row['bound']),(row['seedAfter'],row['value']))
+
+    def test_original_image_bank_rectangle_interpolation(self):
+        fixture=json.loads((ROOT/'tests/fixtures/mission-rectangles-source.json').read_text())
+        for row in fixture['values']:
+            self.assertEqual(rectangle_sequence(row['start'],row['end'],row['count']),row['rectangles'])
+        with self.assertRaises(ValueError):rectangle_sequence([0]*4,[1]*4,1)
+
+    def test_camera_chooser_retry_draws_and_forced_return(self):
+        fixture=json.loads((ROOT/'tests/fixtures/mission-cameras-source.json').read_text())
+        for row in fixture['values']:
+            self.assertEqual(camera_choice(row['seed'],row['previous'],row['forcedReturn']),
+                (row['seedAfter'],row['nextCamera']))
+            self.assertEqual(row['forcedReturnAfter'],0)
+            if row['forcedReturn']:
+                self.assertEqual(row['seedAfter'],row['seed'])
+                self.assertEqual(row['nextCamera'],0)
+            else:self.assertNotEqual(row['nextCamera'],row['previous'])
 
     def test_hash_qualifies_offsets(self):
         with tempfile.TemporaryDirectory() as temp:

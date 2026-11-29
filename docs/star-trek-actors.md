@@ -123,8 +123,31 @@ and specified sound bindings; they do not justify claiming complete port fidelit
 or an exact audiovisual match. Native HMP audio omits idle periods and must not
 be aligned with video by treating its sample offset as wall time.
 
-Next source work
-----------------
+Mission source controllers
+--------------------------
+
+The fixed180-second Mission movie has been removed. The active director now
+keeps four persistent original weighted voice pools, selects cameras with the
+original weights and previous-camera rejection, and waits on controller Done.
+Shared26 runs before the active Kirk/Scotty actor, suspends the camera timer
+while waiting for a speaking pose, shifts remaining cue times by the actual
+delay, and restores the adjusted duration after the actor returns to idle.
+Its420 original-code branch/boundary cases include strict time comparisons and
+all request/ready/return modes. No native audio is played by these tests.
+
+Six original encounter IDs are active:0 Nomad,3 Romulan,9 Botany Bay,11 Planet
+Killer,12 Balok and13 Klingon. Nineteen controlled source runs compare every one of25,448 browser
+updates against original rectangles, phases, completion and audio events.
+The other nine factory entries are currently omitted; the selector retries until
+it finds a supported original entry. This deliberately changes the encounter
+distribution while recovery continues. It does not replace missing originals
+with guessed scenes. Planet Killer's recovered controller and master beam
+geometry/impact animation are active; native GDI line tie pixels remain a raster
+qualification. The rare embedded
+Nomad during Kirk's close-up also remains pending. Original GDI raster edges,
+the main starfield, procedural background effects and shared random consumption
+outside the recovered controllers remain additional limits; whole-module seeded
+or audiovisual identity is not claimed.
 
 The Mission main viewscreen frame is now recovered reproducibly by
 `tools/admission.py` and included by both import paths as `missionSource`.
@@ -152,8 +175,8 @@ DS:031c/0330 rectangles and DS:0344 colors on300ms deadlines. This corrects the
 old stationary, arbitrarily scaled Nomad cutout. Factory0 randomly inserts the
 robot in front of or behind the console assemblies (`22:1923–1974`,
 AD_MOD `47:0373` with DList InsertFirst/InsertAfter; drawing traverses GetLast/
-GetPrevious at `47:0819–08a1`). The surrounding reconstructed
-camera sequence is still a separate limitation.
+GetPrevious at `47:0819–08a1`). Its camera lifetime now follows the source
+controller and sound timeline rather than a fixed12-second display window.
 
 The same bounded probe has a `--nomad` mode that executes the actual28:019e
 controller plus class24 sound/clip logic. The private object fields come from
@@ -164,8 +187,8 @@ enters from the left, plays1306 at2520ms, and finishes at6960ms. The checked-in
 small geometry fixture records every source update for both cases; browser
 movement/clip phases match all724 samples. The probe does not execute rendering,
 lamp random consumption or other module actors, and its sound events are not
-an audiovisual synchronization claim. Runtime dialogue scheduling remains
-pending the complete camera/episode integration. Probe fixtures explicitly record the factory
+an audiovisual synchronization claim. Runtime dialogue scheduling now uses the
+same source timeline and controller completion. Probe fixtures explicitly record the factory
 bounds supplied to each controller; using the inner viewscreen bounds for Nomad
 would be incorrect even if its isolated arithmetic were reproduced correctly.
 
@@ -180,8 +203,8 @@ so this flight always moves left to right. It uses original194×59 image3007,
 a32-value DS:0060 wave, randomized altitude, four-pixel/25ms steps, and a1000ms
 voice tail. Seed1992 starts at `(-88,219)`, plays1500 at1680ms and1304 at4080ms,
 and reports Done at7240ms with the20ms probe clock. Three seeds exercise the
-forced heading. This metadata/controller proof is exported, but the browser's
-remaining fixed movie has not been replaced with this episode yet.
+forced heading. This controller and its voice events are now active in the
+browser director.
 
 The Planet Killer controller is also executable with `--encounter planet-killer`
 (`9:01dd–0726`, factory11, bitmap3005). Its initializer chooses an image-relative
@@ -192,9 +215,16 @@ at52100ms. Slot4 is expanded by `24:05bf–0678` into four additional slot31 cue
 (1906), after which normal timeline spacing applies. During slot16/1901 the
 controller requests master-rendered beams via `+014a`; source `22:1757–1784`
 dispatches those effects. The probe records an active request at25400ms with
-absolute target `(380,248)`, cleared at26840ms. The beam renderer itself is
-outside the probe and remains unported. These are controlled source-controller
-results, not a claim that the browser already reproduces this encounter.
+absolute target `(380,248)`, cleared at26840ms. This movement/voice/controller
+and beam-request behavior is active and matches three full original-code runs.
+The separate beam probe executes `31:0798/0967`: four1px RGB bands converge
+from bottom origins centerX±trunc(width/8), with the origins offset horizontally
+by−2/−1/0/+1. The colors from93:0074 are blue, white, yellow and dark blue.
+Only the first beam adds the original22×26 impact sprite, frames4234/4235/4236,
+cycling every150ms. Thirty-two source line records and104 original31 timing
+updates match the browser's geometry and impact frame selection. The browser
+draws integer Bresenham pixels with the final endpoint excluded; Windows GDI's
+line tie/clipping pixels still require an independent native raster comparison.
 
 The shared original flight-path generator `4:0000–05ac` is now transcribed as
 pure integer math in `tools/admission.py` and the browser's `firstMissionCurve`.
@@ -228,8 +258,10 @@ reverse horizontally and flips its image/mask; Klingon explicitly assigns the
 right endpoint first and the left endpoint last. Both use the original ship
 voice pool and optional slots18/19/6. Three regressions cover an ordinary
 Romulan flight, a reversed/flipped flight, and the negative-coordinate endpoint
-of a Klingon flight. Rendering and the global director remain outside the probe.
-These controllers are metadata/oracle support until runtime integration is ready.
+of a Klingon flight. The active browser controllers additionally match all
+updates from three seeds each, including a fourth reversed Romulan profile.
+Klingon expands both Y endpoints outward while Romulan shrinks them inward;
+treating their similar controllers as the same endpoint rectangle is incorrect.
 
 Mission's range helper is also unusual: `27:0014` computes `(rand() <<16) % bound`,
 whereas scaled choices use `floor(rand()*count/32768)`. Nonpositive range inputs
@@ -252,13 +284,43 @@ Probe it with `--nomad --bounds 0 0 640 370`; explicit caller rectangles are
 recorded in the result instead of being mislabeled factory0 bounds. Kirk's
 completion and pose-readiness integration are being traced separately.
 
+Balok (`--encounter balok`, `38:01f2`) directly copies bitmap4243 and its mask
+to the background once, rather than moving a sprite along a trajectory. The
+original177×209 image is horizontally centered and bottom aligned within the
+viewscreen. Its independently truncated half heights produce destination
+`[233,110,410,319]`, one pixel below the nominal318 bottom. An image taller
+than the viewport instead anchors at its top. Three bounded profiles verify
+both placement branches, voice events and completion; seed1992 finishes at
+47140ms with the injected original PCM lengths and a20ms probe clock. Rendering
+still uses trapped canvas operations, so this establishes coordinates and state,
+not original Windows raster equivalence. Balok's controller and voice timeline
+are active in the browser director.
+
+Several other encounters build scaled image banks with `37:0541`. Its rectangle
+interpolation is now independently reproduced and compared against50 original
+rectangles across three banks. Each endpoint subtraction wraps to signed16 bits;
+interior division truncates toward zero. The endpoints are copied unchanged.
+These details matter for negative coordinates and differ from rounding a
+floating-point interpolation. `--rect-input` accepts a list of
+`{start,end,count}` records; this probes geometry without qualifying the Windows
+stretch sampler that eventually creates the image pixels.
+
+The camera chooser itself is also executable through `--camera-input`, a list of
+`{seed,previous,forcedReturn}` records. It runs the original master update in
+cleanup state5 with no live encounter, trapping heap/canvas services and omitting
+the separately audited ambient update. Thirty regression profiles check all
+three previous cameras, five seeds and both forced-return branches, including
+the resulting random state. Rejected previous-camera choices consume another
+draw; forced return chooses the viewscreen without consuming one. These are
+chooser proofs, not whole-module seed or camera-timing equivalence.
+
 The Mission master update is `22:0ea2`; it polls Caps Lock changes at `22:0f2b`
 and switches to reset state5. The initial camera is Kirk (`22:089b–08bd`).
 Once the active controller reports Done, the next camera is drawn with weights
 main viewscreen5/Kirk3/Scotty2; it rejects the previous camera (`22:137f–13d5`).
-Kirk has a one-in-three forced return to the main screen. The source scheduling
-records are exported but are not yet activated in the browser: the complete
-pose/speech waits and fifteen episode controllers must be respected together.
+Kirk has a one-in-three forced return to the main screen. These camera and
+pose/speech scheduling rules are now active; the missing encounter controllers
+are listed explicitly above instead of being represented by a fixed movie.
 
 Episode construction is `22:1860`: it chooses one of15 entries with computed
 `floor(random*15)` and the jump table at `22:1b25`. The first two table entries
@@ -288,12 +350,14 @@ The probe executes Mission's own `1:041d` random generator after initializing it
 actual DS:0798/079a state; it does not reuse the differently located Spock random
 routine. Its regression cases cover both cameras, three seeds, forced1307 return,
 and the no-sound-device branch. Initial cue identity/order and timer values are
-verified; pose readiness remains outside this probe's scope.
+verified. `--voice-tick-input` separately executes420 controlled runtime cases
+with source readiness modes supplied as inputs. Kirk's own readiness/pose
+instructions are qualified by its dedicated actor probe.
 
 The native30-second startup baseline remains on Kirk through its final frame.
 The guest ran with an instruction-count clock, so host wall time does not itself
-establish the source timer's cutoff. The next correction follows original
-controller transitions instead of tuning the old28-second cut from that sample.
+establish the source timer's cutoff. The active browser now follows original
+controller transitions instead of a28-second cutoff inferred from that sample.
 
 Spock's selector `5:1202` chooses among11 candidate actions, uses a20-entry recent
 action history at data13:00c4, and applies action-specific rejection windows and

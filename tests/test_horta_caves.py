@@ -58,6 +58,32 @@ class HortaCaveTests(unittest.TestCase):
                 del step['sprite']
             self.assertEqual(actual, sample['steps'])
 
+    @unittest.skipUnless(os.environ.get('AD_STAR_TREK_SOURCE') and importlib.util.find_spec('unicorn'),
+                         'Original Horta research needs supplied source and Unicorn')
+    def test_original_fertility_hatching_and_raw_controls(self):
+        from adextract import extract
+        from adstartrek import horta_controller_data, horta_control_fields
+        from horta_controller_oracle import build_oracle
+        source = Path(os.environ['AD_STAR_TREK_SOURCE'])
+        engine = build_oracle(source)
+        fixtures = ROOT / 'tests/fixtures'
+        eggs = json.loads((fixtures / 'horta-original-fertility.json').read_text())
+        for sample in eggs['cases']:
+            self.assertEqual(engine.fertility(eggs['path'], **sample['input']), sample['expected'])
+        babies = json.loads((fixtures / 'horta-original-babies.json').read_text())
+        for sample in babies['cases']:
+            result = engine.baby(babies['path'], sample['seed'], sample['cursor'], sample['reverse'], sample['ticks'])
+            self.assertEqual(result['initialDelay'], sample['initialDelay'])
+            self.assertEqual(result['randomState'], sample['randomState'])
+            digest = hashlib.sha256(json.dumps(result['states'], separators=(',', ':')).encode()).hexdigest()
+            self.assertEqual(digest, sample['statesSha256'])
+        _, resources = extract(source / 'HORTA.AD')
+        manifest = json.loads((ROOT / 'all/art/startrek/horta/index.json').read_text())
+        self.assertEqual(horta_controller_data(resources), manifest['hortaController'])
+        fields = horta_control_fields(resources)
+        self.assertEqual({field['name']: field['default'] for field in fields},
+                         {key: value for key, value in manifest['defaults'].items() if key != 'sound'})
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -1,0 +1,8626 @@
+{
+  "sourceSha256": "12cdbcc9f6142095be64f4859a1c4d6eb969464e4540be49e2609c17b6622e04",
+  "controller": "26:055f",
+  "values": [
+    {
+      "input": {
+        "phase": 0,
+        "mode": 0,
+        "now": 0,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 0,
+      "mode": 0,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 0,
+        "now": 0,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 0,
+      "mode": 0,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 0,
+        "now": 0,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 0,
+      "mode": 0,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 0,
+        "now": 500,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 0,
+      "mode": 0,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 0,
+        "now": 500,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 0,
+      "mode": 0,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 0,
+        "now": 500,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 0,
+      "mode": 0,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 0,
+        "now": 501,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 1,
+      "mode": 2,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 0,
+        "now": 501,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 1,
+      "mode": 1,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 0,
+        "now": 501,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 1,
+      "mode": 7,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 1,
+        "now": 0,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 0,
+      "mode": 1,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 1,
+        "now": 0,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 0,
+      "mode": 1,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 1,
+        "now": 0,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 0,
+      "mode": 1,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 1,
+        "now": 500,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 0,
+      "mode": 1,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 1,
+        "now": 500,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 0,
+      "mode": 1,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 1,
+        "now": 500,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 0,
+      "mode": 1,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 1,
+        "now": 501,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 1,
+      "mode": 2,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 1,
+        "now": 501,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 1,
+      "mode": 1,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 1,
+        "now": 501,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 1,
+      "mode": 7,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 2,
+        "now": 0,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 0,
+      "mode": 2,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 2,
+        "now": 0,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 0,
+      "mode": 2,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 2,
+        "now": 0,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 0,
+      "mode": 2,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 2,
+        "now": 500,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 0,
+      "mode": 2,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 2,
+        "now": 500,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 0,
+      "mode": 2,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 2,
+        "now": 500,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 0,
+      "mode": 2,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 2,
+        "now": 501,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 1,
+      "mode": 2,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 2,
+        "now": 501,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 1,
+      "mode": 1,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 2,
+        "now": 501,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 1,
+      "mode": 7,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 3,
+        "now": 0,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 0,
+      "mode": 3,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 3,
+        "now": 0,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 0,
+      "mode": 3,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 3,
+        "now": 0,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 0,
+      "mode": 3,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 3,
+        "now": 500,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 0,
+      "mode": 3,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 3,
+        "now": 500,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 0,
+      "mode": 3,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 3,
+        "now": 500,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 0,
+      "mode": 3,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 3,
+        "now": 501,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 1,
+      "mode": 3,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 3,
+        "now": 501,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 1,
+      "mode": 3,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 3,
+        "now": 501,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 1,
+      "mode": 3,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 4,
+        "now": 0,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 0,
+      "mode": 4,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 4,
+        "now": 0,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 0,
+      "mode": 4,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 4,
+        "now": 0,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 0,
+      "mode": 4,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 4,
+        "now": 500,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 0,
+      "mode": 4,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 4,
+        "now": 500,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 0,
+      "mode": 4,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 4,
+        "now": 500,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 0,
+      "mode": 4,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 4,
+        "now": 501,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 1,
+      "mode": 4,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 4,
+        "now": 501,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 1,
+      "mode": 4,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 4,
+        "now": 501,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 1,
+      "mode": 4,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 5,
+        "now": 0,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 0,
+      "mode": 5,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 5,
+        "now": 0,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 0,
+      "mode": 5,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 5,
+        "now": 0,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 0,
+      "mode": 5,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 5,
+        "now": 500,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 0,
+      "mode": 5,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 5,
+        "now": 500,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 0,
+      "mode": 5,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 5,
+        "now": 500,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 0,
+      "mode": 5,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 5,
+        "now": 501,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 1,
+      "mode": 2,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 5,
+        "now": 501,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 1,
+      "mode": 1,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 5,
+        "now": 501,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 1,
+      "mode": 7,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 6,
+        "now": 0,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 0,
+      "mode": 6,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 6,
+        "now": 0,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 0,
+      "mode": 6,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 6,
+        "now": 0,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 0,
+      "mode": 6,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 6,
+        "now": 500,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 0,
+      "mode": 6,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 6,
+        "now": 500,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 0,
+      "mode": 6,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 6,
+        "now": 500,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 0,
+      "mode": 6,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 6,
+        "now": 501,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 1,
+      "mode": 2,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 6,
+        "now": 501,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 1,
+      "mode": 1,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 6,
+        "now": 501,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 1,
+      "mode": 7,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 7,
+        "now": 0,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 0,
+      "mode": 7,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 7,
+        "now": 0,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 0,
+      "mode": 7,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 7,
+        "now": 0,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 0,
+      "mode": 7,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 7,
+        "now": 500,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 0,
+      "mode": 7,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 7,
+        "now": 500,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 0,
+      "mode": 7,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 7,
+        "now": 500,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 0,
+      "mode": 7,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 7,
+        "now": 501,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 1,
+      "mode": 2,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 7,
+        "now": 501,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 1,
+      "mode": 1,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 7,
+        "now": 501,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 1,
+      "mode": 7,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 8,
+        "now": 0,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 0,
+      "mode": 8,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 8,
+        "now": 0,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 0,
+      "mode": 8,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 8,
+        "now": 0,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 0,
+      "mode": 8,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 8,
+        "now": 500,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 0,
+      "mode": 8,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 8,
+        "now": 500,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 0,
+      "mode": 8,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 8,
+        "now": 500,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 0,
+      "mode": 8,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 8,
+        "now": 501,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 1,
+      "mode": 8,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 8,
+        "now": 501,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 1,
+      "mode": 8,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 8,
+        "now": 501,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 1,
+      "mode": 8,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 9,
+        "now": 0,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 0,
+      "mode": 9,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 9,
+        "now": 0,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 0,
+      "mode": 9,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 9,
+        "now": 0,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 0,
+      "mode": 9,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 9,
+        "now": 500,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 0,
+      "mode": 9,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 9,
+        "now": 500,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 0,
+      "mode": 9,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 9,
+        "now": 500,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 0,
+      "mode": 9,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 9,
+        "now": 501,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 1,
+      "mode": 2,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 9,
+        "now": 501,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 1,
+      "mode": 1,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 0,
+        "mode": 9,
+        "now": 501,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 1,
+      "mode": 7,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 0,
+        "now": 500,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 1,
+      "mode": 0,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 0,
+        "now": 500,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 1,
+      "mode": 0,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 0,
+        "now": 500,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 1,
+      "mode": 0,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 0,
+        "now": 1000,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 1,
+      "mode": 0,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 0,
+        "now": 1000,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 1,
+      "mode": 0,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 0,
+        "now": 1000,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 1,
+      "mode": 0,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 0,
+        "now": 1001,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 1,
+      "mode": 0,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 0,
+        "now": 1001,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 1,
+      "mode": 0,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 0,
+        "now": 1001,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 1,
+      "mode": 0,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 0,
+        "now": 3000,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 1,
+      "mode": 0,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 0,
+        "now": 3000,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 1,
+      "mode": 0,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 0,
+        "now": 3000,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 1,
+      "mode": 0,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 1,
+        "now": 500,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 1,
+      "mode": 1,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 1,
+        "now": 500,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 1,
+      "mode": 1,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 1,
+        "now": 500,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 1,
+      "mode": 1,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 1,
+        "now": 1000,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 1,
+      "mode": 1,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 1,
+        "now": 1000,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 1,
+      "mode": 1,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 1,
+        "now": 1000,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 1,
+      "mode": 1,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 1,
+        "now": 1001,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 1,
+      "mode": 1,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 1,
+        "now": 1001,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 1,
+      "mode": 1,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 1,
+        "now": 1001,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 1,
+      "mode": 1,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 1,
+        "now": 3000,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 1,
+      "mode": 1,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 1,
+        "now": 3000,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 1,
+      "mode": 1,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 1,
+        "now": 3000,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 1,
+      "mode": 1,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 2,
+        "now": 500,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 1,
+      "mode": 2,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 2,
+        "now": 500,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 1,
+      "mode": 2,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 2,
+        "now": 500,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 1,
+      "mode": 2,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 2,
+        "now": 1000,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 1,
+      "mode": 2,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 2,
+        "now": 1000,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 1,
+      "mode": 2,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 2,
+        "now": 1000,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 1,
+      "mode": 2,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 2,
+        "now": 1001,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 1,
+      "mode": 2,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 2,
+        "now": 1001,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 1,
+      "mode": 2,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 2,
+        "now": 1001,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 1,
+      "mode": 2,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 2,
+        "now": 3000,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 1,
+      "mode": 2,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 2,
+        "now": 3000,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 1,
+      "mode": 2,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 2,
+        "now": 3000,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 1,
+      "mode": 2,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 3,
+        "now": 500,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 2,
+      "mode": 3,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1556,
+      "savedDuration": 10000,
+      "events": [
+        {
+          "kind": "play",
+          "time": 500,
+          "cue": 1303
+        }
+      ]
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 3,
+        "now": 500,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 2,
+      "mode": 3,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1556,
+      "savedDuration": 10000,
+      "events": [
+        {
+          "kind": "play",
+          "time": 500,
+          "cue": 1303
+        }
+      ]
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 3,
+        "now": 500,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 2,
+      "mode": 3,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1556,
+      "savedDuration": 10000,
+      "events": [
+        {
+          "kind": "play",
+          "time": 500,
+          "cue": 1303
+        }
+      ]
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 3,
+        "now": 1000,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 2,
+      "mode": 3,
+      "index": 0,
+      "times": [
+        1000,
+        3500
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 2056,
+      "savedDuration": 10500,
+      "events": [
+        {
+          "kind": "play",
+          "time": 1000,
+          "cue": 1303
+        }
+      ]
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 3,
+        "now": 1000,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 2,
+      "mode": 3,
+      "index": 0,
+      "times": [
+        1000,
+        3500
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 2056,
+      "savedDuration": 10500,
+      "events": [
+        {
+          "kind": "play",
+          "time": 1000,
+          "cue": 1303
+        }
+      ]
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 3,
+        "now": 1000,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 2,
+      "mode": 3,
+      "index": 0,
+      "times": [
+        1000,
+        3500
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 2056,
+      "savedDuration": 10500,
+      "events": [
+        {
+          "kind": "play",
+          "time": 1000,
+          "cue": 1303
+        }
+      ]
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 3,
+        "now": 1001,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 2,
+      "mode": 3,
+      "index": 0,
+      "times": [
+        1001,
+        3501
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 2057,
+      "savedDuration": 10501,
+      "events": [
+        {
+          "kind": "play",
+          "time": 1001,
+          "cue": 1303
+        }
+      ]
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 3,
+        "now": 1001,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 2,
+      "mode": 3,
+      "index": 0,
+      "times": [
+        1001,
+        3501
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 2057,
+      "savedDuration": 10501,
+      "events": [
+        {
+          "kind": "play",
+          "time": 1001,
+          "cue": 1303
+        }
+      ]
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 3,
+        "now": 1001,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 2,
+      "mode": 3,
+      "index": 0,
+      "times": [
+        1001,
+        3501
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 2057,
+      "savedDuration": 10501,
+      "events": [
+        {
+          "kind": "play",
+          "time": 1001,
+          "cue": 1303
+        }
+      ]
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 3,
+        "now": 3000,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 2,
+      "mode": 3,
+      "index": 0,
+      "times": [
+        3000,
+        5500
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 4056,
+      "savedDuration": 12500,
+      "events": [
+        {
+          "kind": "play",
+          "time": 3000,
+          "cue": 1303
+        }
+      ]
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 3,
+        "now": 3000,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 2,
+      "mode": 3,
+      "index": 0,
+      "times": [
+        3000,
+        5500
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 4056,
+      "savedDuration": 12500,
+      "events": [
+        {
+          "kind": "play",
+          "time": 3000,
+          "cue": 1303
+        }
+      ]
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 3,
+        "now": 3000,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 2,
+      "mode": 3,
+      "index": 0,
+      "times": [
+        3000,
+        5500
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 4056,
+      "savedDuration": 12500,
+      "events": [
+        {
+          "kind": "play",
+          "time": 3000,
+          "cue": 1303
+        }
+      ]
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 4,
+        "now": 500,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 2,
+      "mode": 4,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1556,
+      "savedDuration": 10000,
+      "events": [
+        {
+          "kind": "play",
+          "time": 500,
+          "cue": 1303
+        }
+      ]
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 4,
+        "now": 500,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 2,
+      "mode": 4,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1556,
+      "savedDuration": 10000,
+      "events": [
+        {
+          "kind": "play",
+          "time": 500,
+          "cue": 1303
+        }
+      ]
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 4,
+        "now": 500,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 2,
+      "mode": 4,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1556,
+      "savedDuration": 10000,
+      "events": [
+        {
+          "kind": "play",
+          "time": 500,
+          "cue": 1303
+        }
+      ]
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 4,
+        "now": 1000,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 2,
+      "mode": 4,
+      "index": 0,
+      "times": [
+        1000,
+        3500
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 2056,
+      "savedDuration": 10500,
+      "events": [
+        {
+          "kind": "play",
+          "time": 1000,
+          "cue": 1303
+        }
+      ]
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 4,
+        "now": 1000,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 2,
+      "mode": 4,
+      "index": 0,
+      "times": [
+        1000,
+        3500
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 2056,
+      "savedDuration": 10500,
+      "events": [
+        {
+          "kind": "play",
+          "time": 1000,
+          "cue": 1303
+        }
+      ]
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 4,
+        "now": 1000,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 2,
+      "mode": 4,
+      "index": 0,
+      "times": [
+        1000,
+        3500
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 2056,
+      "savedDuration": 10500,
+      "events": [
+        {
+          "kind": "play",
+          "time": 1000,
+          "cue": 1303
+        }
+      ]
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 4,
+        "now": 1001,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 2,
+      "mode": 4,
+      "index": 0,
+      "times": [
+        1001,
+        3501
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 2057,
+      "savedDuration": 10501,
+      "events": [
+        {
+          "kind": "play",
+          "time": 1001,
+          "cue": 1303
+        }
+      ]
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 4,
+        "now": 1001,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 2,
+      "mode": 4,
+      "index": 0,
+      "times": [
+        1001,
+        3501
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 2057,
+      "savedDuration": 10501,
+      "events": [
+        {
+          "kind": "play",
+          "time": 1001,
+          "cue": 1303
+        }
+      ]
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 4,
+        "now": 1001,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 2,
+      "mode": 4,
+      "index": 0,
+      "times": [
+        1001,
+        3501
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 2057,
+      "savedDuration": 10501,
+      "events": [
+        {
+          "kind": "play",
+          "time": 1001,
+          "cue": 1303
+        }
+      ]
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 4,
+        "now": 3000,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 2,
+      "mode": 4,
+      "index": 0,
+      "times": [
+        3000,
+        5500
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 4056,
+      "savedDuration": 12500,
+      "events": [
+        {
+          "kind": "play",
+          "time": 3000,
+          "cue": 1303
+        }
+      ]
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 4,
+        "now": 3000,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 2,
+      "mode": 4,
+      "index": 0,
+      "times": [
+        3000,
+        5500
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 4056,
+      "savedDuration": 12500,
+      "events": [
+        {
+          "kind": "play",
+          "time": 3000,
+          "cue": 1303
+        }
+      ]
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 4,
+        "now": 3000,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 2,
+      "mode": 4,
+      "index": 0,
+      "times": [
+        3000,
+        5500
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 4056,
+      "savedDuration": 12500,
+      "events": [
+        {
+          "kind": "play",
+          "time": 3000,
+          "cue": 1303
+        }
+      ]
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 5,
+        "now": 500,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 1,
+      "mode": 5,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 5,
+        "now": 500,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 1,
+      "mode": 5,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 5,
+        "now": 500,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 1,
+      "mode": 5,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 5,
+        "now": 1000,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 1,
+      "mode": 5,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 5,
+        "now": 1000,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 1,
+      "mode": 5,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 5,
+        "now": 1000,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 1,
+      "mode": 5,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 5,
+        "now": 1001,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 1,
+      "mode": 5,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 5,
+        "now": 1001,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 1,
+      "mode": 5,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 5,
+        "now": 1001,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 1,
+      "mode": 5,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 5,
+        "now": 3000,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 1,
+      "mode": 5,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 5,
+        "now": 3000,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 1,
+      "mode": 5,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 5,
+        "now": 3000,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 1,
+      "mode": 5,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 6,
+        "now": 500,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 1,
+      "mode": 6,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 6,
+        "now": 500,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 1,
+      "mode": 6,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 6,
+        "now": 500,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 1,
+      "mode": 6,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 6,
+        "now": 1000,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 1,
+      "mode": 6,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 6,
+        "now": 1000,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 1,
+      "mode": 6,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 6,
+        "now": 1000,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 1,
+      "mode": 6,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 6,
+        "now": 1001,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 1,
+      "mode": 6,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 6,
+        "now": 1001,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 1,
+      "mode": 6,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 6,
+        "now": 1001,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 1,
+      "mode": 6,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 6,
+        "now": 3000,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 1,
+      "mode": 6,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 6,
+        "now": 3000,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 1,
+      "mode": 6,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 6,
+        "now": 3000,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 1,
+      "mode": 6,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 7,
+        "now": 500,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 1,
+      "mode": 7,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 7,
+        "now": 500,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 1,
+      "mode": 7,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 7,
+        "now": 500,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 1,
+      "mode": 7,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 7,
+        "now": 1000,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 1,
+      "mode": 7,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 7,
+        "now": 1000,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 1,
+      "mode": 7,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 7,
+        "now": 1000,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 1,
+      "mode": 7,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 7,
+        "now": 1001,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 1,
+      "mode": 7,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 7,
+        "now": 1001,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 1,
+      "mode": 7,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 7,
+        "now": 1001,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 1,
+      "mode": 7,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 7,
+        "now": 3000,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 1,
+      "mode": 7,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 7,
+        "now": 3000,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 1,
+      "mode": 7,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 7,
+        "now": 3000,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 1,
+      "mode": 7,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 8,
+        "now": 500,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 2,
+      "mode": 8,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1556,
+      "savedDuration": 10000,
+      "events": [
+        {
+          "kind": "play",
+          "time": 500,
+          "cue": 1303
+        }
+      ]
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 8,
+        "now": 500,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 2,
+      "mode": 8,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1556,
+      "savedDuration": 10000,
+      "events": [
+        {
+          "kind": "play",
+          "time": 500,
+          "cue": 1303
+        }
+      ]
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 8,
+        "now": 500,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 2,
+      "mode": 8,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1556,
+      "savedDuration": 10000,
+      "events": [
+        {
+          "kind": "play",
+          "time": 500,
+          "cue": 1303
+        }
+      ]
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 8,
+        "now": 1000,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 2,
+      "mode": 8,
+      "index": 0,
+      "times": [
+        1000,
+        3500
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 2056,
+      "savedDuration": 10500,
+      "events": [
+        {
+          "kind": "play",
+          "time": 1000,
+          "cue": 1303
+        }
+      ]
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 8,
+        "now": 1000,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 2,
+      "mode": 8,
+      "index": 0,
+      "times": [
+        1000,
+        3500
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 2056,
+      "savedDuration": 10500,
+      "events": [
+        {
+          "kind": "play",
+          "time": 1000,
+          "cue": 1303
+        }
+      ]
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 8,
+        "now": 1000,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 2,
+      "mode": 8,
+      "index": 0,
+      "times": [
+        1000,
+        3500
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 2056,
+      "savedDuration": 10500,
+      "events": [
+        {
+          "kind": "play",
+          "time": 1000,
+          "cue": 1303
+        }
+      ]
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 8,
+        "now": 1001,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 2,
+      "mode": 8,
+      "index": 0,
+      "times": [
+        1001,
+        3501
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 2057,
+      "savedDuration": 10501,
+      "events": [
+        {
+          "kind": "play",
+          "time": 1001,
+          "cue": 1303
+        }
+      ]
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 8,
+        "now": 1001,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 2,
+      "mode": 8,
+      "index": 0,
+      "times": [
+        1001,
+        3501
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 2057,
+      "savedDuration": 10501,
+      "events": [
+        {
+          "kind": "play",
+          "time": 1001,
+          "cue": 1303
+        }
+      ]
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 8,
+        "now": 1001,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 2,
+      "mode": 8,
+      "index": 0,
+      "times": [
+        1001,
+        3501
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 2057,
+      "savedDuration": 10501,
+      "events": [
+        {
+          "kind": "play",
+          "time": 1001,
+          "cue": 1303
+        }
+      ]
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 8,
+        "now": 3000,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 2,
+      "mode": 8,
+      "index": 0,
+      "times": [
+        3000,
+        5500
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 4056,
+      "savedDuration": 12500,
+      "events": [
+        {
+          "kind": "play",
+          "time": 3000,
+          "cue": 1303
+        }
+      ]
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 8,
+        "now": 3000,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 2,
+      "mode": 8,
+      "index": 0,
+      "times": [
+        3000,
+        5500
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 4056,
+      "savedDuration": 12500,
+      "events": [
+        {
+          "kind": "play",
+          "time": 3000,
+          "cue": 1303
+        }
+      ]
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 8,
+        "now": 3000,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 2,
+      "mode": 8,
+      "index": 0,
+      "times": [
+        3000,
+        5500
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 4056,
+      "savedDuration": 12500,
+      "events": [
+        {
+          "kind": "play",
+          "time": 3000,
+          "cue": 1303
+        }
+      ]
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 9,
+        "now": 500,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 1,
+      "mode": 9,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 9,
+        "now": 500,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 1,
+      "mode": 9,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 9,
+        "now": 500,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 1,
+      "mode": 9,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 9,
+        "now": 1000,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 1,
+      "mode": 9,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 9,
+        "now": 1000,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 1,
+      "mode": 9,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 9,
+        "now": 1000,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 1,
+      "mode": 9,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 9,
+        "now": 1001,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 1,
+      "mode": 9,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 9,
+        "now": 1001,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 1,
+      "mode": 9,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 9,
+        "now": 1001,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 1,
+      "mode": 9,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 9,
+        "now": 3000,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 1,
+      "mode": 9,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 9,
+        "now": 3000,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 1,
+      "mode": 9,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 1,
+        "mode": 9,
+        "now": 3000,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 1,
+      "mode": 9,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 0,
+        "now": 999,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 2,
+      "mode": 0,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 0,
+        "now": 999,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 2,
+      "mode": 0,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 0,
+        "now": 999,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 2,
+      "mode": 0,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 0,
+        "now": 1000,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 2,
+      "mode": 0,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 0,
+        "now": 1000,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 2,
+      "mode": 0,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 0,
+        "now": 1000,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 2,
+      "mode": 0,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 0,
+        "now": 1001,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 3,
+      "mode": 0,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 0,
+        "now": 1001,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 3,
+      "mode": 0,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 0,
+        "now": 1001,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 3,
+      "mode": 0,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 1,
+        "now": 999,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 2,
+      "mode": 1,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 1,
+        "now": 999,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 2,
+      "mode": 1,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 1,
+        "now": 999,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 2,
+      "mode": 1,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 1,
+        "now": 1000,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 2,
+      "mode": 1,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 1,
+        "now": 1000,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 2,
+      "mode": 1,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 1,
+        "now": 1000,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 2,
+      "mode": 1,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 1,
+        "now": 1001,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 3,
+      "mode": 1,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 1,
+        "now": 1001,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 3,
+      "mode": 1,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 1,
+        "now": 1001,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 3,
+      "mode": 1,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 2,
+        "now": 999,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 2,
+      "mode": 2,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 2,
+        "now": 999,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 2,
+      "mode": 2,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 2,
+        "now": 999,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 2,
+      "mode": 2,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 2,
+        "now": 1000,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 2,
+      "mode": 2,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 2,
+        "now": 1000,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 2,
+      "mode": 2,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 2,
+        "now": 1000,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 2,
+      "mode": 2,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 2,
+        "now": 1001,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 3,
+      "mode": 2,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 2,
+        "now": 1001,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 3,
+      "mode": 2,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 2,
+        "now": 1001,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 3,
+      "mode": 2,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 3,
+        "now": 999,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 2,
+      "mode": 3,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 3,
+        "now": 999,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 2,
+      "mode": 3,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 3,
+        "now": 999,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 2,
+      "mode": 3,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 3,
+        "now": 1000,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 2,
+      "mode": 3,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 3,
+        "now": 1000,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 2,
+      "mode": 3,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 3,
+        "now": 1000,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 2,
+      "mode": 3,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 3,
+        "now": 1001,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 3,
+      "mode": 6,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 3,
+        "now": 1001,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 3,
+      "mode": 6,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 3,
+        "now": 1001,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 3,
+      "mode": 3,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 4,
+        "now": 999,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 2,
+      "mode": 4,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 4,
+        "now": 999,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 2,
+      "mode": 4,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 4,
+        "now": 999,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 2,
+      "mode": 4,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 4,
+        "now": 1000,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 2,
+      "mode": 4,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 4,
+        "now": 1000,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 2,
+      "mode": 4,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 4,
+        "now": 1000,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 2,
+      "mode": 4,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 4,
+        "now": 1001,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 3,
+      "mode": 5,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 4,
+        "now": 1001,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 3,
+      "mode": 5,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 4,
+        "now": 1001,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 3,
+      "mode": 4,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 5,
+        "now": 999,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 2,
+      "mode": 5,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 5,
+        "now": 999,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 2,
+      "mode": 5,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 5,
+        "now": 999,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 2,
+      "mode": 5,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 5,
+        "now": 1000,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 2,
+      "mode": 5,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 5,
+        "now": 1000,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 2,
+      "mode": 5,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 5,
+        "now": 1000,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 2,
+      "mode": 5,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 5,
+        "now": 1001,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 3,
+      "mode": 5,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 5,
+        "now": 1001,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 3,
+      "mode": 5,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 5,
+        "now": 1001,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 3,
+      "mode": 5,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 6,
+        "now": 999,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 2,
+      "mode": 6,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 6,
+        "now": 999,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 2,
+      "mode": 6,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 6,
+        "now": 999,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 2,
+      "mode": 6,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 6,
+        "now": 1000,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 2,
+      "mode": 6,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 6,
+        "now": 1000,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 2,
+      "mode": 6,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 6,
+        "now": 1000,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 2,
+      "mode": 6,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 6,
+        "now": 1001,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 3,
+      "mode": 6,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 6,
+        "now": 1001,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 3,
+      "mode": 6,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 6,
+        "now": 1001,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 3,
+      "mode": 6,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 7,
+        "now": 999,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 2,
+      "mode": 7,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 7,
+        "now": 999,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 2,
+      "mode": 7,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 7,
+        "now": 999,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 2,
+      "mode": 7,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 7,
+        "now": 1000,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 2,
+      "mode": 7,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 7,
+        "now": 1000,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 2,
+      "mode": 7,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 7,
+        "now": 1000,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 2,
+      "mode": 7,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 7,
+        "now": 1001,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 3,
+      "mode": 7,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 7,
+        "now": 1001,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 3,
+      "mode": 7,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 7,
+        "now": 1001,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 3,
+      "mode": 7,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 8,
+        "now": 999,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 2,
+      "mode": 8,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 8,
+        "now": 999,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 2,
+      "mode": 8,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 8,
+        "now": 999,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 2,
+      "mode": 8,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 8,
+        "now": 1000,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 2,
+      "mode": 8,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 8,
+        "now": 1000,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 2,
+      "mode": 8,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 8,
+        "now": 1000,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 2,
+      "mode": 8,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 8,
+        "now": 1001,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 3,
+      "mode": 8,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 8,
+        "now": 1001,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 3,
+      "mode": 8,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 8,
+        "now": 1001,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 3,
+      "mode": 9,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 9,
+        "now": 999,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 2,
+      "mode": 9,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 9,
+        "now": 999,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 2,
+      "mode": 9,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 9,
+        "now": 999,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 2,
+      "mode": 9,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 9,
+        "now": 1000,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 2,
+      "mode": 9,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 9,
+        "now": 1000,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 2,
+      "mode": 9,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 9,
+        "now": 1000,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 2,
+      "mode": 9,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 9,
+        "now": 1001,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 3,
+      "mode": 9,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 9,
+        "now": 1001,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 3,
+      "mode": 9,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 2,
+        "mode": 9,
+        "now": 1001,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 3,
+      "mode": 9,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 0,
+        "now": 999,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 0,
+      "mode": 0,
+      "index": 1,
+      "times": [
+        500,
+        2999
+      ],
+      "duration": 9999,
+      "voiceEnd": 1000,
+      "savedDuration": 9999,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 0,
+        "now": 999,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 0,
+      "mode": 0,
+      "index": 1,
+      "times": [
+        500,
+        2999
+      ],
+      "duration": 9999,
+      "voiceEnd": 1000,
+      "savedDuration": 9999,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 0,
+        "now": 999,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 0,
+      "mode": 0,
+      "index": 1,
+      "times": [
+        500,
+        2999
+      ],
+      "duration": 9999,
+      "voiceEnd": 1000,
+      "savedDuration": 9999,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 0,
+        "now": 1000,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 0,
+      "mode": 0,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 0,
+        "now": 1000,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 0,
+      "mode": 0,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 0,
+        "now": 1000,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 0,
+      "mode": 0,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 0,
+        "now": 1001,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 0,
+      "mode": 0,
+      "index": 1,
+      "times": [
+        500,
+        3001
+      ],
+      "duration": 10001,
+      "voiceEnd": 1000,
+      "savedDuration": 10001,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 0,
+        "now": 1001,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 0,
+      "mode": 0,
+      "index": 1,
+      "times": [
+        500,
+        3001
+      ],
+      "duration": 10001,
+      "voiceEnd": 1000,
+      "savedDuration": 10001,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 0,
+        "now": 1001,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 0,
+      "mode": 0,
+      "index": 1,
+      "times": [
+        500,
+        3001
+      ],
+      "duration": 10001,
+      "voiceEnd": 1000,
+      "savedDuration": 10001,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 1,
+        "now": 999,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 3,
+      "mode": 1,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 1,
+        "now": 999,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 3,
+      "mode": 1,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 1,
+        "now": 999,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 3,
+      "mode": 1,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 1,
+        "now": 1000,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 3,
+      "mode": 1,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 1,
+        "now": 1000,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 3,
+      "mode": 1,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 1,
+        "now": 1000,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 3,
+      "mode": 1,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 1,
+        "now": 1001,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 3,
+      "mode": 1,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 1,
+        "now": 1001,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 3,
+      "mode": 1,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 1,
+        "now": 1001,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 3,
+      "mode": 1,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 2,
+        "now": 999,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 3,
+      "mode": 2,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 2,
+        "now": 999,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 3,
+      "mode": 2,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 2,
+        "now": 999,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 3,
+      "mode": 2,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 2,
+        "now": 1000,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 3,
+      "mode": 2,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 2,
+        "now": 1000,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 3,
+      "mode": 2,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 2,
+        "now": 1000,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 3,
+      "mode": 2,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 2,
+        "now": 1001,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 3,
+      "mode": 2,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 2,
+        "now": 1001,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 3,
+      "mode": 2,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 2,
+        "now": 1001,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 3,
+      "mode": 2,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 3,
+        "now": 999,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 3,
+      "mode": 3,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 3,
+        "now": 999,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 3,
+      "mode": 3,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 3,
+        "now": 999,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 3,
+      "mode": 3,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 3,
+        "now": 1000,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 3,
+      "mode": 3,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 3,
+        "now": 1000,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 3,
+      "mode": 3,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 3,
+        "now": 1000,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 3,
+      "mode": 3,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 3,
+        "now": 1001,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 3,
+      "mode": 3,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 3,
+        "now": 1001,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 3,
+      "mode": 3,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 3,
+        "now": 1001,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 3,
+      "mode": 3,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 4,
+        "now": 999,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 3,
+      "mode": 4,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 4,
+        "now": 999,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 3,
+      "mode": 4,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 4,
+        "now": 999,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 3,
+      "mode": 4,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 4,
+        "now": 1000,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 3,
+      "mode": 4,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 4,
+        "now": 1000,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 3,
+      "mode": 4,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 4,
+        "now": 1000,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 3,
+      "mode": 4,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 4,
+        "now": 1001,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 3,
+      "mode": 4,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 4,
+        "now": 1001,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 3,
+      "mode": 4,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 4,
+        "now": 1001,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 3,
+      "mode": 4,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 5,
+        "now": 999,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 3,
+      "mode": 5,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 5,
+        "now": 999,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 3,
+      "mode": 5,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 5,
+        "now": 999,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 3,
+      "mode": 5,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 5,
+        "now": 1000,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 3,
+      "mode": 5,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 5,
+        "now": 1000,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 3,
+      "mode": 5,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 5,
+        "now": 1000,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 3,
+      "mode": 5,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 5,
+        "now": 1001,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 3,
+      "mode": 5,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 5,
+        "now": 1001,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 3,
+      "mode": 5,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 5,
+        "now": 1001,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 3,
+      "mode": 5,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 6,
+        "now": 999,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 3,
+      "mode": 6,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 6,
+        "now": 999,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 3,
+      "mode": 6,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 6,
+        "now": 999,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 3,
+      "mode": 6,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 6,
+        "now": 1000,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 3,
+      "mode": 6,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 6,
+        "now": 1000,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 3,
+      "mode": 6,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 6,
+        "now": 1000,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 3,
+      "mode": 6,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 6,
+        "now": 1001,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 3,
+      "mode": 6,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 6,
+        "now": 1001,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 3,
+      "mode": 6,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 6,
+        "now": 1001,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 3,
+      "mode": 6,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 7,
+        "now": 999,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 3,
+      "mode": 7,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 7,
+        "now": 999,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 3,
+      "mode": 7,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 7,
+        "now": 999,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 3,
+      "mode": 7,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 7,
+        "now": 1000,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 3,
+      "mode": 7,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 7,
+        "now": 1000,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 3,
+      "mode": 7,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 7,
+        "now": 1000,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 3,
+      "mode": 7,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 7,
+        "now": 1001,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 3,
+      "mode": 7,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 7,
+        "now": 1001,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 3,
+      "mode": 7,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 7,
+        "now": 1001,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 3,
+      "mode": 7,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 8,
+        "now": 999,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 3,
+      "mode": 8,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 8,
+        "now": 999,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 3,
+      "mode": 8,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 8,
+        "now": 999,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 3,
+      "mode": 8,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 8,
+        "now": 1000,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 3,
+      "mode": 8,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 8,
+        "now": 1000,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 3,
+      "mode": 8,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 8,
+        "now": 1000,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 3,
+      "mode": 8,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 8,
+        "now": 1001,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 3,
+      "mode": 8,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 8,
+        "now": 1001,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 3,
+      "mode": 8,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 8,
+        "now": 1001,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 3,
+      "mode": 8,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 9,
+        "now": 999,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 3,
+      "mode": 9,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 9,
+        "now": 999,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 3,
+      "mode": 9,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 9,
+        "now": 999,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 3,
+      "mode": 9,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 9,
+        "now": 1000,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 3,
+      "mode": 9,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 9,
+        "now": 1000,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 3,
+      "mode": 9,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 9,
+        "now": 1000,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 3,
+      "mode": 9,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 9,
+        "now": 1001,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 3,
+      "mode": 9,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 9,
+        "now": 1001,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 3,
+      "mode": 9,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 3,
+        "mode": 9,
+        "now": 1001,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 3,
+      "mode": 9,
+      "index": 1,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 4294967295,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 4,
+        "mode": 0,
+        "now": 1000,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 4,
+      "mode": 0,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 4,
+        "mode": 0,
+        "now": 1000,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 4,
+      "mode": 0,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 4,
+        "mode": 0,
+        "now": 1000,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 4,
+      "mode": 0,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 4,
+        "mode": 1,
+        "now": 1000,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 4,
+      "mode": 1,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 4,
+        "mode": 1,
+        "now": 1000,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 4,
+      "mode": 1,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 4,
+        "mode": 1,
+        "now": 1000,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 4,
+      "mode": 1,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 4,
+        "mode": 2,
+        "now": 1000,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 4,
+      "mode": 2,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 4,
+        "mode": 2,
+        "now": 1000,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 4,
+      "mode": 2,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 4,
+        "mode": 2,
+        "now": 1000,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 4,
+      "mode": 2,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 4,
+        "mode": 3,
+        "now": 1000,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 4,
+      "mode": 3,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 4,
+        "mode": 3,
+        "now": 1000,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 4,
+      "mode": 3,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 4,
+        "mode": 3,
+        "now": 1000,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 4,
+      "mode": 3,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 4,
+        "mode": 4,
+        "now": 1000,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 4,
+      "mode": 4,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 4,
+        "mode": 4,
+        "now": 1000,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 4,
+      "mode": 4,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 4,
+        "mode": 4,
+        "now": 1000,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 4,
+      "mode": 4,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 4,
+        "mode": 5,
+        "now": 1000,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 4,
+      "mode": 5,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 4,
+        "mode": 5,
+        "now": 1000,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 4,
+      "mode": 5,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 4,
+        "mode": 5,
+        "now": 1000,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 4,
+      "mode": 5,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 4,
+        "mode": 6,
+        "now": 1000,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 4,
+      "mode": 6,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 4,
+        "mode": 6,
+        "now": 1000,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 4,
+      "mode": 6,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 4,
+        "mode": 6,
+        "now": 1000,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 4,
+      "mode": 6,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 4,
+        "mode": 7,
+        "now": 1000,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 4,
+      "mode": 7,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 4,
+        "mode": 7,
+        "now": 1000,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 4,
+      "mode": 7,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 4,
+        "mode": 7,
+        "now": 1000,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 4,
+      "mode": 7,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 4,
+        "mode": 8,
+        "now": 1000,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 4,
+      "mode": 8,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 4,
+        "mode": 8,
+        "now": 1000,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 4,
+      "mode": 8,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 4,
+        "mode": 8,
+        "now": 1000,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 4,
+      "mode": 8,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 4,
+        "mode": 9,
+        "now": 1000,
+        "kind": 0,
+        "quiet": false
+      },
+      "phase": 4,
+      "mode": 9,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 4,
+        "mode": 9,
+        "now": 1000,
+        "kind": 1,
+        "quiet": false
+      },
+      "phase": 4,
+      "mode": 9,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    },
+    {
+      "input": {
+        "phase": 4,
+        "mode": 9,
+        "now": 1000,
+        "kind": 0,
+        "quiet": true
+      },
+      "phase": 4,
+      "mode": 9,
+      "index": 0,
+      "times": [
+        500,
+        3000
+      ],
+      "duration": 10000,
+      "voiceEnd": 1000,
+      "savedDuration": 10000,
+      "events": []
+    }
+  ],
+  "qualifications": [
+    "Original two-cue objects initialized by26:081b; controlled scheduler/mode/timer states are restored before each tick.",
+    "Source actor readiness is supplied as mode; Windows/audio services are trapped and no actor/render code executes."
+  ]
+}

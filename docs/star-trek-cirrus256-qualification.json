@@ -1,0 +1,140 @@
+{
+  "status": "Optional Cirrus 640x480 configured 8bpp profile provides readable Windows text and original Horta output with 33 simultaneous RGB colors. Generic VGA16 baseline remains available and unchanged.",
+  "configuration": {
+    "guest": "Windows for Workgroups 3.11",
+    "adapter": "QEMU Cirrus PCI 1013:00b8",
+    "BAR0": "0xfc000000..0xfdffffff",
+    "driver": "CL-GD5446 v1.31 package; 54X6.DRV installed as CIRRUS.DRV",
+    "driverSha256": "1f94fa339e3225123f721a20191f06a9cd4395ffe627af6d8919c438a8e47a17",
+    "driverArchiveSha256": "c5a1633f343029e38e79e4d32c0f99f0ac46fb75b8af08585dd6402eba549fac",
+    "boot": {
+      "display.drv": "cirrus.drv",
+      "386grabber": "avga.3gr",
+      "fixedfon.fon": "vgafix.fon",
+      "fonts.fon": "vgasys.fon",
+      "oemfonts.fon": "vgaoem.fon"
+    },
+    "386Enh": {
+      "display": "vdd54xx.386",
+      "addedDevice": "dva.386",
+      "retainedAfterDarkDevice": "ad.386"
+    },
+    "CL_WinAccel": {
+      "fontcaching": 0,
+      "linearaddr": 64,
+      "resolution": "640x480",
+      "colordepth": 8
+    },
+    "audio": "Original working SB20SND.DRV configuration retained. No host speaker backend; output is WAV-only.",
+    "clock": "Existing isolated Pentium / 32 MiB / single CPU TCG profile, icount shift 7, align on, sleep on; not a calibrated historical machine."
+  },
+  "fontWorkaround": {
+    "observation": "Cached driver output displayed incomplete/absent text; fontcaching=0 provided complete readable dialogs, Program Manager and After Dark controls. Existing VGA / 8514 font files were present, and boot font entries already selected VGAFIX / VGASYS / VGAOEM.",
+    "scope": "A font-cache compatibility workaround, not a claim that the underlying driver/emulated blitter defect is fully traced. LinearAddr was not changed; no speculative PCI BAR patch was needed."
+  },
+  "validation": {
+    "firstBoot": "Readable network warning, desktop and original Horta controls; 45 second native capture at 10 fps.",
+    "cleanExit": "Returned to DOS C:\\ prompt before QMP stop and disk preservation.",
+    "secondBoot": "Readable Windows network warning reproduced on the writable copy.",
+    "nativeCapture": {
+      "profile": "Cirrus5446v1.31,640x480,8bpp,fontcaching=0",
+      "module": "HORTA.AD",
+      "sourceSha256": "f30e779b6eec06c14dbadfcb73e7d0dbc9b220ab6280de5fa6de54af111abbeb",
+      "controls": "2Horta,5Redshirts,Seldom,ClearScreenFirst enabled",
+      "requestedSeconds": 45,
+      "fps": 10,
+      "frameCount": 450,
+      "samples": [
+        {
+          "frame": 0,
+          "colors": 33,
+          "sha256": "ff7bdea1570abafe19e4517157487f3edc4190da2dafc22e5ec6afffabf65267"
+        },
+        {
+          "frame": 100,
+          "colors": 33,
+          "sha256": "bd1249e04fb8c02a928c239a9f436e9a46026054716dbed66e94b0d5d803d01d"
+        },
+        {
+          "frame": 200,
+          "colors": 33,
+          "sha256": "78152c79cc6e3f0cc426a834e3a3b33e42848cb95ccab0f21e0c93bf1f03b166"
+        },
+        {
+          "frame": 300,
+          "colors": 33,
+          "sha256": "49667372f631e3eb031255320bb869cf6d24916dd30eba5d746ed0c6fcd6a7db"
+        },
+        {
+          "frame": 449,
+          "colors": 33,
+          "sha256": "da1b28de9dff72bb4d032563b741584bc86c84a532df74677229dd5b196ef9a6"
+        }
+      ],
+      "limits": [
+        "QEMU instruction counting is not historical CPU-cycle timing.",
+        "No source/browser random-seed synchronization or whole-scene equivalence asserted.",
+        "Sample RGB-color count verifies more than16simultaneous colors; exact GDIcapability diagnostic has not been qualified.",
+        "Host speakers never used; QEMUaudio is routed solely to WAV."
+      ]
+    },
+    "evidence": [
+      {
+        "externalPath": "captures/cirrus-clean-try1-ready.png",
+        "sha256": "73424b6fe0c042a00a02e6753e1d8b7e33f276512c3150e03aa044e0ff2d4764"
+      },
+      {
+        "externalPath": "captures/cirrus-nocache-ready.png",
+        "sha256": "e4c9de027d243a04c1a2a67878e5b71b1ac1ff90f0d9d48971cdb4891190776f"
+      },
+      {
+        "externalPath": "captures/cirrus-nocache-desktop2.png",
+        "sha256": "080c137487a5bba9bef556b507c9a86ae21be07324ef8af9b491fda67809c87f"
+      },
+      {
+        "externalPath": "captures/cirrus-horta-controls.png",
+        "sha256": "8f30cb07f36d5b5e212f1de0332b6369a15d8a7a04ab6c34cd2ab07d33fbb6a4"
+      },
+      {
+        "externalPath": "captures/cirrus-horta-native-15.png",
+        "sha256": "e055c987211c08c9dfc0e9fd63ae86e476de09bcbc8eb420076b130b07b6934d"
+      },
+      {
+        "externalPath": "captures/cirrus-clean-dos-exit.png",
+        "sha256": "059ab84dbf8222ccd4582d9630d267e13ed88469533c2bcad6012547356ee155"
+      },
+      {
+        "externalPath": "captures/cirrus-nocache-secondboot.png",
+        "sha256": "e4c9de027d243a04c1a2a67878e5b71b1ac1ff90f0d9d48971cdb4891190776f"
+      },
+      {
+        "externalPath": "original-guest-config/SYSTEM-cirrus256-nocache.INI",
+        "sha256": "5e74ab38517f3b0dc878a51c2da757e7bf2c6d03f0cab706bdb2891464868246"
+      }
+    ]
+  },
+  "restore": {
+    "workingVGA16Snapshot": {
+      "filename": "windows-3.11-reference-ready.raw",
+      "sha256": "64899a4a7de08465932d78d3e4bcd5eb42ef96bd3502e75507a701dc01a6b4ce",
+      "readOnly": true,
+      "modified": false
+    },
+    "separateCirrusSnapshot": {
+      "filename": "windows-3.11-reference-cirrus256-ready.raw",
+      "sha256": "269ecfa1748de693530be267a70da98fb99371d19a9096a41f046586fe5a3f13",
+      "readOnly": true,
+      "capturedAfterCleanWindowsExit": true
+    },
+    "writableProbe": "windows-3.11-cirrus-nocache.raw",
+    "probeQmp": "runtime/cirrus-nocache-qmp.sock",
+    "mainGuestAndStartup": "Untouched; main runtime/qmp.sock and disk remain separate."
+  },
+  "limits": [
+    "The prior failed Cirrus probe remains failed; this new profile does not retroactively qualify its frames.",
+    "Configured 8bpp plus 33 simultaneous frame colors excludes a 16-color fallback, but no independent GDI GetDeviceCaps diagnostic is qualified. A private experimental helper was excluded from evidence.",
+    "Original rendering/playback observation does not establish whole-module browser equivalence, exact historical CPU performance, audio identity/timing, or synchronized random seeds.",
+    "Raw OS/media/framebuffers/audio stay private outside the repository.",
+    "Subsequent Ship Panels Demo did not initialize on this clone (controls remained gray). Its attempted control-panel frames are not qualified native scenes. Horta proof does not imply all modules work on this profile."
+  ]
+}

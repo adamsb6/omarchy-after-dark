@@ -45,6 +45,8 @@ def build_oracle(source, width=640, height=480):
     log = []
     finished = False
     actor_testing = False
+    hatch_success = False
+    now = 1000
     nextcb = 0xf0100
     # Canonical private-memory far pointers: low16offset and paragraph segment.
     ptr = lambda a: struct.pack('<HH', a & 0xffff, a - (a & 0xffff) >> 4)
@@ -96,7 +98,11 @@ def build_oracle(source, width=640, height=480):
     def getbounds():
         frame = argword(4)
         shape = argptr(0)
-        if shape in (0x7d000, 0x7d100):
+        if shape in (0x7f000, 0x7f100):
+            bounds = [0, frame * 13, (11, 11, 18)[frame], frame * 13 + (11, 12, 13)[frame]]
+        elif shape == 0x7f200:
+            bounds = [0, frame * 11, 22, (frame + 1) * 11]
+        elif shape in (0x7d000, 0x7d100):
             bounds = [0, 0, 30, 30] if frame == 0 else [0, 30, 43, 64]
         elif shape in (0x7d200, 0x7d300):
             bounds = [0, frame * 24, (50, 46, 48)[frame], (frame + 1) * 24]
@@ -121,27 +127,38 @@ def build_oracle(source, width=640, height=480):
 
     def copymask():
         src = rect(argptr(6))
+        if argptr(2) == 0x7e000:
+            log.append(dict(egg=rect(argptr(10))))
+            return 0
         log.append(dict(id=1660 + int(src[1] == 10), flip=argptr(2) == 0x7b100, rect=rect(argptr(10))))
         return 0
     def strip_copy():
         log.append(dict(source=rect(argptr(4)), destination=rect(argptr(6))))
         return 0
     def sprite_rect():
-        putrect(argptr(2), rect(argptr(0) + 0x20))
+        putrect(argptr(2), rect(argptr(0) + 0x28))
         return 0
     def move_sprite():
-        putrect(argptr(0) + 0x20, rect(argptr(2)))
+        putrect(argptr(0) + 0x28, rect(argptr(2)))
+        putrect(argptr(0) + 0x30, rect(argptr(2)))
+        return 0
+    def move_sprite_delta():
+        delta = [(argword(i) + 32768) % 65536 - 32768 for i in (2, 3)]
+        value = [v + delta[i % 2] for i, v in enumerate(rect(argptr(0) + 0x28))]
+        putrect(argptr(0) + 0x28, value)
+        putrect(argptr(0) + 0x30, value)
         return 0
     def set_image_rect():
         putrect(argptr(0) + 0x14, rect(argptr(2)))
         return 0
     def set_mask_rect():
-        putrect(argptr(0) + 0x28, rect(argptr(2)))
+        putrect(argptr(0) + 0x20, rect(argptr(2)))
         return 0
     helpers = {'@Sprite@0GetImageRect$qn5XRect': cb('SpriteBounds', spritebounds), '_InsetXRect': cb('InsetXRect', inset), '_OffsetXRect': cb('OffsetXRect', offset), '_ZeroBaseXRect': cb('ZeroBaseXRect', zero), '@XCanvas@0CopyPixelsMask$qn7XCanvast1nx5XRectt3t3': cb('Mask', copymask), '@XCanvas@0CopyPixels$qn7XCanvasnx5XRectt2': cb('StripCopy', strip_copy)}
     for name, fn in {
-        '@XTimer@0GetMilliseconds$qv': lambda: 1000,
+        '@XTimer@0GetMilliseconds$qv': lambda: now,
         '@Sprite@0GetSpriteRect$qn5XRect': sprite_rect,
+        '@Sprite@0MoveSprite$qss': move_sprite_delta,
         '@Sprite@0SetImage$qn7XCanvas': lambda: 0,
         '@Sprite@0SetMask$qn7XCanvas': lambda: 0,
         '@Sprite@0SetImageRect$qn5XRect': set_image_rect,
@@ -151,13 +168,13 @@ def build_oracle(source, width=640, height=480):
     }.items():
         helpers[name] = cb(name, fn)
     allowed_code = []
-    for index, base in [(0, 0x10000), (6, 0x20000), (2, 0x30000)]:
+    for index, base in [(0, 0x10000), (6, 0x20000), (2, 0x30000), (7, 0xb0000)]:
         data = bytearray(segments[index][0])
         allowed_code.append((base, base + len(data)))
         for at, (reloc_width, target) in segments[index][1].items():
             kind, module, value = target
             if reloc_width == 2 and kind == 0:
-                struct.pack_into('<H', data, at, {12: 0x4000, 15: 0x5000, 13: 0x6000}.get(module, 0x4000))
+                struct.pack_into('<H', data, at, {12: 0x4000, 15: 0x5000, 13: 0x6000, 16: 0x6800}.get(module, 0x4000))
             elif reloc_width == 3:
                 if kind == 0 and module == 1:
                     replacement = struct.pack('<HH', value, 0x1000)
@@ -169,6 +186,8 @@ def build_oracle(source, width=640, height=480):
                     replacement = cb('ShapeBounds', getbounds)
                 elif kind == 0 and module == 4 and (value == 2417):
                     replacement = cb('ShapeCanvas', canvas)
+                elif kind == 0 and module == 8 and value == 2387:
+                    replacement = cb('Hatch', lambda: (log.append(dict(hatch=[argword(i) for i in range(3)])) or int(hatch_success)))
                 elif kind == 0 and module == 5 and value in (32, 133):
                     replacement = cb('PrivateSpriteHideOrPosition', lambda: 0)
                 else:
@@ -200,7 +219,7 @@ def build_oracle(source, width=640, height=480):
             # The supplied path has already been selected. Do not claim to
             # qualify the chooser or base Sprite visibility side effects.
             cpu.reg_write(r.UC_X86_REG_IP, 0x158f)
-        elif a in (0xf0000, 0x20ea4, 0x30c3b):
+        elif a in (0xf0000, 0x20ea4, 0x30c3b, 0x30ea6):
             finished = True
             cpu.emu_stop()
         elif a in callbacks:
@@ -369,12 +388,101 @@ def build_oracle(source, width=640, height=480):
                                     cursor=struct.unpack('<H', u.mem_read(0x71016, 2))[0],
                                     cap=rect(0x7308c), hole=rect(0x73084), body=rect(0x73094),
                                     flags=list(struct.unpack('<3H', u.mem_read(0x7307e, 6))),
-                                    image=rect(0x73014), sprite=rect(0x73020)))
+                                    image=rect(0x73014), sprite=rect(0x73028)))
                 u.mem_write(0x7307e, bytes(6))
             return results
         finally:
             actor_testing = False
     initial.transition = transition
+    def fertility(path, seed=1, cursor=64, visits=1, opening=False, reverse=False,
+                  planned=0, period=148, success=False):
+        """Original3:0cf9 egg decision/placement, with a bounded baby-slot mock."""
+        nonlocal finished, hatch_success
+        if not 1 <= len(path) <= 4096 or not 0 <= cursor <= len(path) + 4:
+            raise ValueError('Fertility path/cursor outside private bounds')
+        if not 0 <= planned <= 5 or not 0 <= period <= 301 or not 0 <= visits <= 1000:
+            raise ValueError('Fertility state outside original bounds')
+        finished = False
+        hatch_success = bool(success)
+        log.clear()
+        u.mem_write(0x402d6, struct.pack('<I', seed))
+        u.mem_write(0x73000, bytes(0xa4))
+        u.mem_write(0x71000, bytes(0x30))
+        u.mem_write(0x7306a, struct.pack('<H', int(reverse)))
+        u.mem_write(0x730a0, struct.pack('<H', planned))
+        u.mem_write(0x71008, ptr(0x90000))
+        u.mem_write(0x7100c, struct.pack('<6H', len(path), int(opening), visits, 0, 0, cursor))
+        u.mem_write(0x90000, b''.join(struct.pack('<2h', *point) for point in path))
+        u.mem_write(0x6802a, struct.pack('<2H', 5, period))
+        u.mem_write(0x60000, struct.pack('<H', 50))
+        putrect(0x6002e, [0, 0, 11, 11])
+        u.mem_write(0x60026, ptr(0x7e000))
+        u.mem_write(0x6002a, ptr(0x7e100))
+        u.mem_write(0x8fdfc, ptr(0x71000))
+        u.mem_write(0x8fe06, ptr(0x73000) + ptr(0x70000))
+        for reg, value in [(r.UC_X86_REG_DS, 0x4000), (r.UC_X86_REG_SS, 0x8000),
+                           (r.UC_X86_REG_SP, 0xfda0), (r.UC_X86_REG_BP, 0xfe00),
+                           (r.UC_X86_REG_CS, 0x3000), (r.UC_X86_REG_IP, 0xcf9)]:
+            u.reg_write(reg, value)
+        u.emu_start(0x30cf9, 0xfffff, count=100000, timeout=1000000)
+        if not finished:
+            raise RuntimeError('Original Horta fertility exceeded budget')
+        return dict(commands=list(log), planned=struct.unpack('<H', u.mem_read(0x730a0, 2))[0],
+                    randomState=struct.unpack('<I', u.mem_read(0x402d6, 4))[0])
+    initial.fertility = fertility
+
+    def baby(path, seed=1, cursor=100, reverse=False, ticks=30):
+        """Original8:09c5 initialization and8:05ac updates after each deadline.
+
+        Shape dimensions are the unchanged supplied bitmap dimensions. Source
+        atlas row positions are private placeholders; only destination/state
+        arithmetic, delay and RNG consumption are returned as qualifications.
+        """
+        nonlocal finished, now
+        if not 1 <= len(path) <= 4096 or not 0 <= cursor < len(path) or not 1 <= ticks <= 512:
+            raise ValueError('Baby sample outside private bounds')
+        now = 1000
+        u.mem_write(0x402d6, struct.pack('<I', seed))
+        u.mem_write(0x73000, bytes(0xa4))
+        u.mem_write(0x73000, ptr(0x79000))
+        u.mem_write(0x79004, cb('MoveSprite', move_sprite))
+        u.mem_write(0x71000, bytes(0x30))
+        u.mem_write(0x71008, ptr(0x90000))
+        u.mem_write(0x7100c, struct.pack('<H', len(path)))
+        u.mem_write(0x90000, b''.join(struct.pack('<2h', *point) for point in path))
+        u.mem_write(0x5000e, ptr(0x78000))
+        u.mem_write(0x78000, ptr(0x71000))
+        for offset, address in [(0, 0x7f000), (4, 0x7f100), (8, 0x7f000), (12, 0x7f100), (16, 0x7f200), (20, 0x7f200)]:
+            u.mem_write(0x68000 + offset, ptr(address))
+        u.mem_write(0x68022, struct.pack('<2I', 20000, 15000))
+        putrect(0x6002e, [0, 0, 11, 11])
+        u.mem_write(0x60026, ptr(0x7e000))
+        u.mem_write(0x6002a, ptr(0x7e100))
+        def execute(ip, arguments=b''):
+            nonlocal finished
+            finished = False
+            u.mem_write(0x8ff00, struct.pack('<2H', 0, 0xf000) + ptr(0x73000) + arguments)
+            for reg, value in [(r.UC_X86_REG_DS, 0x4000), (r.UC_X86_REG_SS, 0x8000),
+                               (r.UC_X86_REG_SP, 0xff00), (r.UC_X86_REG_BP, 0),
+                               (r.UC_X86_REG_CS, 0xb000), (r.UC_X86_REG_IP, ip)]:
+                u.reg_write(reg, value)
+            u.emu_start(0xb0000 + ip, 0xfffff, count=100000, timeout=1000000)
+            if not finished:
+                raise RuntimeError('Original Horta baby exceeded budget')
+        execute(0x9c5, struct.pack('<3H', 0, cursor, int(reverse)))
+        initial_deadline = struct.unpack('<I', u.mem_read(0x73062, 4))[0]
+        states = []
+        for _ in range(ticks):
+            now = struct.unpack('<I', u.mem_read(0x73062, 4))[0]
+            execute(0x5ac)
+            states.append(dict(phase=struct.unpack('<H', u.mem_read(0x73066, 2))[0],
+                               frame=struct.unpack('<H', u.mem_read(0x73068, 2))[0],
+                               cursor=struct.unpack('<H', u.mem_read(0x73070, 2))[0],
+                               rect=rect(0x73028)))
+        now = 1000
+        return dict(initialDelay=initial_deadline - 1000,
+                    randomState=struct.unpack('<I', u.mem_read(0x402d6, 4))[0], states=states)
+    initial.baby = baby
     return initial
 
 if __name__ == '__main__':

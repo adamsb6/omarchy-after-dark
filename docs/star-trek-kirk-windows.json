@@ -1,0 +1,1974 @@
+{
+  "schemaVersion": 1,
+  "module": "The Mission / Kirk",
+  "sourceSha256": "12cdbcc9f6142095be64f4859a1c4d6eb969464e4540be49e2609c17b6622e04",
+  "nativeCapture": "star-trek-1992/mission/vga16/default/take-001",
+  "captureManifestSha256": "38a2d4e686e84302c0445a8b46fa0c818b0dc071085421da39467da4824bdf56",
+  "nativeEnvironment": "Windows for Workgroups3.11,640x480VGA16, original1992MISSION.AD launched with nativeCtrl+Shift+S; no source RNG or frame/audio synchronization asserted",
+  "sourceController": {
+    "fixture": "tests/fixtures/startrek-mission-kirk.json",
+    "cases": 48469,
+    "methods": [
+      "21:0000 pose initializer",
+      "21:089a next-pose graph",
+      "15:0990 voice/pose/blink branch",
+      "15:185b blocking guard",
+      "15:17d6 cameraDone",
+      "19:0309 stablehead predicate"
+    ],
+    "limitations": "Tick fixtures hold background timers in the future, omit embeddedNomad and stub GDI/exception bookkeeping. They qualify actor branches, not complete seed consumption or the master audio/camera timeline."
+  },
+  "qualified": {
+    "nativeFrames": 11,
+    "distinctGlobalPoses": [
+      1,
+      4,
+      5,
+      8,
+      12,
+      13,
+      15,
+      16,
+      21
+    ],
+    "comparedOpaquePixels": 186478,
+    "exactPaletteMappedPixels": 186478,
+    "exceptions": 0,
+    "sourceRGBToNativeRGBConsistentAcrossAllCases": true,
+    "variant": "SICT original artwork plus original MICT silhouette; QICT pattern is different and fails the same test",
+    "scope": "Visible opaque actor pixels only, after one consistent sourceRGB-to-nativeRGB mapping. VGA16 can collapse colors; RGB identity and hidden/transparent/background pixels are not claimed."
+  },
+  "nativeCases": [
+    {
+      "sourceSha256": "12cdbcc9f6142095be64f4859a1c4d6eb969464e4540be49e2609c17b6622e04",
+      "frameSha256": "128b94f6abe27a6e64c15a88384e0e6802ec5ae3dd0f17b0c80090296cae4276",
+      "variant": "SICT with original MICT silhouette",
+      "viewport": [
+        640,
+        480
+      ],
+      "globalPose": 13,
+      "head": 9,
+      "torso": 1,
+      "arm": 3,
+      "eyesVisible": false,
+      "mouthVisible": false,
+      "parts": [
+        {
+          "component": "legs",
+          "bitmap": 3560,
+          "origin": [
+            265,
+            270
+          ],
+          "sourceSha256": "5aec435d1400cff7601dd6a4eb53181920f7195c63d7e78a26c3857879b86d21"
+        },
+        {
+          "component": "torso",
+          "bitmap": 3431,
+          "origin": [
+            278,
+            157
+          ],
+          "sourceSha256": "070223c18cb9f028c2f173a54705a3d3a72f3f085edf54fe94279c3444eff121"
+        },
+        {
+          "component": "head",
+          "bitmap": 3452,
+          "origin": [
+            290,
+            108
+          ],
+          "sourceSha256": "96f9e9db9546e487c7937c21974da159756b13977673fd365921570da5727908"
+        },
+        {
+          "component": "arm",
+          "bitmap": 3401,
+          "origin": [
+            239,
+            175
+          ],
+          "sourceSha256": "a8004f4077b03bb756bd50fbf4e75ee4d012846106fe1524d23253487545cb94"
+        }
+      ],
+      "comparedOpaquePixels": 16849,
+      "paletteMappedPixels": 16849,
+      "exceptions": 0,
+      "browser": {
+        "sha256": "30cb931e33b744f91304420e95f7e683f220a4c6fe59fb38bfd51bff8ad8c6cc",
+        "exactSourceRGBPixels": 16849,
+        "paletteMappedNativePixels": 16849
+      },
+      "frame": "frames/000030.png"
+    },
+    {
+      "sourceSha256": "12cdbcc9f6142095be64f4859a1c4d6eb969464e4540be49e2609c17b6622e04",
+      "frameSha256": "cfcbdaf2b540701ad07ae075270e34950662b28a15bf7914789dd5a9779b1eee",
+      "variant": "SICT with original MICT silhouette",
+      "viewport": [
+        640,
+        480
+      ],
+      "globalPose": 4,
+      "head": 3,
+      "torso": 0,
+      "arm": 0,
+      "eyesVisible": false,
+      "mouthVisible": false,
+      "parts": [
+        {
+          "component": "legs",
+          "bitmap": 3560,
+          "origin": [
+            265,
+            270
+          ],
+          "sourceSha256": "5aec435d1400cff7601dd6a4eb53181920f7195c63d7e78a26c3857879b86d21"
+        },
+        {
+          "component": "torso",
+          "bitmap": 3430,
+          "origin": [
+            283,
+            155
+          ],
+          "sourceSha256": "f3e0f19b9e76aedd4c7af82c369b3a4053935dbe0124ca631c8df75e3f54f6f4"
+        },
+        {
+          "component": "head",
+          "bitmap": 3453,
+          "origin": [
+            296,
+            105
+          ],
+          "sourceSha256": "2b3976184dd3a23e1907ba07ece8a99cea1b996a2a67346b981ffe377c9f9d99"
+        },
+        {
+          "component": "arm",
+          "bitmap": 3400,
+          "origin": [
+            239,
+            170
+          ],
+          "sourceSha256": "de2a9c782a1f4249f62b018dd8468d5b9c6ebad20c37f215558853c32becb9e8"
+        }
+      ],
+      "comparedOpaquePixels": 17197,
+      "paletteMappedPixels": 17197,
+      "exceptions": 0,
+      "browser": {
+        "sha256": "9c61e043f08823709c45d023bf96cd87c13f1ff3ecdce917992d79dd8a37fd8b",
+        "exactSourceRGBPixels": 17197,
+        "paletteMappedNativePixels": 17197
+      },
+      "frame": "frames/000040.png"
+    },
+    {
+      "sourceSha256": "12cdbcc9f6142095be64f4859a1c4d6eb969464e4540be49e2609c17b6622e04",
+      "frameSha256": "33cb07fb65e7888cdb10b40017aa2f8f5a74c415259bed17177db64f7cfa33db",
+      "variant": "SICT with original MICT silhouette",
+      "viewport": [
+        640,
+        480
+      ],
+      "globalPose": 21,
+      "head": 14,
+      "torso": 1,
+      "arm": 1,
+      "eyesVisible": false,
+      "mouthVisible": false,
+      "parts": [
+        {
+          "component": "legs",
+          "bitmap": 3560,
+          "origin": [
+            265,
+            270
+          ],
+          "sourceSha256": "5aec435d1400cff7601dd6a4eb53181920f7195c63d7e78a26c3857879b86d21"
+        },
+        {
+          "component": "torso",
+          "bitmap": 3431,
+          "origin": [
+            278,
+            157
+          ],
+          "sourceSha256": "070223c18cb9f028c2f173a54705a3d3a72f3f085edf54fe94279c3444eff121"
+        },
+        {
+          "component": "head",
+          "bitmap": 3457,
+          "origin": [
+            297,
+            111
+          ],
+          "sourceSha256": "7f57ec0483079fb2cc643bc430ab6e52c4a8252a38c7247fe7aec48e50a6e26d"
+        },
+        {
+          "component": "arm",
+          "bitmap": 3402,
+          "origin": [
+            233,
+            170
+          ],
+          "sourceSha256": "024226f953a3d096ec49ec0a985e92b49b29fbb59e2aa8dca908c52dfc52c0de"
+        }
+      ],
+      "comparedOpaquePixels": 16544,
+      "paletteMappedPixels": 16544,
+      "exceptions": 0,
+      "browser": {
+        "sha256": "f058b24c68dd3892004b93f15f04fa42c30189e8475537654085c5548ab750a5",
+        "exactSourceRGBPixels": 16544,
+        "paletteMappedNativePixels": 16544
+      },
+      "frame": "frames/000050.png"
+    },
+    {
+      "sourceSha256": "12cdbcc9f6142095be64f4859a1c4d6eb969464e4540be49e2609c17b6622e04",
+      "frameSha256": "6eb4726864e369e7e137237fc47ad8f9d86a697aa391101feefba470ecae6484",
+      "variant": "SICT with original MICT silhouette",
+      "viewport": [
+        640,
+        480
+      ],
+      "globalPose": 12,
+      "head": 8,
+      "torso": 1,
+      "arm": 3,
+      "eyesVisible": false,
+      "mouthVisible": false,
+      "parts": [
+        {
+          "component": "legs",
+          "bitmap": 3560,
+          "origin": [
+            265,
+            270
+          ],
+          "sourceSha256": "5aec435d1400cff7601dd6a4eb53181920f7195c63d7e78a26c3857879b86d21"
+        },
+        {
+          "component": "torso",
+          "bitmap": 3431,
+          "origin": [
+            278,
+            157
+          ],
+          "sourceSha256": "070223c18cb9f028c2f173a54705a3d3a72f3f085edf54fe94279c3444eff121"
+        },
+        {
+          "component": "head",
+          "bitmap": 3453,
+          "origin": [
+            290,
+            106
+          ],
+          "sourceSha256": "2b3976184dd3a23e1907ba07ece8a99cea1b996a2a67346b981ffe377c9f9d99"
+        },
+        {
+          "component": "arm",
+          "bitmap": 3401,
+          "origin": [
+            239,
+            175
+          ],
+          "sourceSha256": "a8004f4077b03bb756bd50fbf4e75ee4d012846106fe1524d23253487545cb94"
+        }
+      ],
+      "comparedOpaquePixels": 16901,
+      "paletteMappedPixels": 16901,
+      "exceptions": 0,
+      "browser": {
+        "sha256": "1631d0b3090c8d30d4b8025b876eb43537fd8318274a2b66be91e40db6242011",
+        "exactSourceRGBPixels": 16901,
+        "paletteMappedNativePixels": 16901
+      },
+      "frame": "frames/000070.png"
+    },
+    {
+      "sourceSha256": "12cdbcc9f6142095be64f4859a1c4d6eb969464e4540be49e2609c17b6622e04",
+      "frameSha256": "72eabdae36d785fc8477dfeb42fa5a6a3a00fbff98917275a25d78ede742ca12",
+      "variant": "SICT with original MICT silhouette",
+      "viewport": [
+        640,
+        480
+      ],
+      "globalPose": 8,
+      "head": 9,
+      "torso": 1,
+      "arm": 7,
+      "eyesVisible": false,
+      "mouthVisible": false,
+      "parts": [
+        {
+          "component": "legs",
+          "bitmap": 3560,
+          "origin": [
+            265,
+            270
+          ],
+          "sourceSha256": "5aec435d1400cff7601dd6a4eb53181920f7195c63d7e78a26c3857879b86d21"
+        },
+        {
+          "component": "torso",
+          "bitmap": 3431,
+          "origin": [
+            278,
+            157
+          ],
+          "sourceSha256": "070223c18cb9f028c2f173a54705a3d3a72f3f085edf54fe94279c3444eff121"
+        },
+        {
+          "component": "head",
+          "bitmap": 3452,
+          "origin": [
+            290,
+            108
+          ],
+          "sourceSha256": "96f9e9db9546e487c7937c21974da159756b13977673fd365921570da5727908"
+        },
+        {
+          "component": "arm",
+          "bitmap": 3407,
+          "origin": [
+            250,
+            161
+          ],
+          "sourceSha256": "c9e62139a8ed53594eaa82967ac5e4098ef45c871fcd85b8d0d16826a69e9746"
+        }
+      ],
+      "comparedOpaquePixels": 16717,
+      "paletteMappedPixels": 16717,
+      "exceptions": 0,
+      "browser": {
+        "sha256": "6aad2c14528bd2847fa4ea8e0fec53a9e13bdf5a47d78dd8ce0c65b8110004d4",
+        "exactSourceRGBPixels": 16717,
+        "paletteMappedNativePixels": 16717
+      },
+      "frame": "frames/000080.png"
+    },
+    {
+      "sourceSha256": "12cdbcc9f6142095be64f4859a1c4d6eb969464e4540be49e2609c17b6622e04",
+      "frameSha256": "0c7c29216d47bb2eb909cec3fc7ab9b788037561e2dd9540211e82dff2a1c766",
+      "variant": "SICT with original MICT silhouette",
+      "viewport": [
+        640,
+        480
+      ],
+      "globalPose": 1,
+      "head": 2,
+      "torso": 0,
+      "arm": 0,
+      "eyesVisible": false,
+      "mouthVisible": false,
+      "parts": [
+        {
+          "component": "legs",
+          "bitmap": 3560,
+          "origin": [
+            265,
+            270
+          ],
+          "sourceSha256": "5aec435d1400cff7601dd6a4eb53181920f7195c63d7e78a26c3857879b86d21"
+        },
+        {
+          "component": "torso",
+          "bitmap": 3430,
+          "origin": [
+            283,
+            155
+          ],
+          "sourceSha256": "f3e0f19b9e76aedd4c7af82c369b3a4053935dbe0124ca631c8df75e3f54f6f4"
+        },
+        {
+          "component": "head",
+          "bitmap": 3452,
+          "origin": [
+            295,
+            105
+          ],
+          "sourceSha256": "96f9e9db9546e487c7937c21974da159756b13977673fd365921570da5727908"
+        },
+        {
+          "component": "arm",
+          "bitmap": 3400,
+          "origin": [
+            239,
+            170
+          ],
+          "sourceSha256": "de2a9c782a1f4249f62b018dd8468d5b9c6ebad20c37f215558853c32becb9e8"
+        }
+      ],
+      "comparedOpaquePixels": 17215,
+      "paletteMappedPixels": 17215,
+      "exceptions": 0,
+      "browser": {
+        "sha256": "55c2e2e0535af529587b8b772008af52eb1069f8fe20c4bebde02a51aaf7ebfb",
+        "exactSourceRGBPixels": 17215,
+        "paletteMappedNativePixels": 17215
+      },
+      "frame": "frames/000090.png"
+    },
+    {
+      "sourceSha256": "12cdbcc9f6142095be64f4859a1c4d6eb969464e4540be49e2609c17b6622e04",
+      "frameSha256": "db1d278d79ddbf6552b6b52ca6995a983681c382afa9bad4efd94c898297af33",
+      "variant": "SICT with original MICT silhouette",
+      "viewport": [
+        640,
+        480
+      ],
+      "globalPose": 5,
+      "head": 4,
+      "torso": 0,
+      "arm": 0,
+      "eyesVisible": false,
+      "mouthVisible": false,
+      "parts": [
+        {
+          "component": "legs",
+          "bitmap": 3560,
+          "origin": [
+            265,
+            270
+          ],
+          "sourceSha256": "5aec435d1400cff7601dd6a4eb53181920f7195c63d7e78a26c3857879b86d21"
+        },
+        {
+          "component": "torso",
+          "bitmap": 3430,
+          "origin": [
+            283,
+            155
+          ],
+          "sourceSha256": "f3e0f19b9e76aedd4c7af82c369b3a4053935dbe0124ca631c8df75e3f54f6f4"
+        },
+        {
+          "component": "head",
+          "bitmap": 3454,
+          "origin": [
+            299,
+            105
+          ],
+          "sourceSha256": "deef616608668636222a7ad6fd9f4f6c2a65b27884dc7f81b3ab5167ce5837e3"
+        },
+        {
+          "component": "arm",
+          "bitmap": 3400,
+          "origin": [
+            239,
+            170
+          ],
+          "sourceSha256": "de2a9c782a1f4249f62b018dd8468d5b9c6ebad20c37f215558853c32becb9e8"
+        }
+      ],
+      "comparedOpaquePixels": 17161,
+      "paletteMappedPixels": 17161,
+      "exceptions": 0,
+      "browser": {
+        "sha256": "96f2136db04eab234ecf42e208a3823c48101a340558c6a9a1878b97618be4ae",
+        "exactSourceRGBPixels": 17161,
+        "paletteMappedNativePixels": 17161
+      },
+      "frame": "frames/000120.png"
+    },
+    {
+      "sourceSha256": "12cdbcc9f6142095be64f4859a1c4d6eb969464e4540be49e2609c17b6622e04",
+      "frameSha256": "3c34c3eb08305381e086412c9f3c04d4801c3cfc557202abd5e894f286dad49a",
+      "variant": "SICT with original MICT silhouette",
+      "viewport": [
+        640,
+        480
+      ],
+      "globalPose": 16,
+      "head": 9,
+      "torso": 1,
+      "arm": 5,
+      "eyesVisible": false,
+      "mouthVisible": false,
+      "parts": [
+        {
+          "component": "legs",
+          "bitmap": 3560,
+          "origin": [
+            265,
+            270
+          ],
+          "sourceSha256": "5aec435d1400cff7601dd6a4eb53181920f7195c63d7e78a26c3857879b86d21"
+        },
+        {
+          "component": "torso",
+          "bitmap": 3431,
+          "origin": [
+            278,
+            157
+          ],
+          "sourceSha256": "070223c18cb9f028c2f173a54705a3d3a72f3f085edf54fe94279c3444eff121"
+        },
+        {
+          "component": "head",
+          "bitmap": 3452,
+          "origin": [
+            290,
+            108
+          ],
+          "sourceSha256": "96f9e9db9546e487c7937c21974da159756b13977673fd365921570da5727908"
+        },
+        {
+          "component": "arm",
+          "bitmap": 3405,
+          "origin": [
+            248,
+            171
+          ],
+          "sourceSha256": "64092f598ee4f605dd6ecc0a84b7aacc0ac42dca51290e210029a65fa1a23a12"
+        }
+      ],
+      "comparedOpaquePixels": 16849,
+      "paletteMappedPixels": 16849,
+      "exceptions": 0,
+      "browser": {
+        "sha256": "f677aae06a442e5e15c5b270493696d7181d691e580942e60dbf0fa4a9fc4296",
+        "exactSourceRGBPixels": 16849,
+        "paletteMappedNativePixels": 16849
+      },
+      "frame": "frames/000140.png"
+    },
+    {
+      "sourceSha256": "12cdbcc9f6142095be64f4859a1c4d6eb969464e4540be49e2609c17b6622e04",
+      "frameSha256": "35224b347fd4584e59224a3cf09126e3ea44d228f3224858516a221ecff499b6",
+      "variant": "SICT with original MICT silhouette",
+      "viewport": [
+        640,
+        480
+      ],
+      "globalPose": 15,
+      "head": 9,
+      "torso": 1,
+      "arm": 4,
+      "eyesVisible": false,
+      "mouthVisible": false,
+      "parts": [
+        {
+          "component": "legs",
+          "bitmap": 3560,
+          "origin": [
+            265,
+            270
+          ],
+          "sourceSha256": "5aec435d1400cff7601dd6a4eb53181920f7195c63d7e78a26c3857879b86d21"
+        },
+        {
+          "component": "torso",
+          "bitmap": 3431,
+          "origin": [
+            278,
+            157
+          ],
+          "sourceSha256": "070223c18cb9f028c2f173a54705a3d3a72f3f085edf54fe94279c3444eff121"
+        },
+        {
+          "component": "head",
+          "bitmap": 3452,
+          "origin": [
+            290,
+            108
+          ],
+          "sourceSha256": "96f9e9db9546e487c7937c21974da159756b13977673fd365921570da5727908"
+        },
+        {
+          "component": "arm",
+          "bitmap": 3404,
+          "origin": [
+            246,
+            170
+          ],
+          "sourceSha256": "a3262b8cc7f2a7af857d6e0284fbf6fee011acdcf3abe4d0bf9228bad2a6ca87"
+        }
+      ],
+      "comparedOpaquePixels": 16981,
+      "paletteMappedPixels": 16981,
+      "exceptions": 0,
+      "browser": {
+        "sha256": "ff5ec0b652cd8ecbc7ba7cf182cf4c9fd01ca9b3acbce46b0f590bc2a72ff8bc",
+        "exactSourceRGBPixels": 16981,
+        "paletteMappedNativePixels": 16981
+      },
+      "frame": "frames/000141.png"
+    },
+    {
+      "sourceSha256": "12cdbcc9f6142095be64f4859a1c4d6eb969464e4540be49e2609c17b6622e04",
+      "frameSha256": "d22580061ef8699c33ca87ad80b26e7b8a418b55dcc319f76723f2be9fc1e934",
+      "variant": "SICT with original MICT silhouette",
+      "viewport": [
+        640,
+        480
+      ],
+      "globalPose": 13,
+      "head": 9,
+      "torso": 1,
+      "arm": 3,
+      "eyesVisible": true,
+      "mouthVisible": false,
+      "parts": [
+        {
+          "component": "legs",
+          "bitmap": 3560,
+          "origin": [
+            265,
+            270
+          ],
+          "sourceSha256": "5aec435d1400cff7601dd6a4eb53181920f7195c63d7e78a26c3857879b86d21"
+        },
+        {
+          "component": "torso",
+          "bitmap": 3431,
+          "origin": [
+            278,
+            157
+          ],
+          "sourceSha256": "070223c18cb9f028c2f173a54705a3d3a72f3f085edf54fe94279c3444eff121"
+        },
+        {
+          "component": "head",
+          "bitmap": 3452,
+          "origin": [
+            290,
+            108
+          ],
+          "sourceSha256": "96f9e9db9546e487c7937c21974da159756b13977673fd365921570da5727908"
+        },
+        {
+          "component": "eyes",
+          "bitmap": 3522,
+          "origin": [
+            295,
+            136
+          ],
+          "sourceSha256": "abc3b004fb0db20ee9640b7bd36cbab04ab3b8e6f9f5a86775b850fcb9931f59"
+        },
+        {
+          "component": "arm",
+          "bitmap": 3401,
+          "origin": [
+            239,
+            175
+          ],
+          "sourceSha256": "a8004f4077b03bb756bd50fbf4e75ee4d012846106fe1524d23253487545cb94"
+        }
+      ],
+      "comparedOpaquePixels": 16849,
+      "paletteMappedPixels": 16849,
+      "exceptions": 0,
+      "browser": {
+        "sha256": "64e6cc12c8231637cc59fef79ecbcc4219dfa5ba0be72f8f5e8011cc98960de5",
+        "exactSourceRGBPixels": 16849,
+        "paletteMappedNativePixels": 16849
+      },
+      "frame": "frames/000020.png"
+    },
+    {
+      "sourceSha256": "12cdbcc9f6142095be64f4859a1c4d6eb969464e4540be49e2609c17b6622e04",
+      "frameSha256": "06696ff0165dd85723aed409b43f650c206b7728f67da04c3509e404377b7c75",
+      "variant": "SICT with original MICT silhouette",
+      "viewport": [
+        640,
+        480
+      ],
+      "globalPose": 1,
+      "head": 2,
+      "torso": 0,
+      "arm": 0,
+      "eyesVisible": true,
+      "mouthVisible": false,
+      "parts": [
+        {
+          "component": "legs",
+          "bitmap": 3560,
+          "origin": [
+            265,
+            270
+          ],
+          "sourceSha256": "5aec435d1400cff7601dd6a4eb53181920f7195c63d7e78a26c3857879b86d21"
+        },
+        {
+          "component": "torso",
+          "bitmap": 3430,
+          "origin": [
+            283,
+            155
+          ],
+          "sourceSha256": "f3e0f19b9e76aedd4c7af82c369b3a4053935dbe0124ca631c8df75e3f54f6f4"
+        },
+        {
+          "component": "head",
+          "bitmap": 3452,
+          "origin": [
+            295,
+            105
+          ],
+          "sourceSha256": "96f9e9db9546e487c7937c21974da159756b13977673fd365921570da5727908"
+        },
+        {
+          "component": "eyes",
+          "bitmap": 3522,
+          "origin": [
+            300,
+            133
+          ],
+          "sourceSha256": "abc3b004fb0db20ee9640b7bd36cbab04ab3b8e6f9f5a86775b850fcb9931f59"
+        },
+        {
+          "component": "arm",
+          "bitmap": 3400,
+          "origin": [
+            239,
+            170
+          ],
+          "sourceSha256": "de2a9c782a1f4249f62b018dd8468d5b9c6ebad20c37f215558853c32becb9e8"
+        }
+      ],
+      "comparedOpaquePixels": 17215,
+      "paletteMappedPixels": 17215,
+      "exceptions": 0,
+      "browser": {
+        "sha256": "ba9aa9e845f7523ddfac6e7816f9c8d3e0ef532c28bbfde9f0d851f5e2789130",
+        "exactSourceRGBPixels": 17215,
+        "paletteMappedNativePixels": 17215
+      },
+      "frame": "frames/000146.png"
+    }
+  ],
+  "paletteMapping": [
+    {
+      "sourceRGB": [
+        0,
+        0,
+        0
+      ],
+      "nativeRGB": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "sourceRGB": [
+        0,
+        0,
+        17
+      ],
+      "nativeRGB": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "sourceRGB": [
+        0,
+        0,
+        34
+      ],
+      "nativeRGB": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "sourceRGB": [
+        0,
+        17,
+        0
+      ],
+      "nativeRGB": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "sourceRGB": [
+        0,
+        34,
+        0
+      ],
+      "nativeRGB": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "sourceRGB": [
+        0,
+        51,
+        51
+      ],
+      "nativeRGB": [
+        31,
+        31,
+        31
+      ]
+    },
+    {
+      "sourceRGB": [
+        17,
+        17,
+        17
+      ],
+      "nativeRGB": [
+        31,
+        31,
+        31
+      ]
+    },
+    {
+      "sourceRGB": [
+        34,
+        34,
+        34
+      ],
+      "nativeRGB": [
+        31,
+        31,
+        31
+      ]
+    },
+    {
+      "sourceRGB": [
+        49,
+        49,
+        0
+      ],
+      "nativeRGB": [
+        31,
+        31,
+        31
+      ]
+    },
+    {
+      "sourceRGB": [
+        49,
+        49,
+        49
+      ],
+      "nativeRGB": [
+        31,
+        31,
+        31
+      ]
+    },
+    {
+      "sourceRGB": [
+        51,
+        0,
+        0
+      ],
+      "nativeRGB": [
+        95,
+        0,
+        0
+      ]
+    },
+    {
+      "sourceRGB": [
+        51,
+        0,
+        25
+      ],
+      "nativeRGB": [
+        31,
+        31,
+        31
+      ]
+    },
+    {
+      "sourceRGB": [
+        51,
+        0,
+        51
+      ],
+      "nativeRGB": [
+        31,
+        31,
+        31
+      ]
+    },
+    {
+      "sourceRGB": [
+        51,
+        51,
+        0
+      ],
+      "nativeRGB": [
+        31,
+        31,
+        31
+      ]
+    },
+    {
+      "sourceRGB": [
+        51,
+        51,
+        51
+      ],
+      "nativeRGB": [
+        31,
+        31,
+        31
+      ]
+    },
+    {
+      "sourceRGB": [
+        68,
+        68,
+        68
+      ],
+      "nativeRGB": [
+        79,
+        79,
+        79
+      ]
+    },
+    {
+      "sourceRGB": [
+        85,
+        85,
+        85
+      ],
+      "nativeRGB": [
+        79,
+        79,
+        79
+      ]
+    },
+    {
+      "sourceRGB": [
+        99,
+        49,
+        10
+      ],
+      "nativeRGB": [
+        103,
+        48,
+        0
+      ]
+    },
+    {
+      "sourceRGB": [
+        99,
+        49,
+        12
+      ],
+      "nativeRGB": [
+        103,
+        48,
+        0
+      ]
+    },
+    {
+      "sourceRGB": [
+        99,
+        49,
+        13
+      ],
+      "nativeRGB": [
+        103,
+        48,
+        0
+      ]
+    },
+    {
+      "sourceRGB": [
+        99,
+        49,
+        17
+      ],
+      "nativeRGB": [
+        103,
+        48,
+        0
+      ]
+    },
+    {
+      "sourceRGB": [
+        99,
+        49,
+        19
+      ],
+      "nativeRGB": [
+        103,
+        48,
+        0
+      ]
+    },
+    {
+      "sourceRGB": [
+        99,
+        49,
+        23
+      ],
+      "nativeRGB": [
+        103,
+        48,
+        0
+      ]
+    },
+    {
+      "sourceRGB": [
+        99,
+        49,
+        24
+      ],
+      "nativeRGB": [
+        103,
+        48,
+        0
+      ]
+    },
+    {
+      "sourceRGB": [
+        99,
+        86,
+        0
+      ],
+      "nativeRGB": [
+        103,
+        103,
+        24
+      ]
+    },
+    {
+      "sourceRGB": [
+        99,
+        89,
+        49
+      ],
+      "nativeRGB": [
+        103,
+        103,
+        24
+      ]
+    },
+    {
+      "sourceRGB": [
+        99,
+        99,
+        0
+      ],
+      "nativeRGB": [
+        103,
+        103,
+        24
+      ]
+    },
+    {
+      "sourceRGB": [
+        99,
+        99,
+        5
+      ],
+      "nativeRGB": [
+        103,
+        103,
+        24
+      ]
+    },
+    {
+      "sourceRGB": [
+        99,
+        99,
+        9
+      ],
+      "nativeRGB": [
+        103,
+        103,
+        24
+      ]
+    },
+    {
+      "sourceRGB": [
+        99,
+        99,
+        13
+      ],
+      "nativeRGB": [
+        103,
+        103,
+        24
+      ]
+    },
+    {
+      "sourceRGB": [
+        99,
+        99,
+        14
+      ],
+      "nativeRGB": [
+        103,
+        103,
+        24
+      ]
+    },
+    {
+      "sourceRGB": [
+        99,
+        99,
+        20
+      ],
+      "nativeRGB": [
+        103,
+        103,
+        24
+      ]
+    },
+    {
+      "sourceRGB": [
+        99,
+        99,
+        26
+      ],
+      "nativeRGB": [
+        103,
+        103,
+        24
+      ]
+    },
+    {
+      "sourceRGB": [
+        102,
+        0,
+        0
+      ],
+      "nativeRGB": [
+        95,
+        0,
+        0
+      ]
+    },
+    {
+      "sourceRGB": [
+        102,
+        51,
+        0
+      ],
+      "nativeRGB": [
+        103,
+        48,
+        0
+      ]
+    },
+    {
+      "sourceRGB": [
+        102,
+        51,
+        25
+      ],
+      "nativeRGB": [
+        103,
+        48,
+        0
+      ]
+    },
+    {
+      "sourceRGB": [
+        102,
+        51,
+        51
+      ],
+      "nativeRGB": [
+        79,
+        79,
+        79
+      ]
+    },
+    {
+      "sourceRGB": [
+        102,
+        102,
+        51
+      ],
+      "nativeRGB": [
+        103,
+        103,
+        24
+      ]
+    },
+    {
+      "sourceRGB": [
+        153,
+        51,
+        0
+      ],
+      "nativeRGB": [
+        152,
+        48,
+        0
+      ]
+    },
+    {
+      "sourceRGB": [
+        153,
+        51,
+        25
+      ],
+      "nativeRGB": [
+        152,
+        48,
+        0
+      ]
+    },
+    {
+      "sourceRGB": [
+        153,
+        51,
+        51
+      ],
+      "nativeRGB": [
+        152,
+        48,
+        0
+      ]
+    },
+    {
+      "sourceRGB": [
+        153,
+        102,
+        51
+      ],
+      "nativeRGB": [
+        152,
+        103,
+        24
+      ]
+    },
+    {
+      "sourceRGB": [
+        153,
+        153,
+        102
+      ],
+      "nativeRGB": [
+        231,
+        152,
+        103
+      ]
+    },
+    {
+      "sourceRGB": [
+        156,
+        99,
+        22
+      ],
+      "nativeRGB": [
+        152,
+        103,
+        24
+      ]
+    },
+    {
+      "sourceRGB": [
+        156,
+        99,
+        23
+      ],
+      "nativeRGB": [
+        152,
+        103,
+        24
+      ]
+    },
+    {
+      "sourceRGB": [
+        156,
+        99,
+        27
+      ],
+      "nativeRGB": [
+        152,
+        103,
+        24
+      ]
+    },
+    {
+      "sourceRGB": [
+        156,
+        99,
+        49
+      ],
+      "nativeRGB": [
+        152,
+        103,
+        24
+      ]
+    },
+    {
+      "sourceRGB": [
+        157,
+        99,
+        0
+      ],
+      "nativeRGB": [
+        152,
+        103,
+        24
+      ]
+    },
+    {
+      "sourceRGB": [
+        158,
+        99,
+        0
+      ],
+      "nativeRGB": [
+        152,
+        103,
+        24
+      ]
+    },
+    {
+      "sourceRGB": [
+        174,
+        156,
+        0
+      ],
+      "nativeRGB": [
+        152,
+        152,
+        24
+      ]
+    },
+    {
+      "sourceRGB": [
+        185,
+        206,
+        49
+      ],
+      "nativeRGB": [
+        207,
+        207,
+        24
+      ]
+    },
+    {
+      "sourceRGB": [
+        186,
+        99,
+        99
+      ],
+      "nativeRGB": [
+        231,
+        152,
+        103
+      ]
+    },
+    {
+      "sourceRGB": [
+        186,
+        156,
+        49
+      ],
+      "nativeRGB": [
+        152,
+        152,
+        24
+      ]
+    },
+    {
+      "sourceRGB": [
+        194,
+        206,
+        0
+      ],
+      "nativeRGB": [
+        207,
+        207,
+        24
+      ]
+    },
+    {
+      "sourceRGB": [
+        195,
+        156,
+        49
+      ],
+      "nativeRGB": [
+        231,
+        152,
+        48
+      ]
+    },
+    {
+      "sourceRGB": [
+        196,
+        156,
+        0
+      ],
+      "nativeRGB": [
+        152,
+        152,
+        24
+      ]
+    },
+    {
+      "sourceRGB": [
+        196,
+        156,
+        49
+      ],
+      "nativeRGB": [
+        231,
+        152,
+        48
+      ]
+    },
+    {
+      "sourceRGB": [
+        200,
+        156,
+        0
+      ],
+      "nativeRGB": [
+        152,
+        152,
+        24
+      ]
+    },
+    {
+      "sourceRGB": [
+        200,
+        156,
+        49
+      ],
+      "nativeRGB": [
+        231,
+        152,
+        48
+      ]
+    },
+    {
+      "sourceRGB": [
+        201,
+        156,
+        0
+      ],
+      "nativeRGB": [
+        207,
+        207,
+        24
+      ]
+    },
+    {
+      "sourceRGB": [
+        203,
+        156,
+        0
+      ],
+      "nativeRGB": [
+        207,
+        207,
+        24
+      ]
+    },
+    {
+      "sourceRGB": [
+        204,
+        102,
+        51
+      ],
+      "nativeRGB": [
+        231,
+        103,
+        24
+      ]
+    },
+    {
+      "sourceRGB": [
+        204,
+        153,
+        102
+      ],
+      "nativeRGB": [
+        231,
+        152,
+        103
+      ]
+    },
+    {
+      "sourceRGB": [
+        204,
+        156,
+        0
+      ],
+      "nativeRGB": [
+        207,
+        207,
+        24
+      ]
+    },
+    {
+      "sourceRGB": [
+        204,
+        204,
+        127
+      ],
+      "nativeRGB": [
+        231,
+        207,
+        152
+      ]
+    },
+    {
+      "sourceRGB": [
+        205,
+        156,
+        49
+      ],
+      "nativeRGB": [
+        231,
+        152,
+        48
+      ]
+    },
+    {
+      "sourceRGB": [
+        206,
+        206,
+        0
+      ],
+      "nativeRGB": [
+        207,
+        207,
+        24
+      ]
+    },
+    {
+      "sourceRGB": [
+        206,
+        206,
+        49
+      ],
+      "nativeRGB": [
+        207,
+        207,
+        24
+      ]
+    },
+    {
+      "sourceRGB": [
+        206,
+        206,
+        99
+      ],
+      "nativeRGB": [
+        231,
+        152,
+        103
+      ]
+    },
+    {
+      "sourceRGB": [
+        206,
+        255,
+        99
+      ],
+      "nativeRGB": [
+        231,
+        207,
+        152
+      ]
+    },
+    {
+      "sourceRGB": [
+        215,
+        255,
+        99
+      ],
+      "nativeRGB": [
+        231,
+        207,
+        152
+      ]
+    },
+    {
+      "sourceRGB": [
+        224,
+        156,
+        99
+      ],
+      "nativeRGB": [
+        231,
+        152,
+        103
+      ]
+    },
+    {
+      "sourceRGB": [
+        225,
+        206,
+        99
+      ],
+      "nativeRGB": [
+        231,
+        152,
+        103
+      ]
+    },
+    {
+      "sourceRGB": [
+        226,
+        206,
+        99
+      ],
+      "nativeRGB": [
+        231,
+        152,
+        103
+      ]
+    },
+    {
+      "sourceRGB": [
+        227,
+        156,
+        99
+      ],
+      "nativeRGB": [
+        231,
+        152,
+        103
+      ]
+    },
+    {
+      "sourceRGB": [
+        229,
+        156,
+        99
+      ],
+      "nativeRGB": [
+        231,
+        152,
+        103
+      ]
+    },
+    {
+      "sourceRGB": [
+        229,
+        206,
+        99
+      ],
+      "nativeRGB": [
+        231,
+        152,
+        103
+      ]
+    },
+    {
+      "sourceRGB": [
+        230,
+        156,
+        99
+      ],
+      "nativeRGB": [
+        231,
+        152,
+        103
+      ]
+    },
+    {
+      "sourceRGB": [
+        230,
+        206,
+        99
+      ],
+      "nativeRGB": [
+        231,
+        152,
+        103
+      ]
+    },
+    {
+      "sourceRGB": [
+        231,
+        156,
+        99
+      ],
+      "nativeRGB": [
+        231,
+        152,
+        103
+      ]
+    },
+    {
+      "sourceRGB": [
+        231,
+        255,
+        99
+      ],
+      "nativeRGB": [
+        231,
+        207,
+        152
+      ]
+    },
+    {
+      "sourceRGB": [
+        232,
+        156,
+        99
+      ],
+      "nativeRGB": [
+        231,
+        152,
+        103
+      ]
+    },
+    {
+      "sourceRGB": [
+        255,
+        99,
+        49
+      ],
+      "nativeRGB": [
+        231,
+        103,
+        24
+      ]
+    },
+    {
+      "sourceRGB": [
+        255,
+        102,
+        51
+      ],
+      "nativeRGB": [
+        231,
+        103,
+        24
+      ]
+    },
+    {
+      "sourceRGB": [
+        255,
+        153,
+        102
+      ],
+      "nativeRGB": [
+        231,
+        152,
+        103
+      ]
+    },
+    {
+      "sourceRGB": [
+        255,
+        156,
+        49
+      ],
+      "nativeRGB": [
+        231,
+        152,
+        48
+      ]
+    },
+    {
+      "sourceRGB": [
+        255,
+        204,
+        153
+      ],
+      "nativeRGB": [
+        231,
+        207,
+        152
+      ]
+    },
+    {
+      "sourceRGB": [
+        255,
+        206,
+        99
+      ],
+      "nativeRGB": [
+        231,
+        152,
+        103
+      ]
+    },
+    {
+      "sourceRGB": [
+        255,
+        255,
+        99
+      ],
+      "nativeRGB": [
+        231,
+        207,
+        152
+      ]
+    },
+    {
+      "sourceRGB": [
+        255,
+        255,
+        255
+      ],
+      "nativeRGB": [
+        255,
+        255,
+        255
+      ]
+    }
+  ],
+  "productionAll21": {
+    "viewport": [
+      640,
+      480
+    ],
+    "imageSmoothing": false,
+    "poses": [
+      {
+        "pose": 1,
+        "sha256": "55c2e2e0535af529587b8b772008af52eb1069f8fe20c4bebde02a51aaf7ebfb",
+        "comparedOpaquePixels": 17215,
+        "exactSourceRGBPixels": 17215
+      },
+      {
+        "pose": 2,
+        "sha256": "11e193f10059b7107c27274439f18d6ff5f66d86158a1cc391d7102017253416",
+        "comparedOpaquePixels": 17153,
+        "exactSourceRGBPixels": 17153
+      },
+      {
+        "pose": 3,
+        "sha256": "21e9f5ea55eda6ceadb61775227f90ba4884409f7a4e381c60bea2b6801ff028",
+        "comparedOpaquePixels": 17229,
+        "exactSourceRGBPixels": 17229
+      },
+      {
+        "pose": 4,
+        "sha256": "9c61e043f08823709c45d023bf96cd87c13f1ff3ecdce917992d79dd8a37fd8b",
+        "comparedOpaquePixels": 17197,
+        "exactSourceRGBPixels": 17197
+      },
+      {
+        "pose": 5,
+        "sha256": "96f2136db04eab234ecf42e208a3823c48101a340558c6a9a1878b97618be4ae",
+        "comparedOpaquePixels": 17161,
+        "exactSourceRGBPixels": 17161
+      },
+      {
+        "pose": 6,
+        "sha256": "8c0425b7c894e8cad6beb0cfab41eff6649337f8462dee907ece2b7971e65aed",
+        "comparedOpaquePixels": 17187,
+        "exactSourceRGBPixels": 17187
+      },
+      {
+        "pose": 7,
+        "sha256": "e44391f5a7614f9d9a238357d003af8eeac0359ea108233a840f7cd5edd7a02f",
+        "comparedOpaquePixels": 16729,
+        "exactSourceRGBPixels": 16729
+      },
+      {
+        "pose": 8,
+        "sha256": "6aad2c14528bd2847fa4ea8e0fec53a9e13bdf5a47d78dd8ce0c65b8110004d4",
+        "comparedOpaquePixels": 16717,
+        "exactSourceRGBPixels": 16717
+      },
+      {
+        "pose": 9,
+        "sha256": "acec756c864f03a7c063b237475241e533bce0461539401b696d50ca924809a2",
+        "comparedOpaquePixels": 16722,
+        "exactSourceRGBPixels": 16722
+      },
+      {
+        "pose": 10,
+        "sha256": "55d32cd519024a75c2ee92702da6b0abff75e434d917b5e408966cd90b3752b0",
+        "comparedOpaquePixels": 16838,
+        "exactSourceRGBPixels": 16838
+      },
+      {
+        "pose": 11,
+        "sha256": "f8a8adadbf092d2cd5c99c14259438940be57f0bf0adfd08af24722b7f004c4c",
+        "comparedOpaquePixels": 16911,
+        "exactSourceRGBPixels": 16911
+      },
+      {
+        "pose": 12,
+        "sha256": "1631d0b3090c8d30d4b8025b876eb43537fd8318274a2b66be91e40db6242011",
+        "comparedOpaquePixels": 16901,
+        "exactSourceRGBPixels": 16901
+      },
+      {
+        "pose": 13,
+        "sha256": "30cb931e33b744f91304420e95f7e683f220a4c6fe59fb38bfd51bff8ad8c6cc",
+        "comparedOpaquePixels": 16849,
+        "exactSourceRGBPixels": 16849
+      },
+      {
+        "pose": 14,
+        "sha256": "6412eafd224030f9481ac4afdc20431513fcb96a62557d9ee99d1f31920489a1",
+        "comparedOpaquePixels": 16714,
+        "exactSourceRGBPixels": 16714
+      },
+      {
+        "pose": 15,
+        "sha256": "ff5ec0b652cd8ecbc7ba7cf182cf4c9fd01ca9b3acbce46b0f590bc2a72ff8bc",
+        "comparedOpaquePixels": 16981,
+        "exactSourceRGBPixels": 16981
+      },
+      {
+        "pose": 16,
+        "sha256": "f677aae06a442e5e15c5b270493696d7181d691e580942e60dbf0fa4a9fc4296",
+        "comparedOpaquePixels": 16849,
+        "exactSourceRGBPixels": 16849
+      },
+      {
+        "pose": 17,
+        "sha256": "9583b86cd5de474a35a819cee899b9f29c8570934c8b996c9710eb25624f4b09",
+        "comparedOpaquePixels": 17103,
+        "exactSourceRGBPixels": 17103
+      },
+      {
+        "pose": 18,
+        "sha256": "6b461b62d7524267a0f7fe6b7925324d3c2a880f61bf63f1bd1bbbce39e74c5f",
+        "comparedOpaquePixels": 16570,
+        "exactSourceRGBPixels": 16570
+      },
+      {
+        "pose": 19,
+        "sha256": "b19b5a27bd2d139173fb4c57565cd3604f1a4167e6bcb033246c50f727a76033",
+        "comparedOpaquePixels": 16976,
+        "exactSourceRGBPixels": 16976
+      },
+      {
+        "pose": 20,
+        "sha256": "60628827805b13466dbd446916765373cd6fb3a162a268d67a0458b8cc0f30c0",
+        "comparedOpaquePixels": 16800,
+        "exactSourceRGBPixels": 16800
+      },
+      {
+        "pose": 21,
+        "sha256": "f058b24c68dd3892004b93f15f04fa42c30189e8475537654085c5548ab750a5",
+        "comparedOpaquePixels": 16544,
+        "exactSourceRGBPixels": 16544
+      }
+    ],
+    "note": "All21 Chromium production actor composites match sourceSICT RGB at every opaque actor pixel. Nine distinct globalposes plus eye overlays independently match native frames; other poses are source-qualified, not claimed native-observed."
+  },
+  "unresolved": [
+    "Master camera chooser/26 voice scheduler and its pose-induced time shifts require separate director integration and tests.",
+    "Console/background-effect procedural animation and its RNG consumption remain reconstructed.",
+    "Rare embeddedNomad timing/voice, construction, bounds and Done guards are source-audited but are not replayed in these native captures.",
+    "NativeVGA16 DAC/palette manager is not emulated; production keeps original logicalRGB.",
+    "No full native RNG/clock replay or universal motion/audio fidelity claim."
+  ],
+  "reproduce": [
+    "PYTHONPATH=/usr/lib/python3.14/site-packages /tmp/after-dark-ytdlp-venv/bin/python tools/trace_mission_kirk.py ORIGINALS --suite --output /tmp/kirk-source-fixture.json",
+    "node tests/startrek-mission-kirk.mjs",
+    "python tools/trek_snapshot.py mission /tmp/kirk-pose21.png --width 640 --height 480 --kirk-pose 21 0 0",
+    "python tools/compare_mission_kirk_guest.py ORIGINALS/MISSION.AD CAPTURE/frames/000050.png 21 --browser /tmp/kirk-pose21.png"
+  ]
+}
