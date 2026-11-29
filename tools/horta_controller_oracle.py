@@ -168,13 +168,15 @@ def build_oracle(source, width=640, height=480):
     }.items():
         helpers[name] = cb(name, fn)
     allowed_code = []
-    for index, base in [(0, 0x10000), (6, 0x20000), (2, 0x30000), (7, 0xb0000)]:
+    for index, base in [(0, 0x10000), (6, 0x20000), (2, 0x30000), (7, 0xb0000), (5, 0xc0000)]:
         data = bytearray(segments[index][0])
         allowed_code.append((base, base + len(data)))
         for at, (reloc_width, target) in segments[index][1].items():
             kind, module, value = target
             if reloc_width == 2 and kind == 0:
                 struct.pack_into('<H', data, at, {12: 0x4000, 15: 0x5000, 13: 0x6000, 16: 0x6800}.get(module, 0x4000))
+            elif reloc_width == 2 and kind == 1 and module == 2 and value == 91:
+                struct.pack_into('<H', data, at, 0x7a00)
             elif reloc_width == 3:
                 if kind == 0 and module == 1:
                     replacement = struct.pack('<HH', value, 0x1000)
@@ -182,6 +184,8 @@ def build_oracle(source, width=640, height=480):
                     replacement = struct.pack('<HH', value, 0x2000)
                 elif kind == 0 and module == 3:
                     replacement = struct.pack('<HH', value, 0x3000)
+                elif kind == 0 and module == 6:
+                    replacement = struct.pack('<HH', value, 0xc000)
                 elif kind == 0 and module == 4 and (value == 2437):
                     replacement = cb('ShapeBounds', getbounds)
                 elif kind == 0 and module == 4 and (value == 2417):
@@ -274,6 +278,63 @@ def build_oracle(source, width=640, height=480):
                     randomState=struct.unpack('<I', u.mem_read(0x402d6, 4))[0])
 
     initial.candidate = candidate
+    def choose(paths, seed=1, previous=-1, redshirts=(), clear=True):
+        """Actual3:03ff,7:19ba and6:155a/164b chooser/clearance code.
+
+        Supplied paths and ten redshirt records are bounded memory inputs.
+        Image bounds and timer are named services, not native raster proof.
+        Unavailable slots have type2 and no path. Keep failed-call mutations.
+        """
+        nonlocal finished
+        if not 1 <= len(paths) <= 22 or len(redshirts) > 10:
+            raise ValueError('Chooser slot count outside original bounds')
+        finished = False
+        log.clear()
+        u.mem_write(0x402d6, struct.pack('<I', seed))
+        u.mem_write(0x40000, struct.pack('<H', int(clear)))
+        putrect(0x402f0, [0, 0, width, height])
+        u.mem_write(0x50006, struct.pack('<H', len(paths)))
+        u.mem_write(0x5000e, ptr(0x78000))
+        for index, spec in enumerate(paths):
+            record, buffer = 0x71000 + index * 0x100, 0x90000 + index * 0x1000
+            points = spec.get('path', [[0, 0]])
+            if not 1 <= len(points) <= 1024:
+                raise ValueError('Chooser path exceeds private range')
+            u.mem_write(record, bytes(0x30))
+            u.mem_write(record + 8, ptr(buffer))
+            u.mem_write(record + 12, struct.pack('<7h', len(points), spec.get('type', 0),
+                        spec.get('visits', 0), spec.get('active', 0), 0, 0, 0))
+            u.mem_write(buffer, b''.join(struct.pack('<2h', *point) for point in points))
+            u.mem_write(0x78000 + index * 4, ptr(record))
+        # AD_MOD's imported global holds a module object with ten pointers at+6.
+        u.mem_write(0x7a000, ptr(0x7a100))
+        for index in range(10):
+            record = 0x7b000 + index * 0x100
+            spec = redshirts[index] if index < len(redshirts) else dict(path=-1, state=0)
+            u.mem_write(record, bytes(0x80))
+            for off, key in [(0x62, 'reverse'), (0x66, 'path'), (0x68, 'cursor'), (0x6a, 'state')]:
+                u.mem_write(record + off, struct.pack('<h', spec.get(key, 0)))
+            u.mem_write(0x7a106 + index * 4, ptr(record))
+        u.mem_write(0x73000, bytes(0xa4))
+        putrect(0x7e000, [0, 0, 0, 0])
+        u.mem_write(0x7309e, struct.pack('<h', previous))
+        u.mem_write(0x60016, ptr(0x7d000))
+        u.mem_write(0x8ff00, struct.pack('<2H', 0, 0xf000) + ptr(0x73000) + ptr(0x7e000))
+        for reg, value in [(r.UC_X86_REG_DS, 0x4000), (r.UC_X86_REG_SS, 0x8000),
+                           (r.UC_X86_REG_SP, 0xff00), (r.UC_X86_REG_BP, 0),
+                           (r.UC_X86_REG_CS, 0x3000), (r.UC_X86_REG_IP, 0x3ff)]:
+            u.reg_write(reg, value)
+        u.emu_start(0x303ff, 0xfffff, count=500000, timeout=2000000)
+        if not finished:
+            raise RuntimeError('Original Horta chooser exceeded instruction/time budget')
+        word = lambda address: struct.unpack('<h', u.mem_read(address, 2))[0]
+        return dict(success=bool(u.reg_read(r.UC_X86_REG_AX)), selected=word(0x7309c),
+                    previous=word(0x7309e), reverse=word(0x7306a), interval=word(0x73066),
+                    digging=word(0x73074), rect=rect(0x7e000),
+                    paths=[dict(active=word(0x71012 + i * 0x100), cursor=word(0x71016 + i * 0x100),
+                                reverse=word(0x71018 + i * 0x100)) for i in range(len(paths))],
+                    randomState=struct.unpack('<I', u.mem_read(0x402d6, 4))[0])
+    initial.choose = choose
     def collision(path, others=(), opening_rects=()):
         """Original7:1b05 predicates, using supplied private path records."""
         nonlocal finished

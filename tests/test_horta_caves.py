@@ -14,6 +14,13 @@ sys.path.insert(0, str(ROOT / 'tools'))
 class HortaCaveTests(unittest.TestCase):
     @unittest.skipUnless(os.environ.get('AD_STAR_TREK_SOURCE') and importlib.util.find_spec('unicorn'),
                          'Original Horta research needs supplied source and Unicorn')
+    def test_original_nested_chooser_and_redshirt_clearance(self):
+        from generate_horta_chooser_fixtures import fixture
+        expected = json.loads((ROOT / 'tests/fixtures/horta-original-chooser.json').read_text())
+        self.assertEqual(fixture(Path(os.environ['AD_STAR_TREK_SOURCE'])), expected)
+
+    @unittest.skipUnless(os.environ.get('AD_STAR_TREK_SOURCE') and importlib.util.find_spec('unicorn'),
+                         'Original Horta research needs supplied source and Unicorn')
     def test_complete_original_opening_commands_and_paths(self):
         from horta_controller_oracle import build_oracle
         data = json.loads((ROOT / 'tests/fixtures/horta-original-openings.json').read_text())

@@ -1,7 +1,7 @@
 {
   "source": "Original1992 Windows HORTA.AD from supplied floppy edition.",
   "sha256": "f30e779b6eec06c14dbadfcb73e7d0dbc9b220ab6280de5fa6de54af111abbeb",
-  "status": "Original cave geometry, actor transition rectangles, fertility decisions and hatchling state controller are ported and independently checked. Redshirt encounters, complete Sprite redraw coupling and chooser clearance remain unqualified.",
+  "status": "Original cave geometry, actor transitions, nested path selection, redshirt-clearance helpers, fertility decisions and hatchling controller are ported and independently checked. Redshirt updates and complete Sprite redraw coupling remain unqualified.",
   "openingCaves": {
     "evidence": "7:026a..0295,0f54..18b9",
     "count": "min(2,floor(height/100)); not the Horta population.",
@@ -36,13 +36,15 @@
       "progressiveStripUpdates": 80,
       "actorTransitionStates": 240,
       "fertilityCases": 512,
-      "babyStates": 2370
+      "babyStates": 2370,
+      "nestedChooserCases": 726
     },
     "tests": [
       "tests/test_horta_caves.py (optional original media+Unicorn)",
       "tests/startrek-horta-caves.mjs",
       "tests/startrek-first-reference.mjs",
-      "tests/startrek.mjs"
+      "tests/startrek.mjs",
+      "tests/startrek-horta-chooser.mjs"
     ]
   },
   "nativeReference": {
@@ -107,7 +109,7 @@
   },
   "remainingGaps": [
     "Exact backing-store Sprite clipping/rasterization during emergence/disappearance has not been compared pixel-for-pixel with the guest; state rectangles and flags are qualified.",
-    "Original two-level path chooser retry/previous-selection behavior and redshirt clearance; occupied paths remain excluded, as in the original.",
+    "Original chooser and clearance helpers are source-qualified; coupling to the full redshirt controller remains pending.",
     "Opening egg Sprite overlay positions after tile construction are not yet reproduced.",
     "Ten-minute reset/clear behavior and resource-memory failure fallbacks are not ported.",
     "Redshirt movement, reaction/eating/burning and encounter state machines remain approximations.",
@@ -133,5 +135,12 @@
     "hatching": "One in five eligible eggs attempts one of three baby slots. If unavailable, original resource 1600 remains as a static egg. Accepted eggs wait 20000+rand()%15000 milliseconds, shake one pixel for 16 updates, show three original hatching pictures, then leave resource 1602 shell artwork.",
     "walking": "Resources 1650/1651 alternate every 200ms, following the recorded path 3 pixels per update until leaving; the slot becomes reusable. The source uses this single body bank even for reversed paths.",
     "validation": "512 independent original egg decision, placement and RNG cases and 2370 complete original baby states, including both directions, multiple cursors and seeds. Optional Python oracle reproduces fixture hashes. Scoped backend test verifies legacy labels, all 101 raw fertility values, zero redshirts and unchanged numeric count choices."
+  },
+  "pathChooser": {
+    "evidence": "HORTA3:03ff..06d8,7:19ba..1a22,6:155a..16b4",
+    "behavior": "Separate outer direction and inner slot retries; previous slot changes even on rejected occupied paths; original 30th outer attempt always fails; unavailable/repeated slot inner exhaustion consumes its final random draw. Original entry interval is75+rand()%75ms.",
+    "clearance": "Ten supplied redshirt records use original path/direction/cursor arithmetic and65-pixel threshold; an unvisited opening with redshirts cannot be entered from an offscreen endpoint. Production redshirt encounter integration remains separate.",
+    "fixtureCases": 726,
+    "scope": "Hash-pinned original integer instructions with supplied bounded paths/redshirt records and original30x30 frame0 shape bounds. Native raster, redshirt movement updates and whole-module callback cadence are not established by this proof."
   }
 }

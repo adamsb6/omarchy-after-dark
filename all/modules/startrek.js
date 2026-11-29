@@ -692,7 +692,7 @@
       while(this.people.length>count){const old=this.people.pop();if(!old.waiting)this.hortaPaths[old.path].active--;}
       while(this.people.length<count){const actor=this.firstHortaJoinPath();if(!actor)break;this.people.push(actor);}
       for(const horta of this.people){
-        if(horta.waiting){if(this.t<horta.nextTick)continue;const next=this.firstHortaJoinPath(horta.path);if(!next)continue;Object.assign(horta,next);horta.waiting=false;}
+        if(horta.waiting){if(this.t<horta.nextTick)continue;const next=this.firstHortaJoinPath(horta.path,horta);if(!next)continue;Object.assign(horta,next);horta.waiting=false;}
         for(let steps=0;steps<4 && !horta.waiting && this.t>=horta.nextTick;steps++)this.firstHortaAdvance(horta,layer);
         if(horta.nextTick<this.t-.25)horta.nextTick=this.t+horta.interval;
       }
@@ -859,18 +859,54 @@
       }
       return states;
     }
-    firstHortaJoinPath(previous=-1) {
-      //3:0437-04f5: random direction and up to30 rejected slot choices.
-      const direction=this.firstHortaRandom()%2?-1:1;
-      for(let attempt=0;attempt<30;attempt++){
-        const index=this.hortaSlots[this.firstHortaRandom()%this.hortaSlots.length];
-        if(index===null || index===previous && this.hortaSlots.length>1)continue;
-        const path=this.hortaPaths[index];if(path.active)continue;
-        const digging=!path.opening && !path.built && this.flag('clear-screen-first');
+    firstHortaChoose(paths,{previous=-1,redshirts=[],clear=true,width=Math.floor(this.w)}={},draw=()=>this.firstHortaRandom()) {
+      //3:03ff with6:155a/164b: outer attempts choose direction; inner
+      // attempts choose a slot. Rejected occupied paths update previous too.
+      const result={success:false,selected:0,previous,reverse:0,interval:0,digging:0,rect:[0,0,30,30],
+        paths:paths.map(path=>({active:path.active||0,cursor:0,reverse:0}))};
+      for(let attempt=1;attempt<=30;attempt++){
+        result.reverse=draw()%2;
+        let path;
+        for(let choice=1;;choice++){
+          result.selected=draw()%paths.length;path=paths[result.selected];
+          if(choice>30)return result;
+          if(path.type===2 || result.selected===result.previous && paths.length>1)continue;
+          break;
+        }
+        result.previous=result.selected;
+        const point=path.path[result.reverse?path.path.length-1:0],outside=point[0]<0||point[0]>width;
+        let distance=32767,occupied=false;
+        for(const redshirt of redshirts){
+          if(redshirt.path!==result.selected || !redshirt.state)continue;
+          occupied=true;
+          const d=redshirt.reverse===result.reverse?redshirt.cursor:path.path.length-redshirt.cursor;
+          distance=Math.min(distance,Math.abs(d));
+        }
+        const reconsider=path.active || distance<65 || !path.visits && path.type===1 && occupied && outside;
+        if(reconsider && attempt<30)continue;
+        // The source rejects its thirtieth outer attempt unconditionally.
+        if(attempt===30)return result;
+        result.success=true;result.paths[result.selected].active++;
+        result.paths[result.selected].reverse=result.reverse;
+        result.rect=[point[0]-15,point[1]-30,point[0]+15,point[1]];
+        result.interval=75+draw()%75;result.digging=Number(!path.visits && path.type===0 && clear);
+        return result;
+      }
+      return result;
+    }
+    firstHortaJoinPath(previous=-1,actor=null) {
+      const paths=this.hortaSlots.map(index=>index===null?{type:2}:{...this.hortaPaths[index],type:this.hortaPaths[index].opening?1:0,visits:this.hortaPaths[index].visits||0});
+      if(!paths.length)return null;
+      const choice=this.firstHortaChoose(paths,{previous:actor?.choicePrevious??this.hortaSlots.indexOf(previous),redshirts:this.hortaRedshirts||[],clear:this.flag('clear-screen-first')});
+      this.hortaLastChoice=choice;
+      if(actor)actor.choicePrevious=choice.previous;
+      if(choice.success){
+        const index=this.hortaSlots[choice.selected],path=this.hortaPaths[index],direction=choice.reverse?-1:1;
+        const digging=!!choice.digging;
         if(digging){path.started=true;path.firstReverse=direction<0;}
         path.active++;
-        const interval=(75+this.firstHortaRandom()%75)/1000;
-        return {path:index,direction,cursor:0,frame:0,digging,interval,nextTick:this.t,phase:'entry',transitionIndex:0,pose:null,
+        const interval=choice.interval/1000;
+        return {path:index,choicePrevious:choice.previous,direction,cursor:0,frame:0,digging,interval,nextTick:this.t,phase:'entry',transitionIndex:0,pose:null,
           transitions:[0,1].map(phase=>this.firstHortaTransition(path.path,phase,direction<0,digging))};
       }
       return null;
