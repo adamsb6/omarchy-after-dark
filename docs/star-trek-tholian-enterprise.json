@@ -1,0 +1,57 @@
+{
+  "scope": "Tholian3 Enterprise scene geometry and ordered cache-overlay requests. Helpers await full scene activation.",
+  "sourceHashes": {
+    "THOLIAN.AD": "68ec713409db4250092cce22e08d9afb2f4d71fc36044f5c1f33a8df116fa0f2",
+    "AD_MOD.DLL": "dbed8f20d028f94420dba25b34fea97785901f5517911f2a70a8639a0b3f3306"
+  },
+  "routines": {
+    "constructor": "3:0000",
+    "initialize": "3:00b1",
+    "frontRequest": "3:0303",
+    "placement": "3:033c",
+    "draw": "3:0427",
+    "move": "3:04cb",
+    "deadline": "3:06ce"
+  },
+  "profiles": 12,
+  "callbacks": 6012,
+  "viewports": [
+    [
+      0,
+      0,
+      640,
+      480
+    ],
+    [
+      10,
+      20,
+      863,
+      380
+    ],
+    [
+      0,
+      0,
+      320,
+      240
+    ]
+  ],
+  "seeds": [
+    1,
+    42,
+    1992,
+    12345
+  ],
+  "fixture": "tests/fixtures/tholian-enterprise-source.json",
+  "fixtureSha256": "13f27b79b15f96c61d15524acc76be84947068945e093205a4e5932b7ba3518c",
+  "coverage": [
+    "All nine horizontal/vertical direction pairs0/+1/-1, both large flags, due/not-due callbacks.",
+    "Two initial direction draws, original double-draw placement, narrow-screen branches and nonzero viewport origin.",
+    "Random per-axis pause/restart probability, five-pixel boundary turns, full shared module RNG.",
+    "Sprite/cached-large-web overlay rectangles and150ms/212.1ms source deadlines."
+  ],
+  "limits": [
+    "Shared AD_MOD33 Enterprise painting and Sprite/canvas operations are explicit graphics contracts, not qualified native pixels in this oracle.",
+    "Full scene list/dirty-region scheduling, initialization cache background, complete shared-library RNG and native CPU/AV cadence remain separate.",
+    "An exact150-pixel margin traps on division-by-zero in original3:033c. The modern helper safely uses origin placement for that exceptional viewport."
+  ]
+}

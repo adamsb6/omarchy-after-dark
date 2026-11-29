@@ -1322,6 +1322,56 @@
       }
       g.restore();
     }
+    tholianRandom(state) {
+      state.seed=(Math.imul(state.seed,0x015a4e35)+1)>>>0;
+      return state.seed>>>16&32767;
+    }
+    tholianEnterpriseCreate(random) {
+      return {random,rect:[0,0,180,82],directions:[this.tholianRandom(random)%2,this.tholianRandom(random)%2]};
+    }
+    tholianEnterprisePlace(state,viewport) {
+      const positions=[0,0];
+      for(let axis=0;axis<2;axis++){
+        const size=axis?82:180,gap=viewport[axis+2]-viewport[axis]-size-150;
+        // The original divides by zero at an exact150-pixel margin. Keep
+        // that exceptional modern viewport safe instead of trapping the UI.
+        if(gap>0){const candidate=this.tholianRandom(state.random)%gap+75;
+          if(candidate>=0)positions[axis]=this.tholianRandom(state.random)%gap+75;}
+      }
+      const x=viewport[0]+positions[0],y=viewport[1]+positions[1];
+      return [x,y,x+180,y+82];
+    }
+    tholianEnterpriseMove(state,large,due,cache) {
+      const events=[];
+      if(!large&&!due)return events;
+      if(!due)return events;
+      const rect=state.rect;
+      for(let i=0;i<4;i++)rect[i]+=state.directions[i%2];
+      events.push({kind:'move',rect:rect.slice()});
+      for(let axis=0;axis<2;axis++){
+        const direction=state.directions[axis];let distance;
+        if(direction===1)distance=cache[axis+2]-rect[axis+2];
+        else if(direction===-1)distance=rect[axis]-cache[axis];
+        else distance=this.tholianRandom(state.random)%30;
+        distance=Math.max(1,distance);
+        if(this.tholianRandom(state.random)%distance<5){
+          if(direction===-1||direction===1)state.directions[axis]=0;
+          else if(rect[axis+2]+5>cache[axis+2])state.directions[axis]=-1;
+          else if(rect[axis]-5<cache[axis])state.directions[axis]=1;
+          else {const odd=this.tholianRandom(state.random)%2;state.directions[axis]=axis?(odd?-1:1):(odd?1:-1);}
+        }
+      }
+      return events;
+    }
+    tholianEnterpriseDeadline(state,now) {
+      return state.directions.every(value=>value!==0)?Math.trunc(now+212.1):now+150;
+    }
+    tholianEnterpriseDraw(state,cache) {
+      const source=state.rect.map((value,i)=>value-cache[i%2]);
+      return [{kind:'draw-sprite',rect:state.rect.slice()},
+        {kind:'masked-copy',canvas:'screen',fromCanvas:'cache-large',maskCanvas:'cache-large-mask',
+          source,mask:source.slice(),rect:state.rect.slice()}];
+    }
     tholianMeshCreate(seedState) {
       return {random:seedState,x:10,xCount:0,diagonal:0,diagonalCount:0};
     }
