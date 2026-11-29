@@ -32,6 +32,9 @@ rw=lambda p:struct.unpack('<H',u.mem_read(p,2))[0]
 ptr=lambda p:(p&15,p>>4)
 lin=lambda ar,i=0:ar[i]+16*ar[i+1]
 traps={};ext={};vars={};newptr=0xa0000;events=[];clock=0;images={};origin=(0,0);fontCurrent=None;colour=None
+# The default audit stops before the text/controller initialization. Dedicated
+# bounded controller probes may replace this boundary and individual traps.
+stop_at=0x23ef;trap_handlers={};code_observer=None
 def alloc(n=1024):
  global newptr
  p=newptr;newptr+=(n+15)//16*16
@@ -82,7 +85,8 @@ def ret(value=0,cleanup=0):
 def farvalue(p):return (p&15)|((p>>4)<<16)
 def hook(_u,address,size,_):
  global fontCurrent,colour,origin
- if address==0xf0000 or address==base(3)+0x23ef:u.emu_stop();return
+ if address==0xf0000 or (stop_at is not None and address==base(3)+stop_at):u.emu_stop();return
+ if code_observer is not None:code_observer(address)
  if address in [base(4)+0x6f1,base(4)+0x7dd,base(2)+0x674,base(2)+0x6bd,base(2)+0x6cd]:events.append(dict(kind='configure',method=hex(address),args=args(8)))
  if address==base(3)+0x360:u.reg_write(UC_X86_REG_IP,0x3c7);return
  name=traps.get(address)
@@ -91,6 +95,7 @@ def hook(_u,address,size,_):
   history.append((u.reg_read(UC_X86_REG_CS),u.reg_read(UC_X86_REG_IP)))
   return
  ar=args()
+ if name in trap_handlers:trap_handlers[name](ar);return
  if name=='random':events.append(dict(kind='random',range=ar[0]));ret(jitter if ar[0] in [6,10] else 0)
  elif name=='raw-random':ret(raw_random)
  elif name=='sound-size':ret(0)
@@ -199,7 +204,7 @@ u.reg_write(UC_X86_REG_DS,sel(8));u.reg_write(UC_X86_REG_SS,0xe000)
 def call(s,o,ar):
  u.mem_write(0xeff00,struct.pack('<'+'H'*(2+len(ar)),0,0xf000,*ar));u.reg_write(UC_X86_REG_SP,0xff00);u.reg_write(UC_X86_REG_BP,0);u.reg_write(UC_X86_REG_CS,sel(s));u.reg_write(UC_X86_REG_IP,o)
  u.emu_start(base(s)+o,0xfffff,count=1000000,timeout=1000000)
- if u.reg_read(UC_X86_REG_CS)!=0xf000 and not(u.reg_read(UC_X86_REG_CS)==sel(3) and u.reg_read(UC_X86_REG_IP)==0x23ef):raise RuntimeError('Instruction/time limit exhausted')
+ if u.reg_read(UC_X86_REG_CS)!=0xf000 and not(stop_at is not None and u.reg_read(UC_X86_REG_CS)==sel(3) and u.reg_read(UC_X86_REG_IP)==stop_at):raise RuntimeError('Instruction/time limit exhausted')
  return u.reg_read(UC_X86_REG_AX)+16*u.reg_read(UC_X86_REG_DX)
 if __name__=='__main__':
  viewport=(int(sys.argv[2]),int(sys.argv[3])) if len(sys.argv)>3 else (640,480)

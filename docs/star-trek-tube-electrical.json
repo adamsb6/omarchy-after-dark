@@ -1,0 +1,483 @@
+{
+  "schemaVersion": 1,
+  "module": "The Mission / Scotty electrical displays",
+  "sourceSha256": "12cdbcc9f6142095be64f4859a1c4d6eb969464e4540be49e2609c17b6622e04",
+  "originalCode": {
+    "geometry": "MISSION46:172a initialization,014b lampdraw,220c surfacedraw,1de1/22b9 toggles",
+    "palette": "MISSION45:10cc plus AD_MOD23:02f1Copy,036aNearestPaletteIndex,016dSetPaletteEntry",
+    "contracts": "SHA-pinned NE instructions execute in bounded private memory; canvas/sprite/shape and screenpalette contracts are declared. Unknown imports/interrupts and budgets fail. No original Windows code is loaded into the player.",
+    "limits": "Geometry oracle does not emulate GDI rasterization. Palette oracle does not emulate hardwareDAC/GDIrealization. Original77-entrypalette setup is derived fromPAL132 with the black/white omission shown byAD_MOD23:04a1."
+  },
+  "fixtures": {
+    "geometry": "tests/fixtures/startrek-mission-tube-art.json",
+    "palette": "tests/fixtures/startrek-mission-tube-palette.json",
+    "geometryStates": 4,
+    "paletteMutations": 16,
+    "nativeRaster": "tests/fixtures/startrek-mission-tube-native.json"
+  },
+  "logicalArt": {
+    "lamps": [
+      {
+        "rect": [
+          295,
+          95,
+          298,
+          96
+        ],
+        "onRGB": [
+          0,
+          255,
+          0
+        ],
+        "offRGB": [
+          0,
+          127,
+          0
+        ],
+        "initialOn": 1
+      },
+      {
+        "rect": [
+          326,
+          133,
+          332,
+          136
+        ],
+        "onRGB": [
+          191,
+          63,
+          0
+        ],
+        "offRGB": [
+          95,
+          63,
+          0
+        ],
+        "initialOn": 0
+      }
+    ],
+    "surfaces": [
+      {
+        "rect": [
+          185,
+          145,
+          215,
+          192
+        ],
+        "onPolygons": [
+          {
+            "rgb": [
+              191,
+              63,
+              0
+            ],
+            "points": [
+              [
+                -121,
+                -35
+              ],
+              [
+                -105,
+                -26
+              ],
+              [
+                -114,
+                6
+              ],
+              [
+                -132,
+                6
+              ]
+            ]
+          },
+          {
+            "rgb": [
+              95,
+              63,
+              0
+            ],
+            "points": [
+              [
+                -135,
+                12
+              ],
+              [
+                -114,
+                6
+              ],
+              [
+                -132,
+                6
+              ]
+            ]
+          }
+        ],
+        "offPolygons": [
+          {
+            "rgb": [
+              63,
+              63,
+              63
+            ],
+            "points": [
+              [
+                -121,
+                -35
+              ],
+              [
+                -105,
+                -26
+              ],
+              [
+                -114,
+                6
+              ],
+              [
+                -132,
+                6
+              ]
+            ]
+          },
+          {
+            "rgb": [
+              31,
+              31,
+              31
+            ],
+            "points": [
+              [
+                -135,
+                12
+              ],
+              [
+                -114,
+                6
+              ],
+              [
+                -132,
+                6
+              ]
+            ]
+          }
+        ],
+        "initialOn": 0
+      },
+      {
+        "rect": [
+          320,
+          220,
+          415,
+          269
+        ],
+        "onPolygons": [
+          {
+            "rgb": [
+              95,
+              95,
+              95
+            ],
+            "points": [
+              [
+                95,
+                89
+              ],
+              [
+                0,
+                89
+              ],
+              [
+                0,
+                40
+              ],
+              [
+                50,
+                40
+              ]
+            ]
+          }
+        ],
+        "offPolygons": [
+          {
+            "rgb": [
+              31,
+              31,
+              31
+            ],
+            "points": [
+              [
+                95,
+                89
+              ],
+              [
+                0,
+                89
+              ],
+              [
+                0,
+                40
+              ],
+              [
+                50,
+                40
+              ]
+            ]
+          }
+        ],
+        "initialOn": 0
+      }
+    ],
+    "sourceActorPaletteMembers": 66,
+    "observation": "Two original lamp rectangles and two polygon patches change colors. The source does not draw invented lightning bolts, full-canvas white flashes or ellipse effects."
+  },
+  "palette": {
+    "resource": 132,
+    "sourceResourceColors": 79,
+    "loadedColors": 77,
+    "indices": [
+      24,
+      35
+    ],
+    "initialRGB": [
+      [
+        255,
+        204,
+        255
+      ],
+      [
+        204,
+        51,
+        0
+      ]
+    ],
+    "firstCallRGB": [
+      [
+        191,
+        63,
+        0
+      ],
+      [
+        255,
+        0,
+        255
+      ]
+    ],
+    "secondCallRGB": [
+      [
+        255,
+        0,
+        255
+      ],
+      [
+        191,
+        63,
+        0
+      ]
+    ],
+    "behavior": "Both nearest indices are computed from CURRENT palette withL1distance andfirsttie. Afterwritingliteralcolors, subsequentcalls alternate them; the originalRGB does not return merely when paletteSwapped becomesfalse.",
+    "pixels": "All66 opaque actor RGB values belong to originalPAL132. Cached sprite variants replace only the corresponding originalpalette colors, preservingalpha and unrelatedpixels. No wholeimage quantization."
+  },
+  "productionBrowser": [
+    {
+      "paletteCalls": 0,
+      "path": "/tmp/tube-electrical-0.png",
+      "sha256": "bc5f9da49b71d9ad1e6b57ee65fafe37ff5f363397b434f370f2fded81ab97ad",
+      "viewport": [
+        640,
+        360
+      ],
+      "lamps": 1,
+      "surfaces": 1,
+      "head": 0,
+      "arm": 0,
+      "sleeve": 0,
+      "visuallyReviewed": true
+    },
+    {
+      "paletteCalls": 1,
+      "path": "/tmp/tube-electrical-1.png",
+      "sha256": "299f6a9dc6a910a76fbb1038cc6f5e926d4e1d9753182142b6b9de463a014239",
+      "viewport": [
+        640,
+        360
+      ],
+      "lamps": 1,
+      "surfaces": 1,
+      "head": 0,
+      "arm": 0,
+      "sleeve": 0,
+      "visuallyReviewed": true
+    },
+    {
+      "paletteCalls": 2,
+      "path": "/tmp/tube-electrical-2.png",
+      "sha256": "0f7a76a5470cf3035f4525ffc326547e523ee4ca5f165a60d890d15cc4340bf5",
+      "viewport": [
+        640,
+        360
+      ],
+      "lamps": 1,
+      "surfaces": 1,
+      "head": 0,
+      "arm": 0,
+      "sleeve": 0,
+      "visuallyReviewed": true
+    }
+  ],
+  "nativeWindows": {
+    "status": "Qualified original Cirrus256 bitmap-mode actor and electrical coverage at three naturally selected Tube frames.",
+    "captures": [
+      {
+        "frameSha256": "04de5856ab5583020fceb8d7718d372f5e2c0315a48a22f0b40b568126e4b1d8",
+        "viewport": [
+          640,
+          480
+        ],
+        "pose": {
+          "head": 1,
+          "arm": 2,
+          "sleeve": 1
+        },
+        "paletteFixtureCalls": 0,
+        "comparedOpaquePixels": 10640,
+        "paletteMappedPixels": 10640,
+        "exceptions": 0,
+        "browser": {
+          "sha256": "5313d9f6dfbe0d7d4fe03cc649d026651940570ca6353917deb9bc02a5b2d104",
+          "exactSourceActorPixels": 10640
+        },
+        "surfaceMasks": [],
+        "capture": "/home/adamsb6/Work/after-dark-reference-vm/captures/star-trek-1992/mission/cirrus256-bitmap/natural-cameras/take-002/frames/000364.png"
+      },
+      {
+        "frameSha256": "bc4cacff35ef2df4469435269cdd8d73192244e9cede09c0b7e188e53f46d1fb",
+        "viewport": [
+          640,
+          480
+        ],
+        "pose": {
+          "head": 1,
+          "arm": 2,
+          "sleeve": 1
+        },
+        "paletteFixtureCalls": 2,
+        "comparedOpaquePixels": 10640,
+        "paletteMappedPixels": 10640,
+        "exceptions": 0,
+        "browser": {
+          "sha256": "35a9e810045548ec6eb8491db9f7029012234247a65e72a46d52ddbec1037f86",
+          "exactSourceActorPixels": 10640,
+          "changedColorMask": {
+            "rgb": [
+              191,
+              63,
+              0
+            ],
+            "nativeCount": 2173,
+            "productionCount": 2173,
+            "missing": 0,
+            "extra": 0,
+            "nativeSha256": "21dbe5545c5ed8335250cec90dc292130e16589dfd48320b821da83f1f71f382",
+            "productionSha256": "21dbe5545c5ed8335250cec90dc292130e16589dfd48320b821da83f1f71f382"
+          }
+        },
+        "surfaceMasks": [],
+        "capture": "/home/adamsb6/Work/after-dark-reference-vm/captures/star-trek-1992/mission/cirrus256-bitmap/natural-cameras/take-002/frames/000366.png"
+      },
+      {
+        "frameSha256": "995aee53b5b5cf114619aa394cb47e9cddbac3bc9ef22644bee257d9fe50fc78",
+        "viewport": [
+          640,
+          480
+        ],
+        "pose": {
+          "head": 1,
+          "arm": 2,
+          "sleeve": 1
+        },
+        "paletteFixtureCalls": 1,
+        "comparedOpaquePixels": 10640,
+        "paletteMappedPixels": 10640,
+        "exceptions": 0,
+        "browser": {
+          "sha256": "e49900e2978c2294482601573443f4ffa549747f4a30a8c5347d396af5274eb4",
+          "exactSourceActorPixels": 10640,
+          "changedColorMask": {
+            "rgb": [
+              255,
+              0,
+              255
+            ],
+            "nativeCount": 2173,
+            "productionCount": 2173,
+            "missing": 0,
+            "extra": 0,
+            "nativeSha256": "21dbe5545c5ed8335250cec90dc292130e16589dfd48320b821da83f1f71f382",
+            "productionSha256": "21dbe5545c5ed8335250cec90dc292130e16589dfd48320b821da83f1f71f382"
+          }
+        },
+        "surfaceMasks": [
+          {
+            "name": "tool",
+            "region": [
+              175,
+              200,
+              225,
+              255
+            ],
+            "nativeRGB": [
+              255,
+              0,
+              255
+            ],
+            "count": 534,
+            "sha256": "4206c189ad1d300c395fe1e2278024dcf1107884c17a7eb811ffb0292cf5ec87"
+          },
+          {
+            "name": "triangle",
+            "region": [
+              175,
+              240,
+              220,
+              260
+            ],
+            "nativeRGB": [
+              103,
+              48,
+              0
+            ],
+            "count": 55,
+            "sha256": "a250e2f699274bc8c1d1232ac33f77fc9073fd47559dbee5430708caf532eafb"
+          },
+          {
+            "name": "floor",
+            "region": [
+              315,
+              275,
+              420,
+              335
+            ],
+            "nativeRGB": [
+              96,
+              96,
+              96
+            ],
+            "count": 1837,
+            "sha256": "3800630b391325ecbd7b1f1ad1904723b420b9f94c2fb6feee20b1d3f41b7c21"
+          }
+        ],
+        "capture": "/home/adamsb6/Work/after-dark-reference-vm/captures/star-trek-1992/mission/cirrus256-bitmap/natural-cameras/take-002/frames/000367.png"
+      }
+    ],
+    "procedure": "Identify the unique matching source actor pose (head1, arm2, sleeve1) across all40 poses. Compare original source RGB at every opaque actor pixel; independently record native palette realization. Compare full-frame changed-color masks; exclude actor alpha when checking each electrical surface. Integer scan spans are regression-tested against native mask hashes.",
+    "scope": "All10640 opaque actor pixels in each frame match source RGB in production and map consistently to native realized colors. Orange and magenta changed-color masks each match all2173 native pixels with no missing or extra pixels. Electrical surface raster masks match534 toolplate,55 triangle and1837 floor pixels exactly.",
+    "limits": "Fixture palette call counts identify equivalent color variants, not native elapsed swap counts. Generic background/ellipse GDI raster, complete scene timing, DAC emulation and all other poses are not qualified by these three frames."
+  },
+  "reproduce": [
+    "PYTHONPATH=/usr/lib/python3.14/site-packages /tmp/after-dark-ytdlp-venv/bin/python tools/trace_mission_tube_art.py ORIGINALS --output /tmp/tube-art.json",
+    "PYTHONPATH=/usr/lib/python3.14/site-packages /tmp/after-dark-ytdlp-venv/bin/python tools/trace_mission_tube_palette.py ORIGINALS --output /tmp/tube-palette.json",
+    "node tests/startrek-mission-tube-art.mjs",
+    "python tools/trek_snapshot.py mission /tmp/tube.png --width 640 --height 360 --tube-pose 0 0 0 --tube-effects 1 1 1",
+    "python -m unittest discover -s tests -p test_tube_electrical.py",
+    "python tools/compare_mission_tube_guest.py ORIGINAL_NATIVE_FRAME --browser PRODUCTION_PNG --palette-calls 1"
+  ]
+}

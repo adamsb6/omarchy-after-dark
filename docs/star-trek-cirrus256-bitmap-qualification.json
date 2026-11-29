@@ -1,0 +1,416 @@
+{
+  "status": "Optional bitmap fallback Cirrus profile has readable controls and observed original fullscreen output for all eight Ship Panels instruments and all three Mission cameras. This is observation evidence, not whole-port equivalence.",
+  "extends": "star-trek-cirrus256-qualification.json",
+  "configuration": {
+    "sourceDriverSha256": "1f94fa339e3225123f721a20191f06a9cd4395ffe627af6d8919c438a8e47a17",
+    "adapter": "QEMU Cirrus PCI 1013:00b8",
+    "resolution": "640x480",
+    "configuredDepth": 8,
+    "fontcaching": 0,
+    "devicebitmap": "off",
+    "linearaddr": 64,
+    "audio": "Retained SB20SND.DRV, WAV only, without host speaker output. No audio identity or synchronization claim.",
+    "clock": "Single CPU Pentium TCG, 32 MiB, icount shift 7, align on, sleep on. Not calibrated historical performance.",
+    "systemIni": {
+      "externalPath": "original-guest-config/SYSTEM-cirrus256-bitmap.INI",
+      "sha256": "388f09919c0f1a76db60a0ac3148a57306a66193aa80509c793ac673bf348c01"
+    }
+  },
+  "driverEvidence": {
+    "deviceBitmapSwitch": "Original Cirrus driver 1:5e1e..5e48 recognizes off and clears the device bitmap dispatch DWORD at data 22ee. Font caching disabled alone provided readable Horta, but later Ship Panels Demo did not initialize. A fresh stopped disk copy with devicebitmap=off produced all eight native fullscreen instruments.",
+    "linearAddress": "Driver 1:7134..7178 obtains PCI BAR0 through INT 1a; 1:5efe uses linearaddr only as fallback. A separate 4032 experiment did not fix cached text. No binary patch or speculative BAR change was used.",
+    "scope": "Compatibility workarounds observed under this emulator; the underlying driver or emulated blitter defect is not fully traced."
+  },
+  "sourceModules": {
+    "PANELS.AD": "570d7284142c5d147223e5f3934955af11d061c2259e6d74686620c9df7261b5",
+    "MISSION.AD": "12cdbcc9f6142095be64f4859a1c4d6eb969464e4540be49e2609c17b6622e04"
+  },
+  "shipPanels": [
+    {
+      "mode": "chronometer",
+      "displayIndex": 1,
+      "colors": 14,
+      "controls": {
+        "externalPath": "captures/star-trek-1992/ship-panels/cirrus256-bitmap/chronometer/take-001/controls.png",
+        "sha256": "ff70a3450afee8608786af0561b2dd5ab285197dda7848b28d62eede0a32c79e"
+      },
+      "native": {
+        "externalPath": "captures/star-trek-1992/ship-panels/cirrus256-bitmap/chronometer/take-001/native.png",
+        "sha256": "7046c529c7e598e4eb275bd0a317b7509364d74f34b3dd5df931ec7c15f52726"
+      }
+    },
+    {
+      "mode": "coolant-temp",
+      "displayIndex": 2,
+      "colors": 14,
+      "controls": {
+        "externalPath": "captures/star-trek-1992/ship-panels/cirrus256-bitmap/coolant-temp/take-001/controls.png",
+        "sha256": "484719e5c00b12c39528a4693607483c9e1810da9c82cea6d90bf9c73b4f6858"
+      },
+      "native": {
+        "externalPath": "captures/star-trek-1992/ship-panels/cirrus256-bitmap/coolant-temp/take-001/native.png",
+        "sha256": "bfbdddfe4fbca40e085a73350289e0a11bd7d9bf7f951bbe233523f87e64dbe4"
+      }
+    },
+    {
+      "mode": "eng-panel",
+      "displayIndex": 3,
+      "colors": 14,
+      "controls": {
+        "externalPath": "captures/star-trek-1992/ship-panels/cirrus256-bitmap/eng-panel/take-001/controls.png",
+        "sha256": "d17f8d32643619ae4063ff2e594bcc57c26ef9d9111ad6e93d7cecafc7746440"
+      },
+      "native": {
+        "externalPath": "captures/star-trek-1992/ship-panels/cirrus256-bitmap/eng-panel/take-001/native.png",
+        "sha256": "d35a09461a651e98937a096965feef313aeea0a06be0675f38511520994438ae"
+      }
+    },
+    {
+      "mode": "food-disp",
+      "displayIndex": 4,
+      "colors": 18,
+      "controls": {
+        "externalPath": "captures/star-trek-1992/ship-panels/cirrus256-bitmap/food-disp/take-001/controls.png",
+        "sha256": "06d9632149994872bcc1342dfea108e297c34ab09658aa135918efdfd92127f0"
+      },
+      "native": {
+        "externalPath": "captures/star-trek-1992/ship-panels/cirrus256-bitmap/food-disp/take-001/native.png",
+        "sha256": "c6f0f7cac74bf73ec89ca3ce1765e7cb9e8d0a7b0fdbb08af2d5f854c28ea48d"
+      }
+    },
+    {
+      "mode": "intercom",
+      "displayIndex": 5,
+      "colors": 15,
+      "controls": {
+        "externalPath": "captures/star-trek-1992/ship-panels/cirrus256-bitmap/intercom/take-001/controls.png",
+        "sha256": "38a2dd3008b32c48a97bfedd44f8cb9d5b56ea88bbc90525ce54a71e809908a6"
+      },
+      "native": {
+        "externalPath": "captures/star-trek-1992/ship-panels/cirrus256-bitmap/intercom/take-001/native.png",
+        "sha256": "4c50e080fb5558768df4700f87ef424934bfd945fbba7f62b256c001950980f8"
+      }
+    },
+    {
+      "mode": "m5-computer",
+      "displayIndex": 6,
+      "colors": 27,
+      "controls": {
+        "externalPath": "captures/star-trek-1992/ship-panels/cirrus256-bitmap/m5-computer/take-001/controls.png",
+        "sha256": "38a7472c68bc2d2090d8045e2fe9482cefc1c383914711f41098dd5c841f169b"
+      },
+      "native": {
+        "externalPath": "captures/star-trek-1992/ship-panels/cirrus256-bitmap/m5-computer/take-001/native.png",
+        "sha256": "f5cd4657880edc4f65821e7c519b5bd7aea46285a136eade8b036a040793cf00"
+      }
+    },
+    {
+      "mode": "shuttle-panel",
+      "displayIndex": 7,
+      "colors": 11,
+      "controls": {
+        "externalPath": "captures/star-trek-1992/ship-panels/cirrus256-bitmap/shuttle-panel/take-001/controls.png",
+        "sha256": "9770d0bd62ea65564e851aa6b2fb1eadf49f73828029982519b11d5c8517a15f"
+      },
+      "native": {
+        "externalPath": "captures/star-trek-1992/ship-panels/cirrus256-bitmap/shuttle-panel/take-001/native.png",
+        "sha256": "8020b5988071f4392508a69d8c2b7e203d878ba17f323831688978c529bb14dd"
+      }
+    },
+    {
+      "mode": "spocks-screen",
+      "displayIndex": 8,
+      "colors": 15,
+      "controls": {
+        "externalPath": "captures/star-trek-1992/ship-panels/cirrus256-bitmap/spocks-screen/take-001/controls.png",
+        "sha256": "f9a56238003c20dae0b6debacab5e890619975f3e17d808f6c24bc330db535b4"
+      },
+      "native": {
+        "externalPath": "captures/star-trek-1992/ship-panels/cirrus256-bitmap/spocks-screen/take-001/native.png",
+        "sha256": "627ee6ba4fd5253238b783da753757b29500c930aff1d518b453a0d098ff9e19"
+      }
+    }
+  ],
+  "mission": {
+    "controls": {
+      "externalPath": "captures/star-trek-1992/mission/cirrus256-bitmap/natural-cameras/take-001/controls.png",
+      "sha256": "b904ccdd1bfc34b5992dd59fa46bb62f3b4de94cc243fe11c8dffeaeb088c586"
+    },
+    "takes": [
+      {
+        "take": "take-001",
+        "frameCount": 1200,
+        "fps": 10,
+        "manifest": {
+          "externalPath": "captures/star-trek-1992/mission/cirrus256-bitmap/natural-cameras/take-001/manifest.json",
+          "sha256": "ccdb019ebf047ab6e01cb12217a809facc0dafb38cc771ee21945df00158ec84"
+        },
+        "frameLog": {
+          "externalPath": "captures/star-trek-1992/mission/cirrus256-bitmap/natural-cameras/take-001/frames/frames.jsonl",
+          "sha256": "f84f4a694cfb310444a3e661652df7052e88123b4b03ac70797069779de1ea5c"
+        }
+      },
+      {
+        "take": "take-002",
+        "frameCount": 2400,
+        "fps": 10,
+        "manifest": {
+          "externalPath": "captures/star-trek-1992/mission/cirrus256-bitmap/natural-cameras/take-002/manifest.json",
+          "sha256": "42fcfb7132c7eb3207d444d1e26bca1a216f7a7a0443ff2f33545f0e23ce5ebf"
+        },
+        "frameLog": {
+          "externalPath": "captures/star-trek-1992/mission/cirrus256-bitmap/natural-cameras/take-002/frames/frames.jsonl",
+          "sha256": "da75923ffc6528217999ed9d10002aa410dfaf3e562d5178df176cd0923bcbc5"
+        }
+      }
+    ],
+    "tubeSamples": [
+      {
+        "frame": 364,
+        "take": "take-002",
+        "state": "preflash",
+        "evidence": {
+          "externalPath": "captures/star-trek-1992/mission/cirrus256-bitmap/natural-cameras/take-002/frames/000364.png",
+          "sha256": "04de5856ab5583020fceb8d7718d372f5e2c0315a48a22f0b40b568126e4b1d8"
+        },
+        "pixelCounts": {
+          "207,48,0": 1641,
+          "191,63,0": 0,
+          "255,0,255": 0
+        }
+      },
+      {
+        "frame": 366,
+        "take": "take-002",
+        "state": "orange flash",
+        "evidence": {
+          "externalPath": "captures/star-trek-1992/mission/cirrus256-bitmap/natural-cameras/take-002/frames/000366.png",
+          "sha256": "bc4cacff35ef2df4469435269cdd8d73192244e9cede09c0b7e188e53f46d1fb"
+        },
+        "pixelCounts": {
+          "207,48,0": 2,
+          "191,63,0": 2173,
+          "255,0,255": 0
+        }
+      },
+      {
+        "frame": 367,
+        "take": "take-002",
+        "state": "magenta flash",
+        "evidence": {
+          "externalPath": "captures/star-trek-1992/mission/cirrus256-bitmap/natural-cameras/take-002/frames/000367.png",
+          "sha256": "995aee53b5b5cf114619aa394cb47e9cddbac3bc9ef22644bee257d9fe50fc78"
+        },
+        "pixelCounts": {
+          "207,48,0": 2,
+          "191,63,0": 0,
+          "255,0,255": 2173
+        }
+      }
+    ],
+    "observed": "Natural Kirk, main/viewscreen and Scotty tube transitions; tube lamp, tool and floor changes and orange/magenta shirt pixels observed. Source PAL132 entries 24/35 changes can be compared with these frames. Sampling at 10 fps does not qualify the exact 20 ms flash rate."
+  },
+  "restore": {
+    "snapshot": {
+      "filename": "windows-3.11-reference-cirrus256-bitmap-ready.raw",
+      "sha256": "2fafe9edd6fd25625d036f145e687c1a3cc1f9b03c3e908941a640c0a3b62696",
+      "readOnly": true,
+      "afterCleanWindowsExit": true
+    },
+    "cleanDosExit": {
+      "externalPath": "captures/cirrus-bitmap-clean-dos-exit.png",
+      "sha256": "059ab84dbf8222ccd4582d9630d267e13ed88469533c2bcad6012547356ee155"
+    },
+    "untouched": [
+      "windows-3.11-reference-ready.raw",
+      "windows-3.11-reference-cirrus256-ready.raw",
+      "Main VGA guest disk and startup"
+    ]
+  },
+  "limits": [
+    "Earlier fontcache0-only failed Ship Panels Demo frames remain excluded; the new bitmap profile does not retroactively qualify them.",
+    "No original executable or resource was modified; no Mission camera was forced.",
+    "Captures may observe partially updated rasters. Use repeated complete states for pixel comparisons.",
+    "QMP frame timestamps and QEMU WAV recording do not provide audiovisual alignment.",
+    "Configured 8bpp and the prior 33-color Horta proof exclude 16-color fallback; no independent GetDeviceCaps helper is qualified.",
+    "No whole-module browser equivalence, deterministic original RNG, historical CPU rate, audio identity or AV timing is asserted.",
+    "Raw OS, media, framebuffers and audio remain private outside git."
+  ],
+  "shuttle-panelSequence": {
+    "frames": 100,
+    "fps": 10,
+    "manifest": {
+      "externalPath": "captures/star-trek-1992/ship-panels/cirrus256-bitmap/shuttle-panel/take-001/manifest.json",
+      "sha256": "465ee981aff154aefd909413cc983fb3b378e5073d9c3af0684cb3cc41767987"
+    },
+    "frameLog": {
+      "externalPath": "captures/star-trek-1992/ship-panels/cirrus256-bitmap/shuttle-panel/take-001/frames/frames.jsonl",
+      "sha256": "7835d1a1f7b597d60c5eb758c4a5bcb6c0fe8ae5d1119c38cbe3077f585e74d4"
+    },
+    "first": {
+      "externalPath": "captures/star-trek-1992/ship-panels/cirrus256-bitmap/shuttle-panel/take-001/frames/000000.png",
+      "sha256": "8020b5988071f4392508a69d8c2b7e203d878ba17f323831688978c529bb14dd"
+    },
+    "last": {
+      "externalPath": "captures/star-trek-1992/ship-panels/cirrus256-bitmap/shuttle-panel/take-001/frames/000099.png",
+      "sha256": "e2ea7ed9717cdb3f69a5ec3b3127ec169bb0a9bb34f66b23bac0ad9b8c0bda7a"
+    },
+    "allFrameRgbUnion": [
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        16,
+        16,
+        16
+      ],
+      [
+        32,
+        32,
+        32
+      ],
+      [
+        71,
+        71,
+        71
+      ],
+      [
+        103,
+        152,
+        0
+      ],
+      [
+        119,
+        119,
+        119
+      ],
+      [
+        168,
+        168,
+        168
+      ],
+      [
+        184,
+        184,
+        184
+      ],
+      [
+        192,
+        119,
+        0
+      ],
+      [
+        255,
+        207,
+        0
+      ],
+      [
+        255,
+        255,
+        255
+      ]
+    ]
+  },
+  "chronometerSequence": {
+    "frames": 100,
+    "fps": 10,
+    "manifest": {
+      "externalPath": "captures/star-trek-1992/ship-panels/cirrus256-bitmap/chronometer/take-002/manifest.json",
+      "sha256": "c1410109c513d03424d18e8cadecd5de0953e3a56ba93eb510c4cb8dfe730730"
+    },
+    "frameLog": {
+      "externalPath": "captures/star-trek-1992/ship-panels/cirrus256-bitmap/chronometer/take-002/frames/frames.jsonl",
+      "sha256": "674b92d0fc689c74f5fa31e105b67ccc9ec1a953188ff67ef6048134706d10ff"
+    },
+    "first": {
+      "externalPath": "captures/star-trek-1992/ship-panels/cirrus256-bitmap/chronometer/take-002/frames/000000.png",
+      "sha256": "553b9dc8de8c382876c1e7d0948470b949b0a6339d31769f6c217397992fb305"
+    },
+    "last": {
+      "externalPath": "captures/star-trek-1992/ship-panels/cirrus256-bitmap/chronometer/take-002/frames/000099.png",
+      "sha256": "df607c433eab885211781e1667adfb023569624dfa5480ce4c61e95de364ecf4"
+    },
+    "lampStates": [
+      {
+        "frame": 2,
+        "evidence": {
+          "externalPath": "captures/star-trek-1992/ship-panels/cirrus256-bitmap/chronometer/take-002/frames/000002.png",
+          "sha256": "732adab3017822a33c4c4f4a8ef77571d7fbbe0684d8d8eeacc61df28f724f58"
+        },
+        "cropBoundsExclusive": [
+          [
+            224,
+            233,
+            243,
+            252
+          ],
+          [
+            417,
+            233,
+            436,
+            252
+          ]
+        ],
+        "rawRgbCropSha256": [
+          "c9269f65f4e1d3c0be415d24e4abb109fdd0ac291f4200844de20c67740e6a7f",
+          "2c58367ab30658253b2aa8889f6accba1bbda4ae9ffb6b33820af6a9c6394600"
+        ],
+        "observation": "left ringed/right plain"
+      },
+      {
+        "frame": 4,
+        "evidence": {
+          "externalPath": "captures/star-trek-1992/ship-panels/cirrus256-bitmap/chronometer/take-002/frames/000004.png",
+          "sha256": "254c8b86b27adf211abdf7b000bcc8823d0d6ef229272091b98fab103d817f2c"
+        },
+        "cropBoundsExclusive": [
+          [
+            224,
+            233,
+            243,
+            252
+          ],
+          [
+            417,
+            233,
+            436,
+            252
+          ]
+        ],
+        "rawRgbCropSha256": [
+          "f9082077cb72a8b5edaaa2c6596f0504130b91d1bf26b99d15bd496c944e3730",
+          "2c58367ab30658253b2aa8889f6accba1bbda4ae9ffb6b33820af6a9c6394600"
+        ],
+        "observation": "both plain"
+      },
+      {
+        "frame": 5,
+        "evidence": {
+          "externalPath": "captures/star-trek-1992/ship-panels/cirrus256-bitmap/chronometer/take-002/frames/000005.png",
+          "sha256": "d9a98980093214656616402774b407dfe139579c24435b8585b71c1d6a83f20c"
+        },
+        "cropBoundsExclusive": [
+          [
+            224,
+            233,
+            243,
+            252
+          ],
+          [
+            417,
+            233,
+            436,
+            252
+          ]
+        ],
+        "rawRgbCropSha256": [
+          "f9082077cb72a8b5edaaa2c6596f0504130b91d1bf26b99d15bd496c944e3730",
+          "3238cc4cffa4b856f64977f9c8bedfccb53c34c6585e5fbf4668968e64fcfd66"
+        ],
+        "observation": "left plain/right ringed"
+      }
+    ]
+  }
+}

@@ -135,16 +135,17 @@ delay, and restores the adjusted duration after the actor returns to idle.
 Its420 original-code branch/boundary cases include strict time comparisons and
 all request/ready/return modes. No native audio is played by these tests.
 
-Six original encounter IDs are active:0 Nomad,3 Romulan,9 Botany Bay,11 Planet
-Killer,12 Balok and13 Klingon. Nineteen controlled source runs compare every one of25,448 browser
+Nine original encounter IDs are active:0 Nomad,3 Romulan,6 Amoeba,8 green faces,9 Botany Bay,10 Space
+Station,11 Planet Killer,12 Balok and13 Klingon. Twenty-eight controlled source runs compare every one of34,818 browser
 updates against original rectangles, phases, completion and audio events.
-The other nine factory entries are currently omitted; the selector retries until
+The other six factory entries are currently omitted; the selector retries until
 it finds a supported original entry. This deliberately changes the encounter
 distribution while recovery continues. It does not replace missing originals
 with guessed scenes. Planet Killer's recovered controller and master beam
 geometry/impact animation are active; native GDI line tie pixels remain a raster
-qualification. The rare embedded
-Nomad during Kirk's close-up also remains pending. Original GDI raster edges,
+qualification. The rare embedded Nomad during Kirk's close-up now uses the
+source15 arrival/quote guards and the source28 movement controller (see below).
+Original GDI raster edges,
 the main starfield, procedural background effects and shared random consumption
 outside the recovered controllers remain additional limits; whole-module seeded
 or audiovisual identity is not claimed.
@@ -281,8 +282,22 @@ be confused with the master's one-in-three forced return/1307 flag. The embedded
 Nomad initializer at `15:060a–0669` receives the monitor rectangle with110
 subtracted from its bottom, `(0,0)–(640,370)` for the native640×480 monitor.
 Probe it with `--nomad --bounds 0 0 640 370`; explicit caller rectangles are
-recorded in the result instead of being mislabeled factory0 bounds. Kirk's
-completion and pose-readiness integration are being traced separately.
+recorded in the result instead of being mislabeled factory0 bounds.
+
+The rare integration now passes6,276 executed-source cases for the two
+independent one-in25 flags, console constructor RNG (including discarded
+draws), arrival and quote clocks, image bounds and movement/speech guards.
+Nomad starts only on the first eligible15.Time call, after26 initialized its
+dialogue plan. It pauses while Kirk's source pose/blink predicate blocks it.
+The null sound device passed by15 suppresses Nomad's normal playback while
+preserving its general-pool cue plan and random consumption; Kirk separately
+plays1912 and updates the original speech window. The null sprite insertion
+pointer appends Nomad after Kirk's arm. There is no extra viewscreen clip.
+The300×170→300×220 change is an offscreen background scratch-image allocation,
+not movement of the consoles or a different stage layout.
+`docs/star-trek-kirk-rare.json` records the exact scope: this is source-branch
+qualification, not a native capture of the rare scene or whole-module RNG-clock
+identity. Procedural background updates remain a separate recovery task.
 
 Balok (`--encounter balok`, `38:01f2`) directly copies bitmap4243 and its mask
 to the background once, rather than moving a sprite along a trajectory. The
@@ -304,6 +319,26 @@ These details matter for negative coordinates and differ from rounding a
 floating-point interpolation. `--rect-input` accepts a list of
 `{start,end,count}` records; this probes geometry without qualifying the Windows
 stretch sampler that eventually creates the image pixels.
+
+Space Station (`--encounter station`, `50:0213/06a2`) now executes the full
+original initializer and37 image-bank preparation in the bounded probe. Its
+browser controller matches all4,295 updates from three seeds, including the
+48 atomic preparation steps and following completion call,12 growth rectangles,
+256 path points, audio events and Done. At a20ms probe clock, preparation ends
+at980ms; its duration is counted in updates rather than a fixed millisecond wait.
+The2-second zoom uses the original29×19 through175×118 image bank, then keeps
+the full-size image for the remainder of its flight. Two27:012b Q16 linear
+segments construct the path; the caller explicitly copies their junction/end
+points and aligns the first12 top-left X coordinates with AND0xfff8. Generic
+floating-point tweening would miss this8-pixel stepping.
+
+Both import paths derive eleven smaller PNGs from original3004 and reuse3004
+for the final full-size frame. They use the runtime GDI stretch sampler already
+qualified by Brain Cells native comparisons, with matching image/mask sampling.
+The Space Station banks themselves still need an independent native raster
+comparison across these larger reductions; source geometry/controller fidelity
+does not establish that broader pixel claim. No canvas resize or newly painted
+replacement art is used during playback.
 
 The camera chooser itself is also executable through `--camera-input`, a list of
 `{seed,previous,forcedReturn}` records. It runs the original master update in
@@ -374,3 +409,55 @@ match the full nonblack pixel union with no extra or missing pixels. The
 source call path, formulas, frame hashes and reproduction commands are in
 `star-trek-windows-comparison.json`. These comparisons qualify those poses;
 the recording’s later persistent bottom fragments remain unresolved.
+
+The green-face encounter (`--encounter green-face`, original `10:01db–0550`)
+paints accumulating masked copies, rather than animating one floating head.
+Each update chooses one of bitmaps4240–4242, a scale from1/4 through8/4,
+and a random point within the viewscreen. The destination starts half the
+**unscaled** image width/height above and left of that point. Its eight discrete
+sizes use the GDI stretch sampler and21 derived banks; the three full-size
+banks reuse original art. Three complete original-code traces qualify75 update
+states and the permanent stamp rectangles, chosen frames, cue events and Done.
+The source requests a2000ms main-loop interval (`10:01cd`, read by24:0402 and
+22:1544), which the port preserves for this stamping controller. The original
+Windows host/device callback cadence and arbitrary scaled bank raster pixels
+remain separate native qualifications; these traces execute the encounter at
+explicit call times, not the complete original master.
+
+Melt arithmetic is now independently reproducible with
+`tools/trace_mission_melt.py`. Its hash-qualified AD_MOD46 code produces620
+checked gray values and670 checked paint operations across50 complete masks.
+The original effect paints opaque nested rectangles, with random viewport and
+brush origins from **AD_MOD's separate LCG**. Rectangle compensation preserves
+the device rectangle while changing brush phase. `tools/mission_melt.py`
+reproduces these commands, including float32 intermediate stores around the
+square-root gray calculation. This does not yet qualify Windows monochrome
+brush pixels or activate the Enterprise dissolve; opacity fading is not an
+implementation of that original mask.
+
+The shared movement object in Mission segment6 has also been recovered in
+`tools/mission_motion.py`, with an independent bounded oracle in
+`tools/trace_mission_motion.py`. All7,212 executed-source states and random
+states match across normal/fast modes, negative coordinates and repeated target
+changes. This is a two-stage, integer-filtered random walk: travel time comes
+from Manhattan distance, followed by the original fractional interpolation and
+capped follow filter. It now drives the active Amoeba encounter; the remaining
+controllers and their rendering are not claimed complete. The
+fixture preserves full-state sequence hashes and selected readable states;
+optional original-media tests regenerate every state independently.
+
+The Amoeba (`--encounter amoeba`, factory6, original `3:0258–0e66`) now runs
+its full preparation, growth, motion, pulse, voice and completion controller.
+A constructor draw chooses whether to flip the original image and mask before
+stretching. Twelve banks grow from18×15 to112×92, plus a115×94 pulse bank;
+the final two alternate every300ms after a1500ms entrance. A ten-step integer
+line moves the growing image from the viewscreen center to its initial motion
+point. Segment6 supplies the subsequent filtered random motion. Both the rare
+normal-follow mode and common fast/raw mode remain distinct; fast mode is
+selected on seven of eight draws. Fixed episode cues, including the four-part
+1906 expansion, precede/interleave general-pool cues using the original draw
+order. Three complete bounded runs qualify all5,000 update rectangles,
+phases, cue events, completion and final random state (26.08s,30.26s,43.60s).
+Twenty-three derived banks preserve flip-before-stretch order. Native arbitrary
+GDI stretch pixels and full Windows callback timing still require independent
+qualification; the original arithmetic is no longer a guessed motion loop.

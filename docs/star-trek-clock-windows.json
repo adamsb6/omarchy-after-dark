@@ -1,0 +1,59 @@
+{
+  "scope": "Original Chronometer spatial rendering and controller arithmetic, not whole-clock/seed replay",
+  "sourceController": "PANELS2:0303 initializer and2:1fdd..2513 Time",
+  "controllerTicks": 2408,
+  "initializers": 8,
+  "sourceFixture": "tests/fixtures/panels-clock-controller.json",
+  "artProvenance": "tools/startrek-panels-clock.json",
+  "nativeWheelRegions": 600,
+  "nativeWheelRegionPixels": 118800,
+  "nativeWheelPixelDifferences": 0,
+  "lamps": {
+    "states": 2,
+    "independentlyObservedPositions": 2,
+    "sharedCompleteBitmaps": true
+  },
+  "nativeWholeFrame": {
+    "path": "captures/star-trek-1992/ship-panels/cirrus256-bitmap/chronometer/take-002/frames/000004.png",
+    "sha256": "254c8b86b27adf211abdf7b000bcc8823d0d6ef229272091b98fab103d817f2c",
+    "crop": [
+      95,
+      201,
+      565,
+      381
+    ]
+  },
+  "browser": {
+    "sha256": "9244b979e5c71fbea4e75ae9cbf23089cd77e1b85247a7ea1e1d1c9d27d2f5ef",
+    "crop": [
+      0,
+      0,
+      470,
+      180
+    ],
+    "pose": [
+      -15,
+      -4,
+      10,
+      52,
+      -88,
+      66,
+      1,
+      1
+    ],
+    "comparedPixels": 84600,
+    "pixelDifferences": 0,
+    "reproduce": "python3 tools/trek_snapshot.py ship-panels /tmp/clock.png --clock-pose -15 -4 10 52 -88 66 1 1"
+  },
+  "audio": {
+    "cue": 1103,
+    "sourcePcmMilliseconds": 234,
+    "gate": "Original strict deadline after a wheel reaches its stop; no invented launch cue"
+  },
+  "limitations": [
+    "Initializer probes use fresh zeroed private heaps; inactive target slots do not establish native allocator contents.",
+    "Shared random-seed identity across different panels is not reproduced.",
+    "Modern browser callbacks drive the original timer gate; historical host CPU speed is not emulated.",
+    "Native spatial evidence does not establish whole-clock timing or audio/video synchronization."
+  ]
+}

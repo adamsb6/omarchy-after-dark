@@ -13,7 +13,8 @@ for(const {state,now,expected,cues} of traces.cases){
   assert.deepEqual(actual,expected);assert.deepEqual(sounds,cues);
 }
 const native=read('tests/fixtures/panels-shuttle-rays.json');
-for(const pose of native.positions){
+const cirrus=read('tests/fixtures/panels-shuttle-rays-cirrus256.json');
+for(const pose of [...native.positions,...cirrus.positions]){
   const pixels=new Set();
   sim.shuttleRay({fillRect(x,y,w,h){
     for(let yy=Math.max(50,y);yy<Math.min(250,y+h);yy++)
@@ -25,5 +26,6 @@ for(const pose of native.positions){
   assert.equal(pixels.size,pose.nativePixels);
 }
 assert.equal(native.exactFrames,58);assert.equal(native.positions.length,22);
+assert.equal(cirrus.exactFrames,99);assert.equal(cirrus.positions.length,35);
 assert.deepEqual(data.shuttleSource.cueMilliseconds,{'1104':401,'1108':502});
-console.log(`ok — ${traces.cases.length} original Shuttle ticks and22 native ray masks; original panel background`);
+console.log(`ok — ${traces.cases.length} original Shuttle ticks,22 VGA16 and35 Cirrus256 native ray masks`);

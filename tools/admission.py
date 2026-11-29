@@ -114,6 +114,58 @@ def rectangle_sequence(start,end,count):
     result.append(list(end));return result
 
 
+def linear_points(start,end,count):
+    """27:012b writes count Q16 points; callers copy the endpoint separately."""
+    if len(start)!=2 or len(end)!=2 or not 1<=count<=1024:
+        raise ValueError('A bounded source line needs two points and1..1024 samples')
+    wrap16=lambda n:((n+32768)%65536)-32768
+    steps=[]
+    for a,b in zip(start,end):
+        value=wrap16(b-a)*65536;steps.append((-1 if value<0 else 1)*(abs(value)//count))
+    result=[]
+    for i in range(count):
+        point=[]
+        for n,step in zip(start,steps):
+            value=(n*65536+i*step)&0xffffffff
+            point.append((value-0x100000000 if value>=0x80000000 else value)>>16)
+        result.append(point)
+    return result
+
+
+def attach_mission_banks(out,manifest,stretch):
+    """Derive the literal37 image-bank rectangles with the GDI stretch sampler."""
+    from PIL import Image
+    station=manifest['missionSource']['stationController']
+    with Image.open(out/manifest['bitmaps'][str(station['bitmap'])]['file']) as source:
+        if source.size!=tuple(station['imageSize']):raise ValueError('Unqualified Mission station image size')
+        for name,rect in zip(station['imageBank'],station['frameRects']):
+            if name==str(station['bitmap']):continue
+            size=(rect[2]-rect[0],rect[3]-rect[1]);stretch(source,size).save(out/(name+'.png'))
+            manifest['bitmaps'][name]=dict(file=name+'.png',w=size[0],h=size[1],monochrome=False,
+                derivedFrom=str(station['bitmap']),source='MISSION50:0551-05e9;37:0541;GDI stretch sampler')
+
+    face=manifest['missionSource']['greenFaceController']
+    for item in face['images']:
+        with Image.open(out/manifest['bitmaps'][str(item['bitmap'])]['file']) as source:
+            if source.size!=tuple(item['size']):raise ValueError('Unqualified Mission face image size')
+            for name,size in zip(item['imageBank'],item['bankSizes']):
+                if name==str(item['bitmap']):continue
+                stretch(source,tuple(size)).save(out/(name+'.png'))
+                manifest['bitmaps'][name]=dict(file=name+'.png',w=size[0],h=size[1],monochrome=False,
+                    derivedFrom=str(item['bitmap']),source='MISSION10:049a-04b3;GDI stretch sampler')
+
+    amoeba=manifest['missionSource']['amoebaController']
+    with Image.open(out/manifest['bitmaps'][str(amoeba['bitmap'])]['file']) as image:
+        if image.size!=tuple(amoeba['imageSize']):raise ValueError('Unqualified Mission amoeba image size')
+        for flipped,bank in enumerate(amoeba['imageBanks']):
+            source=image.transpose(Image.Transpose.FLIP_LEFT_RIGHT) if flipped else image
+            for name,rect in zip(bank,amoeba['frameRects']):
+                if name==str(amoeba['bitmap']):continue
+                size=(rect[2]-rect[0],rect[3]-rect[1]);stretch(source,size).save(out/(name+'.png'))
+                manifest['bitmaps'][name]=dict(file=name+'.png',w=size[0],h=size[1],monochrome=False,
+                    derivedFrom=str(amoeba['bitmap']),source='MISSION3:056f-076e;37:0541;flip before GDI stretch sampler')
+
+
 def mission_view(path):
     source=segments(path);data=source[129][0];code,relocations=source[21]
     def rgb(offset):return [(n&65535)>>8 for n in words(data,offset,3)]
@@ -196,6 +248,37 @@ def mission_view(path):
                 followingCue=sum(words(data,0x432+31*4,2)),source='24:05bf-0678'),
             source='9:0219-0232;22:1757-1784',
             qualification='Source movement/voice/completion/beam requests active and compared against complete bounded original-code traces'),
+        stationController=dict(controller='50:0213/06a2',bitmap=3004,imageSize=[175,118],
+            source='50:02c3-02ce;50:0551-05e9;37:0541',
+            frameRects=rectangle_sequence([0,0,29,19],[0,0,175,118],12),
+            imageBank=[f'mission-bank-3004-{r[2]}x{r[3]}' if r[2:]!=[175,118] else '3004'
+                for r in rectangle_sequence([0,0,29,19],[0,0,175,118],12)],
+            preparationSteps=48,preparationSource='37:0496 count2*2*12;37:02ef completion on following call',
+            zoomMilliseconds=2000,pathPoints=256,growthPoints=11,flightPoints=243,
+            alignGrowthX=8,alignSource='27:0646 AND0xfff8 for first12 top-left positions',
+            pathSource='50:080b-0993;27:012b Q16 linear;explicit junction/endpoints',
+            cueOffsetRange=45000,tailMilliseconds=[1000,4000],minimumMilliseconds=5000,
+            qualification='Full initializer/preparation/controller arithmetic qualified; arbitrary image-bank GDI raster comparison remains pending'),
+        amoebaController=dict(initializer='3:0258-07f8',controller='3:07f9-0e66',bitmap=4232,imageSize=[112,92],
+            frameRects=rectangle_sequence([0,0,18,15],[0,0,112,92],11)+[[0,0,115,94]],
+            imageBanks=[[str(4232) if not flip and index==10 else f'mission-bank-4232-{flip}-{rect[2]}x{rect[3]}'
+                for index,rect in enumerate(rectangle_sequence([0,0,18,15],[0,0,112,92],11)+[[0,0,115,94]])] for flip in range(2)],
+            preparationSteps=48,growthMilliseconds=1500,growthFrames=11,pulseMilliseconds=300,
+            optionalSlots=words(source[55][0],0,2),fixedSlots=words(source[55][0],4,2),
+            slotSource='56:0000-0006;3:0b4e-0c90',tailMilliseconds=2000,cueOffsetRange=45000,
+            motionSource='6:0099/01b4/03e1/04a2',flipSource='3:056f-0619 consumes one draw before banks',
+            qualification='Full initializer/preparation/motion/voice/Done arithmetic; Windows callbacks and arbitrary preflipped GDI bank pixels not independently qualified'),
+        greenFaceController=dict(controller='10:01db-0550',initializer='10:0121-01da',
+            images=[dict(bitmap=bitmap,size=list(size),
+                bankSizes=[[w*n//4 for w in size] for n in range(1,9)],
+                imageBank=[str(bitmap) if n==4 else f'mission-bank-{bitmap}-{size[0]*n//4}x{size[1]*n//4}' for n in range(1,9)])
+                for bitmap,size in [(4240,(35,49)),(4241,(32,49)),(4242,(29,46))]],
+            resourceFrames=words(data,0xfa,3),resourceSource='130:00f8-00fe;10:019a-01bd',
+            optionalSlots=words(data,0x100,1),optionalSource='10:025a-02da;130:0100',
+            cueOffsetRange=45000,updateMilliseconds=2000,
+            updateSource='10:01cd;24:0402;22:1544-154d;49:04d4 stores requested main-loop interval',
+            scaleDivisor=4,scaleCount=8,frameCount=3,
+            qualification='Original stamp/cue/completion commands; requested master interval preserved, full Windows callback/sound-device cadence and arbitrary GDI stretch pixels not independently qualified'),
         beams=dict(masterSource='22:1c43-1e40',controller='31:025d/049f/0798/0967',
             origins='viewscreen centerX ± trunc(width/8), bottomY',originDivisor=8,
             colors=[[(n&65535)>>8 for n in words(source[92][0],0x74+i*6,3)] for i in range(4)],
@@ -222,7 +305,7 @@ def mission_view(path):
                 weights=words(source[92][0],offset+count*2,count),source=f'93:{offset:04x}')
                 for label,offset,count in [('general',0x38,6),('ships',0x50,4)]},
             balokOptionalSlots=words(data,0x398,3),balokOptionalSource='130:0398;38:0444-0484'),
-        browserSupport=dict(encounters=[0,3,9,11,12,13],
+        browserSupport=dict(encounters=[0,3,6,8,9,10,11,12,13],
             policy='Unsupported factory entries are omitted by retrying the original15-entry draw; no guessed replacement scenes',
             qualification='This supported subset changes the distribution; all15 original encounters are not yet ported'),
         cameraSelection=dict(initial='kirk',source='22:089b-08bd;22:1071-13d5',

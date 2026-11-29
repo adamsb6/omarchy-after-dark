@@ -52,6 +52,20 @@ def pairs(data):
     return [data[i:i+2] for i in range(0, len(data), 2)]
 
 
+def ne_resource(path, kind, rid):
+    """Read one integer-named resource from the already hash-qualified NE."""
+    data=path.read_bytes();word=lambda p:struct.unpack_from('<H',data,p)[0]
+    ne=struct.unpack_from('<I',data,0x3c)[0];table=ne+word(ne+0x24)
+    shift=word(table);at=table+2
+    while at+8<=len(data) and word(at):
+        resource_type,count=word(at),word(at+2);at+=8
+        for _ in range(count):
+            offset,length,_,name,_,_=struct.unpack_from('<6H',data,at);at+=12
+            if resource_type&32767==kind and name&32767==rid:
+                return data[offset<<shift:(offset+length)<<shift]
+    raise ValueError('Missing qualified NE resource '+str((kind,rid)))
+
+
 def mission_data(path):
     source = segments(path); code, relocs = source[16]; ds = source[129][0]
     # 17:0000..06c9 is a static initializer: only ES:[literal] writes.
@@ -74,7 +88,7 @@ def mission_data(path):
         banks.append(polygons)
     tube_code,tube_relocs=source[45];tube_polygons=[]
     for offset,target in sorted(tube_relocs.items()):
-        if target[0]!=0 or not 108<=target[1]<=127 or len(tube_polygons)>=63: continue
+        if target[0]!=0 or not 108<=target[1]<=128: continue
         stores=list(re.finditer(rb'\x26\xc7\x87(..)(..)',tube_code[offset-60:offset+2],re.S))
         if len(stores)<3: raise ValueError('Scotty polygon initializer no longer matches')
         color_offset=struct.unpack('<H',stores[-3][2])[0]
@@ -82,7 +96,21 @@ def mission_data(path):
         color=words(ds,color_offset,3)
         points=pairs(words(source[target[1]-1][0],0,count*2))
         tube_polygons.append(dict(rgb=[(n&65535)>>8 for n in color],points=points))
-    if len(tube_polygons)!=63: raise ValueError('Expected three 21-polygon Scotty banks')
+    if len(tube_polygons)!=81: raise ValueError('Expected63 background and18 electrical Scotty polygons')
+    palette=ne_resource(path,32515,132)
+    count=struct.unpack_from('<H',palette,2)[0]
+    # OriginalXPalette.Load (AD_MOD23:04a1) omits black/white records. They
+    # remain reserved display colors; the resulting Tube palette has77 entries.
+    palette_colors=[list(palette[4+4*i:8+4*i]) for i in range(count)]
+    palette_colors=[color[:3] for color in palette_colors if color not in [[0,0,0,0],[255,255,255,0]]]
+    electrical=[]
+    for bank,(on,off) in enumerate([(0x3ca,0x3d6),(0x412,0x406),(0x52a,0x3ee)]):
+        colour=lambda offset:[(n&65535)>>8 for n in words(ds,offset,3)]
+        electrical.append(dict(
+            lamps=[dict(rect=words(source[106][0],0x36a,4),onRGB=colour(0x3d0),offRGB=colour(0x3dc),initialOn=True),
+                dict(rect=words(source[106][0],0x372,4),onRGB=colour(on),offRGB=colour(off),initialOn=False)],
+            surfaces=[dict(rect=words(source[106][0],0x38a,4),on=tube_polygons[63+2*bank:65+2*bank],off=tube_polygons[72+2*bank:74+2*bank]),
+                dict(rect=words(source[106][0],0x392,4),on=[tube_polygons[69+bank]],off=[tube_polygons[78+bank]])]))
     return dict(sourceSha256=SOURCE_HASHES[path.name], origin='screen-center',
         polygonSource='MISSION 17:0000-06c9 / 17:090e-0948; data64,74-85',
         polygonDepths=[8,4,1], polygons=banks,
@@ -105,7 +133,10 @@ def mission_data(path):
                 [9,1,6],[9,1,7],[9,1,9],[7,1,3],[6,1,3],[8,1,3],[9,1,3],
                 [9,1,8],[9,1,4],[9,1,5],[10,0,0],[11,1,1],[12,1,2],[13,1,3],[14,1,1]],
             poseMilliseconds=100,holdRandomMilliseconds=2000,mouthMilliseconds=100,blinkMilliseconds=200,
-            embeddedNomad=dict(chanceDivisor=25,bottomInset=110,source='MISSION15:0490-04b8/060a-0671; independent of shared26 forced-return quote')),
+            embeddedNomad=dict(chanceDivisor=25,bottomInset=110,
+                arrivalMilliseconds=[3000,5000],quoteDelayMilliseconds=[3000,3000],quoteTailMilliseconds=200,
+                quote=1912,scratchImageSize=[300,170],rareScratchImageSize=[300,220],
+                source='MISSION15:0490-0501/060a-0671/0c06-0cfe/139f-1541;17:094a-0a34/1a8e; independent of shared26 forced-return quote')),
         consolePositions=pairs(words(source[67][0])),
         bridgeSounds=dict(cues=[sum(struct.unpack_from('<HH',ds,0x432+slot*4)) for slot in words(source[92][0],0x18,8)],
             source='MISSION 22:080a-0846 load table93:0018 -> DS:0432; 22:304d-3182 timer/busy/Play',
@@ -119,6 +150,9 @@ def mission_data(path):
             backplateEllipse=dict(rect=words(source[106][0],0x37a,4),
                 depthColors=[[(n&65535)>>8 for n in words(ds,offset,3)] for offset in [0x52a,0x3e2,0x40c]],
                 source='MISSION46:1e80-1feb FillEllipse; data107:037a, DS130:052a/03e2/040c'),
+            electrical=dict(banks=electrical,source='MISSION46:172a initialization,014b rectangles,220c polygon patches;1de1/22b9 toggle original slots'),
+            palette=dict(resource=132,colors=palette_colors,swapRGB=colour(0x412),alternateRGB=colour(0x3e8),
+                source='MISSION45:0174-01c5 loadsPAL132 for8bit;45:10cc copies CURRENT palette,queries nearest thenwrites literal colors;AD_MOD23:036a uses L1 distance,first tie'),
             torso=dict(bitmap=3330,xy=words(source[100][0],0,2)),
             sleeve=dict(bitmap=3340,positions=pairs(words(source[98][0])),frames=words(source[99][0],0,2)),
             arm=dict(bitmap=3350,positions=pairs(words(source[102][0])),frames=words(source[103][0],4,4)),

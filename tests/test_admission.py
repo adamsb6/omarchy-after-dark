@@ -94,6 +94,47 @@ class MissionSourceTests(unittest.TestCase):
                 self.assertEqual(row['nextCamera'],0)
             else:self.assertNotEqual(row['nextCamera'],row['previous'])
 
+    def test_station_bank_rectangles_match_full_original_initializer(self):
+        source=[row for row in json.loads((ROOT/'tests/fixtures/mission-encounters-source.json').read_text()) if row['encounter']=='station']
+        station=self.data['stationController']
+        self.assertTrue(source)
+        for case in source:self.assertEqual(station['frameRects'],case['frameRects'])
+        self.assertEqual(station['imageBank'][-1],'3004','The full-size final bank reuses original art')
+        manifest=json.loads((ROOT/'all/art/startrek/mission/index.json').read_text())
+        for name,rect in zip(station['imageBank'],station['frameRects']):
+            bitmap=manifest['bitmaps'][name]
+            self.assertEqual([bitmap['w'],bitmap['h']],[rect[2]-rect[0],rect[3]-rect[1]])
+            self.assertTrue((ROOT/'all/art/startrek/mission'/bitmap['file']).is_file())
+
+    def test_green_face_banks_include_native_size_and_all_eight_scales(self):
+        face=self.data['greenFaceController']
+        self.assertEqual(face['resourceFrames'],[10,11,12])
+        self.assertEqual(face['optionalSlots'],[15])
+        self.assertEqual(face['updateMilliseconds'],2000)
+        manifest=json.loads((ROOT/'all/art/startrek/mission/index.json').read_text())
+        for image in face['images']:
+            self.assertEqual(image['imageBank'][3],str(image['bitmap']))
+            for name,size in zip(image['imageBank'],image['bankSizes']):
+                bitmap=manifest['bitmaps'][name]
+                self.assertEqual([bitmap['w'],bitmap['h']],size)
+                self.assertTrue((ROOT/'all/art/startrek/mission'/bitmap['file']).is_file())
+
+    def test_amoeba_banks_match_complete_original_initializer(self):
+        controller=self.data['amoebaController']
+        self.assertEqual(controller['optionalSlots'],[18,19])
+        self.assertEqual(controller['fixedSlots'],[6,4])
+        fixtures=json.loads((ROOT/'tests/fixtures/mission-encounters-source.json').read_text())
+        for row in fixtures:
+            if row['encounter']=='amoeba':self.assertEqual(controller['frameRects'],row['frameRects'])
+        self.assertEqual(controller['frameRects'][-2:],[ [0,0,112,92],[0,0,115,94]])
+        self.assertEqual(controller['imageBanks'][0][10],'4232')
+        manifest=json.loads((ROOT/'all/art/startrek/mission/index.json').read_text())
+        for bank in controller['imageBanks']:
+            for name,rect in zip(bank,controller['frameRects']):
+                bitmap=manifest['bitmaps'][name]
+                self.assertEqual([bitmap['w'],bitmap['h']],[rect[2]-rect[0],rect[3]-rect[1]])
+                self.assertTrue((ROOT/'all/art/startrek/mission'/bitmap['file']).is_file())
+
     def test_hash_qualifies_offsets(self):
         with tempfile.TemporaryDirectory() as temp:
             path=Path(temp)/'MISSION.AD';path.write_bytes(b'Unqualified original')

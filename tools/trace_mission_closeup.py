@@ -2,10 +2,13 @@
 """Probe The Mission's original voice and encounter controllers in private memory.
 
 The default probes original arithmetic, shuffle and scheduler segments1/26/27/47.
---nomad instead runs the original28/24 encounter, sound and clip controllers.
-Windows, rendering and audio calls are trapped. Unknown calls, interrupts and
-instruction/time exhaustion fail. This probes initialization, not the actors'
-subsequent pose/speech waits or the complete Windows module. No audio is played.
+Encounter modes execute original movement, sound and completion controllers;
+station also executes its initializer and image-bank preparation arithmetic.
+Dedicated inputs probe pool epochs, camera choices, voice-tick boundaries, curve
+and rectangle math, and beam geometry/impact timing. Windows/raster/audio calls
+are trapped; unknown calls, interrupts and instruction/time exhaustion fail.
+This does not execute the complete Windows module or prove native raster/AV
+equivalence. The voice-tick probe supplies actor readiness modes. No audio plays.
 Requires optional Unicorn and the user's hash-qualified original1992 media.
 """
 import argparse
@@ -31,7 +34,7 @@ parser.add_argument('--camera-input',type=Path,help='JSON list of {seed,previous
 parser.add_argument('--pool-input',type=Path,help='JSON list of {seed,slots,weights,count} original47 pool inputs')
 parser.add_argument('--voice-tick-input',type=Path,help='JSON list of controlled original26:055f scheduler state inputs')
 parser.add_argument('--beam-input',type=Path,help='JSON list of original31:0798 {origin,target,clip,alignTarget} geometry inputs')
-parser.add_argument('--encounter',choices=['nomad','botany-bay','planet-killer','romulan','klingon','balok'])
+parser.add_argument('--encounter',choices=['nomad','botany-bay','planet-killer','romulan','klingon','balok','station','green-face','amoeba'])
 parser.add_argument('--botany',action='store_true',help='Probe original5:018c Botany Bay drift controller')
 parser.add_argument('--nomad',action='store_true',help='Run original28:019e Nomad movement/sound/clip controller')
 parser.add_argument('--bounds',nargs=4,type=int,metavar=('LEFT','TOP','RIGHT','BOTTOM'),help='Explicit caller rectangle for an encounter probe')
@@ -44,7 +47,11 @@ options.nomad=options.nomad or options.encounter=='nomad'
 options.botany=options.botany or options.encounter=='botany-bay'
 options.ship=options.encounter in ['romulan','klingon']
 options.balok=options.encounter=='balok'
-encounter=options.nomad or options.botany or options.planet_killer or options.ship or options.balok
+options.station=options.encounter=='station'
+options.face=options.encounter=='green-face'
+options.amoeba=options.encounter=='amoeba'
+options.bank=options.station or options.amoeba
+encounter=options.nomad or options.botany or options.planet_killer or options.ship or options.balok or options.station or options.face or options.amoeba
 if options.bounds and not encounter:parser.error('Caller bounds belong to an encounter probe')
 if options.range_input and (encounter or options.curve_input or options.forced_return or options.no_sound_device):parser.error('Range probe runs separately')
 if options.curve_input and (encounter or options.forced_return or options.no_sound_device):parser.error('Curve probe runs separately')
@@ -54,7 +61,7 @@ if options.pool_input and (encounter or options.curve_input or options.rect_inpu
 if options.voice_tick_input and (encounter or options.pool_input or options.curve_input or options.rect_input or options.camera_input or options.range_input or options.forced_return or options.no_sound_device):parser.error('Voice tick probe runs separately')
 if options.beam_input and (encounter or options.voice_tick_input or options.pool_input or options.curve_input or options.rect_input or options.camera_input or options.range_input or options.forced_return or options.no_sound_device):parser.error('Beam probe runs separately')
 if options.forced_return and options.camera!='kirk':parser.error('Forced return belongs to Kirk')
-if not 1<=options.clock_step_ms<=100:parser.error('Clock step must be1..100ms')
+if not 1<=options.clock_step_ms<=(2000 if options.face else 100):parser.error('Clock step exceeds encounter limit')
 if encounter and (options.forced_return or options.no_sound_device):parser.error('Nomad probe has its own sound timeline')
 
 class NE:
@@ -155,20 +162,20 @@ for i,s in enumerate(m.segs,1):
 lengths={}
 for cue in extract(ROOT/'ST_SND.DLL')[1]:
  with wave.open(io.BytesIO(cue.data)) as f:lengths[cue.id]=f.getnframes()*1000//f.getframerate()
-objects={};handles={};curve_requests=[];raster_requests=[];beam_lines=[];beam_pen=[0,0,0];beam_frame=0;seed=1992;clock=0;events=[]
+objects={};handles={};canvas_rects={};curve_requests=[];raster_requests=[];beam_lines=[];beam_pen=[0,0,0];beam_frame=0;seed=1992;clock=0;events=[];face_frame=0;flips=[]
 def args(n=14):
  sp=u.reg_read(UC_X86_REG_SP);ss=u.reg_read(UC_X86_REG_SS)*16;return list(struct.unpack('<'+'H'*n,u.mem_read(ss+sp+4,n*2)))
 def ret(v=0):
  sp=u.reg_read(UC_X86_REG_SP);ss=u.reg_read(UC_X86_REG_SS)*16;o,s=struct.unpack('<HH',u.mem_read(ss+sp,4));u.reg_write(UC_X86_REG_SP,sp+4);u.reg_write(UC_X86_REG_AX,v&65535);u.reg_write(UC_X86_REG_DX,v>>16);u.reg_write(UC_X86_REG_CS,s);u.reg_write(UC_X86_REG_IP,o)
 def hook(_,addr,size,__):
- global seed,beam_pen,beam_frame
+ global seed,beam_pen,beam_frame,face_frame
  if addr==0xf0000:u.emu_stop();return
  name=traps.get(addr)
  if options.ship and addr==base(4):
   ar=args();controls=[list(struct.unpack('<2h',u.mem_read(ar[i]+ar[i+1]*16,4))) for i in [3,5,7,9]]
   curve_requests.append(dict(count=ar[2],controls=controls))
  if name is None:
-  if not any(base(s)<=addr<base(s)+len(m.segs[s-1]['data']) for s in ([1,27,31] if options.beam_input else [1,22] if options.camera_input else [1,37] if options.rect_input else [1,4,11] if options.curve_input else [1,4,5,9,11,23,24,27,28,38,40,47] if encounter else [1,26,27,47])):raise RuntimeError(('forbidden',hex(addr),u.reg_read(UC_X86_REG_CS),u.reg_read(UC_X86_REG_IP)))
+  if not any(base(s)<=addr<base(s)+len(m.segs[s-1]['data']) for s in ([1,27,31] if options.beam_input else [1,22] if options.camera_input else [1,37] if options.rect_input else [1,4,11] if options.curve_input else [1,3,4,5,6,9,10,11,23,24,27,28,37,38,40,47,50] if encounter else [1,26,27,47])):raise RuntimeError(('forbidden',hex(addr),u.reg_read(UC_X86_REG_CS),u.reg_read(UC_X86_REG_IP)))
   return
  ar=args()
  if 'GetMilliseconds' in name:ret(clock)
@@ -190,7 +197,7 @@ def hook(_,addr,size,__):
  elif 'XSound@0LoadSound' in name:objects[ar[0]+ar[1]*16]=ar[2]+ar[3];events.append(dict(kind='load',cue=ar[2]+ar[3]));ret()
  elif 'XSound@0GetSoundLength' in name:ret(lengths[objects[ar[0]+ar[1]*16]])
  elif 'XHandle@0$bctr' in name:
-  off,seg=alloc(64);p=off+seg*16;w(p,0);w(p+2,0x7000);handles[p]={};ret(off+seg*65536)
+  off,seg=alloc(64);p=off+seg*16;w(p,0);w(p+2,0x7200 if options.bank else 0x7000);handles[p]={};ret(off+seg*65536)
  elif name.startswith('handle-method-'):
   p=ar[0]+ar[1]*16;method=int(name.rsplit('-',1)[1])
   #Inspected AD_MOD20:0a24 vtable: Allocate/Dispose/Access/Permanent/
@@ -201,20 +208,48 @@ def hook(_,addr,size,__):
   elif method in [0,8,20,32]:ret()
   else:raise RuntimeError((name,ar[:9]))
  elif name=='exception' or 'FARCATCH' in name:ret()
+ elif options.bank and ('XObject@0$bnew' in name or 'XImage@0$bctr' in name or 'WinOffScreenCanvas@0$bctr' in name):
+  off,seg=alloc(ar[0] if 'XObject@0$bnew' in name else 128);p=off+seg*16;w(p,0);w(p+2,0x7000);canvas_rects[p]=[0,0,112,92] if options.amoeba else [0,0,175,118];ret(off+seg*65536)
+ elif options.bank and ('XObject@0$bctr' in name or 'XObject@0$bdtr' in name or 'XObject@0$bdele' in name):ret(ar[0]+ar[1]*65536)
+ elif options.bank and ('Background@0GetMixCanvas' in name or 'Background@0GetCanvas' in name):ret(0x71000000)
+ elif options.bank and ('Background@0GetMixDepth' in name or 'XCanvas@0GetDepth' in name):ret(8)
+ elif options.bank and ('XImage@0LoadImage' in name or 'XImage@0LoadMask' in name):
+  if ar[2:4]!=([4230,2] if options.amoeba else [3000,4]):raise RuntimeError('Unqualified station image request')
+  ret()
+ elif options.bank and ('XImage@0GetBounds' in name or name=='canvas-bounds'):
+  u.mem_write(ar[2]+ar[3]*16,struct.pack('<4h',*canvas_rects[ar[0]+ar[1]*16]));ret()
+ elif options.bank and 'WinOffScreenCanvas@0IOffScreenCanvas' in name:
+  canvas_rects[ar[0]+ar[1]*16]=list(struct.unpack('<4h',u.mem_read(ar[2]+ar[3]*16,8)));ret()
+ elif options.amoeba and 'XCanvas@0FlipCanvas' in name:flips.append(ar[4:6]);ret()
+ elif options.bank and (name=='canvas-noop' or 'XCanvas@0CopyPixels' in name or 'XImage@0Draw' in name or 'XCanvas@0FlipCanvas' in name):ret()
+ elif options.bank and name=='frame-init':
+  p=ar[0]+ar[1]*16;v=bytes(u.mem_read(ar[6]+ar[7]*16,8));u.mem_write(p+0x14,v);u.mem_write(p+0x28,v);w(p+0x50,0);w(p+0x52,0);ret()
  elif encounter:
   def address(i=0):return ar[i]+ar[i+1]*16
   def rect(p):return list(struct.unpack('<4h',u.mem_read(p,8)))
   def write_rect(p,v):u.mem_write(p,struct.pack('<4h',*v))
-  if name=='sound-state' or 'Background@0RemoveSprite' in name or name=='canvas-lock':ret()
+  if 'Sprite@0SetImage$' in name or 'Sprite@0SetMask$' in name:ret()
+  elif 'Sprite@0SetImageRect' in name:write_rect(address()+0x14,rect(address(2)));ret()
+  elif 'Sprite@0SetMaskRect' in name:write_rect(address()+0x20,rect(address(2)));ret()
+  elif name=='sprite-move-to':
+   p=address();v=rect(address(2));write_rect(p+0x28,v)
+   if r(p+0x54):w(p+0x50,(v[2]-v[0])//2);w(p+0x52,(v[3]-v[1])//2)
+   ret()
+  elif name=='sound-state' or 'Background@0RemoveSprite' in name or name=='canvas-lock':ret()
+  elif name=='face-bounds':
+   sizes=[(35,49),(32,49),(29,46)];face_frame=ar[4];width,height=sizes[face_frame];write_rect(address(2),[0,0,width,height]);ret()
+  elif options.face and 'Background@0GetCanvas' in name:ret(0x71000000)
   elif name=='frame-bounds':write_rect(address(2),[0,0,177,209]);ret()
   elif 'XCanvas@0CopyPixelsMask' in name:
-   raster_requests.append(dict(time=clock,sourceRect=rect(address(6)),maskRect=rect(address(8)),destinationRect=rect(address(10))));ret()
+   raster_requests.append(dict(time=clock,**({'frame':face_frame} if options.face else {}),sourceRect=rect(address(6)),maskRect=rect(address(8)),destinationRect=rect(address(10))));ret()
   elif name=='_ZeroBaseXRect':
    v=rect(address());write_rect(address(),[0,0,v[2]-v[0],v[3]-v[1]]);ret()
   elif name=='sprite-flip':
    w(address()+0x6e,ar[2]);w(address()+0x70,ar[3]);ret()
   elif 'SetMoveByMiddle' in name:
-   p=address();v=rect(p+0x28);w(p+0x50,(v[2]-v[0])//2);w(p+0x52,(v[3]-v[1])//2);ret()
+   p=address();w(p+0x54,ar[2]);v=rect(p+0x28)
+   if ar[2]:w(p+0x50,(v[2]-v[0])//2);w(p+0x52,(v[3]-v[1])//2)
+   ret()
   elif 'Sprite@0GetSpriteRect' in name or 'Sprite@0GetImageRect' in name:
    write_rect(address(2),rect(address()+(0x14 if 'ImageRect' in name else 0x28)));ret()
   elif 'Sprite@0GetPosition' in name:
@@ -372,7 +407,7 @@ elif encounter:
  # SetMoveByMiddle. Original28/24 code still determines every subsequent
  # position, phase, cue order, clip predicate and completion condition.
  # Sprite adapters implement the inspected AD_MOD51:0427/05c1/0665 protocol.
- width,height=(112,95) if options.encounter=='romulan' else (238,50) if options.encounter=='klingon' else (177,209) if options.balok else (213,53) if options.planet_killer else (194,59) if options.botany else (54,208)
+ width,height=(112,95) if options.encounter=='romulan' else (238,50) if options.encounter=='klingon' else (175,118) if options.station else (177,209) if options.balok else (213,53) if options.planet_killer else (194,59) if options.botany else (54,208)
  u.mem_write(obj+0x14,struct.pack('<4h',0,0,width,height))
  u.mem_write(obj+0x28,struct.pack('<4h',0,0,width,height))
  bounds=options.bounds or ([0,0,640,480] if options.nomad else [106,75,536,318])
@@ -389,6 +424,24 @@ elif encounter:
   traps[base(33)+0x3cb]='sprite-flip'
  if options.planet_killer:
   w(obj+0x158,65535);w(obj+0x15c,0);traps[base(33)+0x3cb]='sprite-flip'
+ pool_offset,pool_weights,pool_count=(0x50,0x58,4) if options.ship else (0x38,0x44,6)
+ call(47,0x99,[*ptr(pool),pool_offset,sel(93),pool_weights,sel(93),pool_count])
+ u.mem_write(base(93)+0x14,struct.pack('<HH',*ptr(pool)))
+ if options.bank:
+  for segment,offset in [(55,0),(55,0x40),(1,0xcdc)]:traps[base(segment)+offset]='exception'
+  for off in range(0,36,4):o,t=trap('handle-method-'+str(off));w(0x72000+off,o);w(0x72000+off+2,t)
+  for off in [0,0x44,0x48,0x4c,0x90]:
+   o,t=trap('canvas-bounds' if off==0x4c else 'canvas-noop');w(0x70000+off,o);w(0x70000+off+2,t)
+  o,t=trap('sprite-move-to');w(0x70004,o);w(0x70006,t);w(obj,0);w(obj+2,0x7000)
+  w(0x71000,0);w(0x71002,0x7000);canvas_rects[0x71000]=[0,0,640,480]
+  traps[base(33)+0x14a]='frame-init';u.mem_write(0x95000,struct.pack('<4h',*bounds))
+  call(3 if options.amoeba else 50,0x258 if options.amoeba else 0x213,[*ptr(obj),*ptr(0x71000),*ptr(0x95000),1,0])
+  rectangles=list(map(list,struct.iter_unpack('<4h',u.mem_read(obj+(0x186 if options.amoeba else 0x554),12*8))))
+ if options.face:
+  w(obj+0x148,2000);w(obj+0x15c,0x7100)
+  for off in [0x44,0x48]:
+   o,t=trap('canvas-lock');w(0x70000+off,o);w(0x70000+off+2,t)
+  w(0x71000,0);w(0x71002,0x7000);traps[base(32)+0x49f]='face-bounds'
  if options.balok:
   #38:0121-01eb stores the image/mask canvas pointers and the2000ms tail.
   #Canvas lock/unlock have no arithmetic/state effects.32:049f is the
@@ -399,20 +452,18 @@ elif encounter:
   w(0x71000,0);w(0x71002,0x7000)
   traps[base(32)+0x49f]='frame-bounds'
  traps[base(27)+0x544]='sound-state'
- pool_offset,pool_weights,pool_count=(0x50,0x58,4) if options.ship else (0x38,0x44,6)
- call(47,0x99,[*ptr(pool),pool_offset,sel(93),pool_weights,sel(93),pool_count])
- u.mem_write(base(93)+0x14,struct.pack('<HH',*ptr(pool)))
  if options.planet_killer:
   #9:0161-019b picks a target within this image-relative rectangle.
   #27:009b consumes both source random draws, including its zero-height Y.
   u.mem_write(0x95000,struct.pack('<4h',width//3,height//2,width-width//8,height//2))
   call(27,0x9b,[*ptr(obj+0x14c),*ptr(0x95000)])
  samples=[];beam_requests=[];previous_effect=False
- segment,offset=(40,0x18b) if options.encounter=='romulan' else (23,0x18b) if options.encounter=='klingon' else (38,0x1f2) if options.balok else (9,0x1dd) if options.planet_killer else (5,0x18c) if options.botany else (28,0x19e)
- for clock in range(0,120001 if options.planet_killer or options.ship or options.balok else 30001,options.clock_step_ms):
+ segment,offset=(3,0x7f9) if options.amoeba else (10,0x1db) if options.face else (40,0x18b) if options.encounter=='romulan' else (23,0x18b) if options.encounter=='klingon' else (50,0x6a2) if options.station else (38,0x1f2) if options.balok else (9,0x1dd) if options.planet_killer else (5,0x18c) if options.botany else (28,0x19e)
+ for clock in range(0,120001 if options.planet_killer or options.ship or options.balok or options.station or options.face or options.amoeba else 30001,options.clock_step_ms):
   call(segment,offset,[*ptr(obj)])
-  samples.append(dict(time=clock,phase=r(obj+0x152),
+  samples.append(dict(time=clock,phase=r(obj+(0x15e if options.face else 0x152)),
       rect=list(struct.unpack('<4h',u.mem_read(obj+0x28,8))),done=bool(r(obj+0x146))))
+  if options.face:samples[-1].pop('rect') #10 paints canvas stamps; no visible Sprite rectangle.
   if options.planet_killer:
    active=bool(r(obj+0x14a))
    if active!=previous_effect:
@@ -433,7 +484,17 @@ elif encounter:
   result['curveRequests']=curve_requests
   result['trajectory']=list(map(list,struct.iter_unpack('<2h',u.mem_read(obj+0x156,256*4))))
   result['flipped']=[bool(r(obj+0x6e)),bool(r(obj+0x70))]
- if options.balok:result['rasterRequests']=raster_requests
+ if options.balok or options.face:result['rasterRequests']=raster_requests
+ if options.face:
+  result['requestedUpdateMilliseconds']=2000
+  result['qualifications'].append('Stamp/cue geometry is exact for the supplied call times; complete original master/device callback cadence is not executed.')
+ if options.amoeba:
+  result['qualifications'][0]='Original3 initializer,37 bank preparation,6 motion and3/24 controllers execute; canvas adapters record original bounds but no pixels.'
+  result['frameRects']=rectangles;result['sourceFlip']=bool(flips)
+  result['finalRandom']=r(base(130)+0x798)+r(base(130)+0x79a)*65536
+ if options.station:
+  result['qualifications'][0]='Original50 initializer,37 image-bank preparation and50 controller execute; raster adapters supply original bounds but no pixels.'
+  result['path']=list(map(list,struct.iter_unpack('<2h',u.mem_read(obj+0x154,256*4))));result['frameRects']=rectangles
  if options.planet_killer:
   result['beamTargetRelative']=list(struct.unpack('<2h',u.mem_read(obj+0x14c,4)));result['beamRequests']=beam_requests
 else:

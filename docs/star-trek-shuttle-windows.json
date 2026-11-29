@@ -23,5 +23,14 @@
     "Original cross-module/global RNG seed identity is not reproduced.",
     "Modern rendering calls the original timer gate at browser callback frequency; historical CPU speed is not emulated.",
     "Other seven Ship Panels instruments retain reconstructed graphics, animation and cue timing."
-  ]
+  ],
+  "cirrus256": {
+    "fixture": "tests/fixtures/panels-shuttle-rays-cirrus256.json",
+    "exactFrames": 99,
+    "distinctPositions": 35,
+    "partialFrames": 1,
+    "backgroundComparisonFrame": "captures/star-trek-1992/ship-panels/cirrus256-bitmap/shuttle-panel/take-001/frames/000050.png",
+    "backgroundPixelDifferences": 0,
+    "palette": "Same native RGB palette as the earlier reference; original logical color mapping retained"
+  }
 }

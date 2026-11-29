@@ -29,6 +29,7 @@ function fixture(slug,settings={}) {
   const {sim,draws,texts,g}=fixture('sickbay');
   sim.sickbayText=(_g,text)=>texts.push(String(text));
   sim.sickbayChooseProfile=()=>112;
+  sim.sickbay(g,0);
   sim.t=sim.stateTime=15;sim.sickbay(g,0);
   for(let id=1011;id<=1016;id++)assert.ok(draws.some(draw=>draw.id===id),`Sickbay scale ${id}`);
   assert.ok(draws.some(draw=>draw.id===1006||draw.id===1007),'Original red lamps');

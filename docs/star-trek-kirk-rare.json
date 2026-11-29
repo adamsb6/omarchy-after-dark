@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "module": "The Mission / rare Kirk embedded Nomad",
+  "sourceSha256": "12cdbcc9f6142095be64f4859a1c4d6eb969464e4540be49e2609c17b6622e04",
+  "code": {
+    "presenceAndIndependentBackgroundFlag": "15:0490-0501",
+    "nomadInitializeBoundsAndDevice": "15:05fb-067c;28:00e4-00f2",
+    "arrivalAndQuoteClocks": "15:0c06-0cfe",
+    "nomadTickAndQuoteGuard": "15:139f-1541",
+    "consoleConstructorAndGridRandomDraws": "17:094a-0a34/1a8e",
+    "rareBackgroundSlotChoices": "17:0d0f-0da2",
+    "scratchImageMeaning": "17:0897-08be\u219229:01d1\u2192AD_MOD Background.IBackground47:0082;300\u00d7170 or300\u00d7220 is offscreen cache size"
+  },
+  "fixture": "tests/fixtures/startrek-mission-kirk-rare.json",
+  "cases": 6276,
+  "suites": {
+    "construct": 16,
+    "consoles": 8,
+    "display": 8,
+    "bounds": 4,
+    "initialize": 96,
+    "tick": 6144
+  },
+  "behavior": {
+    "presence": "Independent1/25 draw, then separate1/25 background-effect draw; neither is the master1/3 forced1307 quote flag.",
+    "bounds": "Copied monitor rectangle with110 subtracted from bottom; no new inner clip. Native640\u00d7480 becomes[0,0,640,370].",
+    "arrival": "First15.Time: now+3000+floor(rand*5000/32768).",
+    "quote": "Arrival+3000+floor(rand*3000/32768), plus original1912 PCM length and200ms when sound enabled. Delayed playback shifts end by actual lateness.",
+    "movement": "Create original28 phase0 helper atfirst eligible Time, then tick only after strict arrival and while source Kirk pose/blink guard permits.",
+    "audio": "Nomad receives null sound-device pointer but keeps generalpool cue-plan construction. Only rare15 quote1912 mayplay.",
+    "layering": "93:8 null is insertion-before sprite pointer, so Nomad appends after Kirk arm;94:0=0 skips normal viewport intersection."
+  },
+  "limits": [
+    "No native Windows capture of the rare scene has yet been qualified.",
+    "The complete procedural background timer/RNG stream is not recovered; constructor grids and slot choices are qualified separately.",
+    "This does not establish whole-module seeded playback identity, all canvas raster edges, or synchronized native audio/video timing."
+  ],
+  "reproduce": [
+    "PYTHONPATH=/usr/lib/python3.14/site-packages /tmp/after-dark-ytdlp-venv/bin/python tools/trace_mission_kirk_rare.py ORIGINALS --output /tmp/kirk-rare.json",
+    "node tests/startrek-mission-kirk-rare.mjs"
+  ],
+  "productionReview": {
+    "path": "/tmp/mission-rare-source-15.png",
+    "sha256": "3a3d72e05de951f6e86a338c943726d7d82fe83c8b1aac0c453c683c119c3026",
+    "command": "python tools/trek_snapshot.py mission /tmp/mission-rare-source-15.png --width 640 --height 480 --seconds 15 --seed 1",
+    "visuallyReviewed": true,
+    "scope": "Real production director reached the rare scene; original54\u00d7208 Nomad is visibly in front of the Kirk foreground. This is browser integration review, not native visual equivalence."
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "frameSha256": "995aee53b5b5cf114619aa394cb47e9cddbac3bc9ef22644bee257d9fe50fc78",
+  "actorPose": {
+    "head": 1,
+    "arm": 2,
+    "sleeve": 1
+  },
+  "viewport": [
+    640,
+    480
+  ],
+  "surfaces": [
+    {
+      "name": "tool",
+      "region": [
+        175,
+        200,
+        225,
+        255
+      ],
+      "nativeRGB": [
+        255,
+        0,
+        255
+      ],
+      "count": 534,
+      "sha256": "4206c189ad1d300c395fe1e2278024dcf1107884c17a7eb811ffb0292cf5ec87"
+    },
+    {
+      "name": "triangle",
+      "region": [
+        175,
+        240,
+        220,
+        260
+      ],
+      "nativeRGB": [
+        103,
+        48,
+        0
+      ],
+      "count": 55,
+      "sha256": "a250e2f699274bc8c1d1232ac33f77fc9073fd47559dbee5430708caf532eafb"
+    },
+    {
+      "name": "floor",
+      "region": [
+        315,
+        275,
+        420,
+        335
+      ],
+      "nativeRGB": [
+        96,
+        96,
+        96
+      ],
+      "count": 1837,
+      "sha256": "3800630b391325ecbd7b1f1ad1904723b420b9f94c2fb6feee20b1d3f41b7c21"
+    }
+  ]
+}

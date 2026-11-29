@@ -1,0 +1,62 @@
+{
+  "sourceSha256": "12cdbcc9f6142095be64f4859a1c4d6eb969464e4540be49e2609c17b6622e04",
+  "suites": {
+    "construct": {
+      "cases": 16,
+      "fields": [
+        "nomadPresent",
+        "backgroundEffect",
+        "scratchHeight",
+        "randomCalls"
+      ],
+      "sha256": "2f08f87991e9ac40c878446d65bc3651f73940d84021383a7e9fe7f89a2c2b59"
+    },
+    "consoles": {
+      "cases": 8,
+      "fields": [
+        "consoles",
+        "randomCalls"
+      ],
+      "sha256": "9055e1496da65f4424573035fea849caab837af5d239568fbd5a1368ab838bc0"
+    },
+    "display": {
+      "cases": 8,
+      "fields": [
+        "slots",
+        "randomCalls"
+      ],
+      "sha256": "e0f683a8f8b31304a6535f91c0804e5bba7a018f87f637dbf30a645c259e78d1"
+    },
+    "bounds": {
+      "cases": 4,
+      "fields": [
+        "events",
+        "randomCalls"
+      ],
+      "sha256": "531748849e0c65f5d03ecc36426ea24520712e539a1ddcbc391b336941c5aa97"
+    },
+    "initialize": {
+      "cases": 96,
+      "fields": [
+        "nomadDeadline",
+        "nomadStart",
+        "nomadEnd",
+        "quotePlayed",
+        "postQuoteGate",
+        "randomCalls"
+      ],
+      "sha256": "0e7b2afa85fd9065631d9b17c11c618630a81028d10714026033100636d295b2"
+    },
+    "tick": {
+      "cases": 6144,
+      "fields": [
+        "events",
+        "nomadEnd",
+        "quotePlayed",
+        "postQuoteGate",
+        "randomCalls"
+      ],
+      "sha256": "3d7072f58c45a85fc772ce64f109f875510da0df4608bdf78634a341db14fed4"
+    }
+  }
+}

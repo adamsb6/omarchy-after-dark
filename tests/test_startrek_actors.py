@@ -37,6 +37,22 @@ class ActorImportTests(unittest.TestCase):
         self.assertEqual(data['head']['frames'],[3,4,2,1,0])
         self.assertEqual(manifest('mission')['actorData']['bridgeSounds']['cues'],[1107,1108,1105,1106,1104,1102,1103,1110])
 
+    def test_tube_sprite_colors_are_exact_original_palette_members(self):
+        # This is why the original palette swap can change only its indexed
+        #colors without requantizing or recoloring unrelated sprite pixels.
+        from PIL import Image
+        data=manifest('mission');palette={tuple(color) for color in data['actorData']['tube']['palette']['colors']}
+        palette|={(0,0,0),(255,255,255)}
+        colors=set()
+        for rid in [3330,3340,3341,3350,3351,*range(3360,3365)]:
+            with Image.open(ROOT/'all/art/startrek/mission'/data['bitmaps'][str(rid)]['file']) as image:
+                pixels=image.convert('RGBA').tobytes()
+            opaque={tuple(pixels[i:i+3]) for i in range(0,len(pixels),4) if pixels[i+3]}
+            self.assertFalse(opaque-palette, 'Nonindexed color in originalTube sprite'+str(rid))
+            colors|=opaque
+        self.assertEqual(len(colors),66)
+        self.assertIn((204,51,0),colors)
+
     def test_spock_slots_are_centers_with_signed_sentinels(self):
         data = manifest('spock')['actorData']
         self.assertEqual(data['origin'], 'head-center')

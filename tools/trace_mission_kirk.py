@@ -67,7 +67,8 @@ def summarize(result):
 def probe(source, inputs):
     from unicorn import Uc, UC_ARCH_X86, UC_MODE_16, UC_HOOK_CODE, UC_HOOK_INTR
     from unicorn.x86_const import (UC_X86_REG_AX, UC_X86_REG_DX, UC_X86_REG_CS,
-        UC_X86_REG_IP, UC_X86_REG_SP, UC_X86_REG_SS, UC_X86_REG_BP)
+        UC_X86_REG_IP, UC_X86_REG_SP, UC_X86_REG_SS, UC_X86_REG_BP,
+        UC_X86_REG_DS, UC_X86_REG_DI)
     for name, expected in [('MISSION.AD', SOURCE_HASHES['MISSION.AD']),
         ('AD_MOD.DLL', 'dbed8f20d028f94420dba25b34fea97785901f5517911f2a70a8639a0b3f3306')]:
         if hashlib.sha256((source/name).read_bytes()).hexdigest() != expected:
@@ -119,7 +120,7 @@ def probe(source, inputs):
     traps[base(20)+0x240]='initialize-part'
     for offset in [0x1a1c,0x1a3f]: traps[base(17)+offset]='background-'+hex(offset)
     for s,o in [(55,0),(55,0x40),(1,0xcdc)]:traps[base(s)+o]='exception-context'
-    current={}; events=[]; rng_calls=0
+    current={}; events=[]; rng_calls=0; window_end=None; window_stopped=False
     def args():
         p=cpu.reg_read(UC_X86_REG_SS)*16+cpu.reg_read(UC_X86_REG_SP)+4
         return struct.unpack('<14H',cpu.mem_read(p,28))
@@ -130,14 +131,19 @@ def probe(source, inputs):
         cpu.reg_write(UC_X86_REG_DX,(value>>16)&65535)
         cpu.reg_write(UC_X86_REG_CS,seg);cpu.reg_write(UC_X86_REG_IP,off)
     def hook(_,address,size,__):
-        nonlocal rng_calls
+        nonlocal rng_calls,window_stopped
+        if address==window_end: window_stopped=True;cpu.emu_stop();return
         if address==0xf0000: cpu.emu_stop();return
         name=traps.get(address)
         if address==base(1)+0x41d:
             rng_calls+=1
+            if 'randomValues' in current:
+                values=current['randomValues']
+                if rng_calls>len(values):raise RuntimeError('Declared random tape exhausted')
+                ret(values[rng_calls-1]);return
             if 'rawRandom' in current: ret(current['rawRandom']);return
         if name is None:
-            if not any(base(s)<=address<base(s)+len(module.segs[s-1]['data']) for s in [1,15,16,18,19,21,26,27,45]):
+            if not any(base(s)<=address<base(s)+len(module.segs[s-1]['data']) for s in [1,15,16,17,18,19,21,26,27,45]):
                 raise RuntimeError(('Forbidden original code',hex(address)))
             return
         a=args();p=a[0]+a[1]*16
@@ -150,6 +156,22 @@ def probe(source, inputs):
         elif name=='tube-palette-swap':events.append(['paletteSwap']);ret()
         elif 'GetMilliseconds' in name: ret(current.get('now',1000))
         elif name=='nomad-done': ret(current.get('embeddedNomadDone',False))
+        elif name=='nomad-time':events.append(['nomadTime']);ret()
+        elif name=='nomad-inside':ret(current.get('nomadInside',False))
+        elif name=='nomad-sound-gate':events.append(['soundGate',a[0]]);ret()
+        elif name=='rare-console-ctor':ret(0x92000000+sum(e[0]=='console' for e in events)*0x4000000)
+        elif name=='rare-console-initialize':
+            # Replace only image/background registration. Execute the entire
+            # original17:1a8e grid initialization, including discarded RNG.
+            sp=cpu.reg_read(UC_X86_REG_SP);stack=cpu.reg_read(UC_X86_REG_SS)*16+sp+4
+            cpu.mem_write(stack,struct.pack('<4H',*pointer(p+0x6a),a[6],a[7]))
+            events.append(['console',p,a[6],a[7] if a[7]<32768 else a[7]-65536])
+            cpu.reg_write(UC_X86_REG_CS,base(17)//16);cpu.reg_write(UC_X86_REG_IP,0x1a8e)
+        elif name=='rare-nomad-ctor':ret(nomad//16*65536)
+        elif name=='rare-nomad-initialize':
+            events.append(['nomadBounds',*struct.unpack('<4h',cpu.mem_read(a[4]+a[5]*16,8))]);ret()
+        elif 'GetSoundLength' in name:ret(current.get('quoteLength',1000))
+        elif 'XSoundDevice@0Play' in name:events.append(['quote']);ret()
         elif name in ['exception-context','canvas-open','canvas-close','background-initialize','background-bounds','sound-state'] or 'FARCATCH' in name or 'Invalidate' in name or 'Validate' in name: ret()
         elif 'FARTHROW' in name: raise ValueError('Original rejected state: '+str(a[:2]))
         else: raise RuntimeError(('Untrapped original call',name,a[:6]))
@@ -162,6 +184,22 @@ def probe(source, inputs):
         cpu.emu_start(base(segment)+offset,0xfffff,count=300000,timeout=100000)
         if cpu.reg_read(UC_X86_REG_CS)!=0xf000: raise RuntimeError('Original instruction/time limit')
         return cpu.reg_read(UC_X86_REG_AX)+(cpu.reg_read(UC_X86_REG_DX)<<16)
+    def window(segment,start,end):
+        nonlocal window_end,window_stopped
+        # Execute an explicitly bounded basic-block range inside the real
+        # function's frame; branch targets and arithmetic remain original.
+        window_end=base(segment)+end;window_stopped=False
+        frame=0xef000
+        cpu.mem_write(frame-0x100,bytes(0x200))
+        cpu.mem_write(frame+6,struct.pack('<2H',*pointer(obj)))
+        dword(frame-6,current.get('now',1000))
+        word(frame+0xa,7);word(frame+0xc,0)
+        for reg,value in [(UC_X86_REG_SS,0xe000),(UC_X86_REG_SP,0xef00),(UC_X86_REG_BP,0xf000),
+            (UC_X86_REG_DS,base(130)//16),(UC_X86_REG_DI,0),
+            (UC_X86_REG_CS,base(segment)//16),(UC_X86_REG_IP,start)]:cpu.reg_write(reg,value)
+        cpu.emu_start(base(segment)+start,0xfffff,count=300000,timeout=100000)
+        window_end=None
+        if not window_stopped:raise RuntimeError('Original range instruction/time limit')
     rows=[]
     for current in inputs:
         cpu.mem_write(obj,bytes(0x1000));events=[];rng_calls=0
@@ -203,12 +241,45 @@ def probe(source, inputs):
             cpu.mem_write(obj+0x5e,struct.pack('<2H',*pointer(nomad)))
             cpu.mem_write(nomad,struct.pack('<2H',*pointer(vtable)))
             cpu.mem_write(vtable+0x30,struct.pack('<2H',*trap('nomad-done')))
+            cpu.mem_write(vtable+0x28,struct.pack('<2H',*trap('nomad-time')))
         dword(base(130)+0x798,current.get('seed',1992))
         method=current['method'];parameters=[*pointer(obj)]
         routines=dict(initialize=(21,0),next=(21,0x89a),blocked=(15,0x185b),done=(15,0x17d6),headReady=(19,0x309),tick=(15,0x990),tubeTick=(45,0x63a))
         if method in ['initialize','next']:parameters += [current.get('now',1000)&65535,current.get('now',1000)>>16]
         if method=='headReady':parameters=[*pointer(head)]
         try:
+            if method.startswith('rare'):
+                word(obj+0x98,current.get('backgroundEffect',0))
+                word(obj+0x9c,current.get('quotePlayed',0));word(obj+0x9e,current.get('postQuoteGate',0))
+                word(base(130)+0x86a,current.get('sound',1))
+                cpu.mem_write(base(93)+4,struct.pack('<2H',1,0) if current.get('soundDevice',True) else bytes(4))
+                traps[base(24)+0x469]='nomad-inside';traps[base(27)+0x544]='nomad-sound-gate'
+                if method=='rareConstruct':
+                    word(base(62)+2,170);window(15,0x490,0x501)
+                    result=dict(nomadPresent=read(obj+0x9a),backgroundEffect=read(obj+0x98),scratchHeight=read(base(62)+2),randomCalls=rng_calls)
+                elif method=='rareInitialize':
+                    window(15,0xc06,0xcfe)
+                    result={name:struct.unpack('<I',cpu.mem_read(obj+offset,4))[0]for name,offset in dict(nomadDeadline=0x86,nomadStart=0x8a,nomadEnd=0x8e).items()}
+                    result.update(randomCalls=rng_calls,quotePlayed=read(obj+0x9c),postQuoteGate=read(obj+0x9e))
+                elif method=='rareTick':
+                    window(15,0x139f,0x1541)
+                    result=dict(events=events,nomadEnd=struct.unpack('<I',cpu.mem_read(obj+0x8e,4))[0],quotePlayed=read(obj+0x9c),postQuoteGate=read(obj+0x9e),randomCalls=rng_calls)
+                elif method=='rareConsoles':
+                    for offset in [0x1471,0x1ca2]:traps[base(17)+offset]='rare-console-ctor'
+                    traps[base(17)+0x155c]='rare-console-initialize'
+                    window(17,0x94a,0xa34)
+                    result=dict(randomCalls=rng_calls,consoles=[dict(rows=e[2],color=e[3],grid=list(struct.unpack('<42h',cpu.mem_read(e[1]+0x6a,84))))for e in events if e[0]=='console'])
+                elif method=='rareBounds':
+                    cpu.mem_write(obj+0xa0,struct.pack('<4h',*current.get('bounds',[0,0,640,480])))
+                    cpu.mem_write(nomad,struct.pack('<2H',*pointer(vtable)))
+                    cpu.mem_write(vtable+0x24,struct.pack('<2H',*trap('rare-nomad-initialize')))
+                    traps[base(28)]='rare-nomad-ctor'
+                    window(15,0x5fb,0x67c);result=dict(events=events,randomCalls=rng_calls)
+                elif method=='rareDisplay':
+                    window(17,0xd0f,0xda2)
+                    result=dict(randomCalls=rng_calls,slots=list(struct.unpack('<12h',cpu.mem_read(obj+0x94,24))))
+                else:raise ValueError('Unknown bounded original range')
+                rows.append(dict(input=current,output=result));continue
             value=call(*routines[method],parameters)
             if method!='initialize':value&=65535
             result=dict(value=value,head=read(head+0x7c),torso=read(torso+0x7c),arm=read(arm+0x7c),
@@ -225,6 +296,7 @@ def probe(source, inputs):
         except ValueError as error:result=dict(rejected=str(error))
         rows.append(dict(input=current,output=result))
     references=dict(initialize='21:0000',next='21:089a',blocked='15:185b',done='15:17d6',headReady='19:0309',tick='15:0990',tubeTick='45:063a')
+    references.update(rareConstruct='15:0490-0501',rareInitialize='15:0c06-0cfe',rareTick='15:139f-1541',rareConsoles='17:094a-0a34/1a8e',rareBounds='15:05fb-067c',rareDisplay='17:0d0f-0da2')
     return dict(sourceSha256=SOURCE_HASHES['MISSION.AD'],routines=sorted({references[row['input']['method']] for row in rows}),rows=rows)
 
 

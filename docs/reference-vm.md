@@ -75,6 +75,17 @@ Only Horta playback is qualified on this optional profile. A later Ship Panels
 Demo attempt did not initialize; those control-panel frames are not native scene
 baselines.
 
+A fresh copy with the additional driver setting `devicebitmap=off` now provides
+clean original fullscreen output for all eight Ship Panels instruments and all
+three Mission cameras. The recordings include 100 Shuttle frames, 100
+Chronometer frames with both lamp states and rolling digits, and 3,600 Mission
+frames with Scotty's orange/magenta electrical flash. The stopped, read-only
+`windows-3.11-reference-cirrus256-bitmap-ready.raw` preserves this separate
+profile. [The bitmap-profile evidence](star-trek-cirrus256-bitmap-qualification.json)
+records settings, source/capture hashes and limits. It does not qualify the
+earlier failed captures or establish whole-port, audio or historical timing
+equivalence.
+
 ## Local inputs
 
 Research files live outside the repository in

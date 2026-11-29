@@ -2,6 +2,7 @@
 import hashlib
 import json
 from pathlib import Path
+from PIL import Image
 from admission import sound_lengths
 
 
@@ -18,3 +19,23 @@ def attach_shuttle(source, out, manifest):
         cueMilliseconds={key:lengths['milliseconds'][key] for key in ('1104','1108')},
         source='PANELS11:1381..1839; 10ms minimum callback interval, position1..83, velocity±2/±10',
         backgroundSha256=proof['sha256'])
+
+
+def attach_clock(source, out, manifest):
+    proof=json.loads(Path(__file__).with_name('startrek-panels-clock.json').read_text())
+    if manifest['fonts']['105']!=proof['font105']:
+        raise ValueError('Chronometer font metrics differ from the qualified source')
+    font=out/manifest['bitmaps'][manifest['fonts']['105']['bitmap']]['file']
+    with Image.open(font) as image:
+        if hashlib.sha256(image.convert('RGBA').tobytes()).hexdigest()!=proof['fontPixelsSha256']:
+            raise ValueError('Chronometer glyphs differ from the qualified source')
+    for key,asset in proof['assets'].items():
+        if hashlib.sha256((out/asset['file']).read_bytes()).hexdigest()!=asset['sha256']:
+            raise ValueError('Chronometer artwork differs from its recorded extraction')
+        manifest['bitmaps'][key]=dict(file=asset['file'],w=asset['w'],h=asset['h'],monochrome=False)
+    manifest['clockSource']=dict(body='chronometer',wheels=[f'clock-wheel-{i}' for i in range(6)],
+        x=[353,330,150,127,105,92],wraps=[-60,-4,-60,-4,-88,52,0],
+        lamps={'1':'clock-lamp-1','2':'clock-lamp-2'},lampPositions=[[127,28],[319,28]],
+        initialLamps=[2,2],clip=[90,80,370,98],
+        cueMilliseconds=sound_lengths(source/'ST_SND.DLL')['milliseconds']['1103'],
+        source='PANELS2:1fdd..2513; 12-hour wheels,14px/s timer and mechanical carry')

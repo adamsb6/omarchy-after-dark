@@ -97,6 +97,33 @@ class MissionCloseupProbeTests(unittest.TestCase):
                 [1500,5880,9500,11520,13860,16200,18560,20900,23480,25400])
             self.assertEqual(actual['samples'][0]['rect'],[-106,214,107,267])
 
+    def test_green_face_permanent_stamp_controller(self):
+        fixtures=json.loads((ROOT/'tests/fixtures/mission-encounters-source.json').read_text())
+        with tempfile.TemporaryDirectory() as temp:
+            output=Path(temp)/'face.json'
+            for expected in [row for row in fixtures if row['encounter']=='green-face']:
+                subprocess.run([sys.executable,str(ROOT/'tools/trace_mission_closeup.py'),str(SOURCE),
+                    '--encounter','green-face','--seed',str(expected['seed']),
+                    '--clock-step-ms','2000','--output',str(output)],check=True,capture_output=True,timeout=10)
+                actual=json.loads(output.read_text())
+                self.assertEqual(actual['rasterRequests'],expected['rasterRequests'])
+                self.assertEqual(actual['samples'],expected['samples'])
+                self.assertEqual([e for e in actual['events'] if e['kind']=='play'],expected['events'])
+                self.assertEqual(actual['requestedUpdateMilliseconds'],2000)
+
+    def test_amoeba_full_initializer_motion_banks_and_final_random_state(self):
+        fixtures=json.loads((ROOT/'tests/fixtures/mission-encounters-source.json').read_text())
+        with tempfile.TemporaryDirectory() as temp:
+            output=Path(temp)/'amoeba.json'
+            for expected in [row for row in fixtures if row['encounter']=='amoeba']:
+                subprocess.run([sys.executable,str(ROOT/'tools/trace_mission_closeup.py'),str(SOURCE),
+                    '--encounter','amoeba','--seed',str(expected['seed']),'--output',str(output)],
+                    check=True,capture_output=True,timeout=15)
+                actual=json.loads(output.read_text())
+                for key in ['samples','frameRects','sourceFlip','finalRandom','durationMilliseconds']:
+                    self.assertEqual(actual[key],expected[key],key)
+                self.assertEqual([e for e in actual['events'] if e['kind']=='play'],expected['events'])
+
     def test_shared_curve_math_positive_negative_and_power_of_two_steps(self):
         expected=json.loads((ROOT/'tests/fixtures/mission-curves-source.json').read_text())
         requests=[dict(count=curve['count'],controls=curve['controls']) for curve in expected]
@@ -212,6 +239,20 @@ class MissionCloseupProbeTests(unittest.TestCase):
                 subprocess.run([sys.executable,str(ROOT/'tools/trace_mission_closeup.py'),str(SOURCE),
                     '--beam-input',str(requests),'--output',str(output)],check=True,capture_output=True,timeout=10)
                 self.assertEqual(json.loads(output.read_text()),expected)
+
+    def test_station_full_initializer_image_preparation_path_and_completion(self):
+        cases=[row for row in json.loads((ROOT/'tests/fixtures/mission-encounters-source.json').read_text()) if row['encounter']=='station']
+        self.assertEqual(len(cases),3)
+        with tempfile.TemporaryDirectory() as temp:
+            output=Path(temp)/'station.json'
+            for expected in cases:
+                subprocess.run([sys.executable,str(ROOT/'tools/trace_mission_closeup.py'),str(SOURCE),
+                    '--encounter','station','--seed',str(expected['seed']),'--output',str(output)],
+                    check=True,capture_output=True,timeout=10)
+                actual=json.loads(output.read_text())
+                for key in ['samples','path','frameRects','durationMilliseconds','bounds']:
+                    self.assertEqual(actual[key],expected[key])
+                self.assertEqual([event for event in actual['events'] if event['kind']=='play'],expected['events'])
 
 
 if __name__=='__main__':unittest.main()

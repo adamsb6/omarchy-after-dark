@@ -33,7 +33,7 @@
     },
     "head": "Original five-position35ms random walk;0..4 steps per burst;0..2499ms hold. Boundary or exhausted steps stops a head burst.",
     "arm": "Original four-position200ms walk;0..6 steps per burst;0..2499ms hold. Bounces at0/3; crossing down to1 selects sleeve0, up to2 selects sleeve1.",
-    "electrical": "Original45 logical flash/swap state and200ms/20ms timers are ported; source46 draw primitives and actual palette-manager selection are not yet implemented.",
+    "electrical": "Original45 logical flash/swap state and200ms/20ms timers are ported. Original46 lamp rectangles and polygon patches are recovered and rendered.45:10cc palette mutation is source-executed and applies only corresponding original sprite indices.",
     "rng": "Fixtures check original instruction outputs and RNG-call count, including simultaneous branch order.46 contains no RNG relocations. Full native initialseed/sharedpool timing replay is not claimed."
   },
   "geometry": {
@@ -74,13 +74,15 @@
     }
   },
   "unresolved": [
-    "Source46 procedural electrical displays/lightning artwork and20ms palette substitution need separate draw/palette qualification.",
-    "The local originalWindows capture forKirk never reached this camera; a nativeTube capture remains useful for independent raster checks.",
+    "Independent nativeCirrus256 qualification of electrical/palette raster is pending; original-code geometry and palette operations are proven.",
+    "Windows GDI polygon/ellipse boundary raster and the host palette realization/DAC are not claimed pixel-exact.",
     "Constructor/global RNG identity and native full master/audio clock replay remain unverified."
   ],
   "reproduce": [
     "PYTHONPATH=/usr/lib/python3.14/site-packages /tmp/after-dark-ytdlp-venv/bin/python tools/trace_mission_tube.py ORIGINALS --output /tmp/tube-controller.json",
     "node tests/startrek-mission-tube.mjs",
     "python tools/trek_snapshot.py mission /tmp/tube.png --width 640 --height 360 --tube-pose 0 0 0"
-  ]
+  ],
+  "electricalEvidence": "docs/star-trek-tube-electrical.json",
+  "electricalNativeQualification": "docs/star-trek-tube-electrical.json: three original Cirrus256 frames,10640 actor pixels each,2173 changed-color pixels exact in both flash variants. This does not establish whole-scene clock fidelity."
 }

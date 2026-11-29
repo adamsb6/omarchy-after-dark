@@ -346,7 +346,7 @@
       "implementation_and_uncertainty": [
         "Shuttle Panel uses original native background artwork (89983 observed pixels;17 source-inferred solid-fill pixels),4048 original-code controller cases and22 exact native ray masks across58 frames. See star-trek-shuttle-windows.json.",
         "The original scanner uses velocity\u00b12/\u00b110 and sound1104/1108 at original timer gates, rather than an immediate guessed launch cue. Cross-module RNG seed identity and historical CPU cadence remain unqualified.",
-        "The other seven instruments retain reconstructed graphics, animation and cue timing."
+        "Chronometer now uses recovered native artwork, exact digit-wheel and lamp banks, and 2408 original-code controller ticks. All 84600 instrument pixels match a native Windows frame; see star-trek-clock-windows.json. The other six instruments retain reconstructed graphics, animation and cue timing."
       ],
       "code_audit": {
         "input": "PANELS.AD, segment 10:0be5-0f16",
@@ -421,7 +421,7 @@
       ],
       "inferred": [
         "Gauge pointer motion and blink timing are approximated animation, not medically meaningful measurement.",
-        "Thirty-second case progression is reconstructed."
+        "Original seven-stage clinical and treatment branches replace the former thirty-second loop; exact audiovisual and line-break/cursor scheduling still need native comparison."
       ],
       "unknowns": [
         "Original SKSD selectors/gauges/patterns are decoded but their units and case-to-profile mapping remain unverified; they are intentionally not mislabeled as real units."

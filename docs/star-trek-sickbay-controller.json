@@ -1,0 +1,90 @@
+{
+  "module": "SICKBAY.AD",
+  "sourceSha256": "9ce03ecd5ed003b89e9aec70636e45ac3ec2913edf3c72d5094f5d824697b454",
+  "sharedSource": "AD_MOD.DLL",
+  "sharedSha256": "dbed8f20d028f94420dba25b34fea97785901f5517911f2a70a8639a0b3f3306",
+  "qualification": "129 isolated original clinical/treatment branches and 80 original weighted quote selections match the production JavaScript. The source execution explicitly disables diagnostics and treats audio as empty when qualifying clinical arithmetic. Native text, audio identity, audiovisual alignment and the original CPU cadence are separate evidence requirements.",
+  "source": {
+    "controller": "3:146e..69b9 DrawFrame dispatches four main states; clinical counter +fe has seven stages. 3:4d48..5f26 selects cases, phase deadlines, treatment entry, recovery and idle monitor states.",
+    "clinical": "New case starts at column1 with original coefficients, then after strict six-second deadlines advances through column2 and column1. Phase4 immediately enters treatment; after treatment it returns through column3 and column4. These are source-selected columns, not a uniform five-column animation.",
+    "treatment": "3:3612..482c updates at strict one-second deadlines. It uses five treatment steps, different spring/damping divisors and separate pulse/respiration column increments. The original nonzero respiration-clock comparison includes negative differences; a column5 read reaches the following contiguous gauge row, with the final gauge reaching the mode word. All are covered by original execution fixtures.",
+    "pause": "3:13f1 maps its input30 to 10000ms. Treatment completion resets the next-case deadline to now+10000ms; it is not a fixed thirty-second case loop.",
+    "standby": "3:647c..6978 loads original SKSD100 and chooses one of its five columns for the idle monitor. This preserves the original standby profile between clinical cases.",
+    "layoutRefresh": "3:28d8..28ec sets the layout deadline to now+18000000ms; 3:4d48..4d8a returns to layout initialization on expiry. Resize/new layer also creates a fresh controller.",
+    "quoteSelection": "3:6d93..6e44 samples the flattened final two pattern rows with random9, looks through segment7's exact table [1,-1,0,2,-1,3,-1,-1,4,5,-1,6], rejects the previous four positive indices for up to ten attempts, and loads base1200 plus a positive index. Zero is excluded by the original positive-ID check. The inclusive random endpoint may reach the tenth weight.",
+    "quoteEvents": "3:57c0..57f1 prepares two quotes per case. The first plays during treatment step mode-1 (3:3821/3bc8/3f8a/435a/45ce); the second plays at clinical phase2 (3:5c38..5cfb). Sound1904 is the original pulse cue (2:0362/04a3). The global sound and McCoy quote controls remain separate.",
+    "voiceClock": "3:6c9a waits for both quote deadlines before restoring pulse sound. Production uses the registered local cue duration and suppresses pulse sound while a quote is active. Decode-start lag and original driver clock effects are not independently qualified by these arithmetic fixtures.",
+    "text": "Original3:23ef..24ec initializes50ms characters and a500ms optional flash interval. Shared39:005b initializes flash-enable+48 to0; Sickbay does not enable it. Shared39:13b..286 constructs the solid pending-character caret with width=floor(maxWidth/2), height=ascent;39:609..6f8 fills it white/black. Native regular-font frames independently contain exactly7x8 white pixels. Diagnostics now age from the actual case start rather than modulo30s. Full original line-break wrapper clocks remain to be compared."
+  },
+  "validation": {
+    "oracle": "tools/sickbay_controller_oracle.py",
+    "fixture": "tests/fixtures/sickbay-original-controller.json",
+    "runtimeTest": "tests/startrek-sickbay-controller.mjs",
+    "clinicalBranches": 84,
+    "treatmentBranches": 45,
+    "quoteSelections": 80,
+    "rendererSeconds": 60,
+    "otherChecks": [
+      "Existing32 original layout and240 pointer-update fixtures still pass.",
+      "All16 Star Trek renderer smoke paths and audio inventories pass.",
+      "Production640x480 silent headless snapshot at15s inspected privately."
+    ],
+    "nativeCaret": [
+      {
+        "frame": 10,
+        "externalPath": "captures/star-trek-1992/sickbay/vga16/default/take-002/frames/000010.png",
+        "sha256": "73f5ed0ac34044ddb779f4bdfe9b8ee501740753af84a57d612ce62eb88fcc92",
+        "whitePixels": 56,
+        "boundsExclusive": [
+          190,
+          359,
+          197,
+          367
+        ]
+      },
+      {
+        "frame": 25,
+        "externalPath": "captures/star-trek-1992/sickbay/vga16/default/take-002/frames/000025.png",
+        "sha256": "84b745404367b3de6936f443ce746b058e04b93323948f6a8734c8fabee6b721",
+        "whitePixels": 56,
+        "boundsExclusive": [
+          234,
+          370,
+          241,
+          378
+        ]
+      },
+      {
+        "frame": 50,
+        "externalPath": "captures/star-trek-1992/sickbay/vga16/default/take-002/frames/000050.png",
+        "sha256": "411db244e4f63221eb775623fc21d42ef6095087cff8e997bdc16d0513248fcf",
+        "whitePixels": 56,
+        "boundsExclusive": [
+          320,
+          400,
+          327,
+          408
+        ]
+      },
+      {
+        "frame": 149,
+        "externalPath": "captures/star-trek-1992/sickbay/vga16/default/take-002/frames/000149.png",
+        "sha256": "015ed31d0ed965a58bcee2b32c1a969482e3ff764525bea5109d477a63fdc6dc",
+        "whitePixels": 56,
+        "boundsExclusive": [
+          229,
+          359,
+          236,
+          367
+        ]
+      }
+    ]
+  },
+  "limits": [
+    "The fixture does not run Windows, draw original GDI pixels or play original audio.",
+    "The bounded oracle runs only pinned original code in private memory; unknown calls, interrupts and instruction limits fail.",
+    "Exact clinical audiovisual timing, pulse lamp rasters and full line-break wrapper clocks still need independent native comparison. The solid regular-font caret geometry and RGB are qualified separately by the listed native frames.",
+    "Absent local pulse audio retains a short visual pulse fallback; this does not establish the original no-audio driver's frame-dependent lamp behavior.",
+    "No raw executable bytes, original recordings, guest disks or framebuffer images are committed."
+  ]
+}
