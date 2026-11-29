@@ -1574,6 +1574,7 @@
       if(time>570)this.stateTime=0;
     }
     communications(g,dt) {
+      if(this.setting('style','Random')==='Hortavetica 22'&&this.data.commsSource?.horta)return this.commsHorta(g,dt);
       const presets=this.data.strings['1701']||['Out to lunch.'];const selected=this.setting('message','Random');
       if(this.stateTime>30){this.stateTime=0;this.index++;}
       const labels=['Out to Lunch','Gone...','Neutral Zone','Nomad','Spock','Herbert!','Destruct','Lower Shields'];
@@ -1599,6 +1600,183 @@
       } else if(!beam && show.length<message.length){g.fillStyle='#bcbaba';g.fillRect(cursor.x,cursor.y,13,this.data.fonts?.[String(font)]?.height||24);}
       if(beam && this.stateTime<3){g.fillStyle='#bbb6c9';for(let i=0;i<60;i++)g.fillRect(x+rand(0,width),y+rand(0,60),1,rand(1,10));}
       if(this.t>this.next){this.cue(horta?1700:beam?1900:zap?1910:1100);this.next=this.t+30;}
+    }
+    commsHorta(g,dt) {
+      const selected=this.setting('message','Random'),custom=this.setting('custom-message','Live long and prosper.');
+      const labels=['Out to Lunch','Gone...','Neutral Zone','Nomad','Spock','Herbert!','Destruct','Lower Shields'];
+      const presets=this.data.strings['1701']||['Out to lunch.'],key=selected+'\0'+custom,width=Math.floor(this.w),height=Math.floor(this.h);
+      let s=this.commsHortaScene;
+      const start=()=>{
+        const index=selected==='Random'?this.index%presets.length:Math.max(0,labels.indexOf(selected));
+        s=this.commsHortaCreate(width,height,selected==='Custom'?custom:presets[index%presets.length],0);
+        Object.assign(s,{layer:this.layer,key,clock:0,accum:0});this.commsHortaScene=s;
+        window.AfterDarkAudio?.stopChannel?.('star-trek:'+this.mode);this.commsHortaTick(s,0,emit);
+      };
+      const emit=event=>{if(event.kind==='cue')this.cue(event.cue);else if(event.kind==='stop')window.AfterDarkAudio?.stopChannel?.('star-trek:'+this.mode);};
+      if(!s||s.layer!==this.layer||s.key!==key||s.width!==width||s.height!==height)start();
+      else if(s.doneAt!==null&&s.clock-s.doneAt>this.data.commsSource.horta.idle){this.index++;start();}
+      else{
+        // Source deadlines are milliseconds, but callback-driven movement has
+        // no universal historical refresh. A bounded20ms logical caller clock
+        // preserves ordering independently of30/60/144Hz display refresh.
+        s.accum+=clamp(dt,0,.25)*1000;
+        while(s.accum>=20-1e-8){s.accum-=20;s.clock+=20;this.commsHortaTick(s,s.clock,emit);}
+      }
+      this.drawCommsHorta(g,s);
+    }
+    commsHortaAtlas() {
+      if(this.commsHortaArt?.layer===this.layer)return this.commsHortaArt;
+      const source=this.data.commsSource.horta,palette=new Map(source.actorPalette.map(([a,b])=>[a.join(','),b]));
+      const create=(width,height)=>{const image=document.createElement('canvas');image.width=width;image.height=height;return image;};
+      const bank=definition=>{
+        const image=create(definition.offsets.at(-1),definition.height),g=image.getContext('2d');
+        definition.frames.forEach((rid,i)=>g.drawImage(this.images[String(rid)],definition.offsets[i],0));
+        const pixels=g.getImageData(0,0,image.width,image.height);
+        for(let i=0;i<pixels.data.length;i+=4){if(!pixels.data[i+3])continue;const rgb=palette.get(Array.from(pixels.data.slice(i,i+3)).join(','));if(rgb)pixels.data.set(rgb,i);}
+        g.putImageData(pixels,0,0);
+        const flipped=create(image.width,image.height),fg=flipped.getContext('2d');fg.translate(image.width,0);fg.scale(-1,1);fg.drawImage(image,0,0);
+        return [image,flipped];
+      };
+      const tile=create(20,21),tg=tile.getContext('2d');tg.drawImage(this.images[String(source.tile)],0,0);
+      const pixels=tg.getImageData(0,0,20,21),ink=[136,119,144];
+      // The original monochrome scratch copy maps black text to the selected
+      // gray foreground and white bits to its black background. This rare
+      // NO KILL tile's native raster remains a separate qualification limit.
+      for(let i=0;i<pixels.data.length;i+=4)pixels.data.set(pixels.data[i]===0?ink:[0,0,0],i);
+      tg.putImageData(pixels,0,0);
+      return this.commsHortaArt={layer:this.layer,horta:bank(source.horta),redshirt:bank(source.redshirt),tile};
+    }
+    drawCommsHorta(g,s) {
+      const source=this.data.commsSource.horta,art=this.commsHortaAtlas();g.fillStyle='#000';g.fillRect(0,0,s.width,s.height);
+      for(const row of s.visible){
+        const [x,y,right,bottom]=row.rect;g.fillStyle='#000';g.fillRect(x,y,right-x,bottom-y);
+        if(row.glyph===null)g.drawImage(art.tile,x,y);
+        else this.bitmapText(g,row.glyph,x,y,10000,104,source.ink);
+      }
+      const paint=(actor,bank)=>{const [x,y,r,b]=actor.rect,[sx,sy,sr,sb]=actor.image;
+        if(r<=0||x>=s.width||b<=0||y>=s.height)return;
+        g.drawImage(bank[s.direction?0:1],sx,sy,sr-sx,sb-sy,x,y,r-x,b-y);
+      };
+      // Retain opaque black actor pixels when covering carved lettering.
+      paint(s.redshirt,art.redshirt);paint(s.horta,art.horta);
+    }
+    commsHortaMeasure(text) {
+      const font=this.data.fonts['104'],width=this.data.bitmaps[font.bitmap].w;
+      return Array.from(String(text)).reduce((sum,char)=>{const i=char.charCodeAt(0)-font.first;
+        return sum+(font.offsets[i]===undefined?font.space:(font.offsets[i+1]??width)-font.offsets[i]);},0);
+    }
+    commsHortaWrap(text,bounds) {
+      const font=this.data.fonts['104'],available=bounds[2]-bounds[0]-font.space,lines=[];let start=0;
+      while(start<text.length){
+        let newline=start;while(newline<text.length&&!/[\r\n]/.test(text[newline]))newline++;
+        const part=text.slice(start,newline);
+        if(this.commsHortaMeasure(part)<=available){lines.push(part);start=newline+1;continue;}
+        let cut=0,advance=0;
+        for(let i=0;i<part.length;i++){
+          const char=part[i];let end,next;
+          if(/\s/.test(char)){if(i&&/\s/.test(part[i-1]))continue;end=i;next=i+1;}
+          else if('-!?;:'.includes(char)){end=i+1;next=i+1;}else continue;
+          while(next<part.length&&/\s/.test(part[next]))next++;
+          if(end>0&&this.commsHortaMeasure(part.slice(0,end))<=available){cut=end;advance=next;}
+        }
+        if(!cut){for(let i=1;i<=part.length;i++){if(this.commsHortaMeasure(part.slice(0,i))>available)break;cut=i;}cut=Math.max(1,cut);advance=cut;}
+        lines.push(part.slice(0,cut));start+=advance;
+      }
+      const height=font.ascent+font.descent+this.data.commsSource.horta.lineSpacing;
+      return lines.filter((_,i)=>i===0||bounds[1]+font.ascent+i*height<=bounds[3]);
+    }
+    commsHortaCreate(width,height,message,now=0,random=()=>Math.floor(Math.random()*32768)) {
+      const tx=Math.trunc,left=width<200?0:tx(tx((width-200)*60/100)/2),top=height<20?0:tx(tx((height-20)*80/100)/2);
+      const bottom=height<20?height:height-tx(tx((height-20)*40/100)/2);
+      const jx=Math.max(4,tx(((left*40)<<16>>16)/100)),jy=Math.max(4,tx(((top*40)<<16>>16)/100));
+      let bounds=[left,top,width-left,bottom];const dy=random()%(2*jy)-jy,dx=random()%(2*jx)-jx;
+      bounds=bounds.map((n,i)=>n+(i%2?dy:dx));const extra=random()%8-4;bounds=bounds.map((n,i)=>n+(i%2?0:extra));
+      const source=this.data.commsSource.horta;
+      const s={width,height,bounds,random,lines:this.commsHortaWrap(String(message),bounds),line:0,visible:[],pending:null,doneAt:null,
+        main:1,char:0,x:0,y:0,direction:1,gag:0,gagStarted:0,soundActive:0,special:0,patch:0,phase:0,hortaFrame:0,redshirtFrame:0,
+        step:source.step,originalStep:source.step,hortaInterval:source.interval,redshirtInterval:source.interval,
+        hortaLast:now,redshirtLast:now,soundLast:0,soundWait:0,lead:0,lag:0,velocity:0,position:0,
+        horta:{image:[0,0,50,24],mask:[0,0,50,24],rect:[-50,0,0,24]},
+        redshirt:{image:[0,0,29,33],mask:[0,0,29,33],rect:[-29,24,0,57]}};
+      if(s.lines.length)this.commsHortaCue(s,now);else{s.main=2;s.doneAt=now;}
+      return s;
+    }
+    commsHortaCue(s,now) {
+      const font=this.data.fonts['104'];s.text=s.lines[s.line];s.main=1;s.char=s.direction?0:s.text.length-1;
+      s.x=s.bounds[0]+(s.direction?0:this.commsHortaMeasure(s.text));s.y=s.bounds[1]+font.ascent+s.line*(font.ascent+font.descent+this.data.commsSource.horta.lineSpacing);
+      s.gag=Number((s.random()>>4)%100<50);s.phase=0;s.hortaLast=s.redshirtLast=now;s.gagStarted=0;
+      const width=s.horta.rect[2]-s.horta.rect[0],height=s.horta.rect[3]-s.horta.rect[1],x=s.direction?-width:s.width;
+      s.horta.rect=[x,s.y-height,x+width,s.y];s.soundLast=0;s.soundActive=0;s.special=0;
+      // LineBreaker36 cues the final line, then calls virtual Done. Horta's
+      // override5:2403 marks its final-line encounter before base Done.
+      if(s.line===s.lines.length-1)s.special=1;
+    }
+    commsHortaTime(s,now,emit=()=>{},drawChar=()=>this.commsHortaGlyph(s,emit)) {
+      const move=(r,x,y)=>r.map((n,i)=>n+(i%2?y:x)),intersect=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];
+      const source=this.data.commsSource.horta,random=s.random;
+      const frame=(actor,index,bank,reverse,redshirt=false)=>{
+        const offsets=bank.offsets;let left=offsets[index],right=offsets[index+1];
+        if(reverse){[left,right]=[offsets.at(-1)-right-1,offsets.at(-1)-left-1];if(redshirt&&index===2){left++;right++;}}
+        actor.image=[left,0,right,bank.height];actor.mask=actor.image.slice();actor.rect[2]=actor.rect[0]+right-left;
+      };
+      if(s.gag&&!s.gagStarted){
+        s.gagStarted=1;const lead=s.special?100:random()%50+50,lag=s.special?33:random()%50+50;
+        s.lead=(lead*65536)>>>0;s.lag=(lag*65536)>>>0;s.velocity=Math.trunc(s.width*s.step*65536/(s.width+lead-lag))>>>0;
+        s.horta.rect=move(s.horta.rect,s.direction?-lead:lead,0);
+        const w=s.redshirt.rect[2]-s.redshirt.rect[0],h=s.redshirt.rect[3]-s.redshirt.rect[1],x=s.direction?-w:s.width;
+        s.redshirt.rect=[x,s.y-h,x+w,s.y];s.position=(x*65536)>>>0;
+      }
+      if(s.phase===4)return;
+      if(s.gag&&((now-s.redshirtLast)>>>0)>s.redshirtInterval){
+        s.redshirtLast=now;s.redshirtFrame=(s.redshirtFrame+1)%4;frame(s.redshirt,s.redshirtFrame,source.redshirt,!s.direction,true);
+        s.position=(s.position+(s.direction?s.velocity:-s.velocity))>>>0;
+        s.redshirt.rect=move(s.redshirt.rect,(s.position>>16)-s.redshirt.rect[0],0);
+      }
+      if(((now-s.hortaLast)>>>0)>s.hortaInterval){
+        s.hortaLast=now;s.hortaFrame=(s.hortaFrame+1)%3;frame(s.horta,s.hortaFrame,source.horta,!s.direction);
+        s.horta.rect=move(s.horta.rect,s.direction?s.step:-s.step,0);
+        const r=s.horta.rect,center=r[0]+Math.trunc((r[2]-r[0])/2);
+        if(s.phase<=2){
+          if(s.phase===0)s.phase=1;
+          if(s.direction?s.x<center+3:s.x>center-7){s.patch=0;drawChar();if(s.phase===1){s.phase=2;s.soundWait=0;}}
+          if(s.main!==1){s.soundWait=0;s.phase=3;s.main=1;}
+        }else if(s.phase===3){
+          if(s.special&&!intersect(r,[70,0,s.width-70,s.height])){s.patch=1;s.x=center+(s.direction?-9:-12);s.y=r[1];if((random()>>4)%100<4)drawChar();}
+          if(!intersect(r,[0,0,s.width,s.height])){
+            s.phase=4;s.direction=1-s.direction;s.main=0;
+            for(let i=1;i<=4;i++)emit({kind:'flip',canvas:'canvas'+i,rect:i<=2?[0,0,144,24]:[0,0,89,33],flags:[1,0]});
+          }
+        }
+      }
+    }
+    commsHortaGlyph(s,emit=()=>{}) {
+      const font=this.data.fonts['104'];emit({kind:'fill',colour:[0,0,0],rect:[-1000,-1000,1000,1000]});let rect,glyph;
+      if(s.patch){
+        emit({kind:'copy',target:'canvas6',source:'canvas5',sourceRect:[0,0,20,21],destRect:[0,0,20,21]});emit({kind:'cue',cue:1700});
+        rect=[s.x,s.y,s.x+20,s.y+21];s.special=0;glyph=null;
+      }else{
+        glyph=s.text[s.char]||'\0';const width=this.commsHortaMeasure(glyph);
+        emit({kind:'text',text:glyph,xy:[0,font.ascent],font:'104',colour:[34816,30464,36864]});
+        rect=s.direction?[s.x,s.y-font.ascent,s.x+width,s.y+font.descent]:[s.x-width,s.y-font.ascent,s.x,s.y+font.descent];s.x+=s.direction?width:-width;
+      }
+      const dy=(s.random()>>4)%2-1,dx=(s.random()>>4)%3-1;
+      s.pending={glyph,rect:rect.map((n,i)=>n+(i%2?dy:dx))};
+      s.char=(s.char+(s.direction?1:-1))&65535;if(s.direction?s.char>=s.text.length:(s.char&32768)!==0)s.main=0;
+    }
+    commsHortaTick(s,now,emit=()=>{}) {
+      if(s.lines.length)this.commsHortaTime(s,now,emit);
+      if(s.pending){
+        const rect=s.pending.rect;emit({kind:'copy',target:'screen',source:'canvas6',sourceRect:[0,0,rect[2]-rect[0],rect[3]-rect[1]],destRect:rect});
+        s.visible.push(s.pending);s.pending=null;
+      }
+      if(s.main===0&&s.line+1<s.lines.length){s.line++;this.commsHortaCue(s,now);}
+      if(s.main===0&&s.doneAt===null)s.doneAt=now;
+      if(s.phase===4)return;
+      if((s.phase===0||s.phase===1)&&!s.soundActive){s.soundLast=now;s.soundActive=1;s.soundWait=0;}
+      if(((now-s.soundLast)>>>0)>s.soundWait){
+        emit({kind:'stop'});s.soundLast=now;
+        if(s.phase===2){emit({kind:'cue',cue:1700});s.soundWait=Math.trunc(this.data.commsSource.horta.cueMilliseconds['1700']*((s.random()>>4)%121+20)/100);}
+      }
     }
     firstCommsCursor(text,x,y,width,id) {
       const font=this.data.fonts?.[String(id)],image=font&&this.images[font.bitmap];

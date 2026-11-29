@@ -357,6 +357,7 @@
     "scope": "640x480 default reference guest only; fixed extra draw count, not a claim of originalCPU timing at other viewports"
   },
   "qualification": [
+    "The reported native draw counts are RGB-equivalent visible stream lengths fitted to the final frames, not counters read from guest memory. Fully occluded, offscreen or black draws outside those fitted ranges may be unobservable. These stream lengths support density calibration without claiming the exact number of original CPU drawing calls.",
     "Runtime retains original logical sourceRGB. The original Cirrus hardware palette realizes sampler offset-1 as offset-11; this observed alias is applied ONLY in the native comparison, not production. Its lower GDI/DrawColorizedImage cause remains unresolved.",
     "Stars-only frame counts recovered by inverting the original32bitLCG from matching glyph positions, then fitting stream start/end against every nativepixel. No histogram-only density estimate.",
     "The complete cloud frame and five star fields compare all307200pixels. SourceRGB-to-guestDAC mapping is declared below. No exactAV timing or fullmodule startup RNG identity is claimed.",

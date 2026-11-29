@@ -81,8 +81,12 @@ assert.ok(!sprites.some(draw=>[3430,3330].includes(draw.id)),'Viewscreen frame i
 const comms=make('communications',{style:'Subspace 24'}),commsSprites=[];
 comms.draw=(_g,id)=>commsSprites.push(id);comms.stateTime=10;comms.communications(ctx,.1);
 assert.ok(commsSprites.includes(2605),'Subspace messages carry the original Starfleet delta');
-comms.el.settings.style='Hortavetica 22';commsSprites.length=0;comms.communications(ctx,.1);
-assert.ok(commsSprites.some(id=>id>=1640&&id<=1642),'Hortavetica is drawn by the Horta, not a monochrome redshirt sprite');
+comms.el.settings.style='Hortavetica 22';commsSprites.length=0;let hortaText;
+comms.drawCommsHorta=(_g,state)=>{hortaText=state;};comms.communications(ctx,0);
+assert.deepEqual(Array.from(comms.data.commsSource.horta.horta.frames),[1640,1641,1642]);
+assert.deepEqual(Array.from(comms.data.commsSource.horta.redshirt.frames),[1625,1626,1627,1628]);
+for(let i=0;i<100;i++)comms.communications(ctx,.1);
+assert.ok(hortaText.visible.length>0,'Original Horta controller commits glyphs after actor motion');
 assert.ok(!commsSprites.includes(2605));
 
 const panels=make('ship-panels');panels.panel=()=>assert.fail('Original instruments do not use a generic title frame');

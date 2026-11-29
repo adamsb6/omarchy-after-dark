@@ -22,6 +22,7 @@ from adpanels import attach_shuttle, attach_clock, attach_intercom, attach_coola
 from adfrontier import projection_data as frontier_projection_data
 from adspace import space_data
 from adtholian import tholian_data
+from adcomms import attach_comms
 
 ROOT = Path(__file__).resolve().parents[1]
 MODULES = {
@@ -432,6 +433,7 @@ def export_metadata(source):
             range(100, 106) if original in ('COMMS', 'FINAL') else
             (100, 101, 102, 105) if original == 'PANELS' else range(100, 103))
         if original == 'FINAL': attach_final_console(path.parent, manifest)
+        if original == 'COMMS': attach_comms(source, manifest)
         if original == 'PANELS':
             attach_shuttle(source, path.parent, manifest)
             attach_clock(source, path.parent, manifest)
@@ -518,6 +520,7 @@ def export(source):
             range(100, 106) if original in ('COMMS', 'FINAL') else
             (100, 101, 102, 105) if original == 'PANELS' else range(100, 103))
         if original == 'FINAL': attach_final_console(out, manifest)
+        if original == 'COMMS': attach_comms(source, manifest)
         if original == 'PANELS':
             attach_shuttle(source, out, manifest)
             attach_clock(source, out, manifest)

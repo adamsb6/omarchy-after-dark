@@ -1,0 +1,450 @@
+{
+  "schemaVersion": 1,
+  "scope": "Finite native original font masks, realized ink RGB and opaque actor-bank pixels only",
+  "cases": [
+    {
+      "style": "subspace-24",
+      "frame": 200,
+      "font": "103",
+      "text": "C",
+      "xy": [
+        126,
+        188
+      ],
+      "originalRGBWords": [
+        65280,
+        48128,
+        4352
+      ],
+      "nativeRGB": [
+        255,
+        191,
+        16
+      ],
+      "capture": "captures/star-trek-1992/communications/cirrus256-bitmap/subspace-24/take-001/frames/000200.png",
+      "frameSHA256": "358e7c786f9f266ce383f0fc1167e36dc0ef970b5d292fc20398fae8df19628b",
+      "bounds": [
+        126,
+        188,
+        150,
+        214
+      ],
+      "maskSHA256": "68b70c731899bbb919def91b01c127a7202401664d888a23b8911bc13943aa14",
+      "inkPixels": 286,
+      "differentPixels": 0
+    },
+    {
+      "style": "hortavetica-22",
+      "frame": 75,
+      "font": "104",
+      "text": "C",
+      "xy": [
+        168,
+        223
+      ],
+      "originalRGBWords": [
+        34816,
+        30464,
+        36864
+      ],
+      "nativeRGB": [
+        136,
+        119,
+        144
+      ],
+      "capture": "captures/star-trek-1992/communications/cirrus256-bitmap/hortavetica-22/take-001/frames/000075.png",
+      "frameSHA256": "0b4d85bdff194685fb06bad5369f76741be32dbded87f1c1695685e00cc14edd",
+      "bounds": [
+        168,
+        223,
+        183,
+        244
+      ],
+      "maskSHA256": "04349162d184642f771a41f3edaf61fd18575058d4e19c84b9633484e6106088",
+      "inkPixels": 67,
+      "differentPixels": 0
+    },
+    {
+      "style": "zap-klingon-30",
+      "frame": 75,
+      "font": "103",
+      "text": "INTERCEPTED",
+      "cropToInk": true,
+      "originalRGBWords": [
+        65535,
+        0,
+        0
+      ],
+      "nativeRGB": [
+        255,
+        0,
+        0
+      ],
+      "capture": "captures/star-trek-1992/communications/cirrus256-bitmap/zap-klingon-30/take-001/frames/000075.png",
+      "frameSHA256": "b9e70eec20a16c1406960fb0f75617c312b1317595d0c4a707b705830f5ce508",
+      "bounds": [
+        274,
+        168,
+        511,
+        186
+      ],
+      "maskSHA256": "5363ab8ce0dde0a7a938e8315ffe227c6dadce05e7d8694214552bdbe477a267",
+      "inkPixels": 2838,
+      "differentPixels": 0
+    }
+  ],
+  "actorPalette": [
+    [
+      [
+        153,
+        102,
+        51
+      ],
+      [
+        152,
+        103,
+        48
+      ]
+    ],
+    [
+      [
+        102,
+        102,
+        0
+      ],
+      [
+        103,
+        103,
+        0
+      ]
+    ],
+    [
+      [
+        68,
+        68,
+        68
+      ],
+      [
+        71,
+        71,
+        71
+      ]
+    ],
+    [
+      [
+        0,
+        0,
+        51
+      ],
+      [
+        0,
+        0,
+        48
+      ]
+    ],
+    [
+      [
+        51,
+        102,
+        102
+      ],
+      [
+        48,
+        103,
+        103
+      ]
+    ],
+    [
+      [
+        153,
+        51,
+        0
+      ],
+      [
+        152,
+        48,
+        0
+      ]
+    ],
+    [
+      [
+        102,
+        51,
+        0
+      ],
+      [
+        103,
+        48,
+        0
+      ]
+    ],
+    [
+      [
+        102,
+        0,
+        0
+      ],
+      [
+        103,
+        0,
+        0
+      ]
+    ],
+    [
+      [
+        204,
+        153,
+        102
+      ],
+      [
+        207,
+        152,
+        103
+      ]
+    ],
+    [
+      [
+        119,
+        119,
+        119
+      ],
+      [
+        119,
+        119,
+        119
+      ]
+    ],
+    [
+      [
+        51,
+        51,
+        0
+      ],
+      [
+        48,
+        48,
+        0
+      ]
+    ],
+    [
+      [
+        136,
+        0,
+        0
+      ],
+      [
+        136,
+        0,
+        0
+      ]
+    ],
+    [
+      [
+        0,
+        51,
+        51
+      ],
+      [
+        0,
+        48,
+        48
+      ]
+    ],
+    [
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0
+      ]
+    ],
+    [
+      [
+        34,
+        0,
+        0
+      ],
+      [
+        32,
+        0,
+        0
+      ]
+    ],
+    [
+      [
+        153,
+        102,
+        102
+      ],
+      [
+        152,
+        103,
+        103
+      ]
+    ],
+    [
+      [
+        68,
+        0,
+        0
+      ],
+      [
+        71,
+        0,
+        0
+      ]
+    ],
+    [
+      [
+        153,
+        0,
+        0
+      ],
+      [
+        152,
+        0,
+        0
+      ]
+    ],
+    [
+      [
+        187,
+        0,
+        0
+      ],
+      [
+        184,
+        0,
+        0
+      ]
+    ],
+    [
+      [
+        17,
+        17,
+        17
+      ],
+      [
+        16,
+        16,
+        16
+      ]
+    ],
+    [
+      [
+        34,
+        34,
+        34
+      ],
+      [
+        32,
+        32,
+        32
+      ]
+    ]
+  ],
+  "actors": [
+    {
+      "frame": 50,
+      "bitmap": 1642,
+      "xy": [
+        142,
+        215
+      ],
+      "flip": false,
+      "capture": "captures/star-trek-1992/communications/cirrus256-bitmap/hortavetica-22/take-001/frames/000050.png",
+      "frameSHA256": "a7e71a3853640b8deec74fc357a032812b4cfcc47b1cbcde015b22c79b8bc9e3",
+      "assetSHA256": "7a4dbfc2ede685dfcaf0e148d227ed3f7517f3df694220b628e66926cb2438b3",
+      "opaquePixels": 805,
+      "differentPixels": 0
+    },
+    {
+      "frame": 75,
+      "bitmap": 1641,
+      "xy": [
+        280,
+        215
+      ],
+      "flip": false,
+      "capture": "captures/star-trek-1992/communications/cirrus256-bitmap/hortavetica-22/take-001/frames/000075.png",
+      "frameSHA256": "0b4d85bdff194685fb06bad5369f76741be32dbded87f1c1695685e00cc14edd",
+      "assetSHA256": "4c3d663f9a1adad212036c8ade5f911259c971cffb31f5b1135c7851c175ea50",
+      "opaquePixels": 794,
+      "differentPixels": 0
+    },
+    {
+      "frame": 100,
+      "bitmap": 1640,
+      "xy": [
+        418,
+        215
+      ],
+      "flip": false,
+      "capture": "captures/star-trek-1992/communications/cirrus256-bitmap/hortavetica-22/take-001/frames/000100.png",
+      "frameSHA256": "cd0710e1bea24db0d411b27fdd2770163bbc56c99fb465870faad102f7f4f606",
+      "assetSHA256": "361ebc0d3826dc19a81321bfb719d5894ca9ddffd6523181af91d2e902f6b858",
+      "opaquePixels": 873,
+      "differentPixels": 0
+    },
+    {
+      "frame": 125,
+      "bitmap": 1641,
+      "xy": [
+        550,
+        215
+      ],
+      "flip": false,
+      "capture": "captures/star-trek-1992/communications/cirrus256-bitmap/hortavetica-22/take-001/frames/000125.png",
+      "frameSHA256": "12ae98b6810f44118838cad5e844d2b4ad771c87c7592801cce2c2163c55343c",
+      "assetSHA256": "4c3d663f9a1adad212036c8ade5f911259c971cffb31f5b1135c7851c175ea50",
+      "opaquePixels": 794,
+      "differentPixels": 0
+    },
+    {
+      "frame": 200,
+      "bitmap": 1626,
+      "xy": [
+        334,
+        237
+      ],
+      "flip": true,
+      "capture": "captures/star-trek-1992/communications/cirrus256-bitmap/hortavetica-22/take-001/frames/000200.png",
+      "frameSHA256": "56e5d70cb622686a60ac45abadc4e3efcb7d7a91c92d497db67dcf2a9de5779c",
+      "assetSHA256": "9eaaa3afd1af77d17db53d2a5c5f1b60131606a6aa0c28310c044019b3f3d81d",
+      "opaquePixels": 255,
+      "differentPixels": 0
+    },
+    {
+      "frame": 300,
+      "bitmap": 1626,
+      "xy": [
+        63,
+        268
+      ],
+      "flip": false,
+      "capture": "captures/star-trek-1992/communications/cirrus256-bitmap/hortavetica-22/take-001/frames/000300.png",
+      "frameSHA256": "865359a45862ecf7c96838fa28b51030ceb6fb157b10d6fe778e044bd765ca09",
+      "assetSHA256": "9eaaa3afd1af77d17db53d2a5c5f1b60131606a6aa0c28310c044019b3f3d81d",
+      "opaquePixels": 255,
+      "differentPixels": 0
+    },
+    {
+      "frame": 325,
+      "bitmap": 1628,
+      "xy": [
+        182,
+        268
+      ],
+      "flip": false,
+      "capture": "captures/star-trek-1992/communications/cirrus256-bitmap/hortavetica-22/take-001/frames/000325.png",
+      "frameSHA256": "ec947d29f5a0ec88e60b641f1072a6edca1b387f3d6dd7678a08144519e6a029",
+      "assetSHA256": "4caa708c7c654821dfc623c2ea4f929c5c0cc5574dcf2a48d562b795928f6d08",
+      "opaquePixels": 233,
+      "differentPixels": 0
+    }
+  ]
+}

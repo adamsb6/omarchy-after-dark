@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 1,
+  "module": "communications",
+  "original": "Supplied Windows1992 COMMS.AD, AD_MOD.DLL, ST_RESDB.DLL and ST_SND.DLL",
+  "sourceHashes": {
+    "ST_SND.DLL": "127044f4e7c86ed7b6a024061f80bbd7b153235ded34465ba6b46b095908cd17",
+    "COMMS.AD": "18519debd33ec0b32df6b27561391ab121ef83b2ef97f5b40df8d07b7dc29e85",
+    "AD_MOD.DLL": "dbed8f20d028f94420dba25b34fea97785901f5517911f2a70a8639a0b3f3306",
+    "ST_RESDB.DLL": "6d877ba1d72b901e1f97ad1d3c95bfb42a4edb7653f0b26539fa4b20a5907656"
+  },
+  "sourceCode": [
+    "COMMS3:0cf8..0d7f chooses Subspace40%, Beam30%, Hortavetica20%, Zap Klingon10%; Subspace/Beam secondary (rand>>4)%100<75 selects large rather than small. Random is not a four-style round robin.",
+    "COMMS3:0e2f..0f0c runs LineBreaker.Time before style.DoDrawFrame. Once thread state is0 it latches a clock; only strictly after style.GetIdleTime does it Empty and WantRestart. Constructor idle holds are9000ms Subspace/Klingon,4000ms Horta,3000ms Beam.",
+    "COMMS6:0aeb..0b98 loads heading font103/footer101 once and selects one as body font: argument1 selects101, otherwise103. COMMS6:1958..19e1 starts1910 only for non-Klingon and (rand>>4)%100<=20. Its actual sound length blocks main text and ancillary thread work; strict expiry returns before typing resumes.",
+    "COMMS6:0fce/1020 bypass Latin text when the Klingon flag is true. Blank107e..1622 copies random2610..2619 glyphs; its footer is INTERCEPTED KLINGON TRANSMISSION. It does not receive1910. The real LineBreaker can nevertheless return state1 between its input lines and trigger a1100/1101 typing beep.",
+    "COMMS5:0481 constructor loads Horta1640..1642 and redshirts1625..1628, plus font104 and tile2630. Source5:18e5 Cue alternates travel direction between lines and selects a redshirt encounter through (rand>>4)%100<50. Source5:1b67 Time moves actual Sprite51 objects and drives custom DrawChar25fc.",
+    "COMMS5:25fc..2abc draws each glyph into a scratch canvas and jitters its destination by x=(rand>>4)%3-1,y=(rand>>4)%2-1. HortaSprite8:00c1 sets a pending glyph rectangle; original8:00f0 copies its zero-based glyph buffer to that rectangle and clears the pending flag.",
+    "COMMS5:2438..25f3 phase2 restarts1700 on strict elapsed>wait with wait=WAV_length*((rand>>4)%121+20)/100; other phases issue Stop according to the original independent clocks. No invented fixed30s trigger is needed.",
+    "Sprite51:0427..0464 GetSpriteRect selects the pending+30 rect while dirty flag+48 is nonzero; the previous+28 rect alone is insufficient for observing motion.",
+    "COMMS6 explicitly loads colored logo2605 as well as monochrome2600. The colored logo is not evidence of a framework depth substitution. That earlier research hypothesis was discarded before production changes."
+  ],
+  "qualified": {
+    "oracle": "tools/comms_text_oracle.py",
+    "canvasContracts": "tools/comms_canvas_oracle.py",
+    "fixture": "tests/fixtures/comms-original-threads.json",
+    "styles": [
+      "subspace10",
+      "subspace24",
+      "klingon30",
+      "horta22"
+    ],
+    "callbacks": 2500,
+    "callerClockStepMilliseconds": 20,
+    "nativeTypography": "docs/star-trek-comms-typography.json",
+    "nativeTypographyReproducer": "tools/compare_comms_typography.py",
+    "nativeMaskCases": 3,
+    "nativeMaskDifferentPixels": 0,
+    "contracts": [
+      "Actual original COMMS constructors/initialization/blank/thread Time/DoDrawFrame execute, with AD_MOD36 LineBreaker,39 SlowText,41 TextThread,51 Sprite and47/49/50 construction helpers in bounded one MiB private memory.",
+      "Memory allocation, original STFT metrics, image/resource metadata, canvas operations, clock and sound device are declared in-memory contracts. Unknown imports/code, interrupts, relocation cycles, heap and instruction/time bounds abort. No original Windows or host API is exposed.",
+      "Horta Background.Validate executes actual COMMS8 pending glyph copy through a nonrecursive emulator trampoline. Dirty-region rasterization is explicitly opaque; actor snapshots use the source GetSpriteRect pending-rectangle rule.",
+      "Original integer WAV lengths and sound identities are inputs to control flow. Only cue/stop metadata is exported; there is no host playback or claim of native PCM identity/AV synchronization.",
+      "Native mask proof independently establishes font103 gold C, font103 red INTERCEPTED and font104 gray C, retaining original RGB words and finite native realized RGB separately. It does not define a universal pen/palette conversion."
+    ],
+    "extendedHortaReplayCallbacks": 20000,
+    "extendedHortaFixture": "tests/fixtures/comms-horta-replays.json",
+    "runtimeTest": "tests/startrek-comms-horta.mjs",
+    "nativeActorSamples": 7,
+    "nativeOpaqueActorPixels": 4009,
+    "nativeActorDifferentPixels": 0
+  },
+  "nativeCaptureInventory": [
+    {
+      "style": "subspace-10",
+      "frames": 450,
+      "framesPerSecond": 10,
+      "wallSeconds": 45,
+      "message": "Neutral Zone",
+      "manifestSHA256": "2054971db7b1998764010e7ab54440c2adf34777cf27a634e70a814f8a40d521",
+      "settingsSHA256": "a0f9a543e365c66dd1b8de74a87bd9ee3878854bf72819ce475270029d5d8879"
+    },
+    {
+      "style": "subspace-24",
+      "frames": 450,
+      "framesPerSecond": 10,
+      "wallSeconds": 45,
+      "message": "Neutral Zone",
+      "manifestSHA256": "0556b34363e492a823f9179774f9d1be0d400da531b4bd0defa54ad451021ed6",
+      "settingsSHA256": "d5b86e0cb589c20e336663e2dd298504a0d77019f9188ba2268cf094257a11ff"
+    },
+    {
+      "style": "zap-klingon-30",
+      "frames": 450,
+      "framesPerSecond": 10,
+      "wallSeconds": 45,
+      "message": "Neutral Zone",
+      "manifestSHA256": "ff303785128029495d2b8d605279745e212462c2fb1febc6012d634c89aa21bd",
+      "settingsSHA256": "80050fb47abaa0c2d5d05d8852bedf8638d84c36c9a01767684324672d9b34d4"
+    },
+    {
+      "style": "hortavetica-22",
+      "frames": 450,
+      "framesPerSecond": 10,
+      "wallSeconds": 45,
+      "message": "Neutral Zone",
+      "manifestSHA256": "5c1907ab1fa44316c8241d8e81941cdfc08ed36751053dc634d46e5234eecc6a",
+      "settingsSHA256": "eb36faafc791735636a32e4947f017b0fd09dac15e1751f75ee1ea6ce9484b58"
+    },
+    {
+      "style": "beam-10",
+      "frames": 450,
+      "framesPerSecond": 10,
+      "wallSeconds": 45,
+      "message": "Neutral Zone",
+      "manifestSHA256": "82be6c1bb5b5f0255b8a691cb5caeb195813b7e30b00a29c50a44813b342df3e",
+      "settingsSHA256": "ac32f64cb63f46256f09f7a3e0a55a8e225eaa94ac3e634371baf52c93af625a"
+    },
+    {
+      "style": "beam-24",
+      "frames": 450,
+      "framesPerSecond": 10,
+      "wallSeconds": 45,
+      "message": "Neutral Zone",
+      "manifestSHA256": "e7391c077ec77c12fa94a9d3c00221b80c2d442b02b7da1d41f7d1b17f8dfa41",
+      "settingsSHA256": "dfd83a8be5ad6879870af6879dd7a7efd02394b52be221dca7a1d7ff6063dcc6"
+    }
+  ],
+  "remainingWork": [
+    "Subspace10/24 and Zap constructor/text/native typography proofs are recorded, but their production controllers are still the previous approximation. Original random-style weights and unified style/message/restart director remain to integrate.",
+    "Beam10/24 native recordings exist, but COMMS9/10/11 beam/dissolve controller and ROP adapters are not yet ported or qualified. XDissolve Time and blocking static variants have different mask semantics; do not substitute a generic fade.",
+    "The native mask/opaque-actor proof is finite and exact for the published samples. Whole Horta scene rasterization, including comma-descender clipping and the rare NO KILL monochrome tile, is not fully native-qualified. Do not infer whole-frame equality from selected exact masks.",
+    "The fixture clock is an explicit20ms caller input, not native Windows CPU speed or AV timing.45-second guest captures use host wall-time indices and are not synchronized to source callbacks or audio."
+  ],
+  "reproduce": "AD_STAR_TREK_SOURCE=PRIVATE_ORIGINAL_DIRECTORY AD_STAR_TREK_REFERENCE_VM=PRIVATE_REFERENCE_VM_DIRECTORY PYTHONPATH=OPTIONAL_UNICORN_SITE_PACKAGES python -m unittest discover -s tests -p test_comms_original.py -v",
+  "production": {
+    "activation": "Explicit Hortavetica22 only. Other Communications styles and the existing Random presentation remain on their previous renderer until their original controllers are ported.",
+    "controller": "COMMS5 Horta Cue/Time/DrawChar/DoDrawFrame and LineBreaker final-line transitions are translated. Complete controller/sprite/source-rectangle/drawing/Stop/Play order replays match20,000 executed-original frames across multi-line/punctuation/preset inputs and640x480/853x360 viewports.",
+    "rendering": "Original1640..1642 and1625..1628 strips, native-qualified finite21-color realization, font104 gray ink, jittered per-letter background copies and original strip flips. Black portions of committed glyph rectangles and opaque actor pixels overwrite earlier lettering.",
+    "clock": "20ms logical caller-clock normalization with bounded250ms catch-up and original strict deadlines; production30/60/144Hz state parity is tested. This is a modern callback normalization, not a qualification of native Windows CPU or AV cadence.",
+    "audio": "1700 starts/stops only in original controller states, using original627ms WAV duration and source20..140% wait. Global mute, exclusive StarTrek channel and pending-decode cancellation remain authoritative.",
+    "idle": "Natural final-line completion retains the scene for the original4000ms hold before restarting. Existing preset selection remains in place pending the unified Communications director."
+  }
+}

@@ -1,0 +1,66 @@
+[
+  {
+    "name": "long",
+    "width": 640,
+    "height": 480,
+    "message": "Captain, we are entering the Neutral Zone.",
+    "ticks": 5000,
+    "step": 20,
+    "seed": 1,
+    "bounds": [
+      108,
+      165,
+      484,
+      369
+    ],
+    "traceSHA256": "330376c5a7fb56f7fd640330c32dc5d259e61c724c6a99499dd18b2518d7182c"
+  },
+  {
+    "name": "punctuation",
+    "width": 640,
+    "height": 480,
+    "message": "A,b;c:d!e?f-g long-words wrap; preserve spaces. Another longer sentence wraps to three lines.",
+    "ticks": 5000,
+    "step": 20,
+    "seed": 1,
+    "bounds": [
+      108,
+      165,
+      484,
+      369
+    ],
+    "traceSHA256": "8255c8acaf8dc411fff2f5ada551322a5bdedf292268edfbe4860c85d1ca6a74"
+  },
+  {
+    "name": "wide",
+    "width": 853,
+    "height": 360,
+    "message": "Captain, we are entering the Neutral Zone.",
+    "ticks": 5000,
+    "step": 20,
+    "seed": 1,
+    "bounds": [
+      249,
+      104,
+      712,
+      260
+    ],
+    "traceSHA256": "8ef01a673948f2efbe55402e36f497199b1d64ffaab0d095d5c640e3dec7074c"
+  },
+  {
+    "name": "neutral-zone-preset",
+    "width": 640,
+    "height": 480,
+    "message": "Captain, we're entering the Neutral Zone.\r-- Spock",
+    "ticks": 5000,
+    "step": 20,
+    "seed": 1,
+    "bounds": [
+      108,
+      165,
+      484,
+      369
+    ],
+    "traceSHA256": "3ceb52d661453f911d6d2011b3356c87906280bf8aef9446e069af6cdc3d7be3"
+  }
+]
