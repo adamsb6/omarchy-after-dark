@@ -12,6 +12,7 @@ framebuffers. This is source arithmetic/timing parity at declared caller-clock
 inputs, not a qualification of native raster or historical CPU speed.
 """
 import sys,struct,json,hashlib
+from ne16 import relocated_bytes
 from pathlib import Path
 import sickbay_layout_oracle as p
 ROOT=Path(sys.argv[1])
@@ -44,10 +45,7 @@ for si,addr in mapped.items():
   while at!=65535:
    if at in seen:raise RuntimeError('reloccycle')
    seen.add(at)
-   if width==2:p.u.mem_write(addr+at,struct.pack('<H',target[1]))
-   elif width==3:p.u.mem_write(addr+at,struct.pack('<HH',*target))
-   elif width==5:p.u.mem_write(addr+at,struct.pack('<H',target[0]))
-   else:raise RuntimeError(width)
+   p.u.mem_write(addr+at,relocated_bytes(width,target,s['data'][at:at+4],bool(kind&4)))
    if kind&4:break
    at=struct.unpack_from('<H',s['data'],at)[0]
 arrays={};fid='101'

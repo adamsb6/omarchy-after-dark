@@ -15,7 +15,7 @@ import sys,struct,json
 from collections import deque
 history=deque(maxlen=20)
 from pathlib import Path
-from ne16 import NE
+from ne16 import NE, relocated_bytes
 ROOT=Path(sys.argv[1]);viewport=(640,480);jitter=0
 from unicorn import *
 from unicorn.x86_const import *
@@ -64,10 +64,7 @@ for i,s in enumerate(m.segs,1):
   while at!=65535:
    if at in seen:raise RuntimeError('Relocation cycle')
    seen.add(at)
-   if width==2:u.mem_write(base(i)+at,struct.pack('<H',target[1]))
-   elif width==3:u.mem_write(base(i)+at,struct.pack('<HH',*target))
-   elif width==5:u.mem_write(base(i)+at,struct.pack('<H',target[0]))
-   else:raise ValueError(width)
+   u.mem_write(base(i)+at,relocated_bytes(width,target,s['data'][at:at+4],bool(kind&4)))
    if kind&4:break
    at=struct.unpack_from('<H',s['data'],at)[0]
 for s,o,name in [(1,0xd32,'setjmp'),(6,0,'catchptr'),(6,57,'catchpop'),(7,0,'soundinit'),(3,0x13,'random'),(2,0x48c,'sound-size'),(4,0x49d,'sound-size')]:traps[base(s)+o]=name
