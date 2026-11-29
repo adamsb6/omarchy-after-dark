@@ -140,7 +140,7 @@
         } else if(this.interactive && /^[1-4]$/.test(event.key) && !this.outcome) {
           this.answer=Number(event.key)-1;const correct=this.answers[this.answer]===this.q[1];
           this.outcome=correct?'CORRECT':'WRONG';if(correct)this.score++;
-          this.resultTime=0;this.cue(correct?1300:1301);event.preventDefault();
+          this.resultTime=0;this.cue(1105);this.cue(this.firstExamResultCue(this.outcome));event.preventDefault();
         }
       } else if(event.key==='CapsLock') {
         if(this.mode==='planetary-atlas'){this.index++;this.stateTime=0;}
@@ -163,6 +163,7 @@
       if(this.brainPurge?.layer!==this.layer)this.brainPurge=null;
       if(!this.brainPurge && this.stateTime>this.duration('clear-every',60)){
         this.brainPurge={start:this.t,layer:this.layer};
+        this.cue(1902);
         this.people.forEach((cell,i)=>{cell.detach={x:cell.x,y:cell.y,dx:rand(-10,10),delay:i*.35};});
       }
       // Cells enter one at a time, tumble continuously, and travel across the
@@ -171,7 +172,7 @@
       if(!this.brainPurge && this.people.length<max && this.t>=this.brainArrival){
         const right=Math.random()<.5;
         this.people.push({x:right?this.w+35:-35,y:rand(35,this.h-35),a:rand(0,17),vx:(right?-1:1)*rand(12,24),vy:rand(-7,7)});
-        this.brainArrival=this.t+rand(4,8);this.cue(1400,{cooldown:3});
+        this.brainArrival=this.t+rand(4,8);this.cue(1803,{cooldown:3});
       }
       for(const cell of this.people){cell.a+=dt*4;
         if(this.brainPurge){
@@ -185,7 +186,7 @@
           if(cell.x < -60)cell.x=this.w+60;if(cell.x>this.w+60)cell.x=-60;
           if(cell.y<25 || cell.y>this.h-25)cell.vy*=-1;
         }
-        if(!cell.dropped)this.group(g,1400,cell.a,cell.x,cell.y,{flip:cell.vx<0});}
+        if(!cell.dropped)this.drawBrainCell(g,cell);}
       if(this.brainPurge){
         // Original 3:17b1..18ab ramps every palette entry toward white and
         // back over twenty 50ms steps, repeating until the cells detach.
@@ -194,6 +195,27 @@
         this.people=this.people.filter(cell=>!cell.dropped);
         if(!this.people.length){this.brainPurge=null;this.stateTime=0;this.brainArrival=this.t+4;}
       }
+      if(!this.brainPurge && this.people.length && this.t>this.speech){this.cue(1800+this.soundIndex++%3);this.speech=this.t+rand(1.5,2.5);}
+    }
+    brainCellParts(cell,state) {
+      const composition=this.data.cellComposition;
+      if(!composition)return [];
+      if(cell.brainVariant===undefined)cell.brainVariant=Math.floor(cell.a)%4;
+      const variant=cell.brainVariant,sequence=composition.variants[(variant>>1)+':'+(variant&1)];
+      // The source's 17 pictures are art pieces, not 17 complete animation
+      // frames. Pose timing remains separate from original part geometry.
+      const poses=[4,4,5,6,7,8,8,8,7,6,5,4];
+      const pose=state??cell.poseState??poses[Math.floor(cell.a)%poses.length];
+      return composition.poses[sequence[pose]]||[];
+    }
+    drawBrainCell(g,cell,state) {
+      g.save();g.translate(cell.x,cell.y);if(cell.vx<0)g.scale(-1,1);
+      for(const [id,sx,sy,sw,sh,x,y,w,h,flip] of this.brainCellParts(cell,state)){
+        const image=this.images[String(id)];if(!image)continue;
+        g.save();g.translate(x+(flip&1?w:0),y+(flip&2?h:0));g.scale(flip&1?-1:1,flip&2?-1:1);
+        g.drawImage(image,sx,sy,sw,sh,0,0,w,h);g.restore();
+      }
+      g.restore();
     }
     tribbles(g,dt) {
       const labels=['Never','Rarely','Seldom','Average','Often','Rapidly','Explosive'];
@@ -205,7 +227,7 @@
         const id=1200+Math.floor(rand(0,5)),meta=this.data.bitmaps[id];
         const x=rand(meta.w/2,this.w-meta.w/2),y=-meta.h/2;
         this.people.push({id,x,y,vx:rand(-7,7),vy:35,resting:false,halfW:meta.w/2,halfH:meta.h/2});
-        this.next=this.t+interval;this.cue(1200,{cooldown:2});
+        this.next=this.t+interval;this.cue(1600,{cooldown:2});
       }
       for(const tribble of this.people){
         if(!tribble.resting){
@@ -224,7 +246,7 @@
       }
       const klingon=['Never','Rarely','Seldom','Often','Very Often'].indexOf(this.setting('klingon','Seldom'));
       if(klingon>0 && this.stateTime>65/klingon){
-        this.stateTime=0;this.klingonUntil=this.t+4;this.cue(1205);
+        this.stateTime=0;this.klingonUntil=this.t+4;this.cue(1905);
         for(const tribble of this.people){tribble.resting=false;tribble.vy=-rand(90,180);tribble.vx=rand(-45,45);}
       }
       // The Klingon is already a complete viewscreen resource, including its
@@ -261,7 +283,7 @@
       const redshirts=clamp(Number(this.setting('red-shirts','5'))||0,0,10);
       for(let i=0;i<redshirts;i++){const path=this.hortaPaths[(i*2)%6],x=path.left+(i*79+this.t*18)%Math.max(1,path.right-path.left);this.draw(g,1615+Math.floor(this.t*6+i)%4,x,pathY(path,x)-17);}
       const fertility=['Never','Rarely','Seldom','Average','Often','Frequent','Explosive'].indexOf(this.setting('fertility','Average'));
-      if(fertility>0 && this.t>this.next){const horta=pick(this.people),path=this.hortaPaths[horta.path];this.marks.push({x:horta.x,y:pathY(path,horta.x)});this.next=this.t+30/fertility;this.cue(1600,{cooldown:4});}
+      if(fertility>0 && this.t>this.next){const horta=pick(this.people),path=this.hortaPaths[horta.path];this.marks.push({x:horta.x,y:pathY(path,horta.x)});this.next=this.t+30/fertility;this.cue(1700,{cooldown:4});}
       if(this.marks.length>45)this.marks.shift();for(const egg of this.marks)this.group(g,1660,0,egg.x,egg.y);
     }
     ionOrbit(real,imaginary,limit) {
@@ -360,6 +382,7 @@
       this.layer.getContext('2d').putImageData(state.image,0,0);g.drawImage(this.layer,0,0);
     }
     space(g,dt) {
+      if(!this.spaceSoundStarted){this.spaceSoundStarted=true;this.cue(1007);}
       if(this.stateTime>this.duration('redraw-every',600)){this.people=[];this.lastSpaceSky=null;this.stateTime=0;}
       const nebulas=clamp(Number(this.setting('nebulae','3'))||0,0,10),key=[this.w,this.h,nebulas].join(':');
       if(this.lastSpaceSky?.key!==key){
@@ -425,7 +448,8 @@
         if(crescent)this.draw(g,1803,state.x+176,y+22,{scale:1});
         else this.draw(g,1810,-242+local*20,y-42,{scale:1});
       } else this.firstFrontierState=null;
-      if(this.t>this.next){this.cue(1800);this.next=this.t+270;}
+      // FRONTIER 9:0a52 loads (1000,5) and plays it once during startup.
+      if(!this.frontierSoundStarted){this.frontierSoundStarted=true;this.cue(1005);}
     }
     firstFrontierGlobe(id,angle,crescent) {
       const image=this.images[String(id)];if(!image)return null;
@@ -482,7 +506,11 @@
       this.lastSpockFigure(g,x,feet,{pose,walk,flip,lyre,alpha});
       if(cycle<3){g.fillStyle='#000';for(let i=0;i<180;i++){const px=x-25+((i*37)%51),py=feet-120+((i*59)%121);if((i+this.frame)%10>alpha*10)g.fillRect(px,py,2,2);}}
       if(pose==='phaser' && (cycle-120)%6<.18 && this.marks.length){const target=this.marks.at(-1);g.strokeStyle='#efb3b5';g.lineWidth=1;g.beginPath();g.moveTo(x-31,feet-80);g.lineTo(target.x,target.y);g.stroke();}
-      if(this.flag('sound',true) && this.t>this.next){this.cue(1500+this.soundIndex++%9);this.next=this.t+28;}
+      // Bind identified effects to their visible actions. Unmapped dialogue
+      // remains quiet instead of cycling through every available Spock quote.
+      const soundEvent=cycle<3?'beam':cycle>=100 && cycle<120?'flower':null;
+      const soundKey=Math.floor(this.stateTime/170)+':'+soundEvent;
+      if(this.flag('sound',true) && soundEvent && this.lastSpockSound!==soundKey){this.lastSpockSound=soundKey;this.cue(soundEvent==='flower'?1909:1900);}
     }
     lastSpockFigure(g,x,feet,{pose='standing',walk=0,flip=false,lyre=false,alpha=1}={}) {
       g.save();g.translate(x,feet);if(flip)g.scale(-1,1);
@@ -501,6 +529,7 @@
       g.restore();
     }
     tholian_web(g,dt) {
+      if(!this.tholianSoundStarted){this.tholianSoundStarted=true;this.cue(1001);}
       if(this.flag('clear-screen-first',true)){
         g.fillStyle='#000';g.fillRect(0,0,this.w,this.h);
         for(const star of this.stars){if(star.size>1.4)this.draw(g,4000,star.x*this.w,star.y*this.h);else{g.fillStyle='#aaa';g.fillRect(star.x*this.w,star.y*this.h,1,1);}}
@@ -559,7 +588,7 @@
         this.draw(g,1615+Math.floor(this.t*7)%4,Math.min(this.w-15,cursor.x+62),cursor.y+16);
       } else if(!beam && show.length<message.length){g.fillStyle='#bcbaba';g.fillRect(cursor.x,cursor.y,13,this.data.fonts?.[String(font)]?.height||24);}
       if(beam && this.stateTime<3){g.fillStyle='#bbb6c9';for(let i=0;i<60;i++)g.fillRect(x+rand(0,width),y+rand(0,60),1,rand(1,10));}
-      if(this.t>this.next){this.cue(1700);this.next=this.t+30;}
+      if(this.t>this.next){this.cue(horta?1700:beam?1900:zap?1910:1100);this.next=this.t+30;}
     }
     firstCommsCursor(text,x,y,width,id) {
       const font=this.data.fonts?.[String(id)],image=font&&this.images[font.bitmap];
@@ -586,6 +615,14 @@
         px+=w;
       }
     }
+    firstExamResultCue(outcome,draw=Math.random) {
+      // FINAL.AD 3:4191-4227 selects slots from the original result state,
+      // independently of the two question-idle beeps (slots 11 and 12).
+      const random=()=>Math.floor(draw()*32768);
+      if(outcome==='CORRECT')return random()&7?1000:[1202,1308][random()%2];
+      if(outcome==='WRONG')return random()&7?1001:[1501,1505,1507,1504][random()%4];
+      return random()&3?1003:1106;
+    }
     final_exam(g,dt) {
       if(!this.q)return;
       this.questionTime+=dt;const limit=Number.parseFloat(this.setting('timer','20 Seconds'))||20;
@@ -593,6 +630,7 @@
       else if(this.questionTime>=limit){
         this.outcome=this.interactive?'TIME UP':this.flag('show-answer',true)?'ANSWER':'';
         this.resultTime=0;
+        if(this.interactive)this.cue(this.firstExamResultCue(this.outcome));
         if(!this.interactive && !this.outcome)this.resetQuestion();
       }
       const textOnly=this.flag('text-only');
@@ -636,8 +674,9 @@
     }
     ship_panels(g,dt) {
       const names=['Chronometer','Coolant Temp.','Eng. Panel','Food Disp.','Intercom','M-5 Computer','Shuttle Panel',"Spock's Screen"];
-      if(this.stateTime>this.duration('redraw-every',15)){this.stateTime=0;this.index++;this.cue(1100+this.index%11);}
+      if(this.stateTime>this.duration('redraw-every',15)){this.stateTime=0;this.index++;}
       const choice=this.setting('display','Random'),index=choice==='Random'?this.index%8:Math.max(0,names.indexOf(choice));
+      if(this.lastPanelSound!==this.index+':'+index){this.lastPanelSound=this.index+':'+index;this.cue([1103,1108,1913,1905,1910,1110,1104,1107][index]);}
       // These are independent, modestly sized physical instruments moving to a
       // new screen position at each redraw, with black space surrounding them.
       // PANELS 10:0c4d..0eed passes these literal dimensions to placement.
@@ -734,11 +773,12 @@
           }
         }
       }
-      if(this.flag('mccoy-s-quotes',true) && this.t>this.speech){this.cue(1000+this.soundIndex++%8);this.speech=this.t+rand(12,24);}
+      if(this.flag('mccoy-s-quotes',true) && this.t>this.speech){this.cue(1200+this.soundIndex++%7);this.speech=this.t+rand(12,24);}
     }
     scottys_files(g,dt) {
       const pages=this.lastScottyPages(),order=[0,1,2,3,4,5,12,7,8,6,9,10,11,13],period=5+this.duration('pause',15);
       if(this.stateTime>period){this.stateTime=0;this.index++;}
+      if(this.lastScottySound!==this.index){this.lastScottySound=this.index;this.cue(1100);}
       const page=pages[order[this.index%order.length]],sx=this.w/640,sy=this.h/480,scale=Math.min(sx,this.h/360);
       const x=value=>value*sx,y=value=>value*sy;
       const title=page.title.slice(0,Math.floor(this.stateTime*30));
@@ -806,6 +846,7 @@
       if(this.flag('stars',true))this.starfield(g);
       const planets=this.data.planets;if(!planets.length)return;
       const period=5+this.duration('pause',30);if(this.stateTime>period){this.stateTime=0;this.index++;}
+      if(this.lastAtlasSound!==this.index){this.lastAtlasSound=this.index;this.cue(1100);}
       const planet=planets[this.index%planets.length],only=this.flag('planet-only'),right=this.index%2===0;
       const radius=Math.min((planet.renderSize||144)/2,this.h*.3,this.w*.22),cx=only?this.w/2:this.w*(right?.75:.25),cy=this.h*.56;
       if(this.frame%3===0 || !this.planetImage || this.planetID!==planet.id){this.planetID=planet.id;this.planetImage=this.makePlanet(planet);}
@@ -928,7 +969,11 @@
         else if(cycle<98)this.draw(g,1810,left+((cycle-58)/40)*(right-left),H*.61,{flip:true,scale:.75});
         else this.draw(g,[4232,4230,4239,4243,4249,3002,3004,3000][episode],W*.5,H*.47,{scale:1.1});
       }
-      if(this.t>this.next){const cues=window.AfterDarkAudio?.catalog()||[];if(cues.length)this.cue(cues[this.soundIndex++%cues.length].id);this.next=this.t+rand(9,17);}
+      // MISSION 22:080a..0846 loads bridge console effects from table slots
+      // 20..27. Dialogue-to-scene associations are not yet qualified, so do
+      // not play a random voice from the entire imported sound catalog.
+      if(camera==='kirk' && this.lastMissionAudioCamera!==camera)this.cue(1107);
+      this.lastMissionAudioCamera=camera;
     }
     sounder(g,dt) {
       const audio=window.AfterDarkAudio;

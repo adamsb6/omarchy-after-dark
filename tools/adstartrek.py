@@ -72,6 +72,23 @@ def bitmap_data(resources):
     return result
 
 
+def brain_composition_data(bitmaps):
+    """Original CellSprite geometry; the image resources are individual parts.
+
+    BRAINCEL 4:2377 constructs up to four source/destination RECTs, then
+    4:2140 copies those parts with their masks. It never treats all 17 image
+    resources as successive complete cells. The compact table is derived
+    from those arithmetic instructions with original HBITMAP dimensions;
+    no original code or emulation dependency runs during import.
+    """
+    data = json.loads((Path(__file__).with_name('startrek-brain-composition.json')).read_text())
+    for rid, expected in data['sourceSizes'].items():
+        bitmap = bitmaps.get(rid)
+        if not bitmap or [bitmap['w'], bitmap['h']] != expected:
+            raise ValueError('Brain Cells composition does not match original bitmap ' + rid)
+    return data
+
+
 def sickbay_data(resources, classes):
     """Decode the two original Sickbay record formats without assigning units.
 
@@ -181,6 +198,7 @@ def export_metadata(source):
         path = ROOT / 'all/art/startrek' / slug / 'index.json'
         manifest = json.loads(path.read_text())
         manifest['groups'] = animation_groups(resources, classes, manifest['bitmaps'])
+        if original == 'BRAINCEL': manifest['cellComposition'] = brain_composition_data(manifest['bitmaps'])
         export_fonts(font_resources, font_images, path.parent, manifest,
             range(100, 106) if original == 'COMMS' else range(100, 103))
         if original == 'SICKBAY': manifest.update(sickbay_data(resources, classes))
@@ -237,6 +255,7 @@ def export(source):
                 count = struct.unpack_from('<H',data,2)[0]
                 if 0 < count <= 256 and 4+count*4 <= len(data): manifest['palettes'][rid] = [list(data[4+i*4:7+i*4]) for i in range(count)]
         manifest['groups'] = animation_groups(resources, classes, manifest['bitmaps'])
+        if original == 'BRAINCEL': manifest['cellComposition'] = brain_composition_data(manifest['bitmaps'])
         export_fonts(font_resources, font_images, out, manifest,
             range(100, 106) if original == 'COMMS' else range(100, 103))
         if original == 'PLANETS':

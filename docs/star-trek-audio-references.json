@@ -1,0 +1,877 @@
+{
+  "schemaVersion": 1,
+  "source": "Original 1992 Windows Star Trek Edition files from user-supplied floppy images. No original code was executed during this static audit.",
+  "qualification": "Sound resource ownership and loader arithmetic are verified against original executable code. The reconstructed renderer event timing, scene dialogue selection and audio playback are NOT yet qualified against a Windows guest recording. A valid resource ID alone is not a fidelity test.",
+  "rootCause": "The old importer assigned hundred-sized ranges according to module order. Actual programs share sounds and load base+index pairs; e.g. Frontier1000+5, Brain1800+0..3.",
+  "loader": "AD_MOD.DLL WinXSoundDatabase::LoadSound (export119) at segment12:0286; instructions12:02a4 add arguments atbp+0a andbp+0c, then call ADWLoadSoundResource. GetSoundResource at12:01c6 performs the same addition.",
+  "sources": {
+    "AD_MOD.DLL": "dbed8f20d028f94420dba25b34fea97785901f5517911f2a70a8639a0b3f3306",
+    "ST_SND.DLL": "127044f4e7c86ed7b6a024061f80bbd7b153235ded34465ba6b46b095908cd17",
+    "SICKBAY.AD": "9ce03ecd5ed003b89e9aec70636e45ac3ec2913edf3c72d5094f5d824697b454",
+    "PANELS.AD": "570d7284142c5d147223e5f3934955af11d061c2259e6d74686620c9df7261b5",
+    "TRIBBLE.AD": "583983304a73078b40af638d74ead2fecaa762ad169c2da8574f0ee75639d6fe",
+    "FINAL.AD": "723dacbf2e579958073fcbf060381cd000d44f3b4a771fbee1b4f13615484c6d",
+    "BRAINCEL.AD": "010ed3eab534fc10b05190e163fd4aad88acd5aa3c9bdfb3b288958e851501d8",
+    "SPOCK.AD": "080ac3c72daeba2f9e85c38cdf2134e8b1e486688f2df3157ef8dc82cdce469f",
+    "HORTA.AD": "f30e779b6eec06c14dbadfcb73e7d0dbc9b220ab6280de5fa6de54af111abbeb",
+    "COMMS.AD": "18519debd33ec0b32df6b27561391ab121ef83b2ef97f5b40df8d07b7dc29e85",
+    "FRONTIER.AD": "0f73ec0fedfd072212593624be594071b6816a459dee6e2bd580f7aa292c7663",
+    "MISSION.AD": "12cdbcc9f6142095be64f4859a1c4d6eb969464e4540be49e2609c17b6622e04",
+    "SPACE.AD": "2b46e905f5876b410209ec03d2e51487deaeb2eaa6bfec9b462e45189daa2ea0",
+    "SCOTTYS.AD": "782536566d3a8e8a93342a12d413321c1a95d476c1c321769f86105524f9ae6b",
+    "PLANETS.AD": "c7eb5372325821472521a21cf5ac9b7e08d22d9078a95ad4896b58cc9fab70b3",
+    "THOLIAN.AD": "68ec713409db4250092cce22e08d9afb2f4d71fc36044f5c1f33a8df116fa0f2"
+  },
+  "witnesses": [
+    {
+      "file": "AD_MOD.DLL",
+      "segment": 12,
+      "offset": 676,
+      "bytes": "8b460a03460c",
+      "meaning": "WinXSoundDatabase::LoadSound adds base and index before ADWLoadSoundResource."
+    },
+    {
+      "file": "FRONTIER.AD",
+      "segment": 9,
+      "offset": 2642,
+      "bytes": "6a0568e803",
+      "meaning": "Startup sound is base1000/index5."
+    },
+    {
+      "file": "BRAINCEL.AD",
+      "segment": 3,
+      "offset": 1820,
+      "bytes": "57680807",
+      "meaning": "Brain ambient sound uses base1800 plus loop index0..2."
+    },
+    {
+      "file": "BRAINCEL.AD",
+      "segment": 3,
+      "offset": 1883,
+      "bytes": "6a02686c07",
+      "meaning": "Purge sound is base1900/index2."
+    },
+    {
+      "file": "FINAL.AD",
+      "segment": 3,
+      "offset": 16792,
+      "bytes": "2683bff00100752c9a",
+      "meaning": "Correct-result state comparison followed by random branch."
+    },
+    {
+      "file": "FINAL.AD",
+      "segment": 3,
+      "offset": 16813,
+      "bytes": "26c78714020000",
+      "meaning": "Common correct-result branch selects slot0 (1000)."
+    },
+    {
+      "file": "FINAL.AD",
+      "segment": 3,
+      "offset": 16868,
+      "bytes": "26c78714020300",
+      "meaning": "Common wrong-result branch selects slot3 (1001)."
+    },
+    {
+      "file": "FINAL.AD",
+      "segment": 3,
+      "offset": 16914,
+      "bytes": "26c78714020800",
+      "meaning": "Common timeout branch selects slot8 (1003)."
+    }
+  ],
+  "modules": {
+    "sickbay": {
+      "file": "SICKBAY.AD",
+      "resourceIds": [
+        1200,
+        1201,
+        1202,
+        1203,
+        1204,
+        1205,
+        1206,
+        1904
+      ],
+      "evidence": [
+        "3:0360-03c5: base1200 with case-index table in segment7:0000 (1,-1,0,2,-1,3,-1,-1,4,5,-1,6).",
+        "2:0362 and2:04a3: base1900/index4."
+      ]
+    },
+    "ship-panels": {
+      "file": "PANELS.AD",
+      "resourceIds": [
+        1002,
+        1100,
+        1101,
+        1103,
+        1104,
+        1106,
+        1107,
+        1108,
+        1110,
+        1204,
+        1301,
+        1302,
+        1303,
+        1304,
+        1305,
+        1306,
+        1400,
+        1401,
+        1402,
+        1403,
+        1404,
+        1500,
+        1905,
+        1906,
+        1910,
+        1913
+      ],
+      "evidence": [
+        "2:223a:1100/3 (Chronometer).",
+        "4:1682:1900/6;4:16f0:1100/(8+2*(rand()%2)) (Coolant).",
+        "6:336b:1900/13;6:345e:field-basedLoadSound;6:3627-36e9 memory inventory1400/0..4,1000/2,1200/4,1300/5 (Engineering).",
+        "7:203c:1900/5 (Food).",
+        "8:0ce7:1900/10;8:1018:1300/index;8:1182-11ce inventories1300/1..6;8:1064:1100/6 (Intercom).",
+        "13:2d49-2db3:1100/0,1,10 (M-5).",
+        "11:1491-1497:1100/4,8 (Shuttle).",
+        "12:25b8:1100/(7+rand()%2);12:28ef-2969 inventories1500/0 and1300/1 (Spock screen)."
+      ]
+    },
+    "tribbles": {
+      "file": "TRIBBLE.AD",
+      "resourceIds": [
+        1600,
+        1601,
+        1602,
+        1603,
+        1905
+      ],
+      "evidence": [
+        "2:09b1-0a78: base1600 indices2,3,0,1.",
+        "2:0a89: base1900/index5."
+      ]
+    },
+    "final-exam": {
+      "file": "FINAL.AD",
+      "resourceIds": [
+        1000,
+        1001,
+        1002,
+        1003,
+        1100,
+        1101,
+        1105,
+        1106,
+        1202,
+        1308,
+        1501,
+        1504,
+        1505,
+        1507
+      ],
+      "evidence": [
+        "3:08fa-0a44 initializes13 base/index pairs at object+0360: [1000/0,1200/2,1300/8,1000/1,1500/1,1500/5,1500/7,1500/4,1000/3,1100/6,1000/2,1100/0,1100/1].",
+        "3:1326-13d4 prepares question-idle slots11/12;3:13d9 loads1100/5 for a keypress.",
+        "3:2a6d-2afe alternates question-idle slots11/12 after previous sound duration; these are NOT the correct/wrong result voices.",
+        "3:30c8-311a sets result state0(correct),1(wrong),2(timeout) then calls3:4191.",
+        "3:4191-4227 selects result slots: correct7/8=>0,otherwise1 or2; wrong7/8=>3,otherwise4..7; timeout3/4=>8,otherwise9. These resolve to1000/1202/1308,1001/1501/1505/1507/1504,and1003/1106 respectively.",
+        "3:253c plays intro slot10=>1002;3:5be0 plays keypress1105."
+      ]
+    },
+    "brain-cells": {
+      "file": "BRAINCEL.AD",
+      "resourceIds": [
+        1800,
+        1801,
+        1802,
+        1803,
+        1902
+      ],
+      "evidence": [
+        "3:071c-0759 loads base1800 indices0..2.",
+        "3:075b loads1900/2 (purge sound).",
+        "4:068d and4:14d4 load1800/3 for cell sprites."
+      ]
+    },
+    "spock": {
+      "file": "SPOCK.AD",
+      "resourceIds": [
+        1001,
+        1004,
+        1006,
+        1200,
+        1500,
+        1501,
+        1502,
+        1503,
+        1504,
+        1506,
+        1507,
+        1508,
+        1900,
+        1902,
+        1907,
+        1908,
+        1909,
+        1912
+      ],
+      "evidence": [
+        "5:03ce and5:0622 load1900/0.",
+        "7:01b9 loads1900/7 and1500/1;7:036f loads1500/0.",
+        "7:0b5d loads1900/8 and1500/2.",
+        "7:109d loads1500/4.",
+        "7:1bae loads1500/6,7,8.",
+        "7:26e6 loads1900/9 and1000/6.",
+        "7:30eb loads1900/12.",
+        "8:02dd loads1000/4 or1200/0;8:0e74 loads1000/1;8:1310 loads1500/3;8:193d loads1900/2."
+      ]
+    },
+    "horta": {
+      "file": "HORTA.AD",
+      "resourceIds": [
+        1700
+      ],
+      "evidence": [
+        "2:04d0 loads1700/0."
+      ]
+    },
+    "communications": {
+      "file": "COMMS.AD",
+      "resourceIds": [
+        1100,
+        1101,
+        1700,
+        1900,
+        1910
+      ],
+      "evidence": [
+        "5:1600 loads1700/0 in HortaTextThread.",
+        "6:0c5c-0cc4 loads1100/0,1100/1,1900/10 in SubspaceTextThread.",
+        "9:0640 loads1900/0 in DissolveTextThread."
+      ]
+    },
+    "final-frontier": {
+      "file": "FRONTIER.AD",
+      "resourceIds": [
+        1005
+      ],
+      "evidence": [
+        "9:0a52 pushes index5 and base1000; virtualLoadSound(+8) at0a70 thenXSoundDevice::Play at0a92.",
+        "9:03c9,04ac,0602 call memory calculation for the same1000/5 resource."
+      ]
+    },
+    "mission": {
+      "file": "MISSION.AD",
+      "resourceIds": [
+        1000,
+        1001,
+        1002,
+        1003,
+        1006,
+        1007,
+        1102,
+        1103,
+        1104,
+        1105,
+        1106,
+        1107,
+        1108,
+        1110,
+        1300,
+        1301,
+        1302,
+        1303,
+        1304,
+        1305,
+        1306,
+        1307,
+        1400,
+        1401,
+        1402,
+        1403,
+        1404,
+        1500,
+        1501,
+        1600,
+        1601,
+        1901,
+        1906,
+        1909,
+        1911,
+        1912,
+        1913
+      ],
+      "evidence": [
+        "Data segment130:0432-04b9 stores34 base/index pairs, including1900/11 at04b6.",
+        "22:080a-0846 indexes that table via segment93:0018 (20,21,22,23,24,25,26,27), loading bridge console clips1107,1108,1105,1106,1104,1102,1103,1110.",
+        "24:06be-06f7 and26:0a57-0a8f load variable scene lists from the same table.",
+        "15:0144-0170 loads1600/0 and1600/1 from data130:012c;15:018c loads1900/12.",
+        "52:0227 loads data130:04b6 (1900/11)."
+      ]
+    },
+    "space": {
+      "file": "SPACE.AD",
+      "resourceIds": [
+        1007
+      ],
+      "evidence": [
+        "6:01b5 and6:02f0 load1000/7."
+      ]
+    },
+    "scottys-files": {
+      "file": "SCOTTYS.AD",
+      "resourceIds": [
+        1100,
+        1101,
+        1110
+      ],
+      "evidence": [
+        "8:00eb loads1100/10;8:0295-02c6 selects1100/0 or1100/1;8:03dc loads1100/0."
+      ]
+    },
+    "planetary-atlas": {
+      "file": "PLANETS.AD",
+      "resourceIds": [
+        1100,
+        1101,
+        1102,
+        1103,
+        1104,
+        1105,
+        1106,
+        1107,
+        1108,
+        1110
+      ],
+      "evidence": [
+        "3:0685-06c1 initializes1100/0..8 and1100/10;3:06c9-0714 and3:0a8e load/calculate these references."
+      ]
+    },
+    "tholian-web": {
+      "file": "THOLIAN.AD",
+      "resourceIds": [
+        1001
+      ],
+      "evidence": [
+        "2:0499 loads1000/1."
+      ]
+    }
+  },
+  "clips": {
+    "1000": {
+      "sha256": "158b766ca87e769e38dc7076e1b60be7109387c7b8c99741d7004f6d2289a5f8",
+      "duration": 3.0069841,
+      "sampleRate": 11025,
+      "channels": 1,
+      "sampleBits": 8
+    },
+    "1001": {
+      "sha256": "ac0d075ca49dcce98d7912f1dec245dc2deb6884f00221e7af7112a0880d8990",
+      "duration": 3.9590023,
+      "sampleRate": 11025,
+      "channels": 1,
+      "sampleBits": 8
+    },
+    "1002": {
+      "sha256": "bb503e69f2852e0b5081b1a5bfd902d15821543273851479b12b161755fdcc33",
+      "duration": 3.575873,
+      "sampleRate": 11025,
+      "channels": 1,
+      "sampleBits": 8
+    },
+    "1003": {
+      "sha256": "2a7bfcc86f2f446b688a6fef257f6ffb55026e655dde202bff0369ec43162959",
+      "duration": 1.520907,
+      "sampleRate": 11025,
+      "channels": 1,
+      "sampleBits": 8
+    },
+    "1004": {
+      "sha256": "d22573ec59eb14aa265a6182c57007c8602a33119a7c40e7acf5dfd6b4d80948",
+      "duration": 1.4396372,
+      "sampleRate": 11025,
+      "channels": 1,
+      "sampleBits": 8
+    },
+    "1005": {
+      "sha256": "4ea861eee301c1df2d8385a102c806ed0b7fc3205f4b4a3317e3cad3d1dc54d1",
+      "duration": 14.4626757,
+      "sampleRate": 11025,
+      "channels": 1,
+      "sampleBits": 8
+    },
+    "1006": {
+      "sha256": "87a436f1419e68bc0dd7c220dbf6c4ae750d61a5f0778e02fad44460659670ca",
+      "duration": 6.1765079,
+      "sampleRate": 11025,
+      "channels": 1,
+      "sampleBits": 8
+    },
+    "1007": {
+      "sha256": "2d20d1231a95ecd1f3c21d233e077df68e750e5b38f71983766c0f2b4884f96f",
+      "duration": 2.8611338,
+      "sampleRate": 11025,
+      "channels": 1,
+      "sampleBits": 8
+    },
+    "1100": {
+      "sha256": "fd1b270ec8d3a2d9a4fdab6e0a1d836e163fcade2523fbd80fc124eb7d1d4017",
+      "duration": 0.1723356,
+      "sampleRate": 11025,
+      "channels": 1,
+      "sampleBits": 8
+    },
+    "1101": {
+      "sha256": "460e80c44c17f8ba10d93892b0611505392c7212b60b95c765ea14d566186a59",
+      "duration": 0.2828118,
+      "sampleRate": 11025,
+      "channels": 1,
+      "sampleBits": 8
+    },
+    "1102": {
+      "sha256": "c0106ed39130ad6cf0f4f069ecc3a3aa58480019061cc8d28b8c3e722824034b",
+      "duration": 0.4582313,
+      "sampleRate": 11025,
+      "channels": 1,
+      "sampleBits": 8
+    },
+    "1103": {
+      "sha256": "02694f61dd1d34242a84512b047b24b452793acd77498e09e41b6ccf12c14b08",
+      "duration": 0.2345578,
+      "sampleRate": 11025,
+      "channels": 1,
+      "sampleBits": 8
+    },
+    "1104": {
+      "sha256": "a035c6b406a21a1b8f7e03d829ba72b49fec8f6cf61f4d2c103692f2bf60e4dd",
+      "duration": 0.4019955,
+      "sampleRate": 11025,
+      "channels": 1,
+      "sampleBits": 8
+    },
+    "1105": {
+      "sha256": "729e34025f96d9fabc084676f4f3ec389574f6cdcc9f13d617af60f59bb92b55",
+      "duration": 0.2381859,
+      "sampleRate": 11025,
+      "channels": 1,
+      "sampleBits": 8
+    },
+    "1106": {
+      "sha256": "236cb8b4dc6ca356ad630623a857d59c398ba28f2c0e2bd4327b38ea35002de5",
+      "duration": 0.5821315,
+      "sampleRate": 11025,
+      "channels": 1,
+      "sampleBits": 8
+    },
+    "1107": {
+      "sha256": "60304a18c0e7e6dcfb48888835a52d0e8f68424e6b561dc659cc35c932557c04",
+      "duration": 0.3290703,
+      "sampleRate": 11025,
+      "channels": 1,
+      "sampleBits": 8
+    },
+    "1108": {
+      "sha256": "3e191ccf31397e53a777f01c7447a6739f983de1a801f7408561e430a00f9593",
+      "duration": 0.5021315,
+      "sampleRate": 11025,
+      "channels": 1,
+      "sampleBits": 8
+    },
+    "1109": {
+      "sha256": "4e6fc252a1f60fb1b7dc4cbc93902e87d4d7a39215f7c136a90ced57210f107a",
+      "duration": 1.0213152,
+      "sampleRate": 11025,
+      "channels": 1,
+      "sampleBits": 8
+    },
+    "1110": {
+      "sha256": "55886df58181fea589a0d637f5b1286b56f796e18e8b0d4139348b96c36a3f12",
+      "duration": 0.3900227,
+      "sampleRate": 11025,
+      "channels": 1,
+      "sampleBits": 8
+    },
+    "1200": {
+      "sha256": "981f2483e6025433c7ebc3546eb90db4cb8aa414c944aa48cfe29333ac357c04",
+      "duration": 1.2584127,
+      "sampleRate": 11025,
+      "channels": 1,
+      "sampleBits": 8
+    },
+    "1201": {
+      "sha256": "21c3bbc70a537da84eec37f6a804e5028303d71d4cf7ae3a9424c71c2c9dbb47",
+      "duration": 0.9607256,
+      "sampleRate": 11025,
+      "channels": 1,
+      "sampleBits": 8
+    },
+    "1202": {
+      "sha256": "a253694f52427b0c2e94becbd820b6d8990b56d502e9ddcb7d324d4b838e0db3",
+      "duration": 0.1790476,
+      "sampleRate": 11025,
+      "channels": 1,
+      "sampleBits": 8
+    },
+    "1203": {
+      "sha256": "f413b6bad97255a8985d1aaaeadf4109ebc74f8d78e1a737cd837a3e3c9ec0d0",
+      "duration": 1.4397279,
+      "sampleRate": 11025,
+      "channels": 1,
+      "sampleBits": 8
+    },
+    "1204": {
+      "sha256": "6fdc148127a3404d5b1beb64d55b539756f8ac14a743330c5be3daf600ed85a3",
+      "duration": 1.3900227,
+      "sampleRate": 11025,
+      "channels": 1,
+      "sampleBits": 8
+    },
+    "1205": {
+      "sha256": "e0262ba6b9f8643c439a496a3b00342159ee347d5158bd2bf2da93a526570ff2",
+      "duration": 0.3735147,
+      "sampleRate": 11025,
+      "channels": 1,
+      "sampleBits": 8
+    },
+    "1206": {
+      "sha256": "ad5d190c6c480346ec4bd255c2de38003a9036dceb8a68eac33f973c382d54ef",
+      "duration": 0.8835374,
+      "sampleRate": 11025,
+      "channels": 1,
+      "sampleBits": 8
+    },
+    "1300": {
+      "sha256": "00053035ff9115ea4ce4a084d31453b2209e5a1d375d8b5c948cb0f583da27f3",
+      "duration": 0.4224943,
+      "sampleRate": 11025,
+      "channels": 1,
+      "sampleBits": 8
+    },
+    "1301": {
+      "sha256": "46d2542b903203edf60a2cae2213039b6dd0d4b79740d290621267701af11fdb",
+      "duration": 0.6505215,
+      "sampleRate": 11025,
+      "channels": 1,
+      "sampleBits": 8
+    },
+    "1302": {
+      "sha256": "2fddbf23faf32c4f01cd62961310ab12975f8b7917608c9be8ce8ca27de96318",
+      "duration": 0.5138322,
+      "sampleRate": 11025,
+      "channels": 1,
+      "sampleBits": 8
+    },
+    "1303": {
+      "sha256": "826d2e549624bf19f3e2ccc2ae17db93029b34364e8a30da7720e59258d8ba7c",
+      "duration": 1.05678,
+      "sampleRate": 11025,
+      "channels": 1,
+      "sampleBits": 8
+    },
+    "1304": {
+      "sha256": "deb9eccf81db7429fb28ef54ddab7d269ac061572f6fccae975a489c3ea7680d",
+      "duration": 1.0875283,
+      "sampleRate": 11025,
+      "channels": 1,
+      "sampleBits": 8
+    },
+    "1305": {
+      "sha256": "57a7c52d3e18b9ce3f3868c9c806efbb2942b54a1967783f6b556977a7bdf236",
+      "duration": 1.5994558,
+      "sampleRate": 11025,
+      "channels": 1,
+      "sampleBits": 8
+    },
+    "1306": {
+      "sha256": "6661d36916d161691b3e0be85ea5883b92d7fca7af521d18132320e12c08c2a5",
+      "duration": 1.1613605,
+      "sampleRate": 11025,
+      "channels": 1,
+      "sampleBits": 8
+    },
+    "1307": {
+      "sha256": "620f90c2a101c5158a12ff2f529a2f9d8c22a1736b52d44d2d22c12226d4b835",
+      "duration": 0.4417234,
+      "sampleRate": 11025,
+      "channels": 1,
+      "sampleBits": 8
+    },
+    "1308": {
+      "sha256": "5dabf70a9f4dd8c617068860efcec1bd7e1216d561c7ea5f3ff1a7b43bac9afe",
+      "duration": 1.1156463,
+      "sampleRate": 11025,
+      "channels": 1,
+      "sampleBits": 8
+    },
+    "1400": {
+      "sha256": "01b5f9c55a7efe7cd905f84e1190cd6b975da337d367b11b89f900931855fca9",
+      "duration": 1.0714739,
+      "sampleRate": 11025,
+      "channels": 1,
+      "sampleBits": 8
+    },
+    "1401": {
+      "sha256": "1ed0ac1907387cd16ebf252011bf66e60e1bf020dc527d1ddf0db67ed23d0c8e",
+      "duration": 1.5414966,
+      "sampleRate": 11025,
+      "channels": 1,
+      "sampleBits": 8
+    },
+    "1402": {
+      "sha256": "008bfcc01daffdd3ff804eb6a0dcaae1546f93bf3c4cee7d7dd51151617122ea",
+      "duration": 1.3943764,
+      "sampleRate": 11025,
+      "channels": 1,
+      "sampleBits": 8
+    },
+    "1403": {
+      "sha256": "c47f32564842283dd6a82c6190719d2a25e5164442a9d433de3063c5acd3b7af",
+      "duration": 1.6411791,
+      "sampleRate": 11025,
+      "channels": 1,
+      "sampleBits": 8
+    },
+    "1404": {
+      "sha256": "89e85ab4a2c7cd15924c4de658eacdb6df6395a930cf71f176515a2f4d1e8f3e",
+      "duration": 1.9396825,
+      "sampleRate": 11025,
+      "channels": 1,
+      "sampleBits": 8
+    },
+    "1500": {
+      "sha256": "d02e761520cb63a384185c3f3ada8396160abbc9df01f2e548dfe5635550c43d",
+      "duration": 0.9075737,
+      "sampleRate": 11025,
+      "channels": 1,
+      "sampleBits": 8
+    },
+    "1501": {
+      "sha256": "3d0447b0de116b0bcc343ee103613f21bb0cc3f69f7f4e9adda6bfba71e35df9",
+      "duration": 1.789932,
+      "sampleRate": 11025,
+      "channels": 1,
+      "sampleBits": 8
+    },
+    "1502": {
+      "sha256": "a7efbd6822ae1b9430d2367d5d1b4cf497528d7ad1f9551259e706f9c7a39c0f",
+      "duration": 0.8417234,
+      "sampleRate": 11025,
+      "channels": 1,
+      "sampleBits": 8
+    },
+    "1503": {
+      "sha256": "ff92974328e020802459d5cbed69e07fdebb6b36ec2f9737d2efbe48ac91fc90",
+      "duration": 1.1862132,
+      "sampleRate": 11025,
+      "channels": 1,
+      "sampleBits": 8
+    },
+    "1504": {
+      "sha256": "2eca387f4318725fc019072a42c8ae7e821c859459f84ba7f5ae01be9c5d4c42",
+      "duration": 1.6041723,
+      "sampleRate": 11025,
+      "channels": 1,
+      "sampleBits": 8
+    },
+    "1505": {
+      "sha256": "597127ba142e60a32d84c9e72153dde955ec0885349bcfe58d341a6e3684d944",
+      "duration": 1.3554649,
+      "sampleRate": 11025,
+      "channels": 1,
+      "sampleBits": 8
+    },
+    "1506": {
+      "sha256": "78bc973124884fb68916bfff1a83c5686aa24ab05df28f756ca0d09febf6b1bf",
+      "duration": 2.9759637,
+      "sampleRate": 11025,
+      "channels": 1,
+      "sampleBits": 8
+    },
+    "1507": {
+      "sha256": "f957341cde81033149b83f08e2e6035a9daf449c1e2662eabd9c3e13220a3e3e",
+      "duration": 1.4171429,
+      "sampleRate": 11025,
+      "channels": 1,
+      "sampleBits": 8
+    },
+    "1508": {
+      "sha256": "0116799cd57245f5ff0c3f2fa9eb6364c8bdb4ade35ce65dfde9e7bd8ba12cb2",
+      "duration": 0.9429478,
+      "sampleRate": 11025,
+      "channels": 1,
+      "sampleBits": 8
+    },
+    "1600": {
+      "sha256": "d9d29a2a5a3a564c73c29d8d75523f5b67c8a31f9a7a077df5e1c1ee65e23711",
+      "duration": 0.6559637,
+      "sampleRate": 11025,
+      "channels": 1,
+      "sampleBits": 8
+    },
+    "1601": {
+      "sha256": "efc31ce916ff529be1a10e3e6e4b2c64f177568dd5c45a7ce1966d001de8d3c5",
+      "duration": 0.577415,
+      "sampleRate": 11025,
+      "channels": 1,
+      "sampleBits": 8
+    },
+    "1602": {
+      "sha256": "1ea37f12184d0440869da98953ee9bf521ca444b63a783ae8af8f99255f0304f",
+      "duration": 0.1630839,
+      "sampleRate": 11025,
+      "channels": 1,
+      "sampleBits": 8
+    },
+    "1603": {
+      "sha256": "581ae2281170196ef9149b39b0f4bafb81b0e8bab50c7f243aa1792d9f5a158b",
+      "duration": 0.5968254,
+      "sampleRate": 11025,
+      "channels": 1,
+      "sampleBits": 8
+    },
+    "1700": {
+      "sha256": "30800c716263189b2c8d191981e3576f34b3b4e679de013ce00c2611b4f0081f",
+      "duration": 0.6273016,
+      "sampleRate": 11025,
+      "channels": 1,
+      "sampleBits": 8
+    },
+    "1800": {
+      "sha256": "8857727189114bce1d23d2a114ed685aac51e2ab798065b40e8db1a77072772b",
+      "duration": 0.5723356,
+      "sampleRate": 11025,
+      "channels": 1,
+      "sampleBits": 8
+    },
+    "1801": {
+      "sha256": "938795264ae6cf2ca664dc5eaac2c886852cc408f9813899c11e5faa7fc6f1c8",
+      "duration": 0.4428118,
+      "sampleRate": 11025,
+      "channels": 1,
+      "sampleBits": 8
+    },
+    "1802": {
+      "sha256": "78b90782f1ffb8cf3b9aef650c35b100582d87fd45e225064b6a1376ca5fcc98",
+      "duration": 0.6733787,
+      "sampleRate": 11025,
+      "channels": 1,
+      "sampleBits": 8
+    },
+    "1803": {
+      "sha256": "1162bc671b6c917107de41ce19fd1e5e2011e307f2a6812d268b30c8f65cf9ce",
+      "duration": 0.1782313,
+      "sampleRate": 11025,
+      "channels": 1,
+      "sampleBits": 8
+    },
+    "1900": {
+      "sha256": "932a3b22ad3936eabb08ac7931ff7aecfb0cc4ae9367d76c1cbd29f86ebc9d5f",
+      "duration": 3.4331066,
+      "sampleRate": 11025,
+      "channels": 1,
+      "sampleBits": 8
+    },
+    "1901": {
+      "sha256": "6fb7fe5c33cdf94adc21d5ae00a8503f2c5463de66556b1f0b076a91a908b10d",
+      "duration": 0.6855329,
+      "sampleRate": 11025,
+      "channels": 1,
+      "sampleBits": 8
+    },
+    "1902": {
+      "sha256": "8c9b6629ab823a254eb75acfadda03273dd0880aa693a9f90bfcca396c003928",
+      "duration": 0.8881633,
+      "sampleRate": 11025,
+      "channels": 1,
+      "sampleBits": 8
+    },
+    "1904": {
+      "sha256": "4fa29409b3af5503ca357fdf11adbe72652598f7e715ef47fdd83ef96c663a19",
+      "duration": 0.5128345,
+      "sampleRate": 11025,
+      "channels": 1,
+      "sampleBits": 8
+    },
+    "1905": {
+      "sha256": "194c9d07ce22572ccb96c15f8a429246ee1b47123f5b73fa0e49536272262fd0",
+      "duration": 0.6569615,
+      "sampleRate": 11025,
+      "channels": 1,
+      "sampleBits": 8
+    },
+    "1906": {
+      "sha256": "f0014e57312d26dd6a6a848ec06b39424be4a95619912fd1cc101f9da4f0a0ad",
+      "duration": 0.8437188,
+      "sampleRate": 11025,
+      "channels": 1,
+      "sampleBits": 8
+    },
+    "1907": {
+      "sha256": "8a8389394b84ca1053200d353194e9e0c8889ff28fbc70b34d66cd186c013f9c",
+      "duration": 1.2829025,
+      "sampleRate": 11025,
+      "channels": 1,
+      "sampleBits": 8
+    },
+    "1908": {
+      "sha256": "c6b79dcbfbc419f5b61940efe45d69d92882db8bad69ab81cdd53be6f35af516",
+      "duration": 0.2800907,
+      "sampleRate": 11025,
+      "channels": 1,
+      "sampleBits": 8
+    },
+    "1909": {
+      "sha256": "17c891130f9c1c2f2d2103bff5f4d78f189401f3e10ec74a1ee93d89a7c91ab7",
+      "duration": 0.8587755,
+      "sampleRate": 11025,
+      "channels": 1,
+      "sampleBits": 8
+    },
+    "1910": {
+      "sha256": "e5b9ccd1f31cfd9c83a251a2a8ed82fc58b194f50b300deaf51ea4a4353ececa",
+      "duration": 1.3525624,
+      "sampleRate": 11025,
+      "channels": 1,
+      "sampleBits": 8
+    },
+    "1911": {
+      "sha256": "9d1cf39d9d224cdfc8a518c4ee303357bb3669f73055de0e39744d487d45b7df",
+      "duration": 1.0004535,
+      "sampleRate": 11025,
+      "channels": 1,
+      "sampleBits": 8
+    },
+    "1912": {
+      "sha256": "67cb04a7bc8cd6ca93a395f0642aa26add6ca8744a7a0eba34137fe128ecb225",
+      "duration": 1.1722449,
+      "sampleRate": 11025,
+      "channels": 1,
+      "sampleBits": 8
+    },
+    "1913": {
+      "sha256": "290842dffc3f4d2964164bb9329ba5d1e7076b7920f7820a0d63b95a1c26d09c",
+      "duration": 0.6037188,
+      "sampleRate": 11025,
+      "channels": 1,
+      "sampleBits": 8
+    }
+  },
+  "recordingCrossCheck": {
+    "edition": "Padawanmage71 recordings show Macintosh After Dark4.03; these are supplementary, not qualification of this Windows1992 code.",
+    "spockFlower": {
+      "url": "https://www.youtube.com/watch?v=YeDCfweGVgA",
+      "timesSeconds": [
+        256.12,
+        468.902,
+        899.362,
+        1428.386,
+        1702.514
+      ],
+      "cue": 1909,
+      "method": "Bandpass100-850Hz, resample2kHz normalized waveform correlation with original source; scores0.768-0.792. Frames show the flower sprite3302 besideSpock. Source SPOCK7:26e6 independently loads1900/index9."
+    },
+    "frontier": "The available Frontier recording is effectively silent (-90.3dB mean). It does not qualify music playback; source code establishes1005, Windows guest playback remains pending."
+  }
+}

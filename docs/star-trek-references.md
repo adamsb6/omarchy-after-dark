@@ -23,9 +23,9 @@ frame bounds and flags; it does not provide character attachment coordinates.
 
 References were inspected on 2026-11-28. All sixteen recordings below are
 Padawanmage71's original software demonstrations, published in August 2015.
-The recordings show the Star Trek set hosted by **After Dark 4.03** on Windows.
+The recordings show the Star Trek set hosted by **After Dark 4.03 on Macintosh**.
 Our assets come from the user's **1992 two-floppy Windows release**. Those are
-different source environments: video compression, display stretching, palette
+different source environments: operating system, video compression, display stretching, palette
 management and release differences must not be mistaken for original sprite data.
 Keep the recovered 1992 artwork rather than recoloring it by eye to match a video.
 

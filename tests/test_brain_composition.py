@@ -1,0 +1,64 @@
+"""Regressions for the original multipart Brain Cells artwork."""
+import json
+from pathlib import Path
+import sys
+import unittest
+
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'tools'))
+from adstartrek import brain_composition_data
+
+
+class BrainCompositionTests(unittest.TestCase):
+    def setUp(self):
+        self.root = ROOT / 'all/art/startrek/brain-cells'
+        self.manifest = json.loads((self.root / 'index.json').read_text())
+        self.data = self.manifest['cellComposition']
+
+    def test_import_reproduces_geometry_and_rejects_other_art_sizes(self):
+        self.assertEqual(brain_composition_data(self.manifest['bitmaps']), self.data)
+        changed = dict(self.manifest['bitmaps'])
+        changed['1405'] = dict(changed['1405'], w=78, h=113)
+        with self.assertRaisesRegex(ValueError, '1405'):
+            brain_composition_data(changed)
+
+    def test_original_state_four_joins_two_complete_source_halves(self):
+        # Independently traced from BRAINCEL4:2486..272a and the original
+        # bitmap headers, not a reflection or guessed missing-pixel fill.
+        pose = self.data['poses'][self.data['variants']['0:0'][4]]
+        self.assertEqual(pose, [
+            [1400, 0, 0, 46, 81, -46, -40, 46, 81, 0],
+            [1402, 0, 0, 39, 72, 0, -31, 39, 72, 0]])
+        canvas = Image.new('RGBA', (85, 81))
+        for rid, sx, sy, sw, sh, x, y, w, h, flip in pose:
+            with Image.open(self.root / f'{rid}.png') as image:
+                self.assertEqual((sx, sy, sw, sh), (0, 0, *image.size))
+                canvas.alpha_composite(image, (x + 46, y + 40))
+        # The former raw-frame renderer showed only the left46 pixels. The
+        # joined source picture has artwork on both sides of its centre seam.
+        self.assertEqual(canvas.getchannel('A').getbbox(), (0, 0, 85, 81))
+        for x in (45, 46):
+            self.assertGreater(sum(canvas.getpixel((x, y))[3] > 0 for y in range(81)), 50)
+
+    def test_all_state_parts_fit_the_decoded_sources_without_ainf_cropping(self):
+        self.assertEqual(len(self.data['poses']), 43)
+        self.assertEqual(set(self.data['variants']), {'0:0', '0:1', '1:0', '1:1'})
+        for sequence in self.data['variants'].values():
+            self.assertEqual(len(sequence), 22)
+            self.assertTrue(all(0 <= index < 43 for index in sequence))
+        for pose in self.data['poses']:
+            self.assertTrue(1 <= len(pose) <= 4)
+            for rid, sx, sy, sw, sh, x, y, w, h, flip in pose:
+                bitmap = self.manifest['bitmaps'][str(rid)]
+                self.assertTrue(sx >= 0 and sy >= 0 and sw > 0 and sh > 0)
+                self.assertLessEqual(sx + sw, bitmap['w'])
+                self.assertLessEqual(sy + sh, bitmap['h'])
+                self.assertTrue(w > 0 and h > 0 and 0 <= flip <= 3)
+        self.assertEqual(self.data['sourceSizes']['1405'], [63, 83])
+        self.assertEqual(self.manifest['groups']['1400']['frameRects']['1405'], [0, 0, 78, 113])
+
+
+if __name__ == '__main__':
+    unittest.main()

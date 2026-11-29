@@ -101,10 +101,22 @@ for (const module of catalog) {
     const answer = sim.answers.indexOf(sim.q[1]);
     sim.key({key: String(answer + 1), preventDefault() {}});
     assert.equal(sim.outcome, 'CORRECT'); assert.equal(sim.score, 1);
+    assert.equal(fixture.events.at(-2).id,'1105');
+    assert.ok(['1000','1202','1308'].includes(fixture.events.at(-1).id));
     sim.resetQuestion();
     const wrong = (sim.answers.indexOf(sim.q[1]) + 1) % 4;
     sim.key({key: String(wrong + 1), preventDefault() {}});
     assert.equal(sim.outcome, 'WRONG'); assert.equal(sim.score, 1);
+    assert.ok(['1001','1501','1505','1507','1504'].includes(fixture.events.at(-1).id));
+    // Exercise every original selector branch without depending on chance.
+    const draw=(...values)=>()=>values.shift()/32768;
+    assert.equal(sim.firstExamResultCue('CORRECT',draw(1)),1000);
+    assert.equal(sim.firstExamResultCue('CORRECT',draw(0,0)),1202);
+    assert.equal(sim.firstExamResultCue('CORRECT',draw(0,1)),1308);
+    assert.equal(sim.firstExamResultCue('WRONG',draw(1)),1001);
+    [1501,1505,1507,1504].forEach((id,index)=>assert.equal(sim.firstExamResultCue('WRONG',draw(0,index)),id));
+    assert.equal(sim.firstExamResultCue('TIME UP',draw(1)),1003);
+    assert.equal(sim.firstExamResultCue('TIME UP',draw(0)),1106);
     sim.interactive = false; sim.resetQuestion(); sim.questionTime = 21;
     sim.step(0, context(), 1024, 768); assert.equal(sim.outcome, 'ANSWER');
     sim.step(1, context(), 1024, 768); assert.equal(sim.outcome, 'ANSWER');
@@ -121,8 +133,21 @@ for (const module of catalog) {
     const before = sim.colourOffset || 0; sim.key({key: 'CapsLock'}); assert.equal(sim.colourOffset, before + 37);
   }
 }
-assert.equal(uniqueClips.size, 72); assert.equal(requested.size, 11);
+assert.equal(uniqueClips.size, 72); assert.equal(requested.size, 15);
 for (const module of catalog) assert.equal(requested.has(module.id), !!manifests[module.id]);
+
+// These expectations come from the original LoadSound(base,index) calls,
+// rather than accepting any resource that happens to exist in a guessed range.
+const frontierAudio=fixtures.get('final-frontier');
+assert.deepEqual(Object.keys(frontierAudio.cues), ['1005']);
+assert.equal(frontierAudio.events.length,1,'Frontier starts its original sound once');
+assert.equal(frontierAudio.events[0].id,'1005','FRONTIER 9:0a52 requests base1000/index5');
+assert.ok(frontierAudio.cues['1005'].duration>14,'The startup cue is the original14-second recording, not a short Brain Cells effect');
+assert.ok(fixtures.get('brain-cells').events.every(event=>['1800','1801','1802','1803','1902'].includes(event.id)));
+assert.ok(fixtures.get('final-exam').events.some(event=>event.id==='1105'));
+assert.ok(fixtures.get('horta').events.every(event=>event.id==='1700'));
+assert.ok(fixtures.get('tribbles').events.every(event=>['1600','1905'].includes(event.id)));
+assert.ok(fixtures.get('spock').events.every(event=>event.id!=='1505'));
 
 // Original Ion Storm's segment 3:106a starts z at c, stops at squared
 // magnitude four and truncates Q16 operands before multiplying. These traces
@@ -182,4 +207,4 @@ for (let i = 1; i < sounder.events.length; i++) {
   assert.notEqual(current.id, 'jim');
   assert.ok(current.time - previous.time >= sounder.cues[previous.id].duration + 4.9);
 }
-console.log('ok — all 16 Star Trek paths, original controls/fonts/quiz/atlas data, valid cues in 11 modules and Sounder clip/delay sequencing');
+console.log('ok — all 16 Star Trek paths, original controls/fonts/quiz/atlas data, audited audio inventories in 15 modules and Sounder clip/delay sequencing');

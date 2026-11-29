@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "reviewedAt": "2026-11-28",
   "method": "Full original-program recordings, timestamped frame inspection, pixel registration of recovered sprite masks and original code/data recovery. Successful rendering alone does not certify fidelity.",
-  "referenceEnvironment": "Padawanmage71 2015 recordings show After Dark 4.03 hosting the Star Trek set on Windows.",
+  "referenceEnvironment": "Padawanmage71 2015 recordings show After Dark 4.03 hosting the Star Trek set on Macintosh. These supplementary recordings do not qualify the supplied Windows1992 edition.",
   "assetEnvironment": "Supplied 1992 two-floppy Windows Star Trek release; original palette/resource variants retained.",
   "sourceModuleSha256": {
     "star-trek-brain-cells": "010ed3eab534fc10b05190e163fd4aad88acd5aa3c9bdfb3b288958e851501d8",

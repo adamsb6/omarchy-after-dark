@@ -13,8 +13,44 @@ from adaudio import encode, directory, ROOT
 
 TWISTED = {'BUNGEE':'bungee','CHAM':'cham','TOXIC':'toxic','PHLEGM_B':'phlegm','MBORIS':'mboris',
            'FRANKEN':'franken','MIMEHUNT':'mimehunt','MIKES':'mikes','VOYEUR':'voyeur','TOILET':'toilets'}
-ST_SOUND = {'sickbay':1000,'ship-panels':1100,'tribbles':1200,'final-exam':1300,'brain-cells':1400,
-            'spock':1500,'horta':1600,'communications':1700,'final-frontier':1800,'mission':1900}
+# These are literal LoadSound(base, index) references in the original NE code,
+# not hundred-sized ranges assigned by module order. Several sounds are shared
+# across modules. Evidence and remaining runtime limits are recorded in
+# docs/star-trek-audio-references.json.
+ST_SOUND = {
+    'sickbay': (1200,1201,1202,1203,1204,1205,1206,1904),
+    'ship-panels': (1002,1100,1101,1103,1104,1106,1107,1108,1110,1204,
+                    1301,1302,1303,1304,1305,1306,1400,1401,1402,1403,1404,
+                    1500,1905,1906,1910,1913),
+    'tribbles': (1600,1601,1602,1603,1905),
+    'final-exam': (1000,1001,1002,1003,1100,1101,1105,1106,1202,1308,
+                   1501,1504,1505,1507),
+    'brain-cells': (1800,1801,1802,1803,1902),
+    'spock': (1001,1004,1006,1200,1500,1501,1502,1503,1504,1506,1507,1508,
+              1900,1902,1907,1908,1909,1912),
+    'horta': (1700,),
+    'communications': (1100,1101,1700,1900,1910),
+    'final-frontier': (1005,),
+    'mission': (1000,1001,1002,1003,1006,1007,1102,1103,1104,1105,1106,1107,
+                1108,1110,1300,1301,1302,1303,1304,1305,1306,1307,
+                1400,1401,1402,1403,1404,1500,1501,1600,1601,
+                1901,1906,1909,1911,1912,1913),
+    'space': (1007,),
+    'scottys-files': (1100,1101,1110),
+    'planetary-atlas': (1100,1101,1102,1103,1104,1105,1106,1107,1108,1110),
+    'tholian-web': (1001,),
+}
+
+
+def star_trek_modules(shared):
+    """Select code-referenced sounds, rejecting incomplete source imports."""
+    result = {}
+    for ident, ids in ST_SOUND.items():
+        missing = [rid for rid in ids if str(rid) not in shared]
+        if missing:
+            raise ValueError(f'Star Trek {ident}: missing original sound resources {missing}')
+        result['star-trek-' + ident] = {'cues': {str(rid): shared[str(rid)] for rid in ids}}
+    return result
 
 
 def waves(path, folder, previous):
@@ -68,7 +104,7 @@ def main():
         path=args.startrek/'JIM.WAV';data=path.read_bytes();dest=ROOT/'all/audio/startrek/jim.ogg'
         old=old_shared.get('jim',{});digest=hashlib.sha256(data).hexdigest()
         jim=old if dest.exists() and old.get('sha256')==digest else dict(src=str(dest.relative_to(ROOT/'all')),duration=encode(path,dest),sha256=digest,name='JIM.WAV')
-    for ident,base in ST_SOUND.items(): modules['star-trek-'+ident]={'cues':{key:cue for key,cue in st.items() if base<=int(key)<base+100}}
+    modules.update(star_trek_modules(st))
     modules['star-trek-sounder']={'cues':{'jim':jim,**st}}
     target.write_text(json.dumps(manifest,indent=2)+'\n')
     inventory.append(dict(id='toilets-shared',source='TT_SND.DLL',waves=len(shared)))
