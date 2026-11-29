@@ -91,6 +91,16 @@ The working VGA disk also contains the Creative software codecs in
 the active `[drivers]` section after the missing-FM warning; Wave and Auxiliary
 remain installed. PCM playback still requires the qualification below.
 
+The first PCM qualification **failed**: Media Player could not open the
+Windows-supplied `DING.WAV` through MCI. This is a driver compatibility issue,
+not evidence of a silent original module. Creative's 1993 shared Wave/MIDI
+driver requires an MPU-401 handshake, which QEMU's SB16 does not implement;
+its startup MIDI-port warning disables Wave as well. Driver code at segment
+2:06f1–075d performs that handshake, and its enable path rejects the resulting
+error. Changing the port to zero is not a supported workaround: the getter
+normalizes values other than `300`/`330` to its default. A compatible PCM driver
+or more complete sound-card emulator is required before recording originals.
+
 Both supplied Star Trek floppy root directories were inspected read-only:
 disk 1 contains 38 files and disk 2 contains 24, with no subdirectories or
 separate registration-card scan, serial-number document or README. Their

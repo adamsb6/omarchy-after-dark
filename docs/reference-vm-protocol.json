@@ -23,9 +23,10 @@
     ],
     "original_module_playback": "pending",
     "creative_driver_installation": "installed via Aux -> FM -> Wave; FM/MPU interface warnings observed",
-    "sb16_output": "pending: PCM output has not been qualified",
+    "sb16_output": "failed initial PCM qualification: original Creative1993 shared Wave/MIDI driver requires MPU401 absent from QEMU SB16; DING.WAV could not open through MCI",
     "audio_frame_alignment": "pending",
-    "cirrus_256_color_probe": "failed qualification: incomplete text after driver restart; probe disk preserved and working guest restored to VGA"
+    "cirrus_256_color_probe": "failed qualification: incomplete text after driver restart; probe disk preserved and working guest restored to VGA",
+    "pcm_qualification_evidence": "captures/pcm-media-ready.png"
   },
   "windows_source": {
     "url": "https://archive.org/details/windows-for-workgroups-3.11-vmdk",
