@@ -1,0 +1,108 @@
+{
+  "scope": "Isolated native first horizontal web strip, all six palette permutations. Complete Tholian scene and other texture banks remain separate qualifications.",
+  "capture": "star-trek-1992/tholian-web/cirrus256-bitmap/take-001",
+  "nativeRectangle": [
+    256,
+    239,
+    384,
+    242
+  ],
+  "sourceTexture": 2400,
+  "sourceOffsets": [
+    35,
+    31,
+    27,
+    23,
+    19,
+    50,
+    46,
+    42,
+    38,
+    34,
+    30,
+    26,
+    22,
+    18,
+    14,
+    10,
+    10,
+    14,
+    18,
+    22,
+    26,
+    30,
+    34,
+    38,
+    42,
+    46,
+    50,
+    20,
+    24,
+    28,
+    32,
+    36
+  ],
+  "stampWidth": 4,
+  "finiteNativeChannels": {
+    "0": 0,
+    "51": 48,
+    "68": 71,
+    "102": 103,
+    "136": 136,
+    "153": 152,
+    "170": 168,
+    "204": 207,
+    "255": 255
+  },
+  "nativeFrames": [
+    {
+      "frame": 0,
+      "phase": 5,
+      "fileSha256": "25cf79d3e40f92324f62800d4d942fa50c6e386029746b9eb8abd2f226999cd3",
+      "nativePixelSha256": "c9e61d5c56ceba8bb16d51318fcf80e6301757037222a71655b72eb9c79c9c67",
+      "pixels": 384
+    },
+    {
+      "frame": 1,
+      "phase": 4,
+      "fileSha256": "fd3fa79e9623f1e4830774f7ff3499dbd6655146e509026f6ecf9dbf78fd6f57",
+      "nativePixelSha256": "c1c0c7ed9e9d3501331d66b7cd1b1cdd529794febb785e06edf4cd4260c76ef9",
+      "pixels": 384
+    },
+    {
+      "frame": 2,
+      "phase": 3,
+      "fileSha256": "31858ec2cb00b749fcf34188f72bda32a84663ad8683f7e94774c5ced94479c8",
+      "nativePixelSha256": "eee37bd4d43a815f05b714c2e1b5340c8b916ce13074bb5bc28fd21f43c25440",
+      "pixels": 384
+    },
+    {
+      "frame": 3,
+      "phase": 2,
+      "fileSha256": "afa3182d4fd9756306ba665fa9a7dd338c9fb7f822c2c7d812674ca1d2334ff6",
+      "nativePixelSha256": "9df4d7625be20d75d55001133548d90ea27012fa2acadeacb3dd7bfb7d786bc2",
+      "pixels": 384
+    },
+    {
+      "frame": 4,
+      "phase": 1,
+      "fileSha256": "6e2665e08d02ba9fc871f155be835c6cca12eec14f72c11d6d271b5f435a4005",
+      "nativePixelSha256": "8962c1ab25c980073ceababfcb0f12b8a6c488162f420d0e89ec5f75eeba6cab",
+      "pixels": 384
+    },
+    {
+      "frame": 5,
+      "phase": 0,
+      "fileSha256": "7c31a5c432a38dc6aa86daec31f41c611593558ddb21be71c7e3a1b68e40e761",
+      "nativePixelSha256": "035b380465d8f5bcc63c1376d24b69e9152eba0e28a5855f0676999369e45f62",
+      "pixels": 384
+    }
+  ],
+  "totalNativePixels": 2304,
+  "differingPixels": 0,
+  "limits": [
+    "The finite channel table is restricted to observed indexed web/animated palette samples on the qualified Cirrus256 bitmap-off guest. It is not a general display conversion.",
+    "The source offsets and sampled palette phases are recovered from already-rendered native strip pixels; they are not a whole-module seed or timing proof.",
+    "The renderer retains indexed pixels, so changing a palette recolors previously woven threads, rather than only new stamps."
+  ]
+}

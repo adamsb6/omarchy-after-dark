@@ -21,6 +21,7 @@ from adscotty import scotty_data
 from adpanels import attach_shuttle, attach_clock, attach_intercom, attach_coolant, attach_m5, attach_spocks_screen, attach_food, attach_engineering, attach_panels_director
 from adfrontier import projection_data as frontier_projection_data
 from adspace import space_data
+from adtholian import tholian_data
 
 ROOT = Path(__file__).resolve().parents[1]
 MODULES = {
@@ -422,6 +423,7 @@ def export_metadata(source):
             **animation_groups(font_resources, resource_classes(font_resources), manifest['bitmaps']),
             **animation_groups(resources, classes, manifest['bitmaps'])}
         if original == 'SPACE': manifest['spaceSource'] = space_data(source, brain_stretch)
+        if original == 'THOLIAN': manifest['webSource'] = tholian_data(source)
         if original == 'BRAINCEL':
             manifest['cellComposition'] = brain_composition_data(manifest['bitmaps'])
             manifest['cellController'] = brain_controller_data(resources)
@@ -507,6 +509,7 @@ def export(source):
             **animation_groups(font_resources, resource_classes(font_resources), manifest['bitmaps']),
             **animation_groups(resources, classes, manifest['bitmaps'])}
         if original == 'SPACE': manifest['spaceSource'] = space_data(source, brain_stretch)
+        if original == 'THOLIAN': manifest['webSource'] = tholian_data(source)
         if original == 'BRAINCEL':
             manifest['cellComposition'] = brain_composition_data(manifest['bitmaps'])
             manifest['cellController'] = brain_controller_data(resources)

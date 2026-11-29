@@ -1368,6 +1368,44 @@
       if(mesh.diagonalCount>10){mesh.diagonal=2+random()%34;mesh.diagonalCount=0;}
       return commands;
     }
+    tholianWebBanks() {
+      if(this.tholianBanks)return this.tholianBanks;
+      const banks={};
+      for(const [name,rid,flip] of [['h-small',2400,false],['h-large',2402,false],
+        ['down-left-small',2401,false],['down-right-small',2401,true],
+        ['down-left-large',2403,false],['down-right-large',2403,true]]){
+        const record=this.data.webSource.textures[rid],pixels=new Uint8Array(record.w*record.h),mask=new Uint8Array(pixels.length);
+        for(let y=0;y<record.h;y++)for(let x=0;x<record.w;x++){
+          const at=y*record.w+x,from=y*record.w+(flip?record.w-1-x:x);
+          pixels[at]=parseInt(record.pixels.slice(from*2,from*2+2),16);mask[at]=record.mask[from]==='1'?255:0;
+        }
+        banks[name]={width:record.w,height:record.h,pixels};
+        banks[name+'-mask']={width:record.w,height:record.h,pixels:mask};
+      }
+      return this.tholianBanks=banks;
+    }
+    tholianWebSurface(width,height,fill=255) {
+      return {width,height,pixels:new Uint8Array(width*height).fill(fill)};
+    }
+    tholianWebApply(command,surfaces,banks=this.tholianWebBanks()) {
+      const target=surfaces[command.canvas],source=banks[command.sourceBank],mask=banks[command.maskBank];
+      const [left,top,right,bottom]=command.rect,[sx,sy]=command.source;
+      for(let y=Math.max(0,top);y<Math.min(target.height,bottom);y++)for(let x=Math.max(0,left);x<Math.min(target.width,right);x++){
+        const u=sx+x-left,v=sy+y-top;
+        if(u<0||v<0||u>=source.width||v>=source.height)continue;
+        const from=v*source.width+u,to=y*target.width+x;
+        if(command.kind==='copy')target.pixels[to]&=source.pixels[from];
+        else if(!mask.pixels[from])target.pixels[to]=source.pixels[from];
+      }
+    }
+    tholianWebRgba(surface,palette) {
+      const rgba=new Uint8ClampedArray(surface.pixels.length*4);
+      for(let i=0;i<surface.pixels.length;i++){
+        const index=surface.pixels[i];if(index===255)continue;
+        rgba.set(palette[index],i*4);rgba[i*4+3]=255;
+      }
+      return rgba;
+    }
     tholianPaletteStep(state,now) {
       const colours=[[52428,52428,0],[65535,43690,0],[34952,17476,0]],
         pair=[[0,1],[1,2],[2,0],[0,2],[1,0],[2,1]][state.phase];
