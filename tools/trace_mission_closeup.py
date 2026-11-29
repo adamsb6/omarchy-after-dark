@@ -3,7 +3,8 @@
 
 The default probes original arithmetic, shuffle and scheduler segments1/26/27/47.
 Encounter modes execute original movement, sound and completion controllers;
-station also executes its initializer and image-bank preparation arithmetic.
+bank modes execute their initializers and preparation arithmetic; plant also
+executes its125-particle mask drawing, using trapped monochrome pixel writes.
 Dedicated inputs probe pool epochs, camera choices, voice-tick boundaries, curve
 and rectangle math, and beam geometry/impact timing. Windows/raster/audio calls
 are trapped; unknown calls, interrupts and instruction/time exhaustion fail.
@@ -35,11 +36,12 @@ parser.add_argument('--camera-input',type=Path,help='JSON list of {seed,previous
 parser.add_argument('--pool-input',type=Path,help='JSON list of {seed,slots,weights,count} original47 pool inputs')
 parser.add_argument('--voice-tick-input',type=Path,help='JSON list of controlled original26:055f scheduler state inputs')
 parser.add_argument('--beam-input',type=Path,help='JSON list of original31:0798 {origin,target,clip,alignTarget} geometry inputs')
-parser.add_argument('--encounter',choices=['nomad','botany-bay','planet-killer','romulan','klingon','balok','station','green-face','amoeba','tholian','red-humanoid','energy-hand','battlecruiser'])
+parser.add_argument('--encounter',choices=['nomad','botany-bay','planet-killer','romulan','klingon','balok','station','green-face','amoeba','tholian','red-humanoid','energy-hand','battlecruiser','plant'])
 parser.add_argument('--botany',action='store_true',help='Probe original5:018c Botany Bay drift controller')
 parser.add_argument('--nomad',action='store_true',help='Run original28:019e Nomad movement/sound/clip controller')
 parser.add_argument('--bounds',nargs=4,type=int,metavar=('LEFT','TOP','RIGHT','BOTTOM'),help='Explicit caller rectangle for an encounter probe')
 parser.add_argument('--clock-step-ms',type=int,default=20)
+parser.add_argument('--plant-raster-time',type=int,help='Record the exact plant mask pixels at this supplied callback time')
 parser.add_argument('--output',type=Path,required=True)
 options=parser.parse_args()
 if sum([bool(options.encounter),options.botany,options.nomad])>1:parser.error('Choose one encounter')
@@ -55,8 +57,10 @@ options.tholian=options.encounter=='tholian'
 options.red=options.encounter=='red-humanoid'
 options.energy=options.encounter=='energy-hand'
 options.cruiser=options.encounter=='battlecruiser'
-options.bank=options.station or options.amoeba or options.tholian or options.red or options.energy or options.cruiser
-encounter=options.nomad or options.botany or options.planet_killer or options.ship or options.balok or options.station or options.face or options.amoeba or options.tholian or options.red or options.energy or options.cruiser
+options.plant=options.encounter=='plant'
+options.bank=options.station or options.amoeba or options.tholian or options.red or options.energy or options.cruiser or options.plant
+encounter=options.nomad or options.botany or options.planet_killer or options.ship or options.balok or options.station or options.face or options.amoeba or options.tholian or options.red or options.energy or options.cruiser or options.plant
+if options.plant_raster_time is not None and (not options.plant or not 0<=options.plant_raster_time<=120000 or options.clock_step_ms<1 or options.plant_raster_time%options.clock_step_ms):parser.error('Plant raster time must be an actual bounded plant callback')
 if options.bounds and not encounter:parser.error('Caller bounds belong to an encounter probe')
 if options.range_input and (encounter or options.curve_input or options.forced_return or options.no_sound_device):parser.error('Range probe runs separately')
 if options.curve_input and (encounter or options.forced_return or options.no_sound_device):parser.error('Curve probe runs separately')
@@ -167,7 +171,7 @@ for i,s in enumerate(m.segs,1):
 lengths={}
 for cue in extract(ROOT/'ST_SND.DLL')[1]:
  with wave.open(io.BytesIO(cue.data)) as f:lengths[cue.id]=f.getnframes()*1000//f.getframerate()
-objects={};handles={};canvas_rects={};curve_requests=[];raster_requests=[];beam_lines=[];beam_pen=[0,0,0];beam_frame=0;seed=1992;clock=0;events=[];face_frame=0;flips=[];energy_frame=None;projectiles=[];projectile_frames={};cruiser_frame=None
+objects={};handles={};canvas_rects={};curve_requests=[];raster_requests=[];beam_lines=[];beam_pen=[0,0,0];beam_frame=0;seed=1992;clock=0;events=[];face_frame=0;flips=[];energy_frame=None;plant_mask=bytearray(4096);projectiles=[];projectile_frames={};cruiser_frame=None
 def args(n=14):
  sp=u.reg_read(UC_X86_REG_SP);ss=u.reg_read(UC_X86_REG_SS)*16;return list(struct.unpack('<'+'H'*n,u.mem_read(ss+sp+4,n*2)))
 def ret(v=0):
@@ -186,7 +190,7 @@ def hook(_,addr,size,__):
   projectiles.append(dict(pointer=p,time=clock,seed=r(base(130)+0x798)+r(base(130)+0x79a)*65536,follow=read(2,2),motionStart=read(4,2),motionTarget=read(6,2),duration=ar[8]+ar[9]*65536,clip=read(10,4)))
  if options.cruiser and addr==base(14)+0x1624:cruiser_frame=args()[2]
  if name is None:
-  if not any(base(s)<=addr<base(s)+len(m.segs[s-1]['data']) for s in ([1,27,31] if options.beam_input else [1,22] if options.camera_input else [1,37] if options.rect_input else [1,4,11] if options.curve_input else [1,2,3,4,5,6,7,9,10,11,13,14,23,24,27,28,30,33,37,38,40,47,50,52] if encounter else [1,26,27,47])):raise RuntimeError(('forbidden',hex(addr),u.reg_read(UC_X86_REG_CS),u.reg_read(UC_X86_REG_IP)))
+  if not any(base(s)<=addr<base(s)+len(m.segs[s-1]['data']) for s in ([1,27,31] if options.beam_input else [1,22] if options.camera_input else [1,37] if options.rect_input else [1,4,11] if options.curve_input else [1,2,3,4,5,6,7,9,10,11,12,13,14,23,24,27,28,30,33,35,36,37,38,40,47,49,50,52,55] if encounter else [1,26,27,47])):raise RuntimeError(('forbidden',hex(addr),u.reg_read(UC_X86_REG_CS),u.reg_read(UC_X86_REG_IP)))
   return
  ar=args()
  if 'GetMilliseconds' in name:ret(clock)
@@ -220,12 +224,26 @@ def hook(_,addr,size,__):
   else:raise RuntimeError((name,ar[:9]))
  elif name=='exception' or 'FARCATCH' in name:ret()
  elif options.bank and ('XObject@0$bnew' in name or 'XImage@0$bctr' in name or 'WinOffScreenCanvas@0$bctr' in name):
-  off,seg=alloc(ar[0] if 'XObject@0$bnew' in name else 128);p=off+seg*16;w(p,0);w(p+2,0x7000);canvas_rects[p]=[0,0,202,106] if options.cruiser else [0,0,128,132] if options.energy else [0,0,80,109] if options.red else [0,0,60,54] if options.tholian else [0,0,112,92] if options.amoeba else [0,0,175,118];ret(off+seg*65536)
+  off,seg=alloc(ar[0] if 'XObject@0$bnew' in name else 128);p=off+seg*16;w(p,0);w(p+2,0x7000);canvas_rects[p]=[0,0,96,131] if options.plant else [0,0,202,106] if options.cruiser else [0,0,128,132] if options.energy else [0,0,80,109] if options.red else [0,0,60,54] if options.tholian else [0,0,112,92] if options.amoeba else [0,0,175,118];ret(off+seg*65536)
  elif options.bank and ('XObject@0$bctr' in name or 'XObject@0$bdtr' in name or 'XObject@0$bdele' in name):ret(ar[0]+ar[1]*65536)
+ elif options.plant and ('LRUBase@0$bctr' in name or 'LRUThing@0$bctr' in name):
+  if ar[0] or ar[1]:ret(ar[0]+ar[1]*65536)
+  else:
+   off,seg=alloc(1024);ret(off+seg*65536)
+ elif options.plant and 'LRUBase@0GetThing' in name:ret(0x74000000)
+ elif options.plant and 'XCanvas@0GetPixels' in name:ret(0x75000000)
+ elif options.plant and name=='pixel-set':
+  x,y=struct.unpack('<2h',u.mem_read(ar[2]+ar[3]*16,4));color=ar[4]+ar[5]*65536
+  if not(0<=x<64 and 0<=y<64) or color not in [0,0xffffff]:raise RuntimeError(('pixel',x,y,color))
+  plant_mask[y*64+x]=int(color==0);ret()
+ elif options.plant and name=='_CenterXRect':ret()
+ elif options.plant and ('LRUBase@0ILRUBase' in name or 'Background@0Invalidate' in name):ret()
  elif options.bank and ('Background@0GetMixCanvas' in name or 'Background@0GetCanvas' in name):ret(0x71000000)
  elif options.bank and ('Background@0GetMixDepth' in name or 'XCanvas@0GetDepth' in name):ret(8)
  elif options.bank and ('XImage@0LoadImage' in name or 'XImage@0LoadMask' in name):
-  if options.cruiser:
+  if options.plant:
+   if ar[2:4]!=[4230,19]:raise RuntimeError(('plantload',ar[:6]))
+  elif options.cruiser:
    if ar[2:4]!=[3000,2]:raise RuntimeError(('cruiserload',ar[:6]))
   elif options.energy:
    if ar[2:4] not in [[4230,8],[4230,9]]:raise RuntimeError('Unqualified energy image request')
@@ -240,10 +258,13 @@ def hook(_,addr,size,__):
  elif options.bank and 'WinOffScreenCanvas@0IOffScreenCanvas' in name:
   canvas_rects[ar[0]+ar[1]*16]=list(struct.unpack('<4h',u.mem_read(ar[2]+ar[3]*16,8)));ret()
  elif (options.amoeba or options.tholian or options.red or options.cruiser) and 'XCanvas@0FlipCanvas' in name:flips.append(ar[4:6]);ret()
+ elif options.plant and name=='plant-flip':flips.append(ar[2:4]);ret()
+ elif options.plant and name=='plant-frame':ret()
  elif options.bank and (name=='canvas-noop' or 'XCanvas@0CopyPixels' in name or 'XImage@0Draw' in name or 'XCanvas@0FlipCanvas' in name):ret()
- elif (options.tholian or options.cruiser) and name=='multi-image-load':
+ elif (options.tholian or options.cruiser or options.plant) and name=='multi-image-load':
   for i,at in enumerate([0,2]):u.mem_write(ar[at]+ar[at+1]*16,struct.pack('<HH',0x200+i*0x100,0x7100))
   ret()
+ elif options.plant and name=='multi-frame-bounds':u.mem_write(ar[2]+ar[3]*16,struct.pack('<4h',0,0,96,131));ret()
  elif options.tholian and name=='multi-frame-bounds':
   sizes=[(60,54),(50,55),(47,54)];width,height=sizes[ar[4]]
   u.mem_write(ar[2]+ar[3]*16,struct.pack('<4h',0,0,width,height));ret()
@@ -251,7 +272,9 @@ def hook(_,addr,size,__):
   p=ar[0]+ar[1]*16;v=bytes(u.mem_read(ar[6]+ar[7]*16,8));u.mem_write(p+0x14,v);u.mem_write(p+0x28,v);w(p+0x50,0);w(p+0x52,0)
   if options.tholian or options.cruiser:u.mem_write(p+0x64,struct.pack('<4H',*ar[4:6],*ar[8:10]))
   ret()
- elif options.cruiser and 'Sprite@0$bctr' in name:ret(ar[0]+ar[1]*65536)
+ elif options.plant and 'Sprite@0ISprite' in name:
+  p=ar[0]+ar[1]*16;v=bytes(u.mem_read(ar[4]+ar[5]*16,8));u.mem_write(p+0x14,v);u.mem_write(p+0x28,v);w(p+0xc,ar[12]);w(p+0xe,ar[13]);w(p+0x1c,ar[6]);w(p+0x1e,ar[7]);u.mem_write(p+0x20,bytes(u.mem_read(ar[8]+ar[9]*16,8)));ret()
+ elif (options.cruiser or options.plant) and 'Sprite@0$bctr' in name:ret(ar[0]+ar[1]*65536)
  elif options.cruiser and ('Sprite@0$bdtr' in name or name=='projectile-dtor'):ret()
  elif options.cruiser and name=='projectile-bounds':u.mem_write(ar[2]+ar[3]*16,struct.pack('<4h',0,0,32,34));ret()
  elif options.cruiser and name=='projectile-frame-count':ret(2)
@@ -289,7 +312,10 @@ def hook(_,addr,size,__):
   elif 'Sprite@0MoveSpriteAbs' in name:
    p=address();x,y=struct.unpack('<2h',u.mem_read(address(2),4));v=rect(p+0x28)
    x-=r(p+0x50);y-=r(p+0x52);write_rect(p+0x28,[x,y,x+v[2]-v[0],y+v[3]-v[1]]);ret()
+  elif options.plant and 'Sprite@0GetImageRect' in name:write_rect(address(2),rect(address()+0x14));ret()
   elif 'Background@0AddSprite' in name:write_rect(address(2)+0x28,rect(address(6)));ret()
+  elif options.plant and name=='_PtInXRect':
+   point=list(struct.unpack('<2h',u.mem_read(address(),4)));v=rect(address(2));ret(int(v[0]<=point[0]<v[2] and v[1]<=point[1]<v[3]))
   elif options.cruiser and name=='_SectXRect':
    a,b=rect(address()),rect(address(2));v=[max(a[0],b[0]),max(a[1],b[1]),min(a[2],b[2]),min(a[3],b[3])];write_rect(address(4),v);ret(int(v[2]>v[0] and v[3]>v[1]))
   elif name=='_OffsetXRect':
@@ -305,7 +331,7 @@ def call(s,o,ar):
  # A255-point original curve executes many bounded integer instructions.
  # Wall time is a load guard, not part of the source semantics; keep the
  # instruction cap fixed while allowing contended reference/CI machines.
- u.emu_start(base(s)+o,0xfffff,count=1500000 if options.curve_input or options.ship else 300000,timeout=2000000 if options.curve_input or options.ship else 100000)
+ u.emu_start(base(s)+o,0xfffff,count=1500000 if options.curve_input or options.ship or options.plant else 300000,timeout=2000000 if options.curve_input or options.ship or options.plant else 100000)
  if u.reg_read(UC_X86_REG_CS)!=0xf000:
   raise RuntimeError(f'Original{s}:{o:04x} stopped at {u.reg_read(UC_X86_REG_CS):04x}:{u.reg_read(UC_X86_REG_IP):04x}; wallTimeout={bool(u.query(UC_QUERY_TIMEOUT))}, elapsed={time.monotonic()-started:.3f}s (instruction bounds unchanged)')
  return u.reg_read(UC_X86_REG_AX)+u.reg_read(UC_X86_REG_DX)*65536
@@ -449,7 +475,7 @@ elif encounter:
  width,height=(112,95) if options.encounter=='romulan' else (238,50) if options.encounter=='klingon' else (175,118) if options.station else (177,209) if options.balok else (213,53) if options.planet_killer else (194,59) if options.botany else (54,208)
  u.mem_write(obj+0x14,struct.pack('<4h',0,0,width,height))
  u.mem_write(obj+0x28,struct.pack('<4h',0,0,width,height))
- bounds=options.bounds or ([0,0,640,480] if options.nomad else [106,75,536,268] if options.energy else [106,75,536,318])
+ bounds=options.bounds or ([0,0,640,480] if options.nomad or options.plant else [106,75,536,268] if options.energy else [106,75,536,318])
  # Factory22:1974 passes the full fitted frame to Nomad/plant. Other
  # encounters use93:000c; using that inner rect for Nomad is incorrect.
  u.mem_write(obj+0x13c,struct.pack('<4h',*bounds))
@@ -474,11 +500,19 @@ elif encounter:
   o,t=trap('sprite-move-to');w(0x70004,o);w(0x70006,t);w(obj,0);w(obj+2,0x7000)
   w(0x71000,0);w(0x71002,0x7000);canvas_rects[0x71000]=[0,0,640,480]
   traps[base(33)+0x14a]='frame-init';u.mem_write(0x95000,struct.pack('<4h',*bounds))
-  if options.tholian or options.cruiser:
+  if options.tholian or options.cruiser or options.plant:
    traps[base(27)+0x1ed]='multi-image-load';traps[base(32)+0x49f]='multi-frame-bounds'
   if options.cruiser:
    traps[base(32)+0x49f]='projectile-bounds';traps[base(33)+0x3a8]='projectile-frame-count';traps[base(33)+0x26c]='projectile-set-frame';traps[base(52)+0x79]='projectile-dtor';w(base(93)+4,1)
-  call(14 if options.cruiser else 13 if options.energy else 2 if options.red else 7 if options.tholian else 3 if options.amoeba else 50,0x38b if options.cruiser else 0x300 if options.energy else 0x2dc if options.red else 0x258 if options.amoeba or options.tholian else 0x213,[*ptr(obj),*ptr(0x71000),*ptr(0x95000),1,0])
+  if options.plant:
+   for i,color in enumerate([0xffffff,0x808080,0x008080,0x000080,0x800000,0]):u.mem_write(0x74000+4+i*4,struct.pack('<I',color))
+   u.mem_write(0x74000,struct.pack('<I',0xffffff));w(0x75000,0);w(0x75002,0x7600)
+   for off,name in [(4,'canvas-noop'),(8,'canvas-noop'),(0x2c,'pixel-set')]:
+    o,t=trap(name);w(0x76000+off,o);w(0x76000+off+2,t)
+   for off in [0x18,0x44,0x48,0x60]:
+    o,t=trap('canvas-noop');w(0x70000+off,o);w(0x70000+off+2,t)
+   traps[base(33)+0x3cb]='plant-flip';traps[base(33)+0x26c]='plant-frame'
+  call(12 if options.plant else 14 if options.cruiser else 13 if options.energy else 2 if options.red else 7 if options.tholian else 3 if options.amoeba else 50,0xdc if options.plant else 0x38b if options.cruiser else 0x300 if options.energy else 0x2dc if options.red else 0x258 if options.amoeba or options.tholian else 0x213,[*ptr(obj),*ptr(0x71000),*ptr(0x95000),1,0])
   rectangles=list(map(list,struct.iter_unpack('<4h',u.mem_read(obj+(0x176 if options.cruiser else 0x154 if options.energy else 0x186 if options.amoeba or options.tholian or options.red else 0x554),(8 if options.cruiser else 10 if options.energy else 12)*8))))
  if options.face:
   w(obj+0x148,2000);w(obj+0x15c,0x7100)
@@ -500,12 +534,25 @@ elif encounter:
   #27:009b consumes both source random draws, including its zero-height Y.
   u.mem_write(0x95000,struct.pack('<4h',width//3,height//2,width-width//8,height//2))
   call(27,0x9b,[*ptr(obj+0x14c),*ptr(0x95000)])
+ def plant_state():
+  helper=r(obj+0x154)+r(obj+0x156)*16;field=r(helper+0x6a)+r(helper+0x6c)*16
+  particles=[]
+  for i in range(r(field+0x12)):
+   at=r(field+0x14+i*4)+r(field+0x16+i*4)*16
+   particles.append(list(struct.unpack('<10h',u.mem_read(at+4,20))))
+  return dict(maskSha256=hashlib.sha256(plant_mask).hexdigest(),particlesSha256=hashlib.sha256(json.dumps(particles,separators=(',',':')).encode()).hexdigest(),active=r(field+0xe),previousActive=r(field+0x10),
+    origin=list(struct.unpack('<2h',u.mem_read(base(97),4))),velocityRect=list(struct.unpack('<4h',u.mem_read(base(97)+4,8))),
+    rect=list(struct.unpack('<4h',u.mem_read(helper+0x28,8))))
+ initial_plant=plant_state() if options.plant else None
  samples=[];beam_requests=[];previous_effect=False
- segment,offset=(14,0xa3a) if options.cruiser else (13,0xa56) if options.energy else (2,0xab1) if options.red else (7,0x803) if options.tholian else (3,0x7f9) if options.amoeba else (10,0x1db) if options.face else (40,0x18b) if options.encounter=='romulan' else (23,0x18b) if options.encounter=='klingon' else (50,0x6a2) if options.station else (38,0x1f2) if options.balok else (9,0x1dd) if options.planet_killer else (5,0x18c) if options.botany else (28,0x19e)
- for clock in range(0,120001 if options.planet_killer or options.ship or options.balok or options.station or options.face or options.amoeba or options.tholian or options.red or options.energy or options.cruiser else 30001,options.clock_step_ms):
+ segment,offset=(12,0x2ca) if options.plant else (14,0xa3a) if options.cruiser else (13,0xa56) if options.energy else (2,0xab1) if options.red else (7,0x803) if options.tholian else (3,0x7f9) if options.amoeba else (10,0x1db) if options.face else (40,0x18b) if options.encounter=='romulan' else (23,0x18b) if options.encounter=='klingon' else (50,0x6a2) if options.station else (38,0x1f2) if options.balok else (9,0x1dd) if options.planet_killer else (5,0x18c) if options.botany else (28,0x19e)
+ for clock in range(0,120001 if options.planet_killer or options.ship or options.balok or options.station or options.face or options.amoeba or options.tholian or options.red or options.energy or options.cruiser or options.plant else 30001,options.clock_step_ms):
   call(segment,offset,[*ptr(obj)])
   samples.append(dict(time=clock,phase=r(obj+(0x15e if options.face else 0x152)),
       rect=list(struct.unpack('<4h',u.mem_read(obj+0x28,8))),done=bool(r(obj+0x146))))
+  if options.plant:
+   samples[-1]['plant']=plant_state();samples[-1]['random']=r(base(130)+0x798)+r(base(130)+0x79a)*65536
+   if clock==options.plant_raster_time:raster_requests.append(dict(time=clock,maskPixels=[i for i,value in enumerate(plant_mask) if value],rect=samples[-1]['plant']['rect'],bodyRect=samples[-1]['rect'],flipped=bool(flips)))
   if options.face:samples[-1].pop('rect') #10 paints canvas stamps; no visible Sprite rectangle.
   if options.red:samples[-1]['starfieldDivisor']=r(obj+0x148)
   if options.energy:samples[-1]['imageFrame']=energy_frame
@@ -536,6 +583,11 @@ elif encounter:
  if options.face:
   result['starfieldDivisor']=2000
   result['qualifications'].append('Stamp/cue geometry is exact for the supplied call times; complete original master/device callback cadence is not executed.')
+ if options.plant:
+  result['qualifications'][0]='Original12 initializer/voice/Done,35 mask composer and36+49 particle initialization/motion/erasure execute; pixel adapters map source black/white values without native Windows APIs.'
+  result['initialPlant']=initial_plant;result['flips']=flips
+  if options.plant_raster_time is not None:result['rasterRequests']=raster_requests
+  result['finalRandom']=r(base(130)+0x798)+r(base(130)+0x79a)*65536
  if options.cruiser:
   result['qualifications'][0]='Original14 initializer/37 banks/14+52 projectiles/6 motion/24 voice execute; Canvas adapters supply image bounds but no pixels.'
   result['beamRequests']=beam_requests;result['beamTargetRelative']=list(struct.unpack('<2h',u.mem_read(obj+0x14c,4)))

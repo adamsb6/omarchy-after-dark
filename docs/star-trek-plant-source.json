@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "scope": "Isolated original bitmap4249 plus bounded original49 mask, black background; this is not a native whole-module frame",
+  "sourceSha256": "12cdbcc9f6142095be64f4859a1c4d6eb969464e4540be49e2609c17b6622e04",
+  "fixture": "tests/fixtures/mission-encounters-source.json",
+  "fixtureSha256": "e1ebdd759f7d6ced3bc60ffe5d4ad08612680edee84e03c4eb64375e0c9bf24c",
+  "sourceControllers": [
+    "12:02ca",
+    "35:03c6",
+    "36:0000/0117/01fe",
+    "49:0928/0bca"
+  ],
+  "oracleCases": 4,
+  "controllerUpdates": 3068,
+  "completeParticleSnapshots": 383500,
+  "maskPixelsPerUpdate": 4096,
+  "composite": {
+    "seed": 1992,
+    "callbackMilliseconds": 100,
+    "timeMilliseconds": 26200,
+    "width": 640,
+    "height": 480,
+    "bodyRect": [
+      254,
+      414,
+      350,
+      545
+    ],
+    "sporeRect": [
+      328,
+      381,
+      392,
+      445
+    ],
+    "sporePixels": 65,
+    "maskSha256": "1af9e6580a3ecbc699b7886303a6a0414209ca5fc07e0931a8882a1fcb170040",
+    "expectedAndBrowserRgbaSha256": "4d2da35125351a3d552660350e0b21500a387647903cd92626fa7e8da5e648c7",
+    "differingPixels": 0,
+    "sourceReproducer": "PYTHONPATH=/tmp/trek-emulator-deps:tools python3 tools/trace_mission_closeup.py ORIGINAL_MEDIA --encounter plant --seed 1992 --clock-step-ms 100 --plant-raster-time 26200 --output result.json",
+    "browser": "Installed Chromium, production firstMissionPaintEncounter, muted audio, bitmap smoothing disabled"
+  },
+  "qualifications": [
+    "Original RGB artwork and monochrome mask operations are compared; native palette/GDI full-scene composition is separate.",
+    "The source oracle traps Canvas pixel writes, imports and sound calls; no Windows or host audio executes."
+  ]
+}

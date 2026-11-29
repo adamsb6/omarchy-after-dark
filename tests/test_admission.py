@@ -216,6 +216,21 @@ class MissionSourceTests(unittest.TestCase):
                 self.assertTrue((ROOT/'all/art/startrek/mission'/bitmap['file']).is_file())
         self.assertEqual([manifest['bitmaps']['4244'][axis] for axis in ['w','h']],[32,34])
 
+    def test_plant_preserves_the_fitted_frame_and_original_particle_parameters(self):
+        controller=self.data['plantController'];spores=controller['spores']
+        self.assertEqual(controller['imageSize'],[96,131])
+        self.assertEqual(controller['flower'],[84,13])
+        self.assertEqual(controller['optionalSlots'],[28,29])
+        self.assertEqual([self.data['cueSlots'][slot]['cue'] for slot in controller['optionalSlots']],[1909,1006])
+        self.assertEqual(spores['size'],[64,64]);self.assertEqual(spores['count'],125)
+        self.assertEqual(spores['velocityRect'],[0,-4,4,1]);self.assertEqual(spores['jitter'],[2,2])
+        traces=[row for row in json.loads((ROOT/'tests/fixtures/mission-encounters-source.json').read_text()) if row['encounter']=='plant']
+        self.assertEqual(len(traces),4)
+        self.assertEqual(sum(len(row['samples']) for row in traces),3068)
+        self.assertTrue(all(row['bounds']==[0,0,640,480] and row['samples'][-1]['done'] for row in traces))
+        self.assertEqual({tuple(row['samples'][0]['plant']['origin']) for row in traces},{(10,46),(53,46)})
+        self.assertTrue(any(not any(event['cue']==1909 for event in row['events']) for row in traces),'The no-burst branch is exercised')
+
     def test_hash_qualifies_offsets(self):
         with tempfile.TemporaryDirectory() as temp:
             path=Path(temp)/'MISSION.AD';path.write_bytes(b'Unqualified original')

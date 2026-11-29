@@ -22,6 +22,7 @@ for(const seed of [.01,.25,.72,.48]){
       if(current.scene.encounter){
         assert.ok(current.supportedEncounters.includes(current.scene.encounter.id),'Unsupported source episodes are omitted explicitly, never replaced with guessed art');
         encounters.add(current.scene.encounter.id);
+        if(current.scene.encounter.id===1)assert.deepEqual(Array.from(current.scene.encounter.bounds),[0,0,640,480],'Factory1 uses the full fitted frame, like Nomad');
         if(current.scene.encounter.id===5)assert.equal(current.scene.encounter.bounds[3],268,'Factory5 subtracts the original50-pixel bottom inset');
       }
     }
@@ -36,6 +37,6 @@ for(const seed of [.01,.25,.72,.48]){
   assert.equal(restarted.scene.actor.start,600020);
 }
 assert.deepEqual([...cameras].sort(),[0,2,3]);
-assert.deepEqual([...encounters].sort((a,b)=>a-b),[0,2,3,5,6,7,8,9,10,11,12,13,14]);
+assert.deepEqual([...encounters].sort((a,b)=>a-b),[0,1,2,3,5,6,7,8,9,10,11,12,13,14]);
 assert.ok(scenes>50&&cues>80&&extended>100,'Long runs exercise camera changes, genuine cues and pose-duration restoration');
-console.log(`ok — ${scenes} source-directed scenes over 40 simulated minutes, all three cameras, thirteen proven encounters, audio identities and resize restart`);
+console.log(`ok — ${scenes} source-directed scenes over 40 simulated minutes, all three cameras, fourteen proven encounters, audio identities and resize restart`);

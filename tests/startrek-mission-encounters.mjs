@@ -8,20 +8,38 @@ const document={};
 vm.runInNewContext(readFileSync(new URL('all/modules/startrek.js',root),'utf8'),{window,console,document});
 const sim=new window.AfterDarkStarTrek({settings:{module:'mission'}});
 sim.loaded(JSON.parse(readFileSync(new URL('all/art/startrek/mission/index.json',root))),{});
-const ids={nomad:0,'red-humanoid':2,romulan:3,'energy-hand':5,amoeba:6,tholian:7,'green-face':8,'botany-bay':9,station:10,'planet-killer':11,balok:12,klingon:13,battlecruiser:14};
+const ids={nomad:0,plant:1,'red-humanoid':2,romulan:3,'energy-hand':5,amoeba:6,tholian:7,'green-face':8,'botany-bay':9,station:10,'planet-killer':11,balok:12,klingon:13,battlecruiser:14};
 let samples=0;
 for(const trace of JSON.parse(readFileSync(new URL('tests/fixtures/mission-encounters-source.json',root)))){
   sim.firstMissionSeed=trace.seed;
   const id=ids[trace.encounter],description=sim.data.missionSource.encounterAudio.pools[id===3||id===13?'ships':'general'];
   const pool=sim.firstMissionPool(description.slots,description.weights);
   const state=sim.firstMissionEncounter(id,trace.bounds,pool,0);
+  if(id===1)assert.equal(createHash('sha256').update(JSON.stringify(state.particles)).digest('hex'),trace.initialPlant.particlesSha256,'Original125 initial particle states and RNG order');
   if(id===12)assert.deepEqual([state.x,state.y,state.x+state.width,state.y+state.height],trace.rasterRequests[0].destinationRect,'Original direct masked-canvas placement');
   for(const sample of trace.samples){
-    if(sample.time)sim.firstMissionEncounterTick(state,sample.time);
+    if(sample.time||id===1)sim.firstMissionEncounterTick(state,sample.time);
     const label=`${trace.encounter}/${trace.seed}/${sample.time}`;
     if(id!==12&&id!==8)assert.deepEqual([state.x,state.y,state.x+state.width,state.y+state.height],sample.rect,`Original rectangle ${label}`);
     assert.equal(state.phase,sample.phase,`Original phase ${label}`);
     assert.equal(state.done,sample.done,`Original completion ${label}`);samples++;
+    if(id===1){
+      assert.equal(createHash('sha256').update(JSON.stringify(state.particles)).digest('hex'),sample.plant.particlesSha256,`Original125 complete particle states ${label}`);
+      assert.equal(createHash('sha256').update(state.sporeMask).digest('hex'),sample.plant.maskSha256,`Original49 persistent monochrome mask and pixel write order ${label}`);
+      assert.equal(state.activeSpores,sample.plant.active,`Original spore decay count ${label}`);
+      assert.equal(state.previousActiveSpores,sample.plant.previousActive,`Original previously active count ${label}`);
+      assert.equal(JSON.stringify(state.sporeOrigin),JSON.stringify(sample.plant.origin),`Original mirrored spore origin ${label}`);
+      assert.equal(JSON.stringify(state.sporeVelocity),JSON.stringify(sample.plant.velocityRect),`Original mirrored velocity limits ${label}`);
+      const x=state.x+state.flower[0]-state.sporeOrigin[0],y=state.y+state.flower[1]-state.sporeOrigin[1];
+      assert.deepEqual(state.sporeDeadline===undefined?[0,0,64,64]:[x,y,x+64,y+64],sample.plant.rect,`Original spore sprite placement ${label}`);
+      assert.equal(sim.firstMissionSeed,sample.random,`Original complete random state ${label}`);
+      for(const pose of trace.rasterRequests||[])if(pose.time===sample.time){
+        const pixels=[],oldImages=sim.images;sim.images={4249:{id:4249}};
+        sim.firstMissionPaintEncounter({save(){},restore(){},translate(){},scale(){},drawImage(){},fillRect:(x,y,w,h)=>pixels.push([x,y,w,h])},state);sim.images=oldImages;
+        assert.deepEqual(pixels,pose.maskPixels.map(index=>[pose.rect[0]+index%64,pose.rect[1]+Math.floor(index/64),1,1]),'Production painter uses every original49 mask pixel, source placement and white1px size');
+        assert.equal(state.flip,pose.flipped,'Original plant body orientation');
+      }
+    }
     if(id===2)assert.equal(state.starfieldDivisor,sample.starfieldDivisor,`Original signed starfield divisor ${label}`);
     if(id===5&&sample.imageFrame!==null){
       const controller=sim.data.missionSource.energyHandController;

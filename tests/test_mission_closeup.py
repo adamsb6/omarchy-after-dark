@@ -187,6 +187,22 @@ class MissionCloseupProbeTests(unittest.TestCase):
                 self.assertEqual([{k:v for k,v in item.items() if k!='pointer'} for item in actual['projectileRequests']],expected['projectileRequests'])
                 self.assertEqual([event for event in actual['events'] if event['kind']=='play'],expected['events'])
 
+    def test_plant_original_particles_persistent_mask_and_burst_cues(self):
+        fixtures=json.loads((ROOT/'tests/fixtures/mission-encounters-source.json').read_text())
+        with tempfile.TemporaryDirectory() as temp:
+            output=Path(temp)/'plant.json'
+            for expected in [row for row in fixtures if row['encounter']=='plant']:
+                command=[sys.executable,str(ROOT/'tools/trace_mission_closeup.py'),str(SOURCE),
+                    '--encounter','plant','--seed',str(expected['seed']),'--clock-step-ms',str(expected['clockStepMilliseconds']),'--output',str(output)]
+                if expected.get('rasterRequests'):command+=['--plant-raster-time',str(expected['rasterRequests'][0]['time'])]
+                run=subprocess.run(command,capture_output=True,text=True,timeout=90)
+                self.assertEqual(run.returncode,0,run.stderr)
+                actual=json.loads(output.read_text())
+                for key in ['samples','initialPlant','finalRandom','durationMilliseconds']:
+                    self.assertEqual(actual[key],expected[key],key)
+                if expected.get('rasterRequests'):self.assertEqual(actual['rasterRequests'],expected['rasterRequests'])
+                self.assertEqual([event for event in actual['events'] if event['kind']=='play'],expected['events'])
+
     def test_shared_curve_math_positive_negative_and_power_of_two_steps(self):
         expected=json.loads((ROOT/'tests/fixtures/mission-curves-source.json').read_text())
         requests=[dict(count=curve['count'],controls=curve['controls']) for curve in expected]

@@ -146,10 +146,10 @@ delay, and restores the adjusted duration after the actor returns to idle.
 Its420 original-code branch/boundary cases include strict time comparisons and
 all request/ready/return modes. No native audio is played by these tests.
 
-Thirteen original encounter IDs are active:0 Nomad,2 red humanoid,3 Romulan,5 energy hand,6 Amoeba,7 Tholian,8 green faces,9 Botany Bay,10 Space
-Station,11 Planet Killer,12 Balok,13 Klingon and14 battlecruiser. Forty-seven controlled source runs compare every one of63,397 browser
+Fourteen original encounter IDs are active:0 Nomad,1 plant,2 red humanoid,3 Romulan,5 energy hand,6 Amoeba,7 Tholian,8 green faces,9 Botany Bay,10 Space
+Station,11 Planet Killer,12 Balok,13 Klingon and14 battlecruiser. Fifty-one controlled source runs compare every one of66,465 browser
 updates against original rectangles, phases, completion and audio events.
-The other two factory entries are currently omitted; the selector retries until
+Factory4, the Enterprise dissolve, is currently omitted; the selector retries until
 it finds a supported original entry. This deliberately changes the encounter
 distribution while recovery continues. It does not replace missing originals
 with guessed scenes. Planet Killer's recovered controller and master beam
@@ -491,8 +491,8 @@ without a net mirrored bank matches its source commands. Eleven derived banks
 reuse the same GDI sampler. The original starfield divisor changes during the
 entrance; these fixtures use explicit20ms invocation times. Full Windows/device
 callback cadence and arbitrary GDI bank pixels remain native qualifications,
-not claims implied by successful controller comparisons. Factory IDs1 and4
-remain omitted explicitly; the original15-entry selection pool is retained.
+not claims implied by successful controller comparisons. Factory4 remains
+omitted explicitly; the original15-entry selection pool is retained.
 
 The red humanoid (`--encounter red-humanoid`, factory2, original
 `2:02dc–12f6`) now executes its separate source controller. It prepares12
@@ -506,8 +506,7 @@ and2000ms tail. Four full original-code runs compare5,203 updates through
 Done, including rectangles, phase transitions, cue identities/times, original
 15–100 starfield divisors and final random state. These are comparisons at
 supplied20ms and100ms callbacks, not proof of the complete Windows master callback
-cadence or native preflipped GDI raster pixels. Factory entries1 and4
-remain omitted explicitly.
+cadence or native preflipped GDI raster pixels. Factory4 remains omitted explicitly.
 
 The energy hand (`--encounter energy-hand`, factory5, original
 `13:0300–1161`) now follows its own initializer, images and voice plan. Ten
@@ -548,4 +547,30 @@ projectile rectangles/phases/frame selectors, cue events, beam requests, Done
 and final RNG state. Fifteen derived bank images preserve flip-before-stretch.
 These are arithmetic/controller proofs at supplied20ms calls. Native arbitrary
 GDI stretch/line raster and full Windows callback/AV timing remain separate
-qualifications. Factories1 and4 remain explicitly unsupported.
+qualifications. Factory4 remains explicitly unsupported.
+
+The plant (`--encounter plant`, factory1, original `12:00dc–0aa8`) now uses
+the full fitted frame and the same original foreground/behind-console choice
+as Nomad. Its96×131 body rises from below the frame toward a random point.
+A right-side body mirrors the flower and spore origins and the velocity's
+X limits, then reinitializes all125 particles in the original random order.
+The voice plan optionally inserts slots28/29 (1909/1006); slot28 activates
+a2000ms burst followed by3000ms particle-count decay. The source's strict
+10ms update gate is preserved; it advances one particle step per eligible
+callback instead of simulating extra updates to catch up.
+
+The64×64 spore mask is a persistent raster. Original35 draws49's mask
+before36 advances particle motion; each particle erases its previous pixel
+before writing its current one, so overlap and traversal order matter.
+The original `35:053e–0756` composition uses SRCAND, mask inversion and
+SRCPAINT, producing white single-pixel spores. Four complete original-code
+runs compare3,068 controller updates,383,500 complete particle-state snapshots,
+every64×64 mask hash, both mirrored layouts, spore-sprite placement, cues,
+completion and per-callback RNG state. The fixtures include20ms/100ms callback
+intervals and the branch without a burst. Pixel adapters write the original
+black/white values directly; this proves original point geometry and raster
+order, while native whole-module compositing, main starfield and Windows
+callback/device timing remain separate qualifications.
+An isolated640×480 Chromium composite at26.2s matches the original bitmap
+and65 source-generated spore pixels with zero differing RGBA pixels; its
+scope, source command and hashes are recorded in `star-trek-plant-source.json`.

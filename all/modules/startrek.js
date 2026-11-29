@@ -2477,9 +2477,9 @@
       else {
         const view=this.firstMissionViewGeometry(),[left,top,right,bottom]=view.contentRect;
         g.save();g.beginPath();g.rect(left,top,right-left,bottom-top);g.clip();this.starfield(g);
-        if(scene?.encounter&&scene.encounter.id!==0)this.firstMissionPaintEncounter(g,scene.encounter);
+        if(scene?.encounter&&scene.encounter.id>1)this.firstMissionPaintEncounter(g,scene.encounter);
         g.restore();
-        const nomad=scene?.encounter?.id===0?scene.encounter:null;
+        const nomad=scene?.encounter?.id<=1?scene.encounter:null;
         this.firstMissionViewFrame(g,view,!nomad?.behindConsoles);
         if(nomad){
           g.save();g.beginPath();g.rect(view.x,view.y,view.fittedRect[2]-view.x,view.fittedRect[3]-view.y);g.clip();
@@ -2539,9 +2539,9 @@
       }else if(director.phase===1){
         if(!scene){
           let id;do id=Math.trunc(this.firstMissionRandom()*15/32768);while(!director.supportedEncounters.includes(id));
-          const view=this.firstMissionViewGeometry(),bounds=(id===0?view.fittedRect:view.contentRect).map(Math.trunc);
+          const view=this.firstMissionViewGeometry(),bounds=(id<=1?view.fittedRect:view.contentRect).map(Math.trunc);
           bounds[3]-=this.data.missionSource.episodeFactory.entries[id].bottomInset;
-          const behind=id===0&&Math.trunc(this.firstMissionRandom()*2/32768)===0;
+          const behind=id<=1&&Math.trunc(this.firstMissionRandom()*2/32768)===0;
           const encounter=this.firstMissionEncounter(id,bounds,director.pools[id===3||id===13?'ships':'general'],now);
           encounter.behindConsoles=behind;director.scene={encounter,sent:0};return director;
         }
@@ -2571,6 +2571,12 @@
       }
       const image=this.images[state.bitmap],visible=image&&!state.removed&&state.visible!==false;
       if(visible){g.save();g.translate(state.flip?state.x+state.width:state.x,state.y);if(state.flip)g.scale(-1,1);g.drawImage(image,0,0);g.restore();}
+      if(state.id===1&&state.sporeVisible){
+        const {size}=this.data.missionSource.plantController.spores,[width,height]=size;
+        const x=state.x+state.flower[0]-state.sporeOrigin[0],y=state.y+state.flower[1]-state.sporeOrigin[1];
+        g.fillStyle='#ffffff';
+        for(let row=0;row<height;row++)for(let col=0;col<width;col++)if(state.sporeMask[row*width+col])g.fillRect(x+col,y+row,1,1);
+      }
       if(state.id===0&&visible){
         const source=this.data.missionSource.nomadMotion;
         if(!state.lamps){state.lamps=source.lights.positions.map(()=>source.lights.offColor);state.nextLamp=state.start;}
@@ -2790,10 +2796,16 @@
     }
     firstMissionEncounter(id,bounds,pool,now=0) {
       const source=this.data.missionSource,scaled=n=>Math.trunc(this.firstMissionRandom()*n/32768);
-      const sizes={0:[3006,54,208],2:[4231,80,109],3:[3000,112,95],5:[4239,128,132],6:[4232,112,92],7:[3008,60,54],8:[4240,35,49],9:[3007,194,59],10:[3004,175,118],11:[3005,213,53],12:[4243,177,209],13:[3003,238,50],14:[3002,202,106]};
+      const sizes={0:[3006,54,208],1:[4249,96,131],2:[4231,80,109],3:[3000,112,95],5:[4239,128,132],6:[4232,112,92],7:[3008,60,54],8:[4240,35,49],9:[3007,194,59],10:[3004,175,118],11:[3005,213,53],12:[4243,177,209],13:[3003,238,50],14:[3002,202,106]};
       const [bitmap,width,height]=sizes[id],halfW=Math.trunc(width/2),halfH=Math.trunc(height/2);
       const [left,top,right,bottom]=bounds;
       const state={id,bitmap,width,height,bounds:bounds.slice(),start:now,last:now,phase:1,done:false,removed:false,events:[],flip:false,nextMove:now};
+      if(id===1){
+        const spores=source.plantController.spores;
+        Object.assign(state,{pool,phase:0,visible:false,x:0,y:0,sporeOrigin:spores.origin.slice(),sporeVelocity:spores.velocityRect.slice(),
+          particles:[],activeSpores:spores.count,previousActiveSpores:0,sporeMask:new Uint8Array(spores.size[0]*spores.size[1]),sporeVisible:false});
+        state.particles=Array.from({length:spores.count},()=>this.firstMissionPlantParticle(state));return state;
+      }
       if(id===14){
         Object.assign(state,{pool,preparation:0,visible:false,x:0,y:0,shots:0,shotDeadline:0,projectiles:[],activeProjectiles:[null,null],
           beamRequests:[],beamActive:false,beamFired:false,target:source.battlecruiserController.target.slice()});return state;
@@ -3028,6 +3040,75 @@
       state.duration=state.voice.duration+source.tailMilliseconds;this.firstMissionEncounterSound(state,now);
       state.motionStart=now;state.phase=2;state.visible=true;
     }
+    firstMissionPlantParticle(state) {
+      const source=this.data.missionSource.plantController.spores,scaled=n=>Math.trunc(this.firstMissionRandom()*n/32768);
+      const [x,y]=state.sporeOrigin,[left,top,right,bottom]=state.sporeVelocity;
+      //36:0000: current,previous,colour,age,velocity,drift limit,lifetime.
+      return [x,y,x,y,5,0,left+scaled(right-left),top+scaled(bottom-top),
+        source.driftSteps[0]+scaled(source.driftSteps[1]-source.driftSteps[0]),source.lifetime[0]+scaled(source.lifetime[1]-source.lifetime[0])];
+    }
+    firstMissionPlantParticleActive(particle) {
+      const [width,height]=this.data.missionSource.plantController.spores.size;
+      return particle[5]<particle[9]&&particle[2]>=0&&particle[2]<width&&particle[3]>=0&&particle[3]<height;
+    }
+    firstMissionPlantSpores(state) {
+      const source=this.data.missionSource.plantController.spores,[width,height]=source.size;
+      const inside=(x,y)=>x>=0&&x<width&&y>=0&&y<height,wrap=n=>n<<16>>16;
+      const scaled=n=>Math.trunc(this.firstMissionRandom()*n/32768);
+      //35.Time draws49's persistent mask BEFORE advancing36. Erasure and
+      //drawing are interleaved per particle, including newly inactive slots.
+      for(let i=0;i<Math.max(state.activeSpores,state.previousActiveSpores);i++){
+        const p=state.particles[i];if(inside(p[2],p[3]))state.sporeMask[p[3]*width+p[2]]=0;
+        if(i<state.activeSpores&&this.firstMissionPlantParticleActive(p)&&inside(p[0],p[1]))state.sporeMask[p[1]*width+p[0]]=1;
+      }
+      for(let i=0;i<state.activeSpores;i++){
+        let p=state.particles[i];if(!this.firstMissionPlantParticleActive(p))p=state.particles[i]=this.firstMissionPlantParticle(state);
+        p[2]=p[0];p[3]=p[1];if(p[5]<p[8]){p[0]=wrap(p[0]+p[6]);p[1]=wrap(p[1]+p[7]);}
+        p[0]=wrap(p[0]+scaled(source.jitter[0]*2+1)-source.jitter[0]);p[1]=wrap(p[1]+scaled(source.jitter[1]*2+1)-source.jitter[1]);p[5]=(p[5]+1)&65535;
+      }
+      state.previousActiveSpores=state.activeSpores;
+    }
+    firstMissionPlantInitialize(state,now) {
+      const source=this.data.missionSource.plantController,spores=source.spores,scaled=n=>Math.trunc(this.firstMissionRandom()*n/32768);
+      const [left,top,right,bottom]=state.bounds,halfW=Math.trunc(state.width/2),halfH=Math.trunc(state.height/2);
+      //27:GetRandomPoint consumes the zero-height Y draw as well.
+      state.from=[left+halfW+scaled(right-left-state.width),bottom+halfH+scaled(0)];
+      state.to=[state.from[0],state.from[1]-halfH-scaled(halfH)];state.flower=source.flower.slice();
+      if(Math.trunc((left+right)/2)<state.from[0]){
+        state.flip=true;state.flower[0]=state.width-state.flower[0]-1;state.sporeOrigin[0]=spores.size[0]-state.sporeOrigin[0]-1;
+        const [x0,y0,x1,y1]=state.sporeVelocity;state.sporeVelocity=[-x1,y0,-x0,y1];
+        state.particles=Array.from({length:spores.count},()=>this.firstMissionPlantParticle(state));
+      }
+      state.x=state.from[0]-halfW;state.y=state.from[1]-halfH;state.visible=true;
+      const count=1+scaled(2),extra=scaled(4)!==0,total=count+(extra?source.optionalSlots.length:0);
+      const times=Array.from({length:total},()=>this.firstMissionRange(source.cueOffsetRange));
+      const slots=Array.from({length:count},()=>this.firstMissionNext(state.pool)&0x3fff);
+      if(extra){slots.push(...source.optionalSlots);times[count]=Math.max(times[count],5000);times[count+1]=times[count]+1;}
+      state.voice=this.firstMissionEncounterTimeline(slots,times,now);state.duration=state.voice.duration+source.tailMilliseconds;
+      state.sporeCueIndex=state.voice.rows.findIndex(row=>row.slot===source.triggerSlot)&65535;
+      if(extra){state.arrival=state.voice.rows[state.sporeCueIndex].time;state.duration=Math.max(state.duration,state.arrival+source.minimumBurstMarginMilliseconds);}
+      else state.arrival=Math.trunc(state.duration/2)+this.firstMissionRange(Math.trunc(state.duration/4));
+      state.motionStart=now;state.phase=1;
+    }
+    firstMissionPlantTick(state,now) {
+      const spores=this.data.missionSource.plantController.spores,elapsed=now-state.motionStart;
+      if(state.phase===0)this.firstMissionPlantInitialize(state,now);
+      else if(state.phase===1||state.phase===2){
+        if(elapsed>=state.duration){state.phase=4;state.removed=true;state.sporeVisible=false;}
+        else if(state.phase===1){
+          if(state.voice.active&&state.voice.index===state.sporeCueIndex){state.sporeDeadline=elapsed+spores.burstMilliseconds;state.nextSpore=elapsed;state.sporeVisible=true;state.phase=2;}
+          else if(elapsed<state.arrival){
+            const point=this.firstMissionMotionInterpolate(state.from,state.to,Math.trunc(elapsed*65535/state.arrival));state.x=point[0]-Math.trunc(state.width/2);state.y=point[1]-Math.trunc(state.height/2);
+          }
+        }else if(elapsed<state.sporeDeadline){if(elapsed>state.nextSpore){this.firstMissionPlantSpores(state);state.nextSpore=elapsed+spores.stepMilliseconds;}}
+        else {state.phase=3;state.sporeDeadline=elapsed+spores.decayMilliseconds;}
+      }else if(state.phase===3){
+        if(elapsed<state.sporeDeadline){
+          state.activeSpores=Math.min(spores.count,Math.trunc(spores.decayCountPerSecond*(state.sporeDeadline-elapsed)/1000));
+          if(elapsed>state.nextSpore){this.firstMissionPlantSpores(state);state.nextSpore=elapsed+spores.stepMilliseconds;}
+        }else {state.sporeVisible=false;state.phase=4;}
+      }else if(state.phase===4&&elapsed>state.duration)state.done=true;
+    }
     firstMissionCruiserInitialize(state,now) {
       const source=this.data.missionSource.battlecruiserController,scaled=n=>Math.trunc(this.firstMissionRandom()*n/32768),slots=[];
       if(scaled(2)!==0)slots.push(source.slots[scaled(2)]);
@@ -3112,7 +3193,8 @@
       //encounter's callback cadence.10 stamps on every actual invocation.
       this.firstMissionEncounterSound(state,now);
       const {id,width,height,bounds}=state,[left,top,right,bottom]=bounds,elapsed=now-state.start;
-      if(id===14)this.firstMissionCruiserTick(state,now);
+      if(id===1)this.firstMissionPlantTick(state,now);
+      else if(id===14)this.firstMissionCruiserTick(state,now);
       else if(id===0||id===9){
         if(state.phase<3){
           if(now>state.nextMove){

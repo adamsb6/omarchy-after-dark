@@ -10439,6 +10439,78 @@
       "source": "28:0248-029d;28:048f-0507",
       "qualification": "Source movement/clip/voice controller active; lamp shared-random consumption and complete module identity remain separate work"
     },
+    "plantController": {
+      "initializer": "12:00dc-02c9",
+      "controller": "12:02ca-0aa8",
+      "bitmap": 4249,
+      "imageSize": [
+        96,
+        131
+      ],
+      "bounds": "fitted-frame",
+      "boundsSource": "22:1923-198b",
+      "flower": [
+        84,
+        13
+      ],
+      "flowerSource": "12:03eb-0401",
+      "spores": {
+        "initializer": "35:00f4-03c5",
+        "controller": "35:03c6;49:0928/0bca",
+        "particleController": "36:0000/0117/01fe",
+        "size": [
+          64,
+          64
+        ],
+        "count": 125,
+        "origin": [
+          10,
+          46
+        ],
+        "velocityRect": [
+          0,
+          -4,
+          4,
+          1
+        ],
+        "jitter": [
+          2,
+          2
+        ],
+        "driftSteps": [
+          0,
+          15
+        ],
+        "lifetime": [
+          10,
+          35
+        ],
+        "source": "12:0177-0252;35/36;97:0000-001f",
+        "stepMilliseconds": 10,
+        "burstMilliseconds": 2000,
+        "decayMilliseconds": 3000,
+        "decayCountPerSecond": 125,
+        "maskSource": "49:0928 clears previous pixels then writes current pixels before49:0bca updates motion",
+        "compositeSource": "35:053e-0756;AD_MOD21:03a8/03b4/03d8/03fc: SRCAND,NOTSRCCOPY,SRCPAINT makes white points",
+        "color": [
+          255,
+          255,
+          255
+        ],
+        "qualification": "Original persistent64x64 monochrome point mask; native full-module compositing is a separate comparison"
+      },
+      "optionalSlots": [
+        28,
+        29
+      ],
+      "optionalSource": "12:0656-06ce",
+      "triggerSlot": 28,
+      "cueOffsetRange": 45000,
+      "tailMilliseconds": 2000,
+      "minimumBurstMarginMilliseconds": 5000,
+      "flipSource": "12:0445-055c: right-side plant mirrors body, flower/spore origins and only velocity X limits; then reinitializes particles",
+      "qualification": "Full original12/35/36/49 initializer, mask draw order, motion, voice and completion at supplied callbacks; full Windows scheduling and native whole-module pixels remain separate qualifications"
+    },
     "botanyMotion": {
       "controller": "5:018c-0536",
       "bitmap": 3007,
@@ -12321,6 +12393,7 @@
     "browserSupport": {
       "encounters": [
         0,
+        1,
         2,
         3,
         5,
