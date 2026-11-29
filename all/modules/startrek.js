@@ -2098,7 +2098,7 @@
       }
       const graphics=scene.graphics;
       if(graphics.dirty){
-        graphics.outputPixels.data.set(this.tholianWebRgba(graphics.surfaces.screen,graphics.palette));
+        this.tholianWebRgba(graphics.surfaces.screen,graphics.palette,graphics.outputPixels.data);
         graphics.outputContext.putImageData(graphics.outputPixels,0,0);graphics.dirty=false;
       }
       if(!graphics.clear)g.drawImage(this.desktop,0,0,width,height);
@@ -2258,11 +2258,23 @@
         else if(!mask.pixels[from])target.pixels[to]=source.pixels[from];
       }
     }
-    tholianWebRgba(surface,palette) {
-      const rgba=new Uint8ClampedArray(surface.pixels.length*4);
-      for(let i=0;i<surface.pixels.length;i++){
-        const index=surface.pixels[i];if(index===255)continue;
-        rgba.set(palette[index],i*4);rgba[i*4+3]=255;
+    tholianWebRgba(surface,palette,output=null) {
+      const rgba=output||new Uint8ClampedArray(surface.pixels.length*4);
+      // One word per pixel avoids millions of tiny TypedArray.set calls and
+      // reuses ImageData at screen resolution. Pack for the host byte order.
+      const little=new Uint8Array(new Uint32Array([1]).buffer)[0]===1,packed=new Uint32Array(256);
+      for(let i=0;i<palette.length;i++){
+        const [r,g,b]=palette[i];packed[i]=little?(r|g<<8|b<<16|0xff000000)>>>0:(r<<24|g<<16|b<<8|255)>>>0;
+      }
+      const pixels=surface.pixels;
+      if(rgba.byteOffset%4===0){
+        const words=new Uint32Array(rgba.buffer,rgba.byteOffset,pixels.length);
+        for(let i=0;i<pixels.length;i++)words[i]=packed[pixels[i]];
+      }else{
+        for(let i=0;i<pixels.length;i++){
+          const offset=i*4,index=pixels[i],rgb=palette[index];
+          rgba[offset]=rgb?.[0]||0;rgba[offset+1]=rgb?.[1]||0;rgba[offset+2]=rgb?.[2]||0;rgba[offset+3]=index===255?0:255;
+        }
       }
       return rgba;
     }

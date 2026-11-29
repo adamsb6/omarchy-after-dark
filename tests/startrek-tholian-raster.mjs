@@ -48,4 +48,16 @@ const g={drawImage(){}};
 blocking.tholianSourceFrame(g,.05);assert.equal(controllerCalls,0);assert.equal(dissolveCalls,1);
 blocking.tholianSourceFrame(g,.05);assert.equal(controllerCalls,0);assert.equal(dissolveCalls,2);
 blocking.tholianSourceFrame(g,.05);assert.equal(controllerCalls,1);assert.equal(blocking.tholianScene.clock,150);
-console.log('ok — Tholian transparent palette pixels, clipped masks, retained saved backgrounds and blocking dissolve controller boundary');
+// Every original logical color and transparent sentinel must retain exact
+// RGBA bytes when reusing ImageData, including an unaligned caller buffer.
+{
+ const palette=sim.data.webSource.palette,indices=[...palette.keys(),255,...palette.keys()].reverse(),
+   source={width:indices.length,height:1,pixels:new Uint8Array(indices)},
+   expected=new Uint8ClampedArray(indices.flatMap(i=>i===255?[0,0,0,0]:[...palette[i],255])),
+   reused=new Uint8ClampedArray(indices.length*4),unaligned=new Uint8ClampedArray(new ArrayBuffer(indices.length*4+1),1);
+ for(const output of[reused,unaligned]){
+  output.fill(255);assert.equal(sim.tholianWebRgba(source,palette,output),output,'Reuse the provided ImageData buffer');
+  assert.deepEqual(Array.from(output),Array.from(expected),'Packed conversion preserves source RGBA bytes');
+ }
+}
+console.log('ok — Tholian exact packed RGBA, reusable ImageData, transparency, clipped masks, retained saved backgrounds and blocking dissolve boundary');
