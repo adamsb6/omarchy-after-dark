@@ -15,7 +15,8 @@
   "scope": [
     "Complete coordinate-coded axis reads with16cross-axis samples per record; native selected-DC GetPixel used directly. No assumption that a memoryDDB palette equals GetSystemPaletteEntries.",
     "Axes qualify these declared bitdepth/cache/ROP paths. They do not prove arbitrary original artwork upload/premapping or complete native composite identity. Actual Nomad bank diagnosis remains separate.",
-    "Primitive cases use1px black pen and NULL_BRUSH, WHITE destination,8bit memory and actual screen DC. SetPixel native ROP2 behavior measured withCOPY/XOR/NOT/BLACK/WHITE/NOTXOR controls; all calls succeed."
+    "Primitive cases use1px black pen and NULL_BRUSH, WHITE destination,8bit memory and actual screen DC. SetPixel native ROP2 behavior measured withCOPY/XOR/NOT/BLACK/WHITE/NOTXOR controls; all calls succeed.",
+    "Legacy16gray-coordinate/Horta dimensions are not used to assert the normal initialized cache layout. Source flag1 bank geometry and binary-coordinate controls are separately qualified in the padded-cache profile; measured primitive masks remain directly binary and unchanged."
   ],
   "repeat": {
     "firstDirectBinarySha256": "f396bd2aad5495e2637e5e156d55fbda300764f87a85f6a5b014307b87e758ac",
@@ -23,5 +24,6 @@
     "payloadByteIdentical": true,
     "all22AxesEqualAcrossColorCOPYAndPAINT": true
   },
-  "rejected": "First inherited raw-index/system-palette decoder failed independent GetPixel calibration; no maps from that decoding were promoted."
+  "rejected": "First inherited raw-index/system-palette decoder failed independent GetPixel calibration; no maps from that decoding were promoted.",
+  "normalInitializedCacheProfiles": "docs/star-trek-spock-padded-cache-sampling.json"
 }

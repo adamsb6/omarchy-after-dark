@@ -70,6 +70,14 @@ questions/answers, answer timer, three-second selection blink, verdict zoom and
 result-sound wait. Complete indicator scheduling and intro construction/fade
 remain unqualified; see [the comparison record](star-trek-final-exam-reference.json).
 
+Spock now runs the recovered original action director, all11 action controllers,
+retained background drawing and exclusive sound cues. Native bank padding and
+separate color/mask planes replace the former fixed presentation sequence.
+His interactive mode follows the pointer with his gaze. The native cached Nomad
+body and original phaser triangles have direct pixel comparisons; full native
+scene trajectories and AV synchronization remain separate work. See the
+[renderer comparison](star-trek-spock-raster.md).
+
 ## Interaction and audio
 
 The global **Interactive key** defaults to Caps Lock and can be recorded as F10 or

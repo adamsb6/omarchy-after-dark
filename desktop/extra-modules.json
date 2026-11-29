@@ -862,7 +862,7 @@
         }
       ],
       "usesDesktop": true,
-      "interaction": ""
+      "interaction": "toggle"
     },
     {
       "id": "star-trek-tholian-web",

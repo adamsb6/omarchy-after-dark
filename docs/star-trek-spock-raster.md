@@ -1,8 +1,8 @@
 # Spock indexed drawing services
 
-The source controllers and these drawing services remain inactive in the
-production Spock presentation until the retained renderer is connected and
-compared against the original Windows module.
+The production Spock presentation now uses the original source controllers
+and retained indexed drawing services. The fixed presentation loop is no longer
+selected. Native component comparisons and their limits are recorded below.
 
 `spock_pen_oracle.py` executes the original `AD_MOD14:05f7`, `17:0ad1` and
 `21:038a` instructions. Its declared GDI service records all eight pen modes
@@ -46,7 +46,7 @@ the Chromium indexed renderer matches that same ROI with zero differences.
 The changing lamp regions are excluded from that body-only comparison.
 The65 nonzero color values under white mask pixels remain intact.
 
-The retained renderer now has an inactive complete factory, canvas arena,
+The retained renderer now has a complete production factory, canvas arena,
 source-event services and original destructor guards. Native source sizing
 uses the original alignment flag: figure capacity93×123, Nomad26×104 and
 Horta106/102/104×48. The module retains its screen/mix/global transport canvases;
@@ -57,8 +57,12 @@ and output pixels under declared synthetic artwork; native artwork upload
 and phaser triangle checks are separate. The factory uses an explicit20ms
 modern callback cadence with the original internal timer comparisons.
 
-The production Spock presentation remains unchanged until the remaining
-cache uploads and phaser triangle rasterization have native qualification.
+All five unequal mask uploads and padded Flower/Horta sampling paths have
+separate native GetPixel assays. The two phaser triangles and their mirrors
+match all17,384 native mask pixels. The renderer runs all11 original actions
+with the shipped artwork through natural completion. Complete native
+whole-scene trajectories, host callback cadence and audio/video synchronization
+remain outside these component comparisons.
 
 ```sh
 node tests/startrek-spock-pen.mjs

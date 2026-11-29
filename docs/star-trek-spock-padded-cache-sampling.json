@@ -1,0 +1,19 @@
+{
+  "data": "tools/data/spock-padded-cache-sampling.json",
+  "reader": "tools/read_spock_sampling.py",
+  "scope": [
+    "Original source3 initialized padding flag1 yields physical Flower48x60 backing and Horta112x144 backing. Flower logical source remains44x60. Horta source50/46/48x24 expands to106/102/104x48, stacked atY0/48/96.",
+    "616 native coordinate-coded records,34944 selected-DC GetPixel checks and9856 cross-axis calibrations qualify separate color and mask sampling with COLORONCOLOR3. Both DIB_RGB_COLORS and DIB_PAL_COLORS routes match. Color retains4bpp DIB format but uses eight independent0/15 black/white bitplanes; no gray-code palette inference. Color SRCPAINT over black; mask SRCAND over white. Backing initialized white before direct DIB SRCCOPY upload.",
+    "All16 Flower color/mask axes equal the previous44-wide declared backing assay despite the padded48-wide physical backing. New Horta maps replace the earlier declared100/96/98-wide transforms for the normal initialized source constructor.",
+    "This independently verifies finite coordinate sampling paths, not arbitrary original artwork palette upload or every full native composite. Actual cached Nomad artwork has a separate complete native-bank proof."
+  ],
+  "superseded": "The earlier176-record padded assay encoded color coordinates using16gray intensities. Replaced by independent binary bitplanes:26/26/16 Horta color-coordinate entries changed; all Flower maps and all mask maps unchanged. The old grayscale fixture is not reinterpreted as binary.",
+  "closingControl": {
+    "data": "tools/data/spock-sampling-random.json.gz",
+    "source": "tools/reference_spock_sampling_random.c",
+    "nativeGetPixelCalls": 85824,
+    "comparedTargetPixels": 51168,
+    "mismatches": 0,
+    "description": "Every target pixel from a deterministic two-dimensional4bpp16gray pattern or1bppbinary pattern agrees with binary-derived sampling of separately captured complete unscaled native source truth. Both planes, all8Flower sizes,3Horta sizes andNomad tested. No averaging/OR/content-dependent-selection model is needed for these finite transforms."
+  }
+}

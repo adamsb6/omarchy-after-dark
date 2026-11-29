@@ -89,6 +89,7 @@ for (const module of catalog) {
     uniqueClips.add(cue.src);
   }
   const sim = new window.AfterDarkStarTrek({settings}); sim.loaded(data, images); sim.resize(1024, 768);
+  if (slug === 'spock') sim.spockSourceEpoch=()=>42;
   const fixture = {module, slug, data, images, settings, sim, cues, playing: new Map(), events: []};
   fixtures.set(slug, fixture); active = fixture;
   // Cover delayed Klingon visits, redraws, beaming poses and soundtrack cycles.

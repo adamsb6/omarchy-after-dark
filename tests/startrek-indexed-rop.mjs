@@ -39,3 +39,13 @@ for(let factory=0;factory<2;factory++)for(let frame=0;frame<14;frame++){
 }
 assert.ok(hidden>0,'Preserve nonblack image data under white masks');
 console.log(`ok —131072 device-index raster operations,${nativePixels} independent native primitive pixels, clip/flip and palette guards;${pixels} original native bank pixels;${hidden} hidden-color pixels retained`);
+
+// A modern RGB background has no original device index. Its exact-color
+// lookup must use the same first-entry policy as nearest matching, including
+// duplicate black slots; selecting the last black changes a later index OR.
+{
+ const palette=Array.from({length:256},(_,i)=>[i,255,i]);palette[0]=[0,0,0];palette[1]=[1,0,0];palette[2]=[0,0,0];palette[3]=[0,1,0];
+ const source={width:1,height:1,paletteId:'duplicate-RGB-device',palette,indices:Uint8Array.of(1),mask:Uint8Array.of(255)};let result;
+ sim.indexedCanvasRop({canvas:{width:1,height:1},getImageData:()=>({data:Uint8ClampedArray.of(0,0,0,255)}),putImageData:output=>{result=output.data;}},source,0,0);
+ assert.deepEqual(Array.from(result),[1,0,0,255]);
+}

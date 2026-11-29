@@ -21,7 +21,7 @@
     "rgbAndRleAxesEqual": true,
     "maskOriginalCacheMismatches": 0,
     "colorOriginalCacheMismatches": 600,
-    "scope": "Coordinate-coded compressed versus uncompressed control agrees; arbitrary original color-upload mapping is unresolved. Native cached plane data is authoritative, and no screenshot-fitted coordinates are used."
+    "scope": "Historical16gray control; not promoted as a general source-coordinate model. Superseded by binary0/15 color bitplanes, unscaled identity and full two-dimensional random-pattern/native-cache comparisons."
   },
   "independentNativeFrame": {
     "screenshotSha256": "2722b08ef68a556a8bb06fa4d91e3a4eb5fe143d355f53b1aefb8e0207a13f10",
@@ -35,5 +35,22 @@
     "excludedLampPixels": 44,
     "mismatches": 0,
     "method": "Translate the cached26x104 native device indices through the independently qualified displayPalette; compare every pixel outside source-declared lamp rectangles to an independently acquired normal fullscreen frame. Original frame stays private. This is cached native artwork versus native screen; browser rendering proof is separate."
+  },
+  "binarySamplingControl": {
+    "data": "tools/data/spock-nomad-cache-sampling.json",
+    "nativeGetPixelChecks": 14592,
+    "records": 128,
+    "colorDepth": 4,
+    "colorCodes": [
+      0,
+      15
+    ],
+    "colorBitplanes": 8,
+    "rgbAndPalEqual": true,
+    "unscaledIdentityExact": true,
+    "originalColorDeviceIndexMismatches": 0,
+    "originalMaskMismatches": 0,
+    "originalLogicalPixels": 2704,
+    "fullRandomPatternControl": "docs/star-trek-spock-sampling-random.json"
   }
 }

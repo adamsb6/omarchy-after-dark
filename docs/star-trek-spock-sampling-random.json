@@ -1,0 +1,28 @@
+{
+  "data": "tools/data/spock-sampling-random.json.gz",
+  "dataSha256": "63dcf9239cdfd9748c6603b5915272d5a8a02ace4fbceff92c81d008228b6a38",
+  "nativeBinarySha256": "3675326bfd28d35652131a306f4a0fcfd8b45ac65c593a1e549fd9f37a4229ef",
+  "provenance": {
+    "source": "tools/reference_spock_sampling_random.c",
+    "sourceSha256": "050d19a040efe7879fe3f1977dfb84b29baf25863524078ef928b4b85543fd78",
+    "exeSha256": "284764343d5f659ec9401cd603517b92f99bbb11ec627db623d4504affc9497e",
+    "records": 34,
+    "nativeGetPixelCalls": 85824,
+    "comparedTargetPixels": 51168,
+    "targetMismatches": 0
+  },
+  "method": [
+    "Generate deterministic two-dimensional LCG16 input;4bppcolor uses every graycode0..15,1bppmask uses bothbits. No original artwork is present.",
+    "Capture complete unscaled native cached source truth with GetPixel; verify every pixel equals its independently regenerated input value.",
+    "Independently render all finite target transforms through native DIB/cache/SRCAND/SRCPAINT calls; compare every target against separately derived binary-coordinate maps applied to native source truth.",
+    "Nomad color uses BI_RLE4; Flower/Horta use BI_RGB. Color uses DIB_PAL_COLORS with4bpppixel encoding retained. Masks remain1bpp. COLORONCOLOR3 and original backing/offset sizes are explicit in the C source.",
+    "Production spockRasterSample additionally matches all51168 native target plane pixels; this finite calibration does not imply arbitrary original whole-module or device-profile equivalence."
+  ],
+  "nativeSourceTruthPixels": 34656,
+  "nativeTargetPixels": 51168,
+  "mismatches": 0,
+  "tests": [
+    "tests/test_spock_sampling_random.py",
+    "tests/startrek-spock-sampling-random.mjs"
+  ]
+}

@@ -1299,7 +1299,9 @@
       if(left>=right||top>=bottom)return;
       const width=right-left,height=bottom-top,pixels=g.getImageData(left,top,width,height),
         target={width,height,paletteId:source.paletteId,indices:new Uint8Array(width*height)},changed=[];
-      if(!source.rgbLookup)source.rgbLookup=new Map(source.palette.map((c,i)=>[(c[0]<<16)|(c[1]<<8)|c[2],i]));
+      if(!source.rgbLookup){
+        source.rgbLookup=new Map();source.palette.forEach((c,i)=>{const key=(c[0]<<16)|(c[1]<<8)|c[2];if(!source.rgbLookup.has(key))source.rgbLookup.set(key,i);});
+      }
       for(let dy=0;dy<height;dy++)for(let dx=0;dx<width;dx++){
         const sx=flipX?source.width-1-(left+dx-x):left+dx-x,sy=flipY?source.height-1-(top+dy-y):top+dy-y,
           s=sy*source.width+sx,d=dy*width+dx,p=d*4;
@@ -2362,7 +2364,9 @@
         if(id==='nomad'){
           // The callback runs even when all final pixels clip offscreen: lamp
           // drawing consumes the original module's shared random stream.
-          services.withContext('nomad',command.to,()=>this.spockSceneNomadDraw(scene,scene.clock));return;
+          const pen=target.pen,mode=target.mode;
+          try{services.withContext('nomad',command.to,()=>this.spockSceneNomadDraw(scene,scene.clock));}
+          finally{target.pen=pen;target.mode=mode;}return;
         }
         if(id==='nomad-body'){
           const prop=actor.prop,source=this.spockRasterBank(scene.depth<4?3310:3006,renderer.profile);
@@ -3733,6 +3737,7 @@
       g.drawImage(scene.output,0,0,width,height);
     }
     spock(g,dt) {
+      if(this.data.spockSource?.raster?.ready)return this.spockSourceFrame(g,dt);
       if(!this.firstSpockPresentation || this.firstSpockPresentation.layer!==this.layer){this.firstSpockPresentation={layer:this.layer,start:0,round:0};this.lastSpockSound=null;this.lastSpockShot=null;}
       const presentation=this.firstSpockPresentation;let age=this.stateTime-presentation.start;
       let music=this.firstSpockLyre(age),extension=Math.max(0,7+music.duration+3-24);

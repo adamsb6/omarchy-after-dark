@@ -39,3 +39,12 @@ for(const background of [0,23,232,255]){
  assert.deepEqual(Array.from(screen.indices),Array.from(original,(color,p)=>(background&body.mask[p])|color),'Native two-pass index composition preserves device-index semantics');
 }
 console.log('ok — all2704 native cached Nomad color/mask pixels,65 hidden-color mask contributions and four indexed backgrounds');
+
+// Original4:35df/36ba saves/restores the destination pen around Nomad lamps.
+// Keeping the last lamp color would change subsequent monochrome expansion.
+{
+ const scene=sim.spockSceneCreate(640,480,42);scene.x=320;scene.y=160;scene.present=1;sim.spockSceneRefreshFigure(scene);sim.spockSpritePose(scene.figure,0);
+ const screen=sim.spockRasterSurface(640,480,profile.paletteId),renderer=sim.spockRasterArena(scene,screen,profile),services=sim.spockRendererServices(renderer);renderer.services=services;scene.services=services;
+ sim.spockSceneActorCreate(scene,12,0,services);scene.clock=1;const mix=renderer.surface('mix');mix.pen=23;mix.mode=2;
+ renderer.draw({id:'nomad',to:'mix'},scene,services);assert.equal(mix.pen,23);assert.equal(mix.mode,2,'Source Nomad drawing restores incoming pen/mode');
+}

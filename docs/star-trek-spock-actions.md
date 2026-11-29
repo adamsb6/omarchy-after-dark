@@ -2,8 +2,8 @@
 
 These helpers recover original action0 (`8:0e05`/`0f18`), action1
 (`8:12a1`/`13e6`) and action12 (`7:2f44`/`32f5`) from the hash-qualified1992
-Windows module. They are separate from the old fixed animation loop and remain
-inactive until the complete source director and compositor use them.
+Windows module. The production renderer now uses these controllers through
+the retained indexed compositor; the fixed presentation loop is no longer selected.
 
 `spockGreetingCreate/Step` reproduce the1001 cue, arrival/departure requests,
 seven arm positions, 250/500ms pose clocks and the3930ms speech deadline.
@@ -33,15 +33,16 @@ sine wave; ordinary released props use10-pixel spacing. The path leaves the
 current point untouched after completion. `spockFlowerStep` separately ports
 `4:1801`: delayed growth, shrink and centered bounds. Its ordinary updates
 advance the source frame twice; the initial growth pause advances it once.
-The growing-prop constructor and procedural drawing remain separate work.
+The growing-prop constructor and native sampling have their own fixtures below.
 
-The Nomad uses full shared bitmap3006,54×208. The original requests quarter
-width/height as **insets on both sides of the destination rectangle**, then
-DrawImage scales the full source into28×104. It does not crop away the head
-and feet or resize to13×52. Lowcolor uses3310. The synthetic native coordinate
-assay in `tools/data/spock-nomad-sampling.json` independently recovers color
-and mask axes for this direct DrawImage path. It does not qualify the original
-master-palette realization or a complete native body composite.
+The Nomad uses shared bitmap3006,54×208. Normal module initialization enables
+bank alignment: GetBounds pads its width to56, then the constructor uses
+quarter-width14 as insets on both sides, yielding a logical26×104 body in a
+32×104 backing canvas. It preserves the head and feet. Lowcolor uses3310.
+The earlier direct28×104 coordinate assay and isolated unaligned constructor
+fixtures remain explicit contracts; they do not describe normal module sizing.
+Production uses the measured native cached26×104 device-index artwork, with
+separate color and mask planes. See the [native cache record](star-trek-spock-native-cached-bank.json).
 
 The original arithmetic runs in bounded Unicorn memory with interrupts,
 unresolved calls and instruction/ABI overruns rejected. The tools never load
@@ -103,8 +104,8 @@ names were provisional and are corrected to `poof-next-symbols`/`poof-hide`.
 The procedural symbol helper records the original ovals, lines and points.
 The cloud composition records the original ordered SRCCOPY /`0x00b8074a`/
 SRCCOPY GDI requests, with logical canvases1=target,2=template,3=scratch.
-Native ellipse/line endpoints, brush realization and ternary-ROP pixels remain
-separate qualification work; these commands are not presented as a native
+Native symbol primitives and source ternary-ROP operations have separate
+renderer comparisons. These command fixtures alone do not establish a native
 whole-scene pixel comparison.
 
 `spockDropGraphStep` now calls the actual scanner, growing flower and Poof
@@ -114,7 +115,8 @@ reply hold, pickup and direct bank/image write order. It starts from explicit
 post-constructor actors/RNG; constructed cloud geometry is cached and native
 dirty-region drawing is excluded. Separately,366 constructor/control/graphics
 request states and48 cloud profiles reproduce the original arithmetic. The
-helpers remain inactive until the unified compositor consumes their requests.
+helpers now feed the production compositor. Their isolated source fixtures retain
+their stated palette/raster services; native graphics checks are documented separately.
 
 Additional regressions:
 
@@ -239,13 +241,14 @@ Background, XDissolve and GDI requests remain explicit construction services.
 `node tests/startrek-spock-remaining-ctors.mjs` checks the JavaScript replay;
 `test_spock_remaining_ctor.py` optionally regenerates it from original media.
 
-## Unified director binding (inactive)
+## Unified director binding
 
 `spockSceneCreate/Tick` bind all11 original selector actions to the recovered
-constructors and controllers. The old public Spock renderer is not switched by
-this change. Initial current/previous13, direction−1, position100/100,
+constructors and controllers in production. Initial current/previous13,
+direction−1, position100/100,
 zero clocks/flags and20 history entries−2 are executed in the bounded `5:0a73–0b48` initializer-region proof.
-Surrounding canvas/palette/allocation setup remains separate work.
+Surrounding canvas/palette/allocation setup has independent native-layout
+and graphics fixtures; it is outside that bounded initializer fixture.
 The caller supplies the seed and sound/display capabilities.
 
 The binder retains one global random stream and the original shared sound
@@ -305,7 +308,8 @@ their original7/4 instructions inline for six complete, source-selected flower
 encounters. Its5,104 constructor/update comparisons include the growth pause,
 readiness, release, shrink, shared RNG and original PCM quote deadline. The
 supplied25ms callback and transport/Sprite services remain explicit. Dynamic
-flower stretching still requires independent native color/mask sampling proof.
+flower stretching uses separate native color/mask sampling records, including
+the normal padded48×60 source DDB context.
 
 ```sh
 node tests/startrek-spock-nomad-ctor.mjs

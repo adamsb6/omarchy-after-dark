@@ -59,14 +59,18 @@ function fixture(slug,settings={}) {
   sim.resize(960,720);sim.space(g,0);assert.notEqual(sim.lastSpaceSky.canvas,canvas,'Sky changes with stage aspect');
 }
 {
-  const {sim,draws,g}=fixture('spock');
-  const ids=new Map(Object.entries(sim.images).map(([id,image])=>[image,Number(id)]));
-  g.drawImage=image=>draws.push({id:ids.get(image)});
-  sim.stateTime=4;sim.spock(g,0);
-  for(const id of [3202,3220,3247,3259,3280,3235,3300])assert.ok(draws.some(draw=>draw.id===id),`Standing body join ${id}`);
-  assert.ok(!draws.some(draw=>draw.id===3215),'Bending pose is not used as standing body');
-  draws.length=0;sim.stateTime=10;sim.spock(g,0);assert.ok(draws.some(draw=>draw.id===3301),'Lyrette encounter');
-  draws.length=0;sim.stateTime=90;sim.spock(g,0);assert.ok(draws.some(draw=>draw.id===3310),'Original Nomad encounter');
+  const {sim,g}=fixture('spock'),outputs=[];
+  sim.spockSourceEpoch=()=>42;g.drawImage=(image,...rect)=>outputs.push({image,rect});
+  sim.spock(g,0);const scene=sim.sourceSpockScene;
+  assert.ok(scene?.actor,'Production Spock starts its original selector/actor constructor');
+  assert.equal(scene.history[0],scene.current);assert.equal(scene.actor.action,scene.current);
+  assert.equal(scene.bankAlignment,true,'Native bank geometry is the production profile');
+  assert.equal(sim.firstSpockPresentation,undefined,'Production entry no longer starts the recorded-video slideshow');
+  const output=scene.output;for(let frame=0;frame<60;frame++)sim.spock(g,1/60);
+  assert.equal(sim.sourceSpockScene,scene);assert.equal(scene.clock,1042);assert.equal(scene.output,output);
+  assert.ok(outputs.every(draw=>draw.image===output&&draw.rect.join(',')==='0,0,640,360'),'Retained output uses the logical source viewport');
+  const seed=scene.seed;sim.stateTime=90;sim.spock(g,0);
+  assert.equal(scene.clock,1042);assert.equal(scene.seed,seed,'Display age does not select a fixed Nomad encounter');
 }
 {
   const {sim,g}=fixture('tholian-web');

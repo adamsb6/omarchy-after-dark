@@ -28,8 +28,16 @@ assert.ok(spock.firstSpockLyreParts(.54).some(part=>part.bank===7&&part.frame===
 const phaserCalls=[],phaserContext=new Proxy({drawImage:(image,...xy)=>phaserCalls.push([image.id,...xy])},{get:(target,key)=>target[key]??(()=>{})});
 spock.stateTime=120.8;spock.lastSpockFigure(phaserContext,200,300,{pose:'phaser'});
 assert.ok(phaserCalls.some(row=>row[0]==='3216'),'Actual source firing pose, not the dropped-tricorder sequence');
-cues.length=0;spock.spock(phaserContext,0);assert.deepEqual(cues,['1902'],'Phaser source controller binds1902');
-cues.length=0;spock.stateTime=105;spock.spock(phaserContext,0);assert.ok(!cues.includes('1909'),'Drop sound is not associated with a flower');
+// Source actions select audio through the actual typed renderer services.
+// Display age no longer chooses a canned phaser/flower scene.
+function sourceAction(action,stopOnPhaser=false){
+ cues.length=0;const scene=spock.spockSceneCreate(640,480,42);scene.x=320;scene.y=180;scene.present=1;spock.spockSceneRefreshFigure(scene);spock.spockSpritePose(scene.figure,0);
+ const profile=spock.spockPaletteCreate(spock.data.spockSource.raster.profile),screen=spock.spockRasterSurface(640,480,profile.paletteId),renderer=spock.spockRasterArena(scene,screen,profile),services=spock.spockRendererServices(renderer);renderer.services=services;scene.services=services;
+ spock.spockSceneActorCreate(scene,action,0,services);
+ for(let now=0;now<60000&&scene.current!==13;now+=20){spock.spockSceneTick(scene,now,services);if(stopOnPhaser&&cues.includes('1902'))break;}
+}
+sourceAction(7,true);assert.deepEqual(cues,['1902'],'Actual phaser action binds its original1902 cue');
+sourceAction(2);assert.ok(!cues.includes('1909'),'Drop sound is not associated with scanner/flower action');
 const mission=make('mission'),calls=[];
 const g=new Proxy({drawImage:(image,...xy)=>calls.push([image.id,...xy])},{get:(target,key)=>target[key]??(()=>{})});
 mission.firstMissionKirk(g,15);

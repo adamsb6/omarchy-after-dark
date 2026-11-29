@@ -12,8 +12,8 @@ from spock_director_oracle import SpockDirectorOracle,HASHES
 from adextract import extract
 from adstartrek import bitmap_data,resource_classes
 class SpockArtSelectorOracle(SpockDirectorOracle):
- def __init__(self,source):
-  super().__init__(source);self.shared=NE(Path(source)/'AD_MOD.DLL');self.sb={6:0x60000,52:0x70000,54:0x71000,63:0x72000}
+ def __init__(self,source,local_file='SPOCK.AD'):
+  super().__init__(source);self.local_file=local_file;self.shared=NE(Path(source)/'AD_MOD.DLL');self.sb={6:0x60000,52:0x70000,54:0x71000,63:0x72000}
   for s,b in self.sb.items():self.u.mem_write(b,self.shared.segs[s-1]['data'])
   for s,b in self.sb.items():
    r=self.shared.segs[s-1];p=r['offset']+r['size']
@@ -30,7 +30,7 @@ class SpockArtSelectorOracle(SpockDirectorOracle):
      if f&4:break
      at=struct.unpack_from('<H',r['data'],at)[0]
   self.traps[self.sb[6]+0x7b1]='tryfile';self.resources={};self.groups={};self.files=dict(HASHES)
-  for file in ['ST_RESDB.DLL','ST_MASKS.DLL','ST_VGA.DLL','ST_SVGA.DLL','SPOCK.AD']:
+  for file in ['ST_RESDB.DLL','ST_MASKS.DLL','ST_VGA.DLL','ST_SVGA.DLL',local_file]:
    path=Path(source)/file;_,rs=extract(path);classes=resource_classes(rs);self.files[file]=hashlib.sha256(path.read_bytes()).hexdigest()
    for resource in rs:
     kind=classes.get(resource.type)
@@ -59,7 +59,7 @@ class SpockArtSelectorOracle(SpockDirectorOracle):
    else:self.ret(int(resource is not None))
   else:super().hook(u,address,size,extra)
  def run(self,c):
-  self.case=c;self.events=[];self.selected=None;self.file='SPOCK.AD';self.u.mem_write(0x90000,bytes(0x10000));self.u.mem_write(0xe0000,bytes(65536))
+  self.case=c;self.events=[];self.selected=None;self.file=self.local_file;self.u.mem_write(0x90000,bytes(0x10000));self.u.mem_write(0xe0000,bytes(65536))
   def ptr(at,p):self.u.mem_write(at,struct.pack('<HH',p&15,p//16))
   ptr(0x90008,0x92000);ptr(0x9000c,0x91000);self.word(0x90010,c['base']);self.word(0x90016,-1);self.word(0x90024,c['local']);self.word(0x90034,c['vga']);self.word(0x91014,c['flags']);ptr(self.sb[54]+0x18,0x93000);ptr(0x93000,0x94000)
   for off,n in[(8,'get'),(32,'exists')]:self.u.mem_write(0x94000+off,struct.pack('<HH',*self.trap(n)))

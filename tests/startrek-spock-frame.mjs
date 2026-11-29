@@ -55,4 +55,4 @@ assert.deepEqual(runs[0],runs[1]);assert.deepEqual(runs[1],runs[2]);
  window.AfterDarkInteraction.active=false;sim.interactive=true;scene.deadline=0;sim.spockSourceFrame(g,.02);assert.equal(scene.interactive,false,'Global explicitfalse overrides the legacy localCaps flag');
  window.AfterDarkInteraction=undefined;
 }
-console.log('ok — inactive Spock factory dt0,10s30/60/144Hz source/RNG/pixel parity, reusable output, layer/resize/clear restart, screenshot RGBA and scaled interactive gaze');
+console.log('ok — Spock source factory dt0,10s30/60/144Hz source/RNG/pixel parity, reusable output, layer/resize/clear restart, screenshot RGBA and scaled interactive gaze');

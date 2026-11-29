@@ -87,4 +87,4 @@ for(const seed of[0,42,1992]){
 }
 assert.deepEqual([...actions].sort((a,b)=>a-b),[0,1,2,3,4,5,6,7,8,11,12]);
 assert.deepEqual([...moved].sort(),['figure','flower','horta','lyre','nomad','poof']);
-console.log(`ok —${transports} source transport command streams,${dissolveStates} original dissolve callbacks, inline Poof construction/draw contexts, phaser canvases and ordered/muted audio; ${graphTicks} all11-action service callbacks; inactive renderer services`);
+console.log(`ok —${transports} source transport command streams,${dissolveStates} original dissolve callbacks, inline Poof construction/draw contexts, phaser canvases and ordered/muted audio; ${graphTicks} all11-action service callbacks; source renderer services`);

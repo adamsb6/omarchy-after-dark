@@ -65,8 +65,15 @@ def spock_raster_data(source):
     cached_frames={'3006':dict(w=width,h=height,indices=cached['colorIndicesHex'],mask=mask.hex(),maskWidth=width,maskHeight=height,
         source='Qualified native cached Nomad body; static art captured before flight and lamps',
         artifactSha256=hashlib.sha256(cached_path.read_bytes()).hexdigest(),proof=cached['proof'])}
-    return dict(ready=False,sourceHashes=HASHES,profile=profile,frames=frames,cachedFrames=cached_frames,cacheSampling={},
-        samplers=json.loads((Path(__file__).parent/'data/spock-gdi-sampling.json').read_text()),
+    samplers=json.loads((Path(__file__).parent/'data/spock-padded-cache-sampling.json').read_text())
+    unequal=json.loads((Path(__file__).parent/'data/spock-unequal-mask-sampling.json').read_text())
+    cache_sampling={str(1640+i):frame for i,frame in enumerate(samplers['horta']['frames'])}
+    for rid,frame in unequal['frames'].items():
+        original=frames[rid];w=frame['width'];h=frame['height']
+        if [original['w'],original['h']]!=[w,h]:raise ValueError('Spock mask upload target disagrees with original color bounds')
+        cache_sampling[rid]=dict(width=w,height=h,color=dict(x=list(range(w)),y=list(range(h))),mask=dict(x=frame['x'],y=frame['y']))
+    return dict(ready=True,sourceHashes=HASHES,profile=profile,frames=frames,cachedFrames=cached_frames,cacheSampling=cache_sampling,
+        samplers=samplers,unequalMaskProvenance=unequal['provenance'],
         source='Original separate color/mask resources; independent full planes and native Canvas.ColorToIndex matching',
         limits=['Raw native bank caching/driver realization must be compared independently from palette matching',
                 'Initial cache uploads stretch full monochrome bounds to color-frame bounds; unequal mask dimensions require their own qualified upload sampling',

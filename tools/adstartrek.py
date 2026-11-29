@@ -577,7 +577,7 @@ def export(source):
             choice('sound-directory', 'WAV folder (optional)', [''], '', True)
         if original in ['BRAINCEL','COMMS','FINAL','FRONTIER','HORTA','MISSION','PANELS','SICKBAY','SOUNDER','SPOCK','TRIBBLE']:
             fields.append(dict(name='sound',label='Sound effects',type='boolean',default='yes',values=[],editable=False))
-        interaction = 'numlock' if original == 'FINAL' else 'action' if original in ['IONSTORM', 'PLANETS'] else ''
+        interaction = 'numlock' if original == 'FINAL' else 'toggle' if original == 'SPOCK' else 'action' if original in ['IONSTORM', 'PLANETS'] else ''
         uses_desktop = original in ['BRAINCEL','HORTA','SOUNDER','SPOCK','THOLIAN','TRIBBLE']
         ident = 'star-trek-' + slug
         page = f'''<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Star Trek: {title}</title><link rel="stylesheet" href="base.css"></head><body style="margin:0;overflow:hidden;background:#000"><after-dark-star-trek module="{slug}" art="art/startrek/{slug}" style="position:absolute;inset:0"></after-dark-star-trek><script src="ad.js"></script><script src="modules/startrek.js"></script></body></html>\n'''

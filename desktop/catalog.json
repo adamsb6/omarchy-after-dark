@@ -11914,7 +11914,7 @@
         }
       ],
       "usesDesktop": true,
-      "interaction": "",
+      "interaction": "toggle",
       "audio": {
         "version": 1,
         "moduleId": "star-trek-spock",
