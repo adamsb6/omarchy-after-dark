@@ -1,13 +1,13 @@
 {
-  "scope": "Original AD_MOD32 XDissolve Cue/Time candidate traversal and raster commands with explicit synthetic canvases.",
+  "scope": "Original AD_MOD32 XDissolve Cue/Time and static Dissolve candidate traversal and raster commands with explicit synthetic canvases and both monitor/backend flags.",
   "routines": {
     "constructor": "32:0000",
     "bitWidth": "32:012c",
     "cue": "32:014c",
     "time": "32:02f9",
-    "staticDissolve": "32:08c5, not yet included in this oracle"
+    "staticDissolve": "32:08c5"
   },
-  "originalPrograms": 80,
+  "originalPrograms": 400,
   "sizes": [
     [
       1,
@@ -44,11 +44,31 @@
     "The strict chunk comparison accepts chunk+1 pixels, then leaves the current LFSR state to repeat on the next callback.",
     "Candidate bounds and white mask pixels are rejected without consuming the accepted-pixel count.",
     "The original final raster operation uses the last coordinates, including tiny out-of-bounds cases; normal canvas clipping remains authoritative.",
-    "The browser yields after a bounded number of rejected candidates, preserving traversal order when the mask is entirely transparent."
+    "The browser yields after a bounded number of rejected candidates, preserving traversal order when the mask is entirely transparent.",
+    "On the alternate BitBlt backend, Time accepts white mask candidates and emits mask AND/source OR commands; GetPixel Time rejects white candidates. Static GetPixel Dissolve reads masks but does not reject their white candidates.",
+    "The native Tholian departure's static unmasked/source-copy branch is covered, including a nonzero destination origin. This does not establish its historical blocking CPU duration.",
+    "Fill uses a declared synthetic24-bit device-color contract; native palette/device conversion is outside this oracle.",
+    "The1x1 case has no accepted LFSR pixel; its original out-of-bounds tail uses unoffset coordinates. This raster quirk is distinct from the helper's relative candidate sequence."
   ],
   "limits": [
-    "Native GDI palette realization, nonzero rectangle origins and the static blocking Dissolve method remain separate qualifications.",
-    "This helper does not establish the native CPU-dependent animation cadence or complete Tholian/Communications behavior.",
-    "Source and destination image sampling/composition must be qualified by each module using the helper."
+    "Native GDI palette realization, nonzero source/mask rectangle origins and CPU cadence remain separate qualifications.",
+    "This helper does not establish the complete Tholian/Communications controller or historical audiovisual synchronization.",
+    "Source/destination image sampling and full-scene composition must be qualified by each module."
+  ],
+  "timePrograms": 320,
+  "staticPrograms": 80,
+  "destinationOrigins": [
+    [
+      0,
+      0
+    ],
+    [
+      5,
+      7
+    ]
+  ],
+  "monitorFlags": [
+    false,
+    true
   ]
 }

@@ -9,9 +9,8 @@ mask and GDI raster commands without exposing Windows or host APIs. Unknown
 services/interrupts and instruction, callback or heap exhaustion abort.
 
 This qualifies LFSR traversal, masked rejection, strict chunk limits and final
-raster calls. Synthetic canvas rectangles start at zero. Native GDI display
-realization, nonzero rectangle offsets, static Dissolve and CPU cadence are
-separate qualifications. The installed renderer needs no emulator or originals.
+raster calls. Device-color conversion is a declared synthetic24-bit contract. Both source monitor/backend flag branches and static Dissolve execute. Destination origins0,0 and5,7 execute with source/mask origins0,0. Native
+GDI realization, nonzero source/mask offsets and CPU cadence remain separate. The installed renderer needs no emulator or originals.
 """
 import argparse,struct,json,hashlib
 from pathlib import Path
@@ -91,6 +90,9 @@ def hook(_u,address,length,_):
  elif name=='internal:37:0':ret(ar[0]|ar[1]<<16)
  elif name=='internal:31:2284':ret(far(live[lin(ar)]['pixels']))
  elif name=='canvas:68' or name=='canvas:72':ret()
+ elif name=='canvas:168':
+  rgb=struct.unpack('<3H',u.mem_read(lin(ar,2),6));value=(rgb[0]>>8)|((rgb[1]>>8)<<8)|((rgb[2]>>8)<<16)
+  u.mem_write(lin(ar,4),struct.pack('<I',value));ret(1)
  elif name=='pixel-dc':ret(live[lin(ar)]['dc'])
  elif name=='ordinal:GDI:83':ret(pixel(ar[2],signed(ar[1]),signed(ar[0])),6)
  elif name=='ordinal:GDI:31':events.append(dict(kind='set',dc=ar[4],x=signed(ar[3]),y=signed(ar[2]),colour=(ar[0]|ar[1]<<16)&0xffffff));ret(ar[0]|ar[1]<<16,10)
@@ -113,16 +115,29 @@ def call(s,o,ar):
  if u.reg_read(UC_X86_REG_CS)!=0xf000:raise RuntimeError('Instruction/time limit')
  return u.reg_read(UC_X86_REG_AX)|u.reg_read(UC_X86_REG_DX)<<16
 out=[]
-for width,height in [(1,1),(4,3),(8,8),(9,7),(17,13)]:
- for mask in [False,True]:
-  for fill in [False,True]:
-   for chunk in [0,1,7,1000]:
-    for p in [rectA,rectB,rectC]:u.mem_write(p,struct.pack('<4h',0,0,width,height))
-    value=call(32,0,[0,0]);obj=(value&65535)+16*(value>>16);call(32,332,[*ptr(obj),*ptr(canvases[1]),*ptr(canvases[0]),*ptr(canvases[2] if mask else 0),*ptr(rectA),*ptr(rectB),*ptr(rectC),chunk,int(fill)])
-    rows=[]
-    for n in range(10000):
-     events.clear();result=call(32,761,list(ptr(obj)));rows.append(dict(result=result,state=struct.unpack('<I',u.mem_read(bases[63]+0x131e,4))[0],events=events[:]))
-     if result==2:break
-    else:raise RuntimeError('Callback limit')
-    out.append(dict(size=[width,height],mask=mask,fill=fill,chunk=chunk,rows=rows))
-options.output.write_text(json.dumps(dict(sourceSha256=source_hash,services=sorted(seen_services),cases=out),separators=(',',':'))+'\n');print(len(out),'original dissolve cases')
+for origin in [(0,0),(5,7)]:
+ for slow_monitor in [False,True]:
+  ww(bases[54]+0x2e,int(slow_monitor))
+  for width,height in [(1,1),(4,3),(8,8),(9,7),(17,13)]:
+   for mask in [False,True]:
+    for fill in [False,True]:
+     for chunk in [0,1,7,1000]:
+      for p in [rectA,rectB,rectC]:u.mem_write(p,struct.pack('<4h',*(origin if p==rectA else (0,0)),origin[0]+width if p==rectA else width,origin[1]+height if p==rectA else height))
+      value=call(32,0,[0,0]);obj=(value&65535)+16*(value>>16);call(32,332,[*ptr(obj),*ptr(canvases[1]),*ptr(canvases[0]),*ptr(canvases[2] if mask else 0),*ptr(rectA),*ptr(rectB),*ptr(rectC),chunk,int(fill)])
+      rows=[]
+      for n in range(10000):
+       events.clear();result=call(32,761,list(ptr(obj)))&65535;rows.append(dict(result=result,state=struct.unpack('<I',u.mem_read(bases[63]+0x131e,4))[0],events=events[:]))
+       if result==2:break
+      else:raise RuntimeError('Callback limit')
+      out.append(dict(size=[width,height],origin=list(origin),slowMonitor=slow_monitor,mask=mask,fill=fill,chunk=chunk,rows=rows))
+static_cases=[]
+for origin in [(0,0),(5,7)]:
+ for slow_monitor in [False,True]:
+  ww(bases[54]+0x2e,int(slow_monitor))
+  for width,height in [(1,1),(4,3),(8,8),(9,7),(17,13)]:
+   for mask in [False,True]:
+    for fill in [False,True]:
+     for p in [rectA,rectB,rectC]:u.mem_write(p,struct.pack('<4h',*(origin if p==rectA else (0,0)),origin[0]+width if p==rectA else width,origin[1]+height if p==rectA else height))
+     events.clear();call(32,2245,[*ptr(canvases[1]),*ptr(canvases[0]),*ptr(canvases[2] if mask else 0),*ptr(rectA),*ptr(rectB),*ptr(rectC),int(fill)])
+     static_cases.append(dict(size=[width,height],origin=list(origin),slowMonitor=slow_monitor,mask=mask,fill=fill,events=events[:]))
+options.output.write_text(json.dumps(dict(sourceSha256=source_hash,services=sorted(seen_services),cases=out,staticCases=static_cases),separators=(',',':'))+'\n');print(len(out),'Time cases,',len(static_cases),'static cases')

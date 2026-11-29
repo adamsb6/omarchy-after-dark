@@ -82,7 +82,7 @@ sprites={};viewport=[0,0,640,480]
 read_rect=lambda p:list(struct.unpack('<4h',u.mem_read(p,8)))
 def write_rect(p,r):u.mem_write(p,struct.pack('<4H',*(v&65535 for v in r)))
 def args(n=14):return list(struct.unpack('<'+'H'*n,u.mem_read(u.reg_read(UC_X86_REG_SS)*16+u.reg_read(UC_X86_REG_SP)+4,n*2)))
-def ret(value=0):
+def ret(value=0,cleanup=0):
  sp=u.reg_read(UC_X86_REG_SP);ss=u.reg_read(UC_X86_REG_SS)*16
  off,seg=struct.unpack('<HH',u.mem_read(ss+sp,4));u.reg_write(UC_X86_REG_SP,sp+4)
  u.reg_write(UC_X86_REG_AX,value&65535);u.reg_write(UC_X86_REG_DX,(value>>16)&65535)
@@ -97,9 +97,10 @@ def hook(_u,address,size,_):
   return
  ar=args();seen_services.add(name)
  if name=='@Background@0GetBounds$qn5XRect':write_rect(lin(ar,2),viewport);ret()
+ elif name in ['setjmp','@PUSHFARCATCH$QNQL$V']:ret(0,4)
  elif name=='@Background@0GetCanvas$qv':ret(far(canvas))
  elif name=='@XCanvas@0GetDepth$qv':ret(8)
- elif name in ['canvas:0','canvas:68','canvas:72','setjmp','catchptr','catchpop','@POPFARCATCH$QV','@PUSHFARCATCH$QNQL$V']:ret()
+ elif name in ['canvas:0','canvas:68','canvas:72','catchptr','catchpop','@POPFARCATCH$QV']:ret()
  elif name=='@XCanvas@0CopyPixelsMask$qn7XCanvast1nx5XRectt3t3':
   events.append(dict(kind='masked-copy',canvas=lin(ar),fromCanvas=lin(ar,2),maskCanvas=lin(ar,4),source=read_rect(lin(ar,6)),mask=read_rect(lin(ar,8)),rect=read_rect(lin(ar,10))));ret()
  elif name=='_ZeroBaseXRect':

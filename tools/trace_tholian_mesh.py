@@ -82,7 +82,7 @@ bitmap_bounds={2400:(81,3),2401:(59,59),2402:(90,5),2403:(67,67)}
 read_rect=lambda p:list(struct.unpack('<4h',u.mem_read(p,8)))
 def write_rect(p,r):u.mem_write(p,struct.pack('<4H',*(v&65535 for v in r)))
 def args(n=14):return list(struct.unpack('<'+'H'*n,u.mem_read(u.reg_read(UC_X86_REG_SS)*16+u.reg_read(UC_X86_REG_SP)+4,n*2)))
-def ret(value=0):
+def ret(value=0,cleanup=0):
  sp=u.reg_read(UC_X86_REG_SP);ss=u.reg_read(UC_X86_REG_SS)*16
  off,seg=struct.unpack('<HH',u.mem_read(ss+sp,4));u.reg_write(UC_X86_REG_SP,sp+4)
  u.reg_write(UC_X86_REG_AX,value&65535);u.reg_write(UC_X86_REG_DX,(value>>16)&65535)
@@ -102,6 +102,7 @@ def hook(_u,address,size,_):
   p=lin(ar) or alloc(32);u.mem_write(p,struct.pack('<HH',*ptr(vtable)));ret(far(p))
  elif name=='@WinOffScreenCanvas@0IOffScreenCanvas$qnx5XRectnx7XCanvass':bounds[lin(ar)]=read_rect(lin(ar,2));ret()
  elif name=='@Background@0GetBounds$qn5XRect':write_rect(lin(ar,2),[0,0,640,480]);ret()
+ elif name in ['setjmp','@PUSHFARCATCH$QNQL$V']:ret(0,4)
  elif name=='@Background@0GetCanvas$qv':ret(far(canvas))
  elif name=='@XCanvas@0GetDepth$qv':ret(8)
  elif name=='@XImage@0LoadImage$qss' or name=='@XImage@0LoadMask$qss':
@@ -114,7 +115,7 @@ def hook(_u,address,size,_):
  elif name=='@XPalette@0SetPaletteEntry$qsnx9XRGBColor':
   events.append(dict(kind='palette',index=ar[2],rgb=list(struct.unpack('<3H',u.mem_read(lin(ar,3),6)))));ret()
  elif name=='@XTimer@0GetMilliseconds$qv':ret(clock)
- elif name in ['canvas:0','canvas:68','canvas:72','setjmp','catchptr','catchpop','@POPFARCATCH$QV','@PUSHFARCATCH$QNQL$V']:ret()
+ elif name in ['canvas:0','canvas:68','canvas:72','catchptr','catchpop','@POPFARCATCH$QV']:ret()
  elif name=='@XCanvas@0FlipCanvas$qnx5XRectss':events.append(dict(kind='flip',canvas=lin(ar),rect=read_rect(lin(ar,2)),flip=ar[4:6]));ret()
  elif name=='@XCanvas@0CopyPixels$qn7XCanvasnx5XRectt2':
   events.append(dict(kind='copy',canvas=lin(ar),fromCanvas=lin(ar,2),source=read_rect(lin(ar,4)),rect=read_rect(lin(ar,6))));ret()
