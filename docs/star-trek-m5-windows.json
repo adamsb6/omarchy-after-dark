@@ -1,0 +1,224 @@
+{
+  "module": "Ship Panels / M-5 Computer",
+  "status": "Original M-5 initializer/controller and full native Cirrus256 instrument pixels recovered. Shared instrument placement and historical callback cadence remain separate.",
+  "sourceHashes": {
+    "PANELS.AD": "570d7284142c5d147223e5f3934955af11d061c2259e6d74686620c9df7261b5",
+    "AD_MOD.DLL": "dbed8f20d028f94420dba25b34fea97785901f5517911f2a70a8639a0b3f3306",
+    "ST_SND.DLL": "127044f4e7c86ed7b6a024061f80bbd7b153235ded34465ba6b46b095908cd17",
+    "ST_RESDB.DLL": "6d877ba1d72b901e1f97ad1d3c95bfb42a4edb7653f0b26539fa4b20a5907656"
+  },
+  "source": {
+    "initializer": "PANELS13:052f..28f7 creates hardware, original3600 sphere and33 PANELS9 indicator objects. Every indicator consumes one rand()%2 initial state. Original rects, inner rects, on/off RGB16 colors are retained in the controller fixture.",
+    "clock": "13:28f8..292b accepts now>=next, then sets next=now+50ms. It performs one update even after a delayed callback; no catchup loop.",
+    "indicators": "13:295b..299c draws two rand()%33 indicator selections, independently. The same indicator can toggle twice and return to its previous state. PANELS9:0275..035e toggles the stored state and fills the source outer/inner rectangles with the original colors.",
+    "sphere": "13:299e..2b49, probability rand()%8==0: vertically then horizontally drawn random flags are passed to FlipCanvas. AD_MOD21:090c..0959 confirms first formal flag is horizontal, second vertical. Original texture3600 is113x113 at[40,25,153,138], clipped by the original ellipse. Native raster banks preserve exact GDI ellipse edges/case corners.",
+    "palette": "13:2b4c..2bba switches the palette entry originallyRGB[153,153,0] between RGB16[0x9999,0x9999,0] and[0x9999,0x9999,50000]. Qualified Cirrus realization is[152,152,0] or[152,152,192]. This is not a repaint of the entire globe.",
+    "audio": "13:2bbd..2c89 uses strict now>soundNext; probability1/10 loads1110, otherwise1100 or1101. Next deadline is now+actual original PCM length+(rand()%3000)*!asynchCapable. The random pause draw is consumed even for an asynchronous device. Global16:4 is device asynchronous capability, not the Sound checkbox. Browser WebAudio uses async=true; both original branches are tested."
+  },
+  "native": {
+    "profile": "Windows for Workgroups3.11, original1992 PANELS.AD, optional working Cirrus256 bitmap-off profile",
+    "recording": "captures/star-trek-1992/ship-panels/cirrus256-bitmap/m5-computer/take-002/frames",
+    "instrumentSize": [
+      490,
+      185
+    ],
+    "eligibleFrames": 240,
+    "matchedWholeFrames": 230,
+    "partialMismatchedFrames": 10,
+    "excludedNonInstrumentFrames": 10,
+    "wholePixelsPerFrame": 90650,
+    "repeatedStaticCaseFrames": 236,
+    "spherePhases": 8,
+    "originalTextureChecks": "Each of8 sphere raster banks independently matches7501 interior source3600 pixels after exact horizontal/vertical flips and one global palette map. Originalchanged153/153/0 entry has2642 witnesses per bank. Full native ellipse clip/corners are separately validated by the complete-instrument comparisons.",
+    "proof": "tools/startrek-panels-m5.json",
+    "productionChromium": [
+      {
+        "frame": "captures/star-trek-1992/ship-panels/cirrus256-bitmap/m5-computer/take-002/frames/000011.png",
+        "frameSha256": "238da4fc1cb47fde302e0d1e730c350550f1e2505292069878532e1fcd4da775",
+        "viewport": [
+          640,
+          480
+        ],
+        "comparedCrop": [
+          0,
+          0,
+          490,
+          185
+        ],
+        "comparedPixels": 90650,
+        "differentPixels": 0,
+        "renderedPixelsSha256": "a1aee5a536b17d6e89688950a7470e6873fa526e59b146628f6ab7dc49cfbec2",
+        "nativePixelsSha256": "a1aee5a536b17d6e89688950a7470e6873fa526e59b146628f6ab7dc49cfbec2",
+        "renderPngSha256": "4da4038089cddbae150d5ca529f03c132576e6975caeee01b6ebb1d74e17817a"
+      },
+      {
+        "frame": "captures/star-trek-1992/ship-panels/cirrus256-bitmap/m5-computer/take-002/frames/000014.png",
+        "frameSha256": "207f38993f9ba0031268b0854b1a59b4e26dab7dbd7db864fb439b64a575aee6",
+        "viewport": [
+          640,
+          480
+        ],
+        "comparedCrop": [
+          0,
+          0,
+          490,
+          185
+        ],
+        "comparedPixels": 90650,
+        "differentPixels": 0,
+        "renderedPixelsSha256": "f4a915594fb0fd2facfbe5e2017623d498380417e87821663ec9d6705a51fdcc",
+        "nativePixelsSha256": "f4a915594fb0fd2facfbe5e2017623d498380417e87821663ec9d6705a51fdcc",
+        "renderPngSha256": "004f53873b30ad842ca6652a2e850642945f8d3155caf2734999a74f31bafe54"
+      },
+      {
+        "frame": "captures/star-trek-1992/ship-panels/cirrus256-bitmap/m5-computer/take-002/frames/000015.png",
+        "frameSha256": "c49d677dfeef1269e8d5b129435d22e9dc12734a3fe6c04f7a73f8bf641aabb5",
+        "viewport": [
+          640,
+          480
+        ],
+        "comparedCrop": [
+          0,
+          0,
+          490,
+          185
+        ],
+        "comparedPixels": 90650,
+        "differentPixels": 0,
+        "renderedPixelsSha256": "f3e2b407eb7a63d388f00288ac90543165af2437a06ec84fad5a64e30d1a9eee",
+        "nativePixelsSha256": "f3e2b407eb7a63d388f00288ac90543165af2437a06ec84fad5a64e30d1a9eee",
+        "renderPngSha256": "40f4c8d2a96fe2239effdfc504ff1a22e1e820c7ba71feb9e93f993234e075ad"
+      },
+      {
+        "frame": "captures/star-trek-1992/ship-panels/cirrus256-bitmap/m5-computer/take-002/frames/000016.png",
+        "frameSha256": "3a97f44ef03275f38fe01f9690eafd714580b2d3e7fabe5fae47f363eea26f93",
+        "viewport": [
+          640,
+          480
+        ],
+        "comparedCrop": [
+          0,
+          0,
+          490,
+          185
+        ],
+        "comparedPixels": 90650,
+        "differentPixels": 0,
+        "renderedPixelsSha256": "9d317ec98ee8a265d45d79f9d02c961dfcbedf3aa47ef459890baf716b0b2d7a",
+        "nativePixelsSha256": "9d317ec98ee8a265d45d79f9d02c961dfcbedf3aa47ef459890baf716b0b2d7a",
+        "renderPngSha256": "381c4b2a881429cf9fcc06463254538a82fec302067af480de37dd13ace68e34"
+      },
+      {
+        "frame": "captures/star-trek-1992/ship-panels/cirrus256-bitmap/m5-computer/take-002/frames/000019.png",
+        "frameSha256": "557f67c7c527cd12643c1fd3e931fc7e52866c2af1f23d6ed59e5f309ad4fc10",
+        "viewport": [
+          640,
+          480
+        ],
+        "comparedCrop": [
+          0,
+          0,
+          490,
+          185
+        ],
+        "comparedPixels": 90650,
+        "differentPixels": 0,
+        "renderedPixelsSha256": "6b251ff21202faa94f3506461bc40a0a568579926bf9574d587ee7fab085c52f",
+        "nativePixelsSha256": "6b251ff21202faa94f3506461bc40a0a568579926bf9574d587ee7fab085c52f",
+        "renderPngSha256": "dd49dc401495773656d5e4f83cb7cdc28a87329bf467468b8575b9ff6cb3c2cf"
+      },
+      {
+        "frame": "captures/star-trek-1992/ship-panels/cirrus256-bitmap/m5-computer/take-002/frames/000031.png",
+        "frameSha256": "4ee031835fa6744953a5826d63234b729183bd862e1424551bd135f2f36e602c",
+        "viewport": [
+          640,
+          480
+        ],
+        "comparedCrop": [
+          0,
+          0,
+          490,
+          185
+        ],
+        "comparedPixels": 90650,
+        "differentPixels": 0,
+        "renderedPixelsSha256": "ba6c01994c3802f930d86adfe8b7c00e2fcc976bd90691e38606cdde9c7e8ef4",
+        "nativePixelsSha256": "ba6c01994c3802f930d86adfe8b7c00e2fcc976bd90691e38606cdde9c7e8ef4",
+        "renderPngSha256": "773be620aad72c98bd5ec52a51f68569578404d470e50090588eec0e2b601b20"
+      },
+      {
+        "frame": "captures/star-trek-1992/ship-panels/cirrus256-bitmap/m5-computer/take-002/frames/000032.png",
+        "frameSha256": "e6c1f4eab0bf2a92b2b7a9f57be73edd9b35ae4db8acbfdb5eb32053a8d1f607",
+        "viewport": [
+          640,
+          480
+        ],
+        "comparedCrop": [
+          0,
+          0,
+          490,
+          185
+        ],
+        "comparedPixels": 90650,
+        "differentPixels": 0,
+        "renderedPixelsSha256": "8a75050701a3d41a7cfd0a7afb6b1bc3ceb9876039c66b7cb00fe99fff7277f2",
+        "nativePixelsSha256": "8a75050701a3d41a7cfd0a7afb6b1bc3ceb9876039c66b7cb00fe99fff7277f2",
+        "renderPngSha256": "1cc70a456d1f8eca6e24543de5b557adffe18760aabf12c6e0d61550be462297"
+      },
+      {
+        "frame": "captures/star-trek-1992/ship-panels/cirrus256-bitmap/m5-computer/take-002/frames/000082.png",
+        "frameSha256": "f31abbf7df951e1f20c6c4a30908060a67d363fdbd37fb92e9aebb7f6ace55db",
+        "viewport": [
+          640,
+          480
+        ],
+        "comparedCrop": [
+          0,
+          0,
+          490,
+          185
+        ],
+        "comparedPixels": 90650,
+        "differentPixels": 0,
+        "renderedPixelsSha256": "66d6d3b592a70f6dfa6e4c2b3fdf9796e43bd54430dff364bf35c34b96bcadef",
+        "nativePixelsSha256": "66d6d3b592a70f6dfa6e4c2b3fdf9796e43bd54430dff364bf35c34b96bcadef",
+        "renderPngSha256": "b7bf754963fbea6b666e5efb869caaddcae9c9ce86ae418208495307df1c8d75"
+      }
+    ]
+  },
+  "validation": {
+    "oracle": "tools/trace_panels_m5.py",
+    "fixture": "tests/fixtures/panels-m5-controller.json",
+    "fixtureSha256": "1f1a702f48c201b0fb634ba3016415ae00ba2b07829598c62af97310538f8d7c",
+    "originalTickStates": 15074,
+    "initializers": 14,
+    "asyncProfiles": [
+      false,
+      true
+    ],
+    "seeds": [
+      1,
+      7,
+      42,
+      12345,
+      3735928559
+    ],
+    "sourceNode": "tests/startrek-panels-m5.mjs",
+    "pixelAndReproductionTests": "tests/test_panels_m5.py",
+    "productionPixelScope": "Python replays production painter commands for all230 complete native poses and checks entire instrument RGB hashes. Eight independently rendered Chromium poses cover all sphere phases:725200 compared pixels,zero differences."
+  },
+  "reproduce": [
+    "python tools/trace_panels_m5.py ORIGINAL_DIRECTORY --output /tmp/m5-controller.json",
+    "python tools/export_panels_m5.py PRIVATE_REFERENCE_ROOT /tmp/m5-controller.json",
+    "node tests/startrek-panels-m5.mjs",
+    "AD_STAR_TREK_SOURCE=ORIGINAL_DIRECTORY AD_STAR_TREK_REFERENCE_VM=PRIVATE_REFERENCE_ROOT python -m unittest discover -s tests -p test_panels_m5.py -v",
+    "python tools/trek_snapshot.py ship-panels /tmp/m5.png --width 640 --height 480 --seconds 0 --m5-pose PRIVATE_POSE.json"
+  ],
+  "limits": [
+    "Native frame poses are classified from source-defined regions; their RNG seed and wall-clock deadlines are not inferred. Source controller arithmetic is independently qualified by bounded original execution.",
+    "The8 browser snapshots verify full instrument RGB at native size, not whole-desktop placement or every output resolution.",
+    "Native audio identities, overlap/driver behavior and audiovisual synchronization are not qualified by this raster/controller audit. No audio was played through host speakers.",
+    "Shared PANELS redraw/placement selection and historical CPU-dependent rendering rates remain outside this instrument-specific qualification.",
+    "No raw executable bytes, original audio, guest disks or complete guest framebuffers are committed."
+  ]
+}

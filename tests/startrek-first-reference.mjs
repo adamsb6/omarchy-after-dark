@@ -63,7 +63,8 @@ assert.equal(frontier.firstFrontierState.angle,(crescentAngle+5)%512,'Unmirrored
 frontier.el.settings['spin-planets']='no';frontier.final_frontier(ctx,1);const frozen=frontier.firstFrontierState.angle;
 frontier.final_frontier(ctx,1);assert.equal(frontier.firstFrontierState.angle,frozen,'Live disabling spin preserves the current orientation');
 
-const mission=make('mission'),sprites=[],missionImageIds=new Map(Object.entries(mission.images).map(([id,image])=>[image,Number(id)]));
+const mission=make('mission'),sprites=[],missionImageIds=new Map(Object.entries(mission.images).map(([id,image])=>
+  [image,Number(Object.entries(mission.data.actorData.kirk.background.opaque).find(([,key])=>key===id)?.[0]??id)]));
 const missionContext=new Proxy({drawImage:(image,...xy)=>sprites.push({id:missionImageIds.get(image),xy})},{get:(target,key)=>target[key]??(()=>{})});
 mission.draw=(_g,id)=>sprites.push({id});
 mission.firstMissionKirk(missionContext,0);
@@ -87,8 +88,13 @@ assert.ok(!commsSprites.includes(2605));
 const panels=make('ship-panels');panels.panel=()=>assert.fail('Original instruments do not use a generic title frame');
 for(const display of ['Chronometer','Coolant Temp.','Eng. Panel','Food Disp.','Intercom','M-5 Computer','Shuttle Panel',"Spock's Screen"]){panels.el.settings.display=display;panels.ship_panels(ctx,.1);}
 const panelImages=[];panels.draw=(_g,id)=>panelImages.push(id);
+const m5Frame=read('tools/startrek-panels-m5.json').frames.find(frame=>frame.differentPixels===0);
+panels.m5State={...panels.m5Create(),lights:m5Frame.lights,flip:[m5Frame.flipX,m5Frame.flipY],blue:m5Frame.blue,next:Infinity};
+panels.lastPanelSound=panels.index+':5';log.length=0;
 panels.el.settings.display='M-5 Computer';panels.ship_panels(ctx,.1);
-assert.ok(panelImages.includes(3600),'The original M-5 display uses resource3600/frame0');
+const m5Bank=`m5-sphere-${m5Frame.flipX}${m5Frame.flipY}${m5Frame.blue}`;
+assert.ok(log.some(([method,image,x,y])=>method==='drawImage'&&image===panels.images.m5&&x===0&&y===0),'M-5 draws its qualified native hardware');
+assert.ok(log.some(([method,image,x,y])=>method==='drawImage'&&image===panels.images[m5Bank]&&x===40&&y===25),'The exact native pose selects the original3600 sphere mirror/palette bank');
 panelImages.length=0;panels.el.settings.display='Food Disp.';panels.ship_panels(ctx,.1);
 assert.ok(panelImages.includes(3601),'Food dispenser props use resource3600/frame1, not the M-5 sphere');
 console.log('ok — original-reference arrivals, bounded horizontal tubes, title placement, separate cameras, transmission actors and instrument framing');

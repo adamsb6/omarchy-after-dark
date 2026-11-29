@@ -165,6 +165,34 @@ def attach_mission_banks(out,manifest,stretch):
                 manifest['bitmaps'][name]=dict(file=name+'.png',w=size[0],h=size[1],monochrome=False,
                     derivedFrom=str(amoeba['bitmap']),source='MISSION3:056f-076e;37:0541;flip before GDI stretch sampler')
 
+    tholian=manifest['missionSource']['tholianController']
+    with Image.open(out/manifest['bitmaps'][str(tholian['bitmap'])]['file']) as image:
+        if image.size!=tuple(tholian['images'][0]['size']):raise ValueError('Unqualified Mission Tholian image size')
+        for name,rect in zip(tholian['imageBank'],tholian['frameRects']):
+            if name==str(tholian['bitmap']):continue
+            size=(rect[2]-rect[0],rect[3]-rect[1]);stretch(image,size).save(out/(name+'.png'))
+            manifest['bitmaps'][name]=dict(file=name+'.png',w=size[0],h=size[1],monochrome=False,
+                derivedFrom=str(tholian['bitmap']),source='MISSION7:06ce-076b;37:0541;GDI stretch sampler')
+
+    red=manifest['missionSource']['redHumanoidController']
+    with Image.open(out/manifest['bitmaps'][str(red['bitmap'])]['file']) as image:
+        if image.size!=tuple(red['imageSize']):raise ValueError('Unqualified Mission humanoid image size')
+        for flipped,bank in enumerate(red['imageBanks']):
+            source=image.transpose(Image.Transpose.FLIP_LEFT_RIGHT) if flipped else image
+            for name,rect in zip(bank,red['frameRects']):
+                if name==str(red['bitmap']):continue
+                size=(rect[2]-rect[0],rect[3]-rect[1]);stretch(source,size).save(out/(name+'.png'))
+                manifest['bitmaps'][name]=dict(file=name+'.png',w=size[0],h=size[1],monochrome=False,
+                    derivedFrom=str(red['bitmap']),source='MISSION2:05f2-074a;37:0541;flip before GDI stretch sampler')
+
+    hand=manifest['missionSource']['energyHandController']
+    with Image.open(out/manifest['bitmaps'][str(hand['bitmap'])]['file']) as image:
+        if image.size!=tuple(hand['imageSize']):raise ValueError('Unqualified Mission energy image size')
+        for name,rect in zip(hand['imageBank'],hand['frameRects']):
+            size=(rect[2]-rect[0],rect[3]-rect[1]);stretch(image,size).save(out/(name+'.png'))
+            manifest['bitmaps'][name]=dict(file=name+'.png',w=size[0],h=size[1],monochrome=False,
+                derivedFrom=str(hand['bitmap']),source='MISSION13:08f7-099c;37:0541;GDI stretch sampler')
+
 
 def mission_view(path):
     source=segments(path);data=source[129][0];code,relocations=source[21]
@@ -268,6 +296,36 @@ def mission_view(path):
             slotSource='56:0000-0006;3:0b4e-0c90',tailMilliseconds=2000,cueOffsetRange=45000,
             motionSource='6:0099/01b4/03e1/04a2',flipSource='3:056f-0619 consumes one draw before banks',
             qualification='Full initializer/preparation/motion/voice/Done arithmetic; Windows callbacks and arbitrary preflipped GDI bank pixels not independently qualified'),
+        tholianController=dict(initializer='7:0258-0802',controller='7:0803-0e35',bitmap=3008,
+            images=[dict(bitmap=bitmap,size=list(size)) for bitmap,size in [(3008,(60,54)),(3009,(50,55)),(3010,(47,54))]],
+            frameRects=rectangle_sequence([0,0,10,9],[0,0,60,54],12),
+            imageBank=[str(3008) if index==11 else f'mission-bank-3008-{rect[2]}x{rect[3]}'
+                for index,rect in enumerate(rectangle_sequence([0,0,10,9],[0,0,60,54],12))],
+            resourceFrames=words(data,0xa4,3),optionalSlots=words(data,0xaa,2),
+            preparationSteps=48,growthMilliseconds=1500,frameMilliseconds=100,
+            cueOffsetRange=45000,tailMilliseconds=2000,motionSource='6:0099/01b4/03e1',
+            doubleFlipSource='7:05d7-06a6: one choice, two identical horizontal flips per image/mask',
+            qualification='Original initializer/bank/motion/voice/frame-selector/Done commands; Windows callback timing and arbitrary GDI bank raster pixels not independently qualified'),
+        redHumanoidController=dict(initializer='2:02dc-0ab0',controller='2:0ab1-12f6',bitmap=4231,imageSize=[80,109],
+            normalImage=dict(bitmap=4230,size=[73,109]),
+            frameRects=rectangle_sequence([0,0,13,18],[0,0,80,109],12),
+            imageBanks=[[str(4231) if not flip and index==11 else f'mission-bank-4231-{flip}-{rect[2]}x{rect[3]}'
+                for index,rect in enumerate(rectangle_sequence([0,0,13,18],[0,0,80,109],12))] for flip in range(2)],
+            preparationSteps=48,preparationMilliseconds=4000,growthMilliseconds=1200,
+            optionalSlots=words(data,0x52,3),slotSource='130:0052-0056;2:0b9e-0c82',
+            cueOffsetRange=45000,tailMilliseconds=2000,minimumMilliseconds=10000,
+            starfieldDivisor=dict(minimum=15,maximum=100,dividend=85,denominator=8000),
+            motionSource='6:0099/01b4/03e1',flipSource='2:05f2-06c4: one choice flips only4231 image/mask, not4230',
+            qualification='Full original initializer/bank/motion/voice/Done arithmetic at supplied callbacks; Windows callback cadence and arbitrary preflipped GDI raster pixels remain independently unqualified'),
+        energyHandController=dict(initializer='13:0300-0a55',controller='13:0a56-1161',bitmap=4238,imageSize=[69,81],
+            normalImage=dict(bitmap=4239,size=[128,132]),
+            frameRects=rectangle_sequence([0,0,32,33],[0,0,128,132],10),
+            imageBank=[f'mission-bank-4238-{rect[2]}x{rect[3]}' for rect in rectangle_sequence([0,0,32,33],[0,0,128,132],10)],
+            preparationSteps=40,growthMilliseconds=1500,growthDivisions=11,starfieldDivisor=100,
+            optionalSlots=words(data,0x122,3),slotSource='130:0122-0126;13:0d3d-0dbb',
+            cueOffsetRange=45000,extendDurationBelow=45000,bottomInset=50,
+            motionSource='6:0099/01b4/03e1/04a2;13:0c0f-0ccd',
+            qualification='Full original initializer/bank/motion/voice/Done arithmetic at supplied callbacks; Windows callback cadence and arbitrary GDI raster pixels remain independently unqualified'),
         greenFaceController=dict(controller='10:01db-0550',initializer='10:0121-01da',
             images=[dict(bitmap=bitmap,size=list(size),
                 bankSizes=[[w*n//4 for w in size] for n in range(1,9)],
@@ -275,10 +333,10 @@ def mission_view(path):
                 for bitmap,size in [(4240,(35,49)),(4241,(32,49)),(4242,(29,46))]],
             resourceFrames=words(data,0xfa,3),resourceSource='130:00f8-00fe;10:019a-01bd',
             optionalSlots=words(data,0x100,1),optionalSource='10:025a-02da;130:0100',
-            cueOffsetRange=45000,updateMilliseconds=2000,
-            updateSource='10:01cd;24:0402;22:1544-154d;49:04d4 stores requested main-loop interval',
+            cueOffsetRange=45000,starfieldDivisor=2000,
+            starfieldSource='10:01cd;24:0402;22:1544-1553;49:04d4/02f4 signed depth-velocity divisor, not a callback delay',
             scaleDivisor=4,scaleCount=8,frameCount=3,
-            qualification='Original stamp/cue/completion commands; requested master interval preserved, full Windows callback/sound-device cadence and arbitrary GDI stretch pixels not independently qualified'),
+            qualification='Original stamp/cue/completion commands per invocation; full Windows callback/sound-device cadence and arbitrary GDI stretch pixels not independently qualified'),
         beams=dict(masterSource='22:1c43-1e40',controller='31:025d/049f/0798/0967',
             origins='viewscreen centerX ± trunc(width/8), bottomY',originDivisor=8,
             colors=[[(n&65535)>>8 for n in words(source[92][0],0x74+i*6,3)] for i in range(4)],
@@ -305,7 +363,7 @@ def mission_view(path):
                 weights=words(source[92][0],offset+count*2,count),source=f'93:{offset:04x}')
                 for label,offset,count in [('general',0x38,6),('ships',0x50,4)]},
             balokOptionalSlots=words(data,0x398,3),balokOptionalSource='130:0398;38:0444-0484'),
-        browserSupport=dict(encounters=[0,3,6,8,9,10,11,12,13],
+        browserSupport=dict(encounters=[0,2,3,5,6,7,8,9,10,11,12,13],
             policy='Unsupported factory entries are omitted by retrying the original15-entry draw; no guessed replacement scenes',
             qualification='This supported subset changes the distribution; all15 original encounters are not yet ported'),
         cameraSelection=dict(initial='kirk',source='22:089b-08bd;22:1071-13d5',

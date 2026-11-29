@@ -1,0 +1,16 @@
+{
+  "status": "Native artwork and full original-code controller recovered; global instrument placement/callback cadence still qualified separately.",
+  "source": "PANELS.AD supplied1992,hash pinned in trace_panels_coolant.py",
+  "controller": "Original50ms bounded random walks, allfour lamp toggles, three sound IDs and asynchronous/synchronous sound-device gates.",
+  "nativeFrames": {
+    "matched": 239,
+    "mismatched": 5
+  },
+  "pixelScope": "Entire instrument RGB,including static hardware and every animated region.",
+  "proof": "tools/startrek-panels-coolant.json",
+  "reproduction": "python3 tools/export_panels_coolant.py \"$AD_STAR_TREK_REFERENCE_VM\"",
+  "limits": [
+    "Native frame sampling is not original RNG or historical CPU replay.",
+    "Partial native updates remain explicit mismatches."
+  ]
+}

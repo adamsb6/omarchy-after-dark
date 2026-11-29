@@ -33,9 +33,9 @@ cues.length=0;spock.stateTime=105;spock.spock(phaserContext,0);assert.ok(!cues.i
 const mission=make('mission'),calls=[];
 const g=new Proxy({drawImage:(image,...xy)=>calls.push([image.id,...xy])},{get:(target,key)=>target[key]??(()=>{})});
 mission.firstMissionKirk(g,15);
-assert.deepEqual(calls.find(row=>row[0]==='3480'),['3480',135,9]);
-assert.deepEqual(calls.find(row=>row[0]==='3481'),['3481',311,9]);
-assert.deepEqual(calls.find(row=>row[0]==='3490'),['3490',541,21]);
+assert.deepEqual(calls.find(row=>row[0]==='mission-kirk-opaque-3480'),['mission-kirk-opaque-3480',135,9]);
+assert.deepEqual(calls.find(row=>row[0]==='mission-kirk-opaque-3481'),['mission-kirk-opaque-3481',311,9]);
+assert.deepEqual(calls.find(row=>row[0]==='mission-kirk-opaque-3490'),['mission-kirk-opaque-3490',541,21]);
 assert.deepEqual(calls.find(row=>row[0]==='3560'),['3560',265,270]);
 assert.deepEqual(calls.find(row=>row[0]==='3430'),['3430',283,155]);
 mission.w=800;mission.h=600;calls.length=0;mission.firstMissionKirk(g,15);

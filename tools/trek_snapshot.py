@@ -18,7 +18,7 @@ from threading import Thread
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def snapshot(module, output, seconds=15, width=640, height=360, seed=1992, options=None, actions=None, brain_pose=None, kirk_pose=None, tube_pose=None,tube_effects=None,clock_pose=None):
+def snapshot(module, output, seconds=15, width=640, height=360, seed=1992, options=None, actions=None, brain_pose=None, kirk_pose=None, tube_pose=None,tube_effects=None,clock_pose=None,kirk_background=None,m5_pose=None,spocks_pose=None):
     from PIL import Image
     chromium = shutil.which('chromium') or shutil.which('chromium-browser')
     if not chromium:
@@ -44,11 +44,24 @@ def snapshot(module, output, seconds=15, width=640, height=360, seed=1992, optio
         raise ValueError('Tube pose requires mission and HEAD ARM SLEEVE (0–4,0–3,0–1)')
     if tube_effects is not None and (tube_pose is None or len(tube_effects)!=3 or any(value not in [0,1] for value in tube_effects[:2]) or not 0<=tube_effects[2]<=8):
         raise ValueError('Tube effects require a direct Tube pose and LAMPS SURFACES PALETTE_CALLS (0/1,0/1,0–8)')
+    if kirk_background is not None and (kirk_pose is None or not isinstance(kirk_background,dict)
+            or len(kirk_background.get('consoles',[]))!=4 or any(len(p.get('grid',[]))!=42 for p in kirk_background['consoles'])):
+        raise ValueError('Kirk background requires a direct pose and four42-cell console grids')
     if clock_pose is not None and (module!='ship-panels' or len(clock_pose)!=8 or any(not isinstance(v,int) for v in clock_pose)
             or any(not low<=value<=80 for low,value in zip([-60,-4,-60,-4,-88,52],clock_pose[:6]))
             or any(value not in [1,2] for value in clock_pose[6:])
             or any(value is not None for value in [brain_pose,kirk_pose,tube_pose])):
         raise ValueError('Clock pose requires ship-panels, six wheel tops, and two lamp states1/2')
+    if m5_pose is not None and (module!='ship-panels' or not isinstance(m5_pose,dict)
+            or len(m5_pose.get('lights',[]))!=33 or len(m5_pose.get('flip',[]))!=2
+            or any(v not in [0,1] for v in [*m5_pose.get('lights',[]),*m5_pose.get('flip',[]),m5_pose.get('blue')])
+            or any(value is not None for value in [brain_pose,kirk_pose,tube_pose,clock_pose,kirk_background])):
+        raise ValueError('M-5 pose requires ship-panels with33 light flags, two flip flags and a blue palette flag')
+    if spocks_pose is not None and (module!='ship-panels' or not isinstance(spocks_pose,dict)
+            or len(spocks_pose.get('lamps',[]))!=21 or any(v not in [0,1]for v in spocks_pose['lamps'])
+            or spocks_pose.get('drawPhase') not in range(4)
+            or any(value is not None for value in [brain_pose,kirk_pose,tube_pose,clock_pose,kirk_background,m5_pose])):
+        raise ValueError('SpockScreen pose requires ship-panels with21 lamp flags and drawPhase0..3')
     script = '''<!doctype html><meta charset="utf-8"><style>
 html,body{margin:0;background:black;overflow:hidden}canvas{display:block}
 </style><canvas id="frame" width="WIDTH" height="HEIGHT"></canvas>
@@ -77,8 +90,12 @@ AfterDark.setting=(_,name)=>setting[name]??null;
    isPlaying:id=>(playing.get(String(id))||0)>(sim?.t||0)};
   sim=new AfterDarkStarTrek({});sim.loaded(data,images);sim.resize(WIDTH,HEIGHT);
   const ctx=document.getElementById('frame').getContext('2d');
-  const actions=ACTIONS,brainPose=BRAIN_POSE,kirkPose=KIRK_POSE,tubePose=TUBE_POSE,tubeEffects=TUBE_EFFECTS,clockPose=CLOCK_POSE;let action=0;
-  if(clockPose){
+  const actions=ACTIONS,brainPose=BRAIN_POSE,kirkPose=KIRK_POSE,tubePose=TUBE_POSE,tubeEffects=TUBE_EFFECTS,clockPose=CLOCK_POSE,kirkBackground=KIRK_BACKGROUND,m5Pose=M5_POSE,spocksPose=SPOCKS_POSE;let action=0;
+  if(spocksPose){
+   ctx.imageSmoothingEnabled=false;ctx.translate(1,1);sim.drawSpocksPanel(ctx,spocksPose);
+  }else if(m5Pose){
+   ctx.imageSmoothingEnabled=false;sim.drawM5(ctx,m5Pose);
+  }else if(clockPose){
    const state=sim.clockCreate(12,0,0);state.tops=[...clockPose.slice(0,6),0];state.lamps=clockPose.slice(6);
    ctx.imageSmoothingEnabled=false;sim.drawClock(ctx,state);
   }else if(brainPose){
@@ -91,7 +108,8 @@ AfterDark.setting=(_,name)=>setting[name]??null;
    // Direct turning-pose comparisons leave both overlays hidden.
    if(head>9&&(eyesVisible||mouthVisible))throw Error('Turning poses require hidden overlays');
    ctx.imageSmoothingEnabled=false;
-   sim.firstMissionKirk(ctx,0,{head,torso,arm,overlayPose:head,eyesVisible,mouthVisible});
+   sim.firstMissionKirk(ctx,0,{head,torso,arm,overlayPose:head,eyesVisible,mouthVisible,
+    background:kirkBackground,backgroundEffect:!!kirkBackground?.slots?.some(frame=>frame>=0)});
   }else if(tubePose){
    const [head,arm,sleeve]=tubePose;ctx.imageSmoothingEnabled=false;
    const state={head,arm,sleeve,electricalOn:!!tubeEffects?.[0],lightningOn:!!tubeEffects?.[1]};
@@ -105,7 +123,7 @@ AfterDark.setting=(_,name)=>setting[name]??null;
  } catch(error) {document.title='trek-snapshot-error';document.body.append(String(error));}
 })();</script>'''
     for key, value in {'WIDTH': width, 'HEIGHT': height, 'SEED': seed,
-                       'SECONDS': seconds, 'SETTINGS': settings, 'ACTIONS': actions, 'BRAIN_POSE': brain_pose, 'KIRK_POSE': kirk_pose,'TUBE_POSE':tube_pose,'TUBE_EFFECTS':tube_effects,'CLOCK_POSE':clock_pose}.items():
+                       'SECONDS': seconds, 'SETTINGS': settings, 'ACTIONS': actions, 'BRAIN_POSE': brain_pose, 'KIRK_POSE': kirk_pose,'TUBE_POSE':tube_pose,'TUBE_EFFECTS':tube_effects,'CLOCK_POSE':clock_pose,'KIRK_BACKGROUND':kirk_background,'M5_POSE':m5_pose,'SPOCKS_POSE':spocks_pose}.items():
         script = script.replace(key, json.dumps(value).replace('<', '\\u003c').replace('&', '\\u0026'))
 
     class QuietHandler(SimpleHTTPRequestHandler):
@@ -180,6 +198,9 @@ if __name__ == '__main__':
                         help='Freeze original electrical/palette state for source/native comparisons')
     parser.add_argument('--clock-pose',type=int,nargs=8,metavar=('T0','T1','T2','T3','T4','T5','L0','L1'),
                         help='Draw Chronometer with six original wheel tops and two lamp states1/2')
+    parser.add_argument('--kirk-background',type=Path,help='Freeze recovered Kirk background state from JSON for native pixel comparison')
+    parser.add_argument('--m5-pose',type=Path,help='Draw M-5 directly from JSON containing33 lights, flip:[X,Y] and blue flags')
+    parser.add_argument('--spocks-pose',type=Path,help='Draw SpockScreen directly from JSON containing21 lamps and drawPhase0..3')
     args = parser.parse_args()
     if not 0 <= args.seconds <= 600 or not 160 <= args.width <= 4096 or not 120 <= args.height <= 4096:
         parser.error('Time must be 0–600 seconds and dimensions 160–4096 by 120–4096')
@@ -187,4 +208,7 @@ if __name__ == '__main__':
         parser.error('Options must use NAME=VALUE')
     print(snapshot(args.module, args.output, args.seconds, args.width, args.height,
                    args.seed, dict(option.split('=', 1) for option in args.option),
-                   json.loads(args.actions.read_text()) if args.actions else None, args.brain_pose,args.kirk_pose,args.tube_pose,args.tube_effects,args.clock_pose))
+                   json.loads(args.actions.read_text()) if args.actions else None, args.brain_pose,args.kirk_pose,args.tube_pose,args.tube_effects,args.clock_pose,
+                   json.loads(args.kirk_background.read_text()) if args.kirk_background else None,
+                   json.loads(args.m5_pose.read_text()) if args.m5_pose else None,
+                   json.loads(args.spocks_pose.read_text()) if args.spocks_pose else None))

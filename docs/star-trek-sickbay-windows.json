@@ -376,10 +376,10 @@
     "pointerDynamics": "SICKBAY4:0518..06ee original100ms damped integer updates.12 input cases/240 outputs cover temperature deadband, other scales constant acceleration, signed division and both bounds. ProductionJS matches all outputs.",
     "diagnosticAssociation": "RT_NAMETABLE SKDI aliases, resolved case-insensitively from SKSD tag; source3:5256 loads SKDI by name.106/RigFever maps15,112/Zenite maps22; numeric profile offset is not a diagnostic ID. All22 tag associations retained.",
     "caseSelection": "SICKBAY3:6d12..6d92: random22 choice, reject last10, at most10 attempts, fallback zero. Choice arithmetic3:0013..006e is floor(rawRand*count/32767), validated against32 source-executed inputs; production guards the original maximum-word endpoint from selecting nonexistent SKSD128.",
-    "text": "Source3:23ef..24ec initializes50ms character delay and500ms optional flash interval (disabled by Sickbay) (AD_MOD39:00d2 and39:03d1); no inserted inter-row pause; regularFONT101, compactFONT100. Original note prefix before colon becomes the uppercase heading. Native proof matches878/878 exact yellow glyph pixels.",
+    "text": "See star-trek-sickbay-text.json:184 original wrapping/clock programs,16 vertical-boundary programs and44 complete diagnosis/font traces match production strings, positions and timestamps. Nine native VGA16 text masks match exact prefixes with zero yellow-pixel differences (31816 yellow pixels). This does not align recording or audio clocks.",
     "opaqueArtwork": "Sickbay draws complete rectangles/CopyPixels on black. Border-keying erroneously made yellow transparent in PULSE1002 and LUNGS1017. All20 local PNGs now preserve every original SICT RGB pixel and opaque background.",
     "paletteDistinction": "Native640x480 VGA16 QICT comparison qualifies64,966 pixels through one global bijective palette mapping. Production retains original SICT colors and antialiasing for the higher-depth renderer; QICT and SICT are separate original raster variants. The guest VGA mapping is not baked into production colors.",
-    "clinicalController": "See star-trek-sickbay-controller.json: 129 original clinical/treatment branches, 80 weighted quote selections and source-driven seven-stage controller replace the fixed30s loop. Native audiovisual and full line-break wrapper timing remain separately unqualified."
+    "clinicalController": "See star-trek-sickbay-controller.json:129 original clinical/treatment branches and80 weighted quote selections drive the seven-stage controller. Text engine qualification is now separate in star-trek-sickbay-text.json; clinical audiovisual timing remains unqualified."
   },
   "productionScreenshots": [
     {
@@ -396,11 +396,13 @@
     "python tools/sickbay_gauge_oracle.py ORIGINAL_DIRECTORY /tmp/sickbay-gauges.json",
     "python tools/compare_sickbay_guest.py ORIGINAL_DIRECTORY/SICKBAY.AD NATIVE_CAPTURE/frames/000050.png --jitter 4",
     "node tests/startrek-sickbay-source.mjs",
-    "python tools/trek_snapshot.py sickbay /tmp/sickbay.png --seconds 15 --width 640 --height 480"
+    "python tools/trek_snapshot.py sickbay /tmp/sickbay.png --seconds 15 --width 640 --height 480",
+    "node tests/startrek-sickbay-text.mjs",
+    "python tools/compare_sickbay_text_guest.py PRIVATE_NATIVE_FRAME.png --profile 112 --jitter 4"
   ],
   "unresolved": [
     "Clinical and treatment arithmetic now matches129 isolated original branches and80 weighted quote selections. A synchronized native clinical audiovisual replay remains unqualified.",
-    "Exact native pulse flash rasters and full line-break wrapper scheduling remain unqualified. The solid7x8 regular-font caret matches native56 white pixels; absent local pulse audio retains a short visual fallback.",
+    "Exact native pulse flash rasters and clinical audiovisual synchronization remain unqualified. Original text instruction clocks and regular-font native wrapping/placement now pass the separately documented text comparison; absent local pulse audio retains a short visual fallback.",
     "Native256-color/higher-depth SICT playback has not yet been captured independently; VGA16 QICT geometry/palette-class proof must not be described as identical production RGB."
   ]
 }

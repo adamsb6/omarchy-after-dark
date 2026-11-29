@@ -15,9 +15,10 @@ import struct
 from PIL import Image, ImageOps
 from adextract import extract, dib_to_bmp
 from adstartrek_actors import actor_data
+from adkirk import attach_kirk_art
 from admission import mission_view, attach_mission_banks
 from adscotty import scotty_data
-from adpanels import attach_shuttle, attach_clock
+from adpanels import attach_shuttle, attach_clock, attach_intercom, attach_coolant, attach_m5, attach_spocks_screen
 from adfrontier import projection_data as frontier_projection_data
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -428,10 +429,15 @@ def export_metadata(source):
         if original == 'PANELS':
             attach_shuttle(source, path.parent, manifest)
             attach_clock(source, path.parent, manifest)
+            attach_intercom(source, path.parent, manifest)
+            attach_coolant(source, path.parent, manifest)
+            attach_spocks_screen(source, path.parent, manifest)
+            attach_m5(source, path.parent, manifest)
         if original in ('MISSION', 'SPOCK'): manifest['actorData'] = actor_data(source / (original+'.AD'))
         if original == 'MISSION':
             manifest['missionSource'] = mission_view(source / 'MISSION.AD')
             attach_mission_banks(path.parent, manifest, brain_stretch)
+            attach_kirk_art(path.parent, manifest, brain_stretch)
         if original == 'SCOTTYS': manifest['scottySource'] = scotty_data(source / 'SCOTTYS.AD', manifest)
         if original == 'FRONTIER': manifest['frontierProjection'] = frontier_projection_data(resources, classes)
         if original == 'HORTA': manifest['hortaController'] = horta_controller_data(resources)
@@ -502,10 +508,15 @@ def export(source):
         if original == 'PANELS':
             attach_shuttle(source, out, manifest)
             attach_clock(source, out, manifest)
+            attach_intercom(source, out, manifest)
+            attach_coolant(source, out, manifest)
+            attach_spocks_screen(source, out, manifest)
+            attach_m5(source, out, manifest)
         if original in ('MISSION', 'SPOCK'): manifest['actorData'] = actor_data(source / (original+'.AD'))
         if original == 'MISSION':
             manifest['missionSource'] = mission_view(source / 'MISSION.AD')
             attach_mission_banks(out, manifest, brain_stretch)
+            attach_kirk_art(out, manifest, brain_stretch)
         if original == 'SCOTTYS': manifest['scottySource'] = scotty_data(source / 'SCOTTYS.AD', manifest)
         if original == 'FRONTIER': manifest['frontierProjection'] = frontier_projection_data(resources, classes)
         if original == 'HORTA': manifest['hortaController'] = horta_controller_data(resources)

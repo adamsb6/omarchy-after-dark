@@ -34,7 +34,7 @@ lin=lambda ar,i=0:ar[i]+16*ar[i+1]
 traps={};ext={};vars={};newptr=0xa0000;events=[];clock=0;images={};origin=(0,0);fontCurrent=None;colour=None
 # The default audit stops before the text/controller initialization. Dedicated
 # bounded controller probes may replace this boundary and individual traps.
-stop_at=0x23ef;trap_handlers={};code_observer=None
+stop_at=0x23ef;trap_handlers={};code_observer=None;allowed_code_ranges=[]
 def alloc(n=1024):
  global newptr
  p=newptr;newptr+=(n+15)//16*16
@@ -91,7 +91,7 @@ def hook(_u,address,size,_):
  if address==base(3)+0x360:u.reg_write(UC_X86_REG_IP,0x3c7);return
  name=traps.get(address)
  if name is None:
-  if not any(not m.segs[s-1]['flags']&1 and base(s)<=address<base(s)+len(m.segs[s-1]['data']) for s in range(1,9)):raise RuntimeError(('Forbidden code',hex(address),list(history)))
+  if not any(lo<=address<hi for lo,hi in allowed_code_ranges) and not any(not m.segs[s-1]['flags']&1 and base(s)<=address<base(s)+len(m.segs[s-1]['data']) for s in range(1,9)):raise RuntimeError(('Forbidden code',hex(address),list(history)))
   history.append((u.reg_read(UC_X86_REG_CS),u.reg_read(UC_X86_REG_IP)))
   return
  ar=args()

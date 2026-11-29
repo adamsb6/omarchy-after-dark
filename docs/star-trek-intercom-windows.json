@@ -1,0 +1,17 @@
+{
+  "status": "Native artwork and full original-code controller recovered; global instrument placement/callback cadence still qualified separately.",
+  "source": "PANELS.AD supplied1992,hash pinned in trace_panels_intercom.py",
+  "controller": "Original100ms switch controller, six shuffled voice clips, effects1106/1910 and original PCM deadlines.",
+  "nativeFrames": {
+    "matched": 180,
+    "mismatched": 9
+  },
+  "pixelScope": "Entire instrument RGB,including static hardware and every animated region.",
+  "proof": "tools/startrek-panels-intercom.json",
+  "reproduction": "python3 tools/export_panels_intercom.py \"$AD_STAR_TREK_REFERENCE_VM\"",
+  "limits": [
+    "Initial control-panel frames are excluded by instrument dimensions.",
+    "Native frames do not qualify shared RNG identity or historical CPU cadence.",
+    "Take002 used Demo with controls visible and is excluded entirely."
+  ]
+}

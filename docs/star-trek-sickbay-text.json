@@ -1,0 +1,298 @@
+{
+  "module": "Sickbay",
+  "sourceSha256": "9ce03ecd5ed003b89e9aec70636e45ac3ec2913edf3c72d5094f5d824697b454",
+  "sharedSha256": "dbed8f20d028f94420dba25b34fea97785901f5517911f2a70a8639a0b3f3306",
+  "resourceSha256": "6d877ba1d72b901e1f97ad1d3c95bfb42a4edb7653f0b26539fa4b20a5907656",
+  "qualification": "Original shared text instructions and complete Sickbay diagnostic programs match the production JavaScript. Nine independent native VGA16 text masks match exact prefixes, with zero yellow-pixel differences. Native wall-clock timing, full-frame RGB and audiovisual synchronization are separate claims.",
+  "source": {
+    "wrapper": "AD_MOD36:023e/03c8/086b. Preserves internal whitespace; removes boundary whitespace; can break after - ! ? ; :; CR and LF are independent line breaks; splits long words. Sickbay SetMargin(1) reserves floor(maxGlyphWidth/2) at the right. First baseline is cued, then subsequent baselines stop at the line-breaker bottom bound.",
+    "position": "SICKBAY3:29db..3114: body starts at textRect.left+120 for both regular101 and compact100, independent of heading width. The label starts left+20. Compact body is uppercase; line advance is original ascent+descent; next-row advance is15px regular/10px compact.",
+    "clock": "AD_MOD39/41: each of four original body threads has a50ms character clock retained across cues and patients. Time emits at most one character per call and updates its clock to now. The renderer does not catch up missed characters on a delayed frame. A completed row advances to the next row on the next caller frame; wrapped lines are cued on the last glyph frame.",
+    "empty": "Original empty lines emit an invisible NUL command and consume one character clock; CRLF can therefore produce an empty line. Empty final notes preserve their original invisible commands.",
+    "caret": "The optional500ms cursor flashing is disabled by Sickbay. Pending text has a solid white rectangle floor(maxWidth/2) by ascent; completed rows release it."
+  },
+  "validation": {
+    "oracle": "tools/sickbay_text_oracle.py",
+    "fixture": "tests/fixtures/sickbay-original-text.json",
+    "fixtureSha256": "f40d3512e228348b0e1d65d4cfc6c1536b835a643aae75e17a76fe8e00c7c65e",
+    "runtimeTest": "tests/startrek-sickbay-text.mjs",
+    "standalonePrograms": 184,
+    "standaloneGlyphCommands": 8366,
+    "verticalBoundaryPrograms": 16,
+    "verticalBoundaryGlyphCommands": 847,
+    "completeDiagnosticPrograms": 44,
+    "completeDiagnosticGlyphCommands": 9468,
+    "viewports": [
+      [
+        640,
+        480
+      ],
+      [
+        512,
+        384
+      ]
+    ],
+    "completeDiagnosisCallerCadenceMs": 20,
+    "additionalCallerCadencesMs": [
+      10,
+      100
+    ],
+    "additionalCadenceGlyphCommands": 392,
+    "productionChecks": [
+      "All44 whole diagnosis/font traces and184 wrapping programs match strings, glyph positions and declared caller-clock timestamps.",
+      "Sixteen bottom-boundary traces match emitted glyphs and completion times.",
+      "Production diagnostics path checks solid cursor, completed cursor removal, delayed-frame single-character behavior and retained patient clocks.",
+      "Silent Chromium640x480 and640x360 snapshots inspected privately."
+    ]
+  },
+  "nativeTextComparisons": [
+    {
+      "frameSha256": "73f5ed0ac34044ddb779f4bdfe9b8ee501740753af84a57d612ce62eb88fcc92",
+      "profile": 112,
+      "jitter": 4,
+      "viewport": [
+        640,
+        480
+      ],
+      "textBoundsExclusive": [
+        52,
+        328,
+        564,
+        480
+      ],
+      "font": "STFT101",
+      "originalCommandPrefixRange": [
+        40,
+        40
+      ],
+      "declaredOracleClockMs": 1100,
+      "mismatchedPixels": 0,
+      "expectedYellowPixels": 721,
+      "nativeYellowPixels": 721,
+      "scope": "Exact yellow text mask only. Prefix selection does not establish recording clock or audio/video synchronization.",
+      "frame": 10
+    },
+    {
+      "frameSha256": "84b745404367b3de6936f443ce746b058e04b93323948f6a8734c8fabee6b721",
+      "profile": 112,
+      "jitter": 4,
+      "viewport": [
+        640,
+        480
+      ],
+      "textBoundsExclusive": [
+        52,
+        328,
+        564,
+        480
+      ],
+      "font": "STFT101",
+      "originalCommandPrefixRange": [
+        94,
+        94
+      ],
+      "declaredOracleClockMs": 4340,
+      "mismatchedPixels": 0,
+      "expectedYellowPixels": 1514,
+      "nativeYellowPixels": 1514,
+      "scope": "Exact yellow text mask only. Prefix selection does not establish recording clock or audio/video synchronization.",
+      "frame": 25
+    },
+    {
+      "frameSha256": "411db244e4f63221eb775623fc21d42ef6095087cff8e997bdc16d0513248fcf",
+      "profile": 112,
+      "jitter": 4,
+      "viewport": [
+        640,
+        480
+      ],
+      "textBoundsExclusive": [
+        52,
+        328,
+        564,
+        480
+      ],
+      "font": "STFT101",
+      "originalCommandPrefixRange": [
+        196,
+        197
+      ],
+      "declaredOracleClockMs": 9720,
+      "mismatchedPixels": 0,
+      "expectedYellowPixels": 2996,
+      "nativeYellowPixels": 2996,
+      "scope": "Exact yellow text mask only. Prefix selection does not establish recording clock or audio/video synchronization.",
+      "frame": 50
+    },
+    {
+      "frameSha256": "8b34a66ab6506c76d6de3ab0ac51a621c9286f8fb2c55ed420bab1cd9c1b933f",
+      "profile": 112,
+      "jitter": 4,
+      "viewport": [
+        640,
+        480
+      ],
+      "textBoundsExclusive": [
+        52,
+        328,
+        564,
+        480
+      ],
+      "font": "STFT101",
+      "originalCommandPrefixRange": [
+        252,
+        252
+      ],
+      "declaredOracleClockMs": 13080,
+      "mismatchedPixels": 0,
+      "expectedYellowPixels": 3849,
+      "nativeYellowPixels": 3849,
+      "scope": "Exact yellow text mask only. Prefix selection does not establish recording clock or audio/video synchronization.",
+      "frame": 65
+    },
+    {
+      "frameSha256": "626659ea665b8aa99962363e971d0a615da73f241b14765ad8ded9874ded5a55",
+      "profile": 112,
+      "jitter": 4,
+      "viewport": [
+        640,
+        480
+      ],
+      "textBoundsExclusive": [
+        52,
+        328,
+        564,
+        480
+      ],
+      "font": "STFT101",
+      "originalCommandPrefixRange": [
+        289,
+        289
+      ],
+      "declaredOracleClockMs": 15300,
+      "mismatchedPixels": 0,
+      "expectedYellowPixels": 4324,
+      "nativeYellowPixels": 4324,
+      "scope": "Exact yellow text mask only. Prefix selection does not establish recording clock or audio/video synchronization.",
+      "frame": 75
+    },
+    {
+      "frameSha256": "ee0e98c71cc5677048400953da39bc74302253af0aa80789a2a4b2b3821b129f",
+      "profile": 112,
+      "jitter": 4,
+      "viewport": [
+        640,
+        480
+      ],
+      "textBoundsExclusive": [
+        52,
+        328,
+        564,
+        480
+      ],
+      "font": "STFT101",
+      "originalCommandPrefixRange": [
+        309,
+        309
+      ],
+      "declaredOracleClockMs": 16500,
+      "mismatchedPixels": 0,
+      "expectedYellowPixels": 4603,
+      "nativeYellowPixels": 4603,
+      "scope": "Exact yellow text mask only. Prefix selection does not establish recording clock or audio/video synchronization.",
+      "frame": 90
+    },
+    {
+      "frameSha256": "5e26214e4e6ebae1627b9ec2df6883ac4320ed061fec92c566b226c728edc1b9",
+      "profile": 112,
+      "jitter": 4,
+      "viewport": [
+        640,
+        480
+      ],
+      "textBoundsExclusive": [
+        52,
+        328,
+        564,
+        480
+      ],
+      "font": "STFT101",
+      "originalCommandPrefixRange": [
+        309,
+        309
+      ],
+      "declaredOracleClockMs": 16500,
+      "mismatchedPixels": 0,
+      "expectedYellowPixels": 4603,
+      "nativeYellowPixels": 4603,
+      "scope": "Exact yellow text mask only. Prefix selection does not establish recording clock or audio/video synchronization.",
+      "frame": 100
+    },
+    {
+      "frameSha256": "a4d837f3b751684277baef6d833e402f73fab76603570d23dd2230ae3eb87168",
+      "profile": 112,
+      "jitter": 4,
+      "viewport": [
+        640,
+        480
+      ],
+      "textBoundsExclusive": [
+        52,
+        328,
+        564,
+        480
+      ],
+      "font": "STFT101",
+      "originalCommandPrefixRange": [
+        309,
+        309
+      ],
+      "declaredOracleClockMs": 16500,
+      "mismatchedPixels": 0,
+      "expectedYellowPixels": 4603,
+      "nativeYellowPixels": 4603,
+      "scope": "Exact yellow text mask only. Prefix selection does not establish recording clock or audio/video synchronization.",
+      "frame": 110
+    },
+    {
+      "frameSha256": "17068637f145f0ee43e82577e46456c861f100e8a8352ec001918c551bc7ba52",
+      "profile": 112,
+      "jitter": 4,
+      "viewport": [
+        640,
+        480
+      ],
+      "textBoundsExclusive": [
+        52,
+        328,
+        564,
+        480
+      ],
+      "font": "STFT101",
+      "originalCommandPrefixRange": [
+        309,
+        309
+      ],
+      "declaredOracleClockMs": 16500,
+      "mismatchedPixels": 0,
+      "expectedYellowPixels": 4603,
+      "nativeYellowPixels": 4603,
+      "scope": "Exact yellow text mask only. Prefix selection does not establish recording clock or audio/video synchronization.",
+      "frame": 120
+    }
+  ],
+  "reproduce": [
+    "python tools/sickbay_text_oracle.py ORIGINAL_DIRECTORY /tmp/sickbay-text.json all",
+    "node tests/startrek-sickbay-text.mjs",
+    "AD_STAR_TREK_SOURCE=ORIGINAL_DIRECTORY python -m unittest discover -s tests -p test_sickbay_text.py -v",
+    "python tools/compare_sickbay_text_guest.py PRIVATE_NATIVE_FRAME.png --profile 112 --jitter 4"
+  ],
+  "limits": [
+    "The bounded oracle executes hash-pinned original selected instructions in private1MiB memory. Base-object/buffer, font metrics, canvas state and clock are declared contracts; audio is empty. Unknown calls, interrupts, escaped instructions and execution limits abort.",
+    "The text prefix comparison proves glyph geometry/wrapping against private native screenshots; the selected oracle clock is not the recording timestamp.",
+    "Compact font timing/geometry is covered by original instructions, but the native screenshot proof is the regular-font VGA16 profile.",
+    "Clinical audio/driver timing, exact pulse lamp rasters, initial overall controller scheduling and higher-depth Sickbay palette playback retain their separate limitations.",
+    "CapsLock-triggered patient changes remain a separate recovered control path, not part of these text fixtures.",
+    "No original executable bytes, raw media, audio, disks or guest framebuffers are committed."
+  ]
+}

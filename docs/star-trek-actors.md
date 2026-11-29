@@ -16,6 +16,17 @@ node tests/startrek-actors.mjs
 Mission
 -------
 
+Kirk's procedural displays now execute the recovered source17 state machines
+and source15 timer ordering, including the rare Tribble background. The original
+opaque CopyPixels artwork is exported separately from masked actor sprites so
+transparent PNG premultiplication cannot discard its hidden RGB. The source
+oracle checks2,484 constructor/update states with full RNG state. A separate
+native Cirrus256 recording qualifies all3,741 pixels across three unobscured
+console panels after per-asset palette mapping; the Enterprise inset retains
+24 reported RGB mapping exceptions. See `star-trek-kirk-background.json` for
+hashes, reproduction steps and explicit limits. These conditioned-frame checks
+do not establish whole-module clock or seed identity.
+
 The previous bridge geometry was proportional to the browser window and enlarged
 Kirk by 1.4. The source instead uses original-size components and coordinates
 relative to the center of the screen. The recovered tables restore the missing
@@ -135,10 +146,10 @@ delay, and restores the adjusted duration after the actor returns to idle.
 Its420 original-code branch/boundary cases include strict time comparisons and
 all request/ready/return modes. No native audio is played by these tests.
 
-Nine original encounter IDs are active:0 Nomad,3 Romulan,6 Amoeba,8 green faces,9 Botany Bay,10 Space
-Station,11 Planet Killer,12 Balok and13 Klingon. Twenty-eight controlled source runs compare every one of34,818 browser
+Twelve original encounter IDs are active:0 Nomad,2 red humanoid,3 Romulan,5 energy hand,6 Amoeba,7 Tholian,8 green faces,9 Botany Bay,10 Space
+Station,11 Planet Killer,12 Balok and13 Klingon. Forty-three controlled source runs compare every one of58,156 browser
 updates against original rectangles, phases, completion and audio events.
-The other six factory entries are currently omitted; the selector retries until
+The other three factory entries are currently omitted; the selector retries until
 it finds a supported original entry. This deliberately changes the encounter
 distribution while recovery continues. It does not replace missing originals
 with guessed scenes. Planet Killer's recovered controller and master beam
@@ -416,10 +427,15 @@ Each update chooses one of bitmaps4240–4242, a scale from1/4 through8/4,
 and a random point within the viewscreen. The destination starts half the
 **unscaled** image width/height above and left of that point. Its eight discrete
 sizes use the GDI stretch sampler and21 derived banks; the three full-size
-banks reuse original art. Three complete original-code traces qualify75 update
+banks reuse original art. Four complete original-code traces qualify2,327 update
 states and the permanent stamp rectangles, chosen frames, cue events and Done.
-The source requests a2000ms main-loop interval (`10:01cd`, read by24:0402 and
-22:1544), which the port preserves for this stamping controller. The original
+The value2000 (`10:01cd`, read by24:0402 and22:1544) is the signed starfield
+velocity divisor, **not a2000ms delay between face stamps**. `49:02f4–0348`
+divides elapsed time times star velocity by that value; `22:1553–15fd` separately
+suppresses stars when its absolute value reaches1000. The port's former
+two-second stamp throttle was therefore removed. A dense20ms trace proves2,249
+stamps through Done; a persistent canvas appends each stamp once, avoiding
+quadratic redraw work as the screen fills. The original
 Windows host/device callback cadence and arbitrary scaled bank raster pixels
 remain separate native qualifications; these traces execute the encounter at
 explicit call times, not the complete original master.
@@ -461,3 +477,51 @@ phases, cue events, completion and final random state (26.08s,30.26s,43.60s).
 Twenty-three derived banks preserve flip-before-stretch order. Native arbitrary
 GDI stretch pixels and full Windows callback timing still require independent
 qualification; the original arithmetic is no longer a guessed motion loop.
+
+Tholian (`--encounter tholian`, factory7, original `7:0258–0e35`) now follows
+its own initializer and controller. It grows through twelve banks from10×9 to
+60×54 over1500ms, moves with segment6's normal followed position, then cycles
+three original image/mask pairs every100ms while preserving their different
+sizes (60×54,50×55,47×54). Five complete source runs qualify7,175 update
+rectangles, phases, cue events, Done and final RNG state. Seeds3 and8 additionally
+exercise both optional cue branches and the two-general-cue case. The original
+conditional preparation branch consumes a random draw and performs two
+identical horizontal flips on each of the image and mask; preserving that draw
+without a net mirrored bank matches its source commands. Eleven derived banks
+reuse the same GDI sampler. The original starfield divisor changes during the
+entrance; these fixtures use explicit20ms invocation times. Full Windows/device
+callback cadence and arbitrary GDI bank pixels remain native qualifications,
+not claims implied by successful controller comparisons. Factory IDs1,4
+and14 remain omitted explicitly; the original15-entry selection pool is retained.
+
+The red humanoid (`--encounter red-humanoid`, factory2, original
+`2:02dc–12f6`) now executes its separate source controller. It prepares12
+image-bank sizes, waits until4000ms from initialization, grows the red4231
+image over1200ms along the original line, then replaces it with the separate
+73×109 bitmap4230 while preserving its center. The optional horizontal flip
+affects only the red image and mask; the normal image stays unflipped. Its
+voice plan is built before motion initialization, uses the general weighted
+pool plus optional slots17/15/6, and preserves the10000ms minimum duration
+and2000ms tail. Four full original-code runs compare5,203 updates through
+Done, including rectangles, phase transitions, cue identities/times, original
+15–100 starfield divisors and final random state. These are comparisons at
+supplied20ms and100ms callbacks, not proof of the complete Windows master callback
+cadence or native preflipped GDI raster pixels. Factory entries1,4 and14
+remain omitted explicitly.
+
+The energy hand (`--encounter energy-hand`, factory5, original
+`13:0300–1161`) now follows its own initializer, images and voice plan. Ten
+banks stretch the69×81 energy bitmap4238 from32×33 to128×132. During the
+1500ms entrance the source divides time into eleven stages: stage10 replaces
+the energy with the distinct128×132 hand4239, before the entrance finishes.
+The start point and core6 motion use bounds inset by half the smallest bank;
+the factory separately subtracts50 pixels from the viewscreen bottom. The
+entrance follows the original Q16 point interpolation, then switches to either
+fast/raw or normal/followed motion. Optional slots19/15/6, general-pool cues,
+their draw order and the random duration extension below45000ms are preserved.
+Five full source runs qualify8,708 updates through Done, including both motion
+modes, both optional clip choices, rectangles, image-stage selection, cues and
+final random state. The original leaves the hand until camera removal. Native
+GDI stretch raster and the complete master callback cadence remain separate
+qualifications; these traces supply20ms calls explicitly. Its field100 is the
+starfield divisor, not a100ms delay between hand updates.

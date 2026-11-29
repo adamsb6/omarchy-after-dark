@@ -4,10 +4,11 @@ import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 const root=new URL('../',import.meta.url);
 const window={addEventListener(){},AfterDark:{define(){},setting:(el,name)=>el.settings[name]??null}};
-vm.runInNewContext(readFileSync(new URL('all/modules/startrek.js',root),'utf8'),{window,console,document:{}});
+const document={};
+vm.runInNewContext(readFileSync(new URL('all/modules/startrek.js',root),'utf8'),{window,console,document});
 const sim=new window.AfterDarkStarTrek({settings:{module:'mission'}});
 sim.loaded(JSON.parse(readFileSync(new URL('all/art/startrek/mission/index.json',root))),{});
-const ids={nomad:0,romulan:3,amoeba:6,'green-face':8,'botany-bay':9,station:10,'planet-killer':11,balok:12,klingon:13};
+const ids={nomad:0,'red-humanoid':2,romulan:3,'energy-hand':5,amoeba:6,tholian:7,'green-face':8,'botany-bay':9,station:10,'planet-killer':11,balok:12,klingon:13};
 let samples=0;
 for(const trace of JSON.parse(readFileSync(new URL('tests/fixtures/mission-encounters-source.json',root)))){
   sim.firstMissionSeed=trace.seed;
@@ -21,6 +22,11 @@ for(const trace of JSON.parse(readFileSync(new URL('tests/fixtures/mission-encou
     if(id!==12&&id!==8)assert.deepEqual([state.x,state.y,state.x+state.width,state.y+state.height],sample.rect,`Original rectangle ${label}`);
     assert.equal(state.phase,sample.phase,`Original phase ${label}`);
     assert.equal(state.done,sample.done,`Original completion ${label}`);samples++;
+    if(id===2)assert.equal(state.starfieldDivisor,sample.starfieldDivisor,`Original signed starfield divisor ${label}`);
+    if(id===5&&sample.imageFrame!==null){
+      const controller=sim.data.missionSource.energyHandController;
+      assert.equal(state.bitmap,sample.imageFrame<10?controller.imageBank[sample.imageFrame]:4239,`Original energy/hand image selection ${label}`);
+    }
   }
   assert.equal(JSON.stringify(state.events),JSON.stringify(trace.events),`Original sound events ${trace.encounter}/${trace.seed}`);
   if(id===8){
@@ -32,6 +38,22 @@ for(const trace of JSON.parse(readFileSync(new URL('tests/fixtures/mission-encou
   if(trace.trajectory)assert.equal(JSON.stringify(state.path),JSON.stringify(trace.trajectory));
   if(trace.path)assert.equal(JSON.stringify(state.path),JSON.stringify(trace.path),'Original prepared image-bank path');
   if(id===6){assert.equal(state.sourceFlip,trace.sourceFlip);assert.equal(sim.firstMissionSeed,trace.finalRandom,'Original complete amoeba RNG state');}
+  if(id===2){
+    assert.equal(state.sourceFlip,trace.flips.length>0,'Original red-only horizontal flip');
+    assert.equal(state.bitmap,4230,'Growth ends on the separate, unflipped normal image');
+    assert.equal(state.flip,false,'4230 does not inherit the red image orientation');
+    assert.equal(sim.firstMissionSeed,trace.finalRandom,'Original complete humanoid RNG state');
+  }
+  if(id===5){
+    assert.equal(state.bitmap,4239,'Original energy banks transition to the separate full hand image');
+    assert.equal(state.removed,false,'Original hand remains until the camera changes');
+    assert.equal(sim.firstMissionSeed,trace.finalRandom,'Original complete energy-hand RNG state');
+  }
+  if(id===7){
+    assert.equal(state.doubleFlip,trace.flips.length>0,'Original conditional double-flip branch');
+    assert.equal(sim.firstMissionSeed,trace.finalRandom,'Original complete Tholian RNG state');
+    assert.equal(state.flip,false,'Two identical source horizontal flips preserve orientation');
+  }
   if(trace.flipped)assert.equal(state.flip,trace.flipped[0]);
   if(trace.beamRequests){
     assert.equal(JSON.stringify(state.target),JSON.stringify(trace.beamTargetRelative));
@@ -39,6 +61,20 @@ for(const trace of JSON.parse(readFileSync(new URL('tests/fixtures/mission-encou
   }
 }
 console.log(`ok — ${samples} executed-source encounter updates, complete cue timelines, clip phases and Done predicates`);
+
+// A native canvas stamp persists without replaying older stamps each frame.
+// A dense original trace exercises thousands of stamps, not a two-second gate.
+const sourceStamps=[],composites=[];
+document.createElement=()=>({getContext:()=>({drawImage:(...args)=>sourceStamps.push(args)})});
+sim.w=640;sim.h=480;sim.images={4240:{id:4240},4241:{id:4241}};
+const stamped={id:8,stamps:[{bitmap:4240,rect:[10,20,45,69]},{bitmap:4241,rect:[50,60,82,109]}]};
+const target={drawImage:(...args)=>composites.push(args)};
+sim.firstMissionPaintEncounter(target,stamped);sim.firstMissionPaintEncounter(target,stamped);
+assert.equal(sourceStamps.length,2,'Painting a second frame retains the existing canvas without replay');
+stamped.stamps.push({bitmap:4240,rect:[1,2,36,51]});sim.firstMissionPaintEncounter(target,stamped);
+assert.equal(sourceStamps.length,3,'Each new source stamp is rasterized exactly once');
+assert.deepEqual(sourceStamps.map(args=>args.slice(1)),[[10,20],[50,60],[1,2]],'Original permanent stamp order and coordinates survive the cache');
+assert.equal(composites.length,3);delete document.createElement;
 
 const canonical=value=>JSON.stringify(value,(_,item)=>item&&typeof item==='object'&&!Array.isArray(item)?Object.fromEntries(Object.keys(item).sort().map(k=>[k,item[k]])):item);
 let motionStates=0;

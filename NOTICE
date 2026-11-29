@@ -27,10 +27,12 @@ Final Exam's procedural console artwork is recovered from the original module's
 Windows rendering, with its live text removed by tools/export_final_console.py.
 It retains the same original asset copyright treatment; extraction provenance
 is recorded in tools/startrek-final-console.json.
-Ship Panels' Shuttle and Chronometer hardware/lamp artwork is recovered from
-the original Windows rendering, with moving scan lines and clock digits removed.
+Ship Panels' Shuttle, Chronometer, Coolant, Intercom, M-5 and Spock's Screen artwork is
+recovered from original Windows rendering, with moving regions isolated.
 It retains the same asset copyright treatment. Extraction provenance is in
-tools/startrek-panels-shuttle.json and tools/startrek-panels-clock.json;
+tools/startrek-panels-shuttle.json, tools/startrek-panels-clock.json,
+tools/startrek-panels-coolant.json, tools/startrek-panels-intercom.json,
+tools/startrek-panels-m5.json and tools/startrek-panels-spock.json;
 Chronometer digit wheels use the original FONT105 bitmap glyphs.
 Totally Twisted audio was recovered from the user's TTW320CD disc image and
 retains Berkeley Systems' original asset copyright treatment.

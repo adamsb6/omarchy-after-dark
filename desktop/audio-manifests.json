@@ -4343,6 +4343,12 @@
           "sha256": "6661d36916d161691b3e0be85ea5883b92d7fca7af521d18132320e12c08c2a5",
           "name": "1306"
         },
+        "1308": {
+          "src": "audio/startrek/shared/1308.ogg",
+          "duration": 1.1156,
+          "sha256": "5dabf70a9f4dd8c617068860efcec1bd7e1216d561c7ea5f3ff1a7b43bac9afe",
+          "name": "1308"
+        },
         "1400": {
           "src": "audio/startrek/shared/1400.ogg",
           "duration": 1.0715,
@@ -4378,6 +4384,12 @@
           "duration": 0.9076,
           "sha256": "d02e761520cb63a384185c3f3ada8396160abbc9df01f2e548dfe5635550c43d",
           "name": "1500"
+        },
+        "1501": {
+          "src": "audio/startrek/shared/1501.ogg",
+          "duration": 1.7899,
+          "sha256": "3d0447b0de116b0bcc343ee103613f21bb0cc3f69f7f4e9adda6bfba71e35df9",
+          "name": "1501"
         },
         "1905": {
           "src": "audio/startrek/shared/1905.ogg",

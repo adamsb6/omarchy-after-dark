@@ -1,9 +1,26 @@
-"""Attach the qualified Shuttle instrument and original scan controller data."""
+"""Attach qualified native instrument artwork and original controller data."""
 import hashlib
 import json
 from pathlib import Path
 from PIL import Image
 from admission import sound_lengths
+
+
+def attach_spocks_screen(source, out, manifest):
+    proof=json.loads(Path(__file__).with_name('startrek-panels-spock.json').read_text())
+    if hashlib.sha256((source/'PANELS.AD').read_bytes()).hexdigest()!=proof['sourceHashes']['PANELS.AD']:
+        raise ValueError('SpockScreen offsets require the qualified original PANELS.AD')
+    for key,asset in proof['assets'].items():
+        if hashlib.sha256((out/asset['file']).read_bytes()).hexdigest()!=asset['sha256']:
+            raise ValueError('SpockScreen artwork differs from its qualified native extraction')
+        manifest['bitmaps'][key]=dict(file=asset['file'],w=asset['w'],h=asset['h'],monochrome=False)
+    colour=lambda rgb:'#'+''.join(f'{c:02x}'for c in rgb)
+    lengths=sound_lengths(source/'ST_SND.DLL')['milliseconds']
+    manifest['spocksScreenSource']=dict(body='spocks-screen',phases=[f'spocks-screen-phase-{i}'for i in range(4)],
+        lamps=[dict(rect=lamp['rect'],inner=lamp['inner'],bright=colour(lamp['brightRGB']),
+            edge=colour(lamp['edgeRGB']),off=colour(lamp['offRGB']))for lamp in proof['lamps']],
+        cueMilliseconds={key:lengths[key]for key in ['1107','1108','1500','1501','1308']},
+        source='PANELS12:0540..1b4b initializer,1b4c..281d tick;4 palette phases,21 lamps,50ms indexed/64ms fallback clock and original beep/voice sequencing')
 
 
 def attach_shuttle(source, out, manifest):
@@ -39,3 +56,46 @@ def attach_clock(source, out, manifest):
         initialLamps=[2,2],clip=[90,80,370,98],
         cueMilliseconds=sound_lengths(source/'ST_SND.DLL')['milliseconds']['1103'],
         source='PANELS2:1fdd..2513; 12-hour wheels,14px/s timer and mechanical carry')
+
+
+def attach_intercom(source, out, manifest):
+    proof=json.loads(Path(__file__).with_name('startrek-panels-intercom.json').read_text())
+    for key,asset in proof['assets'].items():
+        if hashlib.sha256((out/asset['file']).read_bytes()).hexdigest()!=asset['sha256']:
+            raise ValueError('Intercom artwork differs from its qualified native extraction')
+        manifest['bitmaps'][key]=dict(file=asset['file'],w=asset['w'],h=asset['h'],monochrome=False)
+    lengths=sound_lengths(source/'ST_SND.DLL')['milliseconds']
+    manifest['intercomSource']=dict(body='intercom',switches=['intercom-switch-0','intercom-switch-1'],
+        switchRect=[170,165,192,204],cueMilliseconds={str(k):lengths[str(k)] for k in [1910,1106,1301,1302,1303,1304,1305,1306]},
+        source='PANELS8:0c65..0db9 initialization,0dba..1152 tick;100ms switch clock and original shuffled six-voice cycle')
+
+
+def attach_coolant(source, out, manifest):
+    proof=json.loads(Path(__file__).with_name('startrek-panels-coolant.json').read_text())
+    for key,asset in proof['assets'].items():
+        if hashlib.sha256((out/asset['file']).read_bytes()).hexdigest()!=asset['sha256']:
+            raise ValueError('Coolant artwork differs from its qualified native extraction')
+        manifest['bitmaps'][key]=dict(file=asset['file'],w=asset['w'],h=asset['h'],monochrome=False)
+    colour=lambda rgb:'#'+''.join(f'{c:02x}' for c in rgb)
+    lengths=sound_lengths(source/'ST_SND.DLL')['milliseconds']
+    manifest['coolantSource']=dict(body='coolant',barRows=proof['barRows'],orange=colour(proof['orange']),
+        lampDark=list(map(colour,proof['lampDark'])),lampBright=list(map(colour,proof['lampBright'])),
+        cueMilliseconds={str(k):lengths[str(k)] for k in [1906,1108,1110]},
+        source='PANELS4:0202..1288 initializer,1291..1805 tick;50ms minimum callback,four bounded random-walk bars and original thresholds')
+
+
+def attach_m5(source, out, manifest):
+    proof=json.loads(Path(__file__).with_name('startrek-panels-m5.json').read_text())
+    if hashlib.sha256((source/'PANELS.AD').read_bytes()).hexdigest()!=proof['sourceHashes']['PANELS.AD']:
+        raise ValueError('M-5 controller requires the qualified original PANELS.AD')
+    for key,asset in proof['assets'].items():
+        if hashlib.sha256((out/asset['file']).read_bytes()).hexdigest()!=asset['sha256']:
+            raise ValueError('M-5 artwork differs from its qualified native extraction')
+        manifest['bitmaps'][key]=dict(file=asset['file'],w=asset['w'],h=asset['h'],monochrome=False)
+    colour=lambda rgb:'#'+''.join(f'{c:02x}' for c in rgb)
+    lengths=sound_lengths(source/'ST_SND.DLL')['milliseconds']
+    manifest['m5Source']=dict(body='m5',sphereRect=proof['sphereRect'],
+        sphereBanks={f"{bank['flipX']}{bank['flipY']}{bank['blue']}":bank['key'] for bank in proof['sphereBanks']},
+        lights=[dict(rect=light['rect'],colour=colour(light['nativeRGB'])) for light in proof['lights']],
+        cueMilliseconds={key:lengths[key] for key in ['1100','1101','1110']},
+        source='PANELS13:052f..28f7 initializer,28f8..2cc8 tick;50ms minimum callback,33 indicators,original3600 sphere axis/palette phases')

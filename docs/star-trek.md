@@ -23,11 +23,11 @@ show Macintosh After Dark 4.03, a different release from these Windows floppies.
 | Final Frontier | Original randomized scenes, flyby and discrete CIRC planet projection; red and blue planet projections verified against native Windows pixels. |
 | Horta | Original caves, paths, walking and fertility/hatching controllers; original egg, shell and baby artwork, with fertility0–100. |
 | Ion Storm | Original signed fixed-point complex-orbit math, scan order, bounded point history and color-speed steps; palette generation remains approximate. |
-| The Mission | Original camera/voice scheduler, Kirk/Scotty pose controllers, electrical flashes and rare Nomad; nine source-backed encounters, with six still omitted pending recovery. |
-| Ship Panels | Shuttle and Chronometer use recovered native hardware, original movement/carry/sound controllers and native pixel evidence. The other six instruments remain reconstructions. |
+| The Mission | Original camera/voice scheduler, Kirk/Scotty pose controllers, electrical flashes and rare Nomad; twelve source-backed encounters, with three still omitted pending recovery. |
+| Ship Panels | Six instruments use recovered native hardware, original controllers and native pixel evidence. Engineering and Food Dispenser remain reconstructions. |
 | Planetary Atlas | All 73 records, 69 original descriptions, original procedural texture maps and three original photographic maps; alternating title bands and typed text. |
 | Scotty's Files | Fourteen source drawing programs,61 original bitmap layers, original fonts/callout lines and actual local phaser art. |
-| Sickbay | Original clinical/treatment controller, weighted quotes, six pointer routines, 22 diagnostic records and solid typing caret; full text-wrapper and pulse/AV replay remain partial. |
+| Sickbay | Original clinical/treatment controller, weighted quotes, six pointer routines and full diagnostic wrapping/character clocks; nine native text masks match exact prefixes. Pulse/AV replay remains partial. |
 | Sounder | Original JIM.WAV, the shared Star Trek sound library, or WAV files from a user-selected local folder; order, shuffle, random and delay controls. |
 | Space | Stationary original star sprites and composed colored nebulae; original ships cross the sky. |
 | Spock | Composed head, torso, arms and legs, walking and original props; lyrette, scanning, Horta and phaser encounters. |

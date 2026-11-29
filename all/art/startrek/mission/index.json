@@ -1203,6 +1203,472 @@
       "monochrome": false,
       "derivedFrom": "4232",
       "source": "MISSION3:056f-076e;37:0541;flip before GDI stretch sampler"
+    },
+    "mission-bank-3008-10x9": {
+      "file": "mission-bank-3008-10x9.png",
+      "w": 10,
+      "h": 9,
+      "monochrome": false,
+      "derivedFrom": "3008",
+      "source": "MISSION7:06ce-076b;37:0541;GDI stretch sampler"
+    },
+    "mission-bank-3008-14x13": {
+      "file": "mission-bank-3008-14x13.png",
+      "w": 14,
+      "h": 13,
+      "monochrome": false,
+      "derivedFrom": "3008",
+      "source": "MISSION7:06ce-076b;37:0541;GDI stretch sampler"
+    },
+    "mission-bank-3008-19x17": {
+      "file": "mission-bank-3008-19x17.png",
+      "w": 19,
+      "h": 17,
+      "monochrome": false,
+      "derivedFrom": "3008",
+      "source": "MISSION7:06ce-076b;37:0541;GDI stretch sampler"
+    },
+    "mission-bank-3008-23x21": {
+      "file": "mission-bank-3008-23x21.png",
+      "w": 23,
+      "h": 21,
+      "monochrome": false,
+      "derivedFrom": "3008",
+      "source": "MISSION7:06ce-076b;37:0541;GDI stretch sampler"
+    },
+    "mission-bank-3008-28x25": {
+      "file": "mission-bank-3008-28x25.png",
+      "w": 28,
+      "h": 25,
+      "monochrome": false,
+      "derivedFrom": "3008",
+      "source": "MISSION7:06ce-076b;37:0541;GDI stretch sampler"
+    },
+    "mission-bank-3008-32x29": {
+      "file": "mission-bank-3008-32x29.png",
+      "w": 32,
+      "h": 29,
+      "monochrome": false,
+      "derivedFrom": "3008",
+      "source": "MISSION7:06ce-076b;37:0541;GDI stretch sampler"
+    },
+    "mission-bank-3008-37x33": {
+      "file": "mission-bank-3008-37x33.png",
+      "w": 37,
+      "h": 33,
+      "monochrome": false,
+      "derivedFrom": "3008",
+      "source": "MISSION7:06ce-076b;37:0541;GDI stretch sampler"
+    },
+    "mission-bank-3008-41x37": {
+      "file": "mission-bank-3008-41x37.png",
+      "w": 41,
+      "h": 37,
+      "monochrome": false,
+      "derivedFrom": "3008",
+      "source": "MISSION7:06ce-076b;37:0541;GDI stretch sampler"
+    },
+    "mission-bank-3008-46x41": {
+      "file": "mission-bank-3008-46x41.png",
+      "w": 46,
+      "h": 41,
+      "monochrome": false,
+      "derivedFrom": "3008",
+      "source": "MISSION7:06ce-076b;37:0541;GDI stretch sampler"
+    },
+    "mission-bank-3008-50x45": {
+      "file": "mission-bank-3008-50x45.png",
+      "w": 50,
+      "h": 45,
+      "monochrome": false,
+      "derivedFrom": "3008",
+      "source": "MISSION7:06ce-076b;37:0541;GDI stretch sampler"
+    },
+    "mission-bank-3008-55x49": {
+      "file": "mission-bank-3008-55x49.png",
+      "w": 55,
+      "h": 49,
+      "monochrome": false,
+      "derivedFrom": "3008",
+      "source": "MISSION7:06ce-076b;37:0541;GDI stretch sampler"
+    },
+    "mission-kirk-opaque-3480": {
+      "file": "mission-kirk-opaque-3480.png",
+      "w": 93,
+      "h": 68,
+      "monochrome": false
+    },
+    "mission-kirk-opaque-3481": {
+      "file": "mission-kirk-opaque-3481.png",
+      "w": 93,
+      "h": 68,
+      "monochrome": false
+    },
+    "mission-kirk-opaque-3490": {
+      "file": "mission-kirk-opaque-3490.png",
+      "w": 66,
+      "h": 64,
+      "monochrome": false
+    },
+    "mission-kirk-opaque-3491": {
+      "file": "mission-kirk-opaque-3491.png",
+      "w": 49,
+      "h": 51,
+      "monochrome": false
+    },
+    "mission-kirk-opaque-3500": {
+      "file": "mission-kirk-opaque-3500.png",
+      "w": 8,
+      "h": 5,
+      "monochrome": false
+    },
+    "mission-kirk-opaque-3501": {
+      "file": "mission-kirk-opaque-3501.png",
+      "w": 8,
+      "h": 5,
+      "monochrome": false
+    },
+    "mission-kirk-opaque-3502": {
+      "file": "mission-kirk-opaque-3502.png",
+      "w": 8,
+      "h": 5,
+      "monochrome": false
+    },
+    "mission-kirk-opaque-3503": {
+      "file": "mission-kirk-opaque-3503.png",
+      "w": 5,
+      "h": 5,
+      "monochrome": false
+    },
+    "mission-kirk-opaque-3571": {
+      "file": "mission-kirk-opaque-3571.png",
+      "w": 41,
+      "h": 17,
+      "monochrome": false
+    },
+    "mission-kirk-tribble-1200-33x32": {
+      "file": "mission-kirk-tribble-1200-33x32.png",
+      "w": 33,
+      "h": 32,
+      "monochrome": false
+    },
+    "mission-kirk-tribble-1200-29x28": {
+      "file": "mission-kirk-tribble-1200-29x28.png",
+      "w": 29,
+      "h": 28,
+      "monochrome": false
+    },
+    "mission-kirk-tribble-1201-42x28": {
+      "file": "mission-kirk-tribble-1201-42x28.png",
+      "w": 42,
+      "h": 28,
+      "monochrome": false
+    },
+    "mission-kirk-tribble-1201-38x25": {
+      "file": "mission-kirk-tribble-1201-38x25.png",
+      "w": 38,
+      "h": 25,
+      "monochrome": false
+    },
+    "mission-kirk-tribble-1202-31x27": {
+      "file": "mission-kirk-tribble-1202-31x27.png",
+      "w": 31,
+      "h": 27,
+      "monochrome": false
+    },
+    "mission-kirk-tribble-1202-29x24": {
+      "file": "mission-kirk-tribble-1202-29x24.png",
+      "w": 29,
+      "h": 24,
+      "monochrome": false
+    },
+    "mission-kirk-tribble-1203-24x26": {
+      "file": "mission-kirk-tribble-1203-24x26.png",
+      "w": 24,
+      "h": 26,
+      "monochrome": false
+    },
+    "mission-kirk-tribble-1203-22x23": {
+      "file": "mission-kirk-tribble-1203-22x23.png",
+      "w": 22,
+      "h": 23,
+      "monochrome": false
+    },
+    "mission-kirk-tribble-1204-33x30": {
+      "file": "mission-kirk-tribble-1204-33x30.png",
+      "w": 33,
+      "h": 30,
+      "monochrome": false
+    },
+    "mission-kirk-tribble-1204-29x27": {
+      "file": "mission-kirk-tribble-1204-29x27.png",
+      "w": 29,
+      "h": 27,
+      "monochrome": false
+    },
+    "mission-bank-4231-0-13x18": {
+      "file": "mission-bank-4231-0-13x18.png",
+      "w": 13,
+      "h": 18,
+      "monochrome": false,
+      "derivedFrom": "4231",
+      "source": "MISSION2:05f2-074a;37:0541;flip before GDI stretch sampler"
+    },
+    "mission-bank-4231-0-19x26": {
+      "file": "mission-bank-4231-0-19x26.png",
+      "w": 19,
+      "h": 26,
+      "monochrome": false,
+      "derivedFrom": "4231",
+      "source": "MISSION2:05f2-074a;37:0541;flip before GDI stretch sampler"
+    },
+    "mission-bank-4231-0-25x34": {
+      "file": "mission-bank-4231-0-25x34.png",
+      "w": 25,
+      "h": 34,
+      "monochrome": false,
+      "derivedFrom": "4231",
+      "source": "MISSION2:05f2-074a;37:0541;flip before GDI stretch sampler"
+    },
+    "mission-bank-4231-0-31x42": {
+      "file": "mission-bank-4231-0-31x42.png",
+      "w": 31,
+      "h": 42,
+      "monochrome": false,
+      "derivedFrom": "4231",
+      "source": "MISSION2:05f2-074a;37:0541;flip before GDI stretch sampler"
+    },
+    "mission-bank-4231-0-37x51": {
+      "file": "mission-bank-4231-0-37x51.png",
+      "w": 37,
+      "h": 51,
+      "monochrome": false,
+      "derivedFrom": "4231",
+      "source": "MISSION2:05f2-074a;37:0541;flip before GDI stretch sampler"
+    },
+    "mission-bank-4231-0-43x59": {
+      "file": "mission-bank-4231-0-43x59.png",
+      "w": 43,
+      "h": 59,
+      "monochrome": false,
+      "derivedFrom": "4231",
+      "source": "MISSION2:05f2-074a;37:0541;flip before GDI stretch sampler"
+    },
+    "mission-bank-4231-0-49x67": {
+      "file": "mission-bank-4231-0-49x67.png",
+      "w": 49,
+      "h": 67,
+      "monochrome": false,
+      "derivedFrom": "4231",
+      "source": "MISSION2:05f2-074a;37:0541;flip before GDI stretch sampler"
+    },
+    "mission-bank-4231-0-55x75": {
+      "file": "mission-bank-4231-0-55x75.png",
+      "w": 55,
+      "h": 75,
+      "monochrome": false,
+      "derivedFrom": "4231",
+      "source": "MISSION2:05f2-074a;37:0541;flip before GDI stretch sampler"
+    },
+    "mission-bank-4231-0-61x84": {
+      "file": "mission-bank-4231-0-61x84.png",
+      "w": 61,
+      "h": 84,
+      "monochrome": false,
+      "derivedFrom": "4231",
+      "source": "MISSION2:05f2-074a;37:0541;flip before GDI stretch sampler"
+    },
+    "mission-bank-4231-0-67x92": {
+      "file": "mission-bank-4231-0-67x92.png",
+      "w": 67,
+      "h": 92,
+      "monochrome": false,
+      "derivedFrom": "4231",
+      "source": "MISSION2:05f2-074a;37:0541;flip before GDI stretch sampler"
+    },
+    "mission-bank-4231-0-73x100": {
+      "file": "mission-bank-4231-0-73x100.png",
+      "w": 73,
+      "h": 100,
+      "monochrome": false,
+      "derivedFrom": "4231",
+      "source": "MISSION2:05f2-074a;37:0541;flip before GDI stretch sampler"
+    },
+    "mission-bank-4231-1-13x18": {
+      "file": "mission-bank-4231-1-13x18.png",
+      "w": 13,
+      "h": 18,
+      "monochrome": false,
+      "derivedFrom": "4231",
+      "source": "MISSION2:05f2-074a;37:0541;flip before GDI stretch sampler"
+    },
+    "mission-bank-4231-1-19x26": {
+      "file": "mission-bank-4231-1-19x26.png",
+      "w": 19,
+      "h": 26,
+      "monochrome": false,
+      "derivedFrom": "4231",
+      "source": "MISSION2:05f2-074a;37:0541;flip before GDI stretch sampler"
+    },
+    "mission-bank-4231-1-25x34": {
+      "file": "mission-bank-4231-1-25x34.png",
+      "w": 25,
+      "h": 34,
+      "monochrome": false,
+      "derivedFrom": "4231",
+      "source": "MISSION2:05f2-074a;37:0541;flip before GDI stretch sampler"
+    },
+    "mission-bank-4231-1-31x42": {
+      "file": "mission-bank-4231-1-31x42.png",
+      "w": 31,
+      "h": 42,
+      "monochrome": false,
+      "derivedFrom": "4231",
+      "source": "MISSION2:05f2-074a;37:0541;flip before GDI stretch sampler"
+    },
+    "mission-bank-4231-1-37x51": {
+      "file": "mission-bank-4231-1-37x51.png",
+      "w": 37,
+      "h": 51,
+      "monochrome": false,
+      "derivedFrom": "4231",
+      "source": "MISSION2:05f2-074a;37:0541;flip before GDI stretch sampler"
+    },
+    "mission-bank-4231-1-43x59": {
+      "file": "mission-bank-4231-1-43x59.png",
+      "w": 43,
+      "h": 59,
+      "monochrome": false,
+      "derivedFrom": "4231",
+      "source": "MISSION2:05f2-074a;37:0541;flip before GDI stretch sampler"
+    },
+    "mission-bank-4231-1-49x67": {
+      "file": "mission-bank-4231-1-49x67.png",
+      "w": 49,
+      "h": 67,
+      "monochrome": false,
+      "derivedFrom": "4231",
+      "source": "MISSION2:05f2-074a;37:0541;flip before GDI stretch sampler"
+    },
+    "mission-bank-4231-1-55x75": {
+      "file": "mission-bank-4231-1-55x75.png",
+      "w": 55,
+      "h": 75,
+      "monochrome": false,
+      "derivedFrom": "4231",
+      "source": "MISSION2:05f2-074a;37:0541;flip before GDI stretch sampler"
+    },
+    "mission-bank-4231-1-61x84": {
+      "file": "mission-bank-4231-1-61x84.png",
+      "w": 61,
+      "h": 84,
+      "monochrome": false,
+      "derivedFrom": "4231",
+      "source": "MISSION2:05f2-074a;37:0541;flip before GDI stretch sampler"
+    },
+    "mission-bank-4231-1-67x92": {
+      "file": "mission-bank-4231-1-67x92.png",
+      "w": 67,
+      "h": 92,
+      "monochrome": false,
+      "derivedFrom": "4231",
+      "source": "MISSION2:05f2-074a;37:0541;flip before GDI stretch sampler"
+    },
+    "mission-bank-4231-1-73x100": {
+      "file": "mission-bank-4231-1-73x100.png",
+      "w": 73,
+      "h": 100,
+      "monochrome": false,
+      "derivedFrom": "4231",
+      "source": "MISSION2:05f2-074a;37:0541;flip before GDI stretch sampler"
+    },
+    "mission-bank-4231-1-80x109": {
+      "file": "mission-bank-4231-1-80x109.png",
+      "w": 80,
+      "h": 109,
+      "monochrome": false,
+      "derivedFrom": "4231",
+      "source": "MISSION2:05f2-074a;37:0541;flip before GDI stretch sampler"
+    },
+    "mission-bank-4238-32x33": {
+      "file": "mission-bank-4238-32x33.png",
+      "w": 32,
+      "h": 33,
+      "monochrome": false,
+      "derivedFrom": "4238",
+      "source": "MISSION13:08f7-099c;37:0541;GDI stretch sampler"
+    },
+    "mission-bank-4238-42x44": {
+      "file": "mission-bank-4238-42x44.png",
+      "w": 42,
+      "h": 44,
+      "monochrome": false,
+      "derivedFrom": "4238",
+      "source": "MISSION13:08f7-099c;37:0541;GDI stretch sampler"
+    },
+    "mission-bank-4238-53x55": {
+      "file": "mission-bank-4238-53x55.png",
+      "w": 53,
+      "h": 55,
+      "monochrome": false,
+      "derivedFrom": "4238",
+      "source": "MISSION13:08f7-099c;37:0541;GDI stretch sampler"
+    },
+    "mission-bank-4238-64x66": {
+      "file": "mission-bank-4238-64x66.png",
+      "w": 64,
+      "h": 66,
+      "monochrome": false,
+      "derivedFrom": "4238",
+      "source": "MISSION13:08f7-099c;37:0541;GDI stretch sampler"
+    },
+    "mission-bank-4238-74x77": {
+      "file": "mission-bank-4238-74x77.png",
+      "w": 74,
+      "h": 77,
+      "monochrome": false,
+      "derivedFrom": "4238",
+      "source": "MISSION13:08f7-099c;37:0541;GDI stretch sampler"
+    },
+    "mission-bank-4238-85x88": {
+      "file": "mission-bank-4238-85x88.png",
+      "w": 85,
+      "h": 88,
+      "monochrome": false,
+      "derivedFrom": "4238",
+      "source": "MISSION13:08f7-099c;37:0541;GDI stretch sampler"
+    },
+    "mission-bank-4238-96x99": {
+      "file": "mission-bank-4238-96x99.png",
+      "w": 96,
+      "h": 99,
+      "monochrome": false,
+      "derivedFrom": "4238",
+      "source": "MISSION13:08f7-099c;37:0541;GDI stretch sampler"
+    },
+    "mission-bank-4238-106x110": {
+      "file": "mission-bank-4238-106x110.png",
+      "w": 106,
+      "h": 110,
+      "monochrome": false,
+      "derivedFrom": "4238",
+      "source": "MISSION13:08f7-099c;37:0541;GDI stretch sampler"
+    },
+    "mission-bank-4238-117x121": {
+      "file": "mission-bank-4238-117x121.png",
+      "w": 117,
+      "h": 121,
+      "monochrome": false,
+      "derivedFrom": "4238",
+      "source": "MISSION13:08f7-099c;37:0541;GDI stretch sampler"
+    },
+    "mission-bank-4238-128x132": {
+      "file": "mission-bank-4238-128x132.png",
+      "w": 128,
+      "h": 132,
+      "monochrome": false,
+      "derivedFrom": "4238",
+      "source": "MISSION13:08f7-099c;37:0541;GDI stretch sampler"
     }
   },
   "groups": {
@@ -5894,6 +6360,191 @@
       "holdRandomMilliseconds": 2000,
       "mouthMilliseconds": 100,
       "blinkMilliseconds": 200,
+      "background": {
+        "source": "MISSION17:0826/1324/140a/169e/1a8e/1b8e/21e6/2797/2a42/2b51/30db;15:1107-139f",
+        "opaqueBitmaps": [
+          3480,
+          3481,
+          3490,
+          3491,
+          3500,
+          3501,
+          3502,
+          3503,
+          3571
+        ],
+        "console": {
+          "columns": 6,
+          "rows": 7,
+          "pitch": [
+            7,
+            4
+          ],
+          "size": [
+            43,
+            29
+          ],
+          "gridRGB": [
+            31,
+            31,
+            31
+          ]
+        },
+        "meter": {
+          "bitmap": 3571,
+          "xy": [
+            57,
+            -55
+          ]
+        },
+        "star": {
+          "bitmap": 3503,
+          "xy": [
+            38,
+            -189
+          ]
+        },
+        "lamps": [
+          {
+            "rect": [
+              -88,
+              8,
+              -85,
+              9
+            ],
+            "onRGB": [
+              255,
+              153,
+              0
+            ],
+            "offRGB": [
+              127,
+              0,
+              0
+            ]
+          },
+          {
+            "rect": [
+              -95,
+              8,
+              -92,
+              9
+            ],
+            "onRGB": [
+              191,
+              191,
+              0
+            ],
+            "offRGB": [
+              95,
+              159,
+              0
+            ]
+          }
+        ],
+        "tribbles": {
+          "bitmaps": [
+            1200,
+            1201,
+            1202,
+            1203,
+            1204
+          ],
+          "positions": [
+            [
+              -95,
+              9
+            ],
+            [
+              95,
+              9
+            ],
+            [
+              119,
+              -32
+            ],
+            [
+              -120,
+              -32
+            ],
+            [
+              -180,
+              -32
+            ],
+            [
+              -240,
+              -32
+            ],
+            [
+              -157,
+              103
+            ],
+            [
+              -193,
+              103
+            ],
+            [
+              -100,
+              103
+            ],
+            [
+              -290,
+              103
+            ],
+            [
+              80,
+              103
+            ],
+            [
+              130,
+              103
+            ]
+          ],
+          "scaleDivisor": 2,
+          "sounds": [
+            1600,
+            1601
+          ],
+          "squeezeDivisors": [
+            16,
+            8
+          ],
+          "source": "17:27c6 static half-size;2a42/2b51 alternating compressed sprite",
+          "banks": {
+            "1200": [
+              "mission-kirk-tribble-1200-33x32",
+              "mission-kirk-tribble-1200-29x28"
+            ],
+            "1201": [
+              "mission-kirk-tribble-1201-42x28",
+              "mission-kirk-tribble-1201-38x25"
+            ],
+            "1202": [
+              "mission-kirk-tribble-1202-31x27",
+              "mission-kirk-tribble-1202-29x24"
+            ],
+            "1203": [
+              "mission-kirk-tribble-1203-24x26",
+              "mission-kirk-tribble-1203-22x23"
+            ],
+            "1204": [
+              "mission-kirk-tribble-1204-33x30",
+              "mission-kirk-tribble-1204-29x27"
+            ]
+          }
+        },
+        "opaque": {
+          "3480": "mission-kirk-opaque-3480",
+          "3481": "mission-kirk-opaque-3481",
+          "3490": "mission-kirk-opaque-3490",
+          "3491": "mission-kirk-opaque-3491",
+          "3500": "mission-kirk-opaque-3500",
+          "3501": "mission-kirk-opaque-3501",
+          "3502": "mission-kirk-opaque-3502",
+          "3503": "mission-kirk-opaque-3503",
+          "3571": "mission-kirk-opaque-3571"
+        }
+      },
       "embeddedNomad": {
         "chanceDivisor": 25,
         "bottomInset": 110,
@@ -10031,6 +10682,385 @@
       "flipSource": "3:056f-0619 consumes one draw before banks",
       "qualification": "Full initializer/preparation/motion/voice/Done arithmetic; Windows callbacks and arbitrary preflipped GDI bank pixels not independently qualified"
     },
+    "tholianController": {
+      "initializer": "7:0258-0802",
+      "controller": "7:0803-0e35",
+      "bitmap": 3008,
+      "images": [
+        {
+          "bitmap": 3008,
+          "size": [
+            60,
+            54
+          ]
+        },
+        {
+          "bitmap": 3009,
+          "size": [
+            50,
+            55
+          ]
+        },
+        {
+          "bitmap": 3010,
+          "size": [
+            47,
+            54
+          ]
+        }
+      ],
+      "frameRects": [
+        [
+          0,
+          0,
+          10,
+          9
+        ],
+        [
+          0,
+          0,
+          14,
+          13
+        ],
+        [
+          0,
+          0,
+          19,
+          17
+        ],
+        [
+          0,
+          0,
+          23,
+          21
+        ],
+        [
+          0,
+          0,
+          28,
+          25
+        ],
+        [
+          0,
+          0,
+          32,
+          29
+        ],
+        [
+          0,
+          0,
+          37,
+          33
+        ],
+        [
+          0,
+          0,
+          41,
+          37
+        ],
+        [
+          0,
+          0,
+          46,
+          41
+        ],
+        [
+          0,
+          0,
+          50,
+          45
+        ],
+        [
+          0,
+          0,
+          55,
+          49
+        ],
+        [
+          0,
+          0,
+          60,
+          54
+        ]
+      ],
+      "imageBank": [
+        "mission-bank-3008-10x9",
+        "mission-bank-3008-14x13",
+        "mission-bank-3008-19x17",
+        "mission-bank-3008-23x21",
+        "mission-bank-3008-28x25",
+        "mission-bank-3008-32x29",
+        "mission-bank-3008-37x33",
+        "mission-bank-3008-41x37",
+        "mission-bank-3008-46x41",
+        "mission-bank-3008-50x45",
+        "mission-bank-3008-55x49",
+        "3008"
+      ],
+      "resourceFrames": [
+        8,
+        9,
+        10
+      ],
+      "optionalSlots": [
+        15,
+        6
+      ],
+      "preparationSteps": 48,
+      "growthMilliseconds": 1500,
+      "frameMilliseconds": 100,
+      "cueOffsetRange": 45000,
+      "tailMilliseconds": 2000,
+      "motionSource": "6:0099/01b4/03e1",
+      "doubleFlipSource": "7:05d7-06a6: one choice, two identical horizontal flips per image/mask",
+      "qualification": "Original initializer/bank/motion/voice/frame-selector/Done commands; Windows callback timing and arbitrary GDI bank raster pixels not independently qualified"
+    },
+    "redHumanoidController": {
+      "initializer": "2:02dc-0ab0",
+      "controller": "2:0ab1-12f6",
+      "bitmap": 4231,
+      "imageSize": [
+        80,
+        109
+      ],
+      "normalImage": {
+        "bitmap": 4230,
+        "size": [
+          73,
+          109
+        ]
+      },
+      "frameRects": [
+        [
+          0,
+          0,
+          13,
+          18
+        ],
+        [
+          0,
+          0,
+          19,
+          26
+        ],
+        [
+          0,
+          0,
+          25,
+          34
+        ],
+        [
+          0,
+          0,
+          31,
+          42
+        ],
+        [
+          0,
+          0,
+          37,
+          51
+        ],
+        [
+          0,
+          0,
+          43,
+          59
+        ],
+        [
+          0,
+          0,
+          49,
+          67
+        ],
+        [
+          0,
+          0,
+          55,
+          75
+        ],
+        [
+          0,
+          0,
+          61,
+          84
+        ],
+        [
+          0,
+          0,
+          67,
+          92
+        ],
+        [
+          0,
+          0,
+          73,
+          100
+        ],
+        [
+          0,
+          0,
+          80,
+          109
+        ]
+      ],
+      "imageBanks": [
+        [
+          "mission-bank-4231-0-13x18",
+          "mission-bank-4231-0-19x26",
+          "mission-bank-4231-0-25x34",
+          "mission-bank-4231-0-31x42",
+          "mission-bank-4231-0-37x51",
+          "mission-bank-4231-0-43x59",
+          "mission-bank-4231-0-49x67",
+          "mission-bank-4231-0-55x75",
+          "mission-bank-4231-0-61x84",
+          "mission-bank-4231-0-67x92",
+          "mission-bank-4231-0-73x100",
+          "4231"
+        ],
+        [
+          "mission-bank-4231-1-13x18",
+          "mission-bank-4231-1-19x26",
+          "mission-bank-4231-1-25x34",
+          "mission-bank-4231-1-31x42",
+          "mission-bank-4231-1-37x51",
+          "mission-bank-4231-1-43x59",
+          "mission-bank-4231-1-49x67",
+          "mission-bank-4231-1-55x75",
+          "mission-bank-4231-1-61x84",
+          "mission-bank-4231-1-67x92",
+          "mission-bank-4231-1-73x100",
+          "mission-bank-4231-1-80x109"
+        ]
+      ],
+      "preparationSteps": 48,
+      "preparationMilliseconds": 4000,
+      "growthMilliseconds": 1200,
+      "optionalSlots": [
+        17,
+        15,
+        6
+      ],
+      "slotSource": "130:0052-0056;2:0b9e-0c82",
+      "cueOffsetRange": 45000,
+      "tailMilliseconds": 2000,
+      "minimumMilliseconds": 10000,
+      "starfieldDivisor": {
+        "minimum": 15,
+        "maximum": 100,
+        "dividend": 85,
+        "denominator": 8000
+      },
+      "motionSource": "6:0099/01b4/03e1",
+      "flipSource": "2:05f2-06c4: one choice flips only4231 image/mask, not4230",
+      "qualification": "Full original initializer/bank/motion/voice/Done arithmetic at supplied callbacks; Windows callback cadence and arbitrary preflipped GDI raster pixels remain independently unqualified"
+    },
+    "energyHandController": {
+      "initializer": "13:0300-0a55",
+      "controller": "13:0a56-1161",
+      "bitmap": 4238,
+      "imageSize": [
+        69,
+        81
+      ],
+      "normalImage": {
+        "bitmap": 4239,
+        "size": [
+          128,
+          132
+        ]
+      },
+      "frameRects": [
+        [
+          0,
+          0,
+          32,
+          33
+        ],
+        [
+          0,
+          0,
+          42,
+          44
+        ],
+        [
+          0,
+          0,
+          53,
+          55
+        ],
+        [
+          0,
+          0,
+          64,
+          66
+        ],
+        [
+          0,
+          0,
+          74,
+          77
+        ],
+        [
+          0,
+          0,
+          85,
+          88
+        ],
+        [
+          0,
+          0,
+          96,
+          99
+        ],
+        [
+          0,
+          0,
+          106,
+          110
+        ],
+        [
+          0,
+          0,
+          117,
+          121
+        ],
+        [
+          0,
+          0,
+          128,
+          132
+        ]
+      ],
+      "imageBank": [
+        "mission-bank-4238-32x33",
+        "mission-bank-4238-42x44",
+        "mission-bank-4238-53x55",
+        "mission-bank-4238-64x66",
+        "mission-bank-4238-74x77",
+        "mission-bank-4238-85x88",
+        "mission-bank-4238-96x99",
+        "mission-bank-4238-106x110",
+        "mission-bank-4238-117x121",
+        "mission-bank-4238-128x132"
+      ],
+      "preparationSteps": 40,
+      "growthMilliseconds": 1500,
+      "growthDivisions": 11,
+      "starfieldDivisor": 100,
+      "optionalSlots": [
+        19,
+        15,
+        6
+      ],
+      "slotSource": "130:0122-0126;13:0d3d-0dbb",
+      "cueOffsetRange": 45000,
+      "extendDurationBelow": 45000,
+      "bottomInset": 50,
+      "motionSource": "6:0099/01b4/03e1/04a2;13:0c0f-0ccd",
+      "qualification": "Full original initializer/bank/motion/voice/Done arithmetic at supplied callbacks; Windows callback cadence and arbitrary GDI raster pixels remain independently unqualified"
+    },
     "greenFaceController": {
       "controller": "10:01db-0550",
       "initializer": "10:0121-01da",
@@ -10200,12 +11230,12 @@
       ],
       "optionalSource": "10:025a-02da;130:0100",
       "cueOffsetRange": 45000,
-      "updateMilliseconds": 2000,
-      "updateSource": "10:01cd;24:0402;22:1544-154d;49:04d4 stores requested main-loop interval",
+      "starfieldDivisor": 2000,
+      "starfieldSource": "10:01cd;24:0402;22:1544-1553;49:04d4/02f4 signed depth-velocity divisor, not a callback delay",
       "scaleDivisor": 4,
       "scaleCount": 8,
       "frameCount": 3,
-      "qualification": "Original stamp/cue/completion commands; requested master interval preserved, full Windows callback/sound-device cadence and arbitrary GDI stretch pixels not independently qualified"
+      "qualification": "Original stamp/cue/completion commands per invocation; full Windows callback/sound-device cadence and arbitrary GDI stretch pixels not independently qualified"
     },
     "beams": {
       "masterSource": "22:1c43-1e40",
@@ -11046,8 +12076,11 @@
     "browserSupport": {
       "encounters": [
         0,
+        2,
         3,
+        5,
         6,
+        7,
         8,
         9,
         10,

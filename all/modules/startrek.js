@@ -1455,6 +1455,10 @@
         this.lastPanelSound=this.index+':'+index;
         if(index===0&&this.data.clockSource){const date=new Date();this.clockState=this.clockCreate(date.getHours(),date.getMinutes(),date.getSeconds(),Math.floor(this.t*1000));}
         else if(index===6)this.shuttleState={position:10,velocity:10,next:0,soundNext:0,seed:(Math.random()*4294967296)>>>0};
+        else if(index===4&&this.data.intercomSource)this.intercomState=this.intercomCreate(Math.floor(this.t*1000));
+        else if(index===1&&this.data.coolantSource)this.coolantState=this.coolantCreate(Math.floor(this.t*1000));
+        else if(index===7&&this.data.spocksScreenSource)this.spocksPanelState=this.spocksPanelCreate(Math.floor(this.t*1000));
+        else if(index===5&&this.data.m5Source)this.m5State=this.m5Create(Math.floor(this.t*1000));
         else this.cue([1103,1108,1913,1905,1910,1110,1104,1107][index]);
       }
       // These are independent, modestly sized physical instruments moving to a
@@ -1473,6 +1477,22 @@
         this.shuttleTick(this.shuttleState,Math.floor(this.t*1000));
         g.save();g.translate(Math.floor(x),Math.floor(y));g.beginPath();g.rect(95,50,105,200);g.clip();
         this.shuttleRay(g,this.shuttleState.position);g.restore();return;
+      }
+      if(index===4&&this.data.intercomSource){
+        this.intercomTick(this.intercomState,Math.floor(this.t*1000));
+        g.save();g.translate(Math.floor(x),Math.floor(y));this.drawIntercom(g,this.intercomState);g.restore();return;
+      }
+      if(index===1&&this.data.coolantSource){
+        this.coolantTick(this.coolantState,Math.floor(this.t*1000));
+        g.save();g.translate(Math.floor(x),Math.floor(y));this.drawCoolant(g,this.coolantState);g.restore();return;
+      }
+      if(index===7&&this.data.spocksScreenSource){
+        this.spocksPanelTick(this.spocksPanelState,Math.floor(this.t*1000));
+        g.save();g.translate(Math.floor(x),Math.floor(y));this.drawSpocksPanel(g,this.spocksPanelState);g.restore();return;
+      }
+      if(index===5&&this.data.m5Source){
+        this.m5Tick(this.m5State,Math.floor(this.t*1000));
+        g.save();g.translate(Math.floor(x),Math.floor(y));this.drawM5(g,this.m5State);g.restore();return;
       }
       g.save();g.translate(x,y);g.scale(widths[index]/W,heights[index]/H);
       const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h);};
@@ -1504,13 +1524,6 @@
         rect(0,0,W,H,'#8d8581');rect(9,9,W-18,130,'#605b57');
         for(let i=0;i<3;i++){rect(37+i*143,36,117,91,'#aa9370');if(Math.floor(this.t/5)%3===i){rect(37+i*143,36,117,91,'#b66b39');this.draw(g,3601,94+i*143,87,{scale:.65});}rect(48+i*143,143,94,3,'#5a5550');}
         rect(264,146,24,23,'#af1740');
-      } else if(index===7){
-        rect(0,0,W,H,'#514a46');frame(18,14,282,H-27);
-        const cx=159,cy=H/2,r=123;
-        g.fillStyle='#000';g.beginPath();g.arc(cx,cy,r,0,Math.PI*2);g.fill();
-        g.save();g.beginPath();g.arc(cx,cy,r,0,Math.PI*2);g.clip();g.strokeStyle='#bdbdb7';g.lineWidth=1;
-        for(let i=0;i<100;i++){const a=i*Math.PI*2/100;g.beginPath();g.moveTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r);for(let j=1;j<=25;j++){const rr=r*(1-j/25),aa=a+j*.1+this.t*.15;g.lineTo(cx+Math.cos(aa)*rr,cy+Math.sin(aa)*rr);}g.stroke();}g.restore();
-        for(let row=0;row<9;row++)for(let col=0;col<2;col++)rect(328+col*44,34+row*20,37,10,row<3?'#a21432':row<6?'#c99226':'#808d08');
       } else if(index===5){
         rect(125,25,270,180,'#8f8580');frame(137,31,245,135);rect(156,48,206,102,'#000');
         for(let i=0;i<25;i++){const xx=163+(i*31)%184,yy=54+(i*17)%83;rect(xx,yy,i%3?22:2,i%3?2:15,['#b16425','#a22b2a','#688119'][i%3]);}
@@ -1526,6 +1539,152 @@
         for(let row=0;row<5;row++)for(let col=0;col<12;col++)rect(110+col*17,90+row*24,4,3,Math.sin(this.t+row+col)>0?'#c5a33d':'#75594c');
       }
       g.restore();
+    }
+    spocksPanelCreate(now=0,seed=(Math.random()*4294967296)>>>0,paletteMode=true,asyncCapable=true) {
+      const state={seed,next:now,soundNext:0,voiceNext:0,phase:0,direction:1,quotes:[0,1,2],quoteIndex:0,
+        lamps:Array(21).fill(0),drawPhase:-1,paletteMode,asyncCapable};
+      const random=()=>{state.seed=(Math.imul(state.seed,0x15a4e35)+1)>>>0;return(state.seed>>>16)&32767;};
+      //12 initializes red, yellow, green groups in drawing order, not the
+      //pointer-table order subsequently sampled by the lamp controller.
+      for(const lamp of [0,3,4,5,6,7,8,9,10,1,11,12,13,14,15,16,2,17,18,19,20])state.lamps[lamp]=random()%2;
+      for(let i=0;i<3;i++){const j=random()%3;[state.quotes[i],state.quotes[j]]=[state.quotes[j],state.quotes[i]];}
+      return state;
+    }
+    spocksPanelTick(state,now) {
+      if(now<state.next)return;
+      state.next=now+(state.paletteMode?50:64);state.drawPhase=state.phase;
+      const random=()=>{state.seed=(Math.imul(state.seed,0x15a4e35)+1)>>>0;return(state.seed>>>16)&32767;};
+      //The original changes four palette entries; polygon vertices stay
+      //fixed. Four prequalified raster banks emulate that local palette.
+      if(random()%100===0)state.direction=-state.direction;
+      state.phase=(state.phase+state.direction+4)%4;
+      const lamp=random()%21;state.lamps[lamp]=Number(!state.lamps[lamp]);
+      if(now<=state.soundNext)return;
+      let cue,voice=false;
+      if(random()%5)cue=1107+random()%2;
+      else {
+        if(now<=state.voiceNext)return;
+        cue=[1500,1501,1308][state.quotes[state.quoteIndex]];state.quoteIndex=(state.quoteIndex+1)%3;voice=true;
+      }
+      const length=this.data.spocksScreenSource.cueMilliseconds[cue];
+      if(voice)state.voiceNext=now+length+random()%7000+3000;
+      state.soundNext=now+length+random()%1000;
+      const pause=random()%3000;state.soundNext+=state.asyncCapable?0:pause;
+      if(this.flag('sound',true))this.cue(cue);
+    }
+    drawSpocksPanel(g,state) {
+      const source=this.data.spocksScreenSource;
+      g.drawImage(this.images[source.body],-1,-1);
+      if(state.drawPhase>=0)g.drawImage(this.images[source.phases[state.drawPhase]],38,28);
+      source.lamps.forEach((lamp,index)=>{
+        for(const [key,color] of state.lamps[index]?[['rect',lamp.edge],['inner',lamp.bright]]:[['rect',lamp.off]]){
+          const [left,top,right,bottom]=lamp[key];g.fillStyle=color;g.fillRect(left,top,right-left,bottom-top);
+        }
+      });
+    }
+    coolantCreate(now=0,seed=(Math.random()*4294967296)>>>0,asyncCapable=true) {
+      const state={asyncCapable,next:now,soundNext:0,seed,positions:[],velocities:[],lamps:[]};
+      const random=()=>{state.seed=(Math.imul(state.seed,0x15a4e35)+1)>>>0;return(state.seed>>>16)&32767;};
+      for(let i=0;i<4;i++){state.velocities.push(random()%2);state.positions.push(51+random()%20);}
+      for(let i=0;i<4;i++)state.lamps.push(random()%2);
+      return state;
+    }
+    coolantTick(state,now) {
+      if(now<state.next)return;
+      state.next=now+50;let alarm=false;
+      const random=()=>{state.seed=(Math.imul(state.seed,0x15a4e35)+1)>>>0;return(state.seed>>>16)&32767;};
+      for(let i=0;i<4;i++){
+        const p=state.positions[i];let v=state.velocities[i];
+        if(random()%5===0){v=random()%6-1;if(v>1)v=Number(p<61)-Number(p>61);state.velocities[i]=v;}
+        if(p+v>0&&p+v<144)state.positions[i]=(p+v)&255;
+        if(state.positions[i]<39||state.positions[i]>83)alarm=true;
+        if(random()%15===0){const lamp=random()%4;state.lamps[lamp]=Number(!state.lamps[lamp]);}
+      }
+      if(now<=state.soundNext)return;
+      const cue=alarm?1906:1108+2*(random()%2);
+      let next=now+this.data.coolantSource.cueMilliseconds[cue];
+      if(!alarm)next+=random()%2000;
+      // The original always consumes this random word, including when an
+      // asynchronous sound device suppresses its additional pause.
+      const pause=random()%3000;
+      state.soundNext=next+(state.asyncCapable?0:pause);this.cue(cue);
+    }
+    drawCoolant(g,state) {
+      const source=this.data.coolantSource;
+      g.drawImage(this.images[source.body],0,0);
+      for(let row=0;row<4;row++){
+        const y=source.barRows[row],end=89+state.positions[row];
+        for(let i=0;i<7;i++){
+          const left=85+22*i;g.fillStyle='#ffffff';g.fillRect(left,y,21,20);
+          if(end>left){g.fillStyle=source.orange;g.fillRect(left,y,Math.min(left+21,end)-left,20);}
+        }
+      }
+      for(let i=0;i<4;i++){
+        const x=33+63*i;g.fillStyle=source.lampDark[i];g.fillRect(x,255,45,18);
+        if(state.lamps[i]){g.fillStyle=source.lampBright[i];g.fillRect(x+2,257,41,14);}
+      }
+    }
+    m5Create(now=0,seed=(Math.random()*4294967296)>>>0,asyncCapable=true) {
+      const state={next:now,soundNext:0,seed,lights:[],flip:[0,0],blue:0,asyncCapable};
+      // Each original PANELS9 indicator constructor consumes one rand()%2.
+      for(let i=0;i<33;i++)state.lights.push(this.m5Random(state)%2);
+      return state;
+    }
+    m5Random(state) {
+      state.seed=(Math.imul(state.seed,0x15a4e35)+1)>>>0;return(state.seed>>>16)&32767;
+    }
+    m5Tick(state,now) {
+      // PANELS13:28f8..2cc8: at most one update, including a late callback.
+      if(now<state.next)return;
+      state.next=now+50;const random=()=>this.m5Random(state);
+      for(let i=0;i<2;i++){const index=random()%33;state.lights[index]^=1;}
+      if(random()%8===0){
+        // Call arguments are pushed vertical then horizontal. AD_MOD21:090c
+        // forwards the first formal flag to BitFlipHoriz, second to BitFlipVert.
+        const vertical=random()%2,horizontal=random()%2;
+        state.flip[0]^=horizontal;state.flip[1]^=vertical;
+      }
+      state.blue=Number(random()%2===0);
+      if(now>state.soundNext){
+        const cue=random()%10===0?1110:1100+random()%2;
+        const pause=random()%3000; // consumed even for an asynchronous device
+        state.soundNext=now+this.data.m5Source.cueMilliseconds[cue]+pause*Number(!state.asyncCapable);
+        this.cue(cue);
+      }
+    }
+    drawM5(g,state) {
+      const source=this.data.m5Source;
+      g.drawImage(this.images[source.body],0,0);
+      g.drawImage(this.images[source.sphereBanks[state.flip.join('')+state.blue]],...source.sphereRect.slice(0,2));
+      source.lights.forEach((light,index)=>{
+        if(!state.lights[index])return;
+        const [left,top,right,bottom]=light.rect;g.fillStyle=light.colour;g.fillRect(left,top,right-left,bottom-top);
+      });
+    }
+    intercomCreate(now=0,seed=(Math.random()*4294967296)>>>0) {
+      const state={next:now,soundNext:0,seed,switch:1,quoteIndex:0,quotes:[1,2,3,4,5,6]};
+      const random=()=>{state.seed=(Math.imul(state.seed,0x15a4e35)+1)>>>0;return(state.seed>>>16)&32767;};
+      // Original8:0c65 shuffles all six voices by swapping each with rand()%6.
+      for(let i=0;i<6;i++){const j=random()%6;[state.quotes[i],state.quotes[j]]=[state.quotes[j],state.quotes[i]];}
+      state.soundNext=now+this.data.intercomSource.cueMilliseconds[1910]+random()%3000;
+      this.cue(1910);return state;
+    }
+    intercomTick(state,now) {
+      if(now<state.next)return;
+      state.next=now+100;
+      const random=()=>{state.seed=(Math.imul(state.seed,0x15a4e35)+1)>>>0;return(state.seed>>>16)&32767;};
+      if(random()%3===0)state.switch=Number(!state.switch);
+      if(now<=state.soundNext)return;
+      let cue;
+      if(random()%3){cue=1300+state.quotes[state.quoteIndex++];state.quoteIndex%=6;}
+      else cue=random()%2?1106:1910;
+      state.soundNext=now+this.data.intercomSource.cueMilliseconds[cue]+random()%5000+3000;
+      this.cue(cue);
+    }
+    drawIntercom(g,state) {
+      const source=this.data.intercomSource;
+      g.drawImage(this.images[source.body],0,0);
+      g.drawImage(this.images[source.switches[state.switch]],170,165);
     }
     shuttleTick(state,now) {
       if(now<state.next)return;
@@ -1610,7 +1769,7 @@
         const bottom=Number(this.sickbayRandom(2)>0),compact=this.h<390;
         this.sickbayScene={key,layer:this.layer,bottom,jitter:this.sickbayRandom(bottom&&!compact?10:6),history:Array(10).fill(0),quoteHistory:Array(4).fill(0),
           control:{main:3,phase:7,treatment:0,pulsePreset:0,respirationEnabled:0,pulseInterval:0,respirationInterval:0,pulseNext:now,respirationNext:now,phaseNext:now+6000,caseNext:now-1,treatmentNext:0},
-          pulseUntil:0,respirationUntil:0,voiceUntil:0,secondVoiceUntil:0,layoutUntil:now+18000000};
+          pulseUntil:0,respirationUntil:0,voiceUntil:0,secondVoiceUntil:0,layoutUntil:now+18000000,textClock:{last:Array(4).fill(now)}};
       }
       const scene=this.sickbayScene,layout=this.sickbayLayout(scene.bottom,scene.jitter);
       if(now>scene.layoutUntil){delete this.sickbayScene;return this.sickbay(g,0);}
@@ -1651,7 +1810,7 @@
         const [x,y]=layout.lamps[i],on=i?control.respirationEnabled&&now<scene.respirationUntil:control.pulseInterval&&now<scene.pulseUntil;
         this.draw(g,on?1007:1006,x+21,y+21);
       }
-      if(this.flag('diagnostic-text',true))this.sickbayDiagnostics(g,profile,layout,(now-scene.textAt)/1000);
+      if(this.flag('diagnostic-text',true))this.sickbayDiagnostics(g,profile,layout,now,scene);
     }
     firstSickbayQuote(profile,history,draw=count=>this.sickbayRandom(count)) {
       // Original3:6d93 samples the flattened two final pattern rows, looks
@@ -1773,37 +1932,79 @@
     sickbayText(g,text,x,baseline,id) {
       this.bitmapText(g,text,x,baseline-this.data.fonts[id].ascent,10000,Number(id),'#ffff00');
     }
-    sickbayDiagnostics(g,profile,layout,elapsed) {
-      const item=this.data.diagnosticCases[profile.diagnosticId];if(!item)return;
-      const note=String(item.notes),colon=note.indexOf(':'),heading=colon<0?'NOTE:':note.slice(0,colon+1).toUpperCase();
-      const rows=[['DIAGNOSIS:',item.name],['SYMPTOMS:',item.symptoms],['CURE:',item.treatment],[heading,colon<0?note:note.slice(colon+1).trimStart()]].filter(([,text])=>text);
-      const id=layout.font,font=this.data.fonts[id],height=this.images[font.bitmap].height;
-      const x=layout.left+20,bodyX=x+this.sickbayMeasure('DIAGNOSIS: ',id)+font.space;
-      let baseline=layout.textTop+(layout.compact?10:20);
-      for(const [label,raw] of rows){
-        if(elapsed<0||baseline>layout.textBottom)break;
-        const text=layout.compact?raw.toUpperCase():raw,lines=[];let line='';
-        for(const word of text.split(/\s+/)){
-          const candidate=line?line+' '+word:word;
-          if(line&&this.sickbayMeasure(candidate,id)>layout.textRight-bodyX){lines.push(line);line=word;}else line=candidate;
+    firstSickbayTextWrap(text,id,width) {
+      // AD_MOD36:3c8 preserves internal whitespace and can break after these
+      // punctuation marks. SetMargin(1) reserves half the maximum glyph width.
+      const available=width-120-this.data.fonts[id].space,lines=[];let start=0;
+      while(start<text.length){
+        let newline=start;while(newline<text.length&&!/[\r\n]/.test(text[newline]))newline++;
+        const part=text.slice(start,newline);
+        if(this.sickbayMeasure(part,id)<=available){lines.push(part);start=newline+1;continue;}
+        let cut=0,advance=0;
+        for(let i=0;i<part.length;i++){
+          const char=part[i];let end,next;
+          if(/\s/.test(char)){if(i&&/\s/.test(part[i-1]))continue;end=i;next=i+1;}
+          else if('-!?;:'.includes(char)){end=i+1;next=i+1;}else continue;
+          while(next<part.length&&/\s/.test(part[next]))next++;
+          if(end>0&&this.sickbayMeasure(part.slice(0,end),id)<=available){cut=end;advance=next;}
         }
-        lines.push(line);this.sickbayText(g,label,x,baseline,id);
-        let remaining=Math.floor(elapsed/.05);
-        for(let row=0;row<lines.length;row++){
-          if(remaining>=0){
-            const visible=lines[row].slice(0,remaining),lineBaseline=baseline+row*height;
-            this.sickbayText(g,visible,bodyX,lineBaseline,id);
-            // AD_MOD39:13b..286 constructs a half-max-width caret above the
-            // baseline;39:609 fills it white while text is pending. Native
-            // regular-font frames independently contain exactly7x8 pixels.
-            if(remaining<lines[row].length){g.fillStyle='#ffffff';g.fillRect(bodyX+this.sickbayMeasure(visible,id),lineBaseline-font.ascent,font.space,font.ascent);}
-          }
-          remaining-=lines[row].length+1;
+        if(!cut){
+          for(let i=1;i<=part.length;i++){if(this.sickbayMeasure(part.slice(0,i),id)>available)break;cut=i;}
+          cut=Math.max(1,cut);advance=cut;
         }
-        // IXSlowTextThread uses50ms characters; its500ms flash interval adds
-        // no row pause. Sickbay leaves the optional flash-enable flag off,
-        // so its pending-character caret remains solid rather than blinking.
-        elapsed-=text.length*.05;baseline+=(lines.length-1)*height+(layout.compact?10:15);
+        lines.push(part.slice(0,cut));start+=advance;
+      }
+      return lines;
+    }
+    firstSickbayTextRow(state,index,now,emit) {
+      const [label,text]=state.rows[index],font=this.data.fonts[state.font],height=font.ascent+font.descent;
+      Object.assign(state,{index,line:0,char:0,pending:false});
+      state.lines=this.firstSickbayTextWrap(text,state.font,state.layout.textRight-state.layout.left);
+      if(!state.lines.length)state.lines=[''];
+      // The original cues the first line, then stops before a following line
+      // whose baseline would exceed the line breaker's bottom bound.
+      state.lines=state.lines.filter((_,i)=>i===0||state.baseline+i*height<=state.layout.textBottom);
+      const x=state.layout.left+20;state.visible.push({text:label,x,y:state.baseline});
+      let offset=x;for(const char of label||'\0'){emit?.(char,offset,state.baseline,now);offset+=this.sickbayMeasure(char,state.font);}
+      state.current={text:'',x:state.layout.left+120,y:state.baseline};state.visible.push(state.current);
+    }
+    firstSickbayTextStart(state,item,layout,now,emit) {
+      const note=String(item.notes),colon=note.indexOf(':'),heading=colon<0?'NOTE:':note.slice(0,colon+1).toUpperCase(),body=colon<0?note:note.slice(colon+1).trimStart();
+      state.last??=Array(4).fill(now);
+      Object.assign(state,{font:layout.font,layout,visible:[],startedAt:now,baseline:layout.textTop+(layout.compact?10:20),
+        rows:[['DIAGNOSIS: ',item.name],['SYMPTOMS: ',item.symptoms],['CURE: ',item.treatment],[body?heading:'',body]]});
+      if(layout.compact)state.rows=state.rows.map(([label,text])=>[label,text.toUpperCase()]);
+      this.firstSickbayTextRow(state,0,now,emit);
+    }
+    firstSickbayTextTick(state,now,emit) {
+      if(state.index>=4||now===state.startedAt)return;
+      if(state.pending)this.firstSickbayTextRow(state,state.index,now,emit);
+      // AD_MOD39/41 Time emits at most one character. Each of the four threads
+      // retains its own last-clock across cues, including across patients.
+      if(now-state.last[state.index]<50)return;
+      state.last[state.index]=now;
+      const line=state.lines[state.line],char=line[state.char]||'\0',current=state.current;
+      emit?.(char,current.x+this.sickbayMeasure(current.text,state.font),current.y,now);
+      if(char!=='\0')current.text+=char;
+      if(++state.char<Math.max(1,line.length))return;
+      if(state.line+1<state.lines.length){
+        state.line++;state.char=0;
+        const font=this.data.fonts[state.font];state.current={text:'',x:current.x,y:current.y+font.ascent+font.descent};state.visible.push(state.current);
+      }else{
+        state.index++;state.pending=true;state.baseline=current.y+(state.layout.compact?10:15);
+      }
+    }
+    sickbayDiagnostics(g,profile,layout,now,scene=this.sickbayScene) {
+      const item=this.data.diagnosticCases[profile.diagnosticId];if(!item||!scene)return;
+      const state=scene.textClock??={last:Array(4).fill(now)};
+      if(!state.visible||state.caseAt!==scene.textAt){this.firstSickbayTextStart(state,item,layout,now);state.caseAt=scene.textAt;}
+      else this.firstSickbayTextTick(state,now);
+      for(const {text,x,y} of state.visible)this.sickbayText(g,text,x,y,state.font);
+      if(state.index<4&&!state.pending){
+        const font=this.data.fonts[state.font],current=state.current;
+        // The optional cursor flash is disabled by Sickbay: solid white while
+        // pending, with the original half-max-width and ascent dimensions.
+        g.fillStyle='#ffffff';g.fillRect(current.x+this.sickbayMeasure(current.text,state.font),current.y-font.ascent,font.space,font.ascent);
       }
     }
     scottys_files(g,dt) {
@@ -2046,6 +2247,7 @@
         if(!scene){
           let id;do id=Math.trunc(this.firstMissionRandom()*15/32768);while(!director.supportedEncounters.includes(id));
           const view=this.firstMissionViewGeometry(),bounds=(id===0?view.fittedRect:view.contentRect).map(Math.trunc);
+          bounds[3]-=this.data.missionSource.episodeFactory.entries[id].bottomInset;
           const behind=id===0&&Math.trunc(this.firstMissionRandom()*2/32768)===0;
           const encounter=this.firstMissionEncounter(id,bounds,director.pools[id===3||id===13?'ships':'general'],now);
           encounter.behindConsoles=behind;director.scene={encounter,sent:0};return director;
@@ -2059,10 +2261,19 @@
     }
     firstMissionPaintEncounter(g,state) {
       if(state.id===8){
-        //10 paints permanent masked copies into the viewscreen canvas. Replay
-        //the accumulated opaque stamps; replacing them with one moving face
-        //would erase the encounter's defining behavior.
-        for(const stamp of state.stamps){const image=this.images[stamp.bitmap];if(image)g.drawImage(image,stamp.rect[0],stamp.rect[1]);}
+        //10 permanently stamps the canvas. Retain that raster and append each
+        //new stamp once instead of redrawing the entire history every frame.
+        if(typeof document.createElement==='function'){
+          const width=Math.ceil(this.w),height=Math.ceil(this.h);
+          if(!state.paintCanvas||state.paintCanvas.width!==width||state.paintCanvas.height!==height||state.painted>state.stamps.length){
+            state.paintCanvas=document.createElement('canvas');state.paintCanvas.width=width;state.paintCanvas.height=height;state.painted=0;
+          }
+          const canvas=state.paintCanvas.getContext('2d');canvas.imageSmoothingEnabled=false;
+          while(state.painted<state.stamps.length){
+            const stamp=state.stamps[state.painted++],image=this.images[stamp.bitmap];if(image)canvas.drawImage(image,stamp.rect[0],stamp.rect[1]);
+          }
+          g.drawImage(state.paintCanvas,0,0);
+        }else for(const stamp of state.stamps){const image=this.images[stamp.bitmap];if(image)g.drawImage(image,stamp.rect[0],stamp.rect[1]);}
         return;
       }
       const image=this.images[state.bitmap];if(!image||state.removed||state.visible===false)return;
@@ -2282,12 +2493,25 @@
     }
     firstMissionEncounter(id,bounds,pool,now=0) {
       const source=this.data.missionSource,scaled=n=>Math.trunc(this.firstMissionRandom()*n/32768);
-      const sizes={0:[3006,54,208],3:[3000,112,95],6:[4232,112,92],8:[4240,35,49],9:[3007,194,59],10:[3004,175,118],11:[3005,213,53],12:[4243,177,209],13:[3003,238,50]};
+      const sizes={0:[3006,54,208],2:[4231,80,109],3:[3000,112,95],5:[4239,128,132],6:[4232,112,92],7:[3008,60,54],8:[4240,35,49],9:[3007,194,59],10:[3004,175,118],11:[3005,213,53],12:[4243,177,209],13:[3003,238,50]};
       const [bitmap,width,height]=sizes[id],halfW=Math.trunc(width/2),halfH=Math.trunc(height/2);
       const [left,top,right,bottom]=bounds;
       const state={id,bitmap,width,height,bounds:bounds.slice(),start:now,last:now,phase:1,done:false,removed:false,events:[],flip:false,nextMove:now};
+      if(id===2){
+        state.sourceFlip=scaled(2)!==0;state.pool=pool;state.preparation=0;state.visible=false;state.x=0;state.y=0;
+        state.starfieldDivisor=source.redHumanoidController.starfieldDivisor.minimum;return state;
+      }
+      if(id===5){
+        state.pool=pool;state.preparation=0;state.visible=false;state.x=0;state.y=0;
+        state.starfieldDivisor=source.energyHandController.starfieldDivisor;return state;
+      }
       if(id===6){
         state.sourceFlip=scaled(2)!==0;state.pool=pool;state.preparation=0;state.visible=false;state.x=0;state.y=0;return state;
+      }
+      if(id===7){
+        //7:05d7 consumes the choice even though its branch flips each image
+        //and mask twice in the same direction before preparing the banks.
+        state.doubleFlip=scaled(2)!==0;state.pool=pool;state.preparation=0;state.visible=false;state.x=0;state.y=0;return state;
       }
       if(id===10){state.pool=pool;state.preparation=0;state.visible=false;state.x=0;state.y=0;return state;}
       let slots=[],range=45000,tail=0;
@@ -2302,7 +2526,7 @@
       }else if(id===8){
         const controller=source.greenFaceController,count=1+scaled(2),extra=scaled(2);
         slots=Array.from({length:count},next);if(extra)slots.push(controller.optionalSlots[0]);
-        state.stamps=[];state.phase=1;state.nextUpdate=now+controller.updateMilliseconds;
+        state.stamps=[];state.phase=1;state.starfieldDivisor=controller.starfieldDivisor;
       }else if(id===9){
         state.baseY=top+scaled(bottom-top-height-20);scaled(2); //5:0269 forces the consumed heading draw to zero.
         state.x=left-width;state.y=state.baseY;state.step=4;
@@ -2436,12 +2660,76 @@
       state.voice=this.firstMissionEncounterTimeline(slots,times,now);state.duration=state.voice.duration+source.tailMilliseconds;
       this.firstMissionEncounterSound(state,now);state.motionStart=now;state.phase=2;state.visible=true;
     }
+    firstMissionHandFrame(state,index) {
+      const source=this.data.missionSource.energyHandController,normal=index>=source.frameRects.length;
+      const size=normal?source.normalImage.size:source.frameRects[index].slice(2);
+      const center=[state.x+Math.trunc(state.width/2),state.y+Math.trunc(state.height/2)];
+      state.bitmap=normal?source.normalImage.bitmap:source.imageBank[index];state.bankFrame=index;
+      [state.width,state.height]=size;state.x=center[0]-Math.trunc(state.width/2);state.y=center[1]-Math.trunc(state.height/2);
+    }
+    firstMissionHandInitialize(state,now) {
+      const source=this.data.missionSource.energyHandController,[left,top,right,bottom]=state.bounds;
+      const scaled=n=>Math.trunc(this.firstMissionRandom()*n/32768),first=source.frameRects[0];
+      const half=[Math.trunc(first[2]/2),Math.trunc(first[3]/2)],motionBounds=[left+half[0],top+half[1],right-half[0],bottom-half[1]];
+      state.from=[motionBounds[0]+scaled(motionBounds[2]-motionBounds[0]),motionBounds[1]+scaled(motionBounds[3]-motionBounds[1])];
+      state.motion=this.firstMissionMotionCreate(motionBounds,now);if(scaled(8)!==0)this.firstMissionMotionFast(state.motion);
+      state.to=this.firstMissionMotionTick(state.motion,now).slice();
+      state.x=state.from[0]-Math.trunc(state.width/2);state.y=state.from[1]-Math.trunc(state.height/2);this.firstMissionHandFrame(state,0);
+      const slots=[];if(scaled(4)===0)slots.push(source.optionalSlots[scaled(2)]);if(scaled(3)===0)slots.push(source.optionalSlots[2]);
+      const count=1+scaled(2);for(let i=0;i<count;i++)slots.push(this.firstMissionNext(state.pool)&0x3fff);
+      state.voice=this.firstMissionEncounterTimeline(slots,slots.map(()=>this.firstMissionRange(source.cueOffsetRange)),now);state.duration=state.voice.duration;
+      if(state.duration<source.extendDurationBelow)state.duration+=this.firstMissionRange(source.extendDurationBelow-state.duration);
+      state.motionStart=now;state.phase=3;state.visible=true;
+    }
+    firstMissionRedFrame(state,index,normal=false) {
+      const source=this.data.missionSource.redHumanoidController;
+      const size=normal?source.normalImage.size:source.frameRects[index].slice(2);
+      const center=[state.x+Math.trunc(state.width/2),state.y+Math.trunc(state.height/2)];
+      state.bitmap=normal?source.normalImage.bitmap:source.imageBanks[state.sourceFlip?1:0][index];state.bankFrame=index;
+      [state.width,state.height]=size;state.x=center[0]-Math.trunc(state.width/2);state.y=center[1]-Math.trunc(state.height/2);
+    }
+    firstMissionRedVoice(state,now) {
+      const source=this.data.missionSource.redHumanoidController,scaled=n=>Math.trunc(this.firstMissionRandom()*n/32768);
+      const count=1+scaled(2),extra=scaled(4)===0,more=scaled(2)!==0;
+      const slots=Array.from({length:count},()=>this.firstMissionNext(state.pool)&0x3fff);
+      if(extra)slots.push(source.optionalSlots[scaled(2)]);if(more)slots.push(source.optionalSlots[2]);
+      state.voice=this.firstMissionEncounterTimeline(slots,slots.map(()=>this.firstMissionRange(source.cueOffsetRange)),now);
+      state.duration=Math.max(source.minimumMilliseconds,state.voice.duration+source.tailMilliseconds);state.phase=2;
+    }
+    firstMissionRedInitialize(state,now) {
+      const source=this.data.missionSource.redHumanoidController,[left,top,right,bottom]=state.bounds,last=source.frameRects.at(-1);
+      const half=[Math.trunc(last[2]/2),Math.trunc(last[3]/2)];
+      state.motion=this.firstMissionMotionCreate([left+half[0],top+half[1],right-half[0],bottom-half[1]],now);
+      const end=this.firstMissionMotionTick(state.motion,now).slice(),center=[left+Math.trunc((right-left)/2),top+Math.trunc((bottom-top)/2)];
+      state.growth=[...this.firstMissionLinear(center,end,source.frameRects.length-1),end];
+      this.firstMissionRedFrame(state,0);state.x=center[0]-Math.trunc(state.width/2);state.y=center[1]-Math.trunc(state.height/2);
+      state.motionStart=now;state.phase=3;state.visible=true;
+    }
+    firstMissionTholianFrame(state,index,animated=false) {
+      const source=this.data.missionSource.tholianController;
+      const size=animated?source.images[index].size:source.frameRects[index].slice(2);
+      const center=[state.x+Math.trunc(state.width/2),state.y+Math.trunc(state.height/2)];
+      state.bitmap=animated?source.images[index].bitmap:source.imageBank[index];state.bankFrame=index;
+      [state.width,state.height]=size;state.x=center[0]-Math.trunc(state.width/2);state.y=center[1]-Math.trunc(state.height/2);
+    }
+    firstMissionTholianInitialize(state,now) {
+      const source=this.data.missionSource.tholianController,[left,top,right,bottom]=state.bounds;
+      const scaled=n=>Math.trunc(this.firstMissionRandom()*n/32768),last=source.frameRects.at(-1);
+      const half=[Math.trunc(last[2]/2),Math.trunc(last[3]/2)];
+      state.motion=this.firstMissionMotionCreate([left+half[0],top+half[1],right-half[0],bottom-half[1]],now);
+      const end=this.firstMissionMotionTick(state.motion,now).slice(),center=[left+Math.trunc((right-left)/2),top+Math.trunc((bottom-top)/2)];
+      state.growth=[...this.firstMissionLinear(center,end,source.frameRects.length-1),end];
+      this.firstMissionTholianFrame(state,0);state.x=center[0]-Math.trunc(state.width/2);state.y=center[1]-Math.trunc(state.height/2);
+      const count=1+scaled(2),extra=scaled(4)===0,more=scaled(2)!==0;
+      const slots=Array.from({length:count},()=>this.firstMissionNext(state.pool)&0x3fff);
+      if(extra)slots.push(source.optionalSlots[0]);if(more)slots.push(source.optionalSlots[1]);
+      state.voice=this.firstMissionEncounterTimeline(slots,slots.map(()=>this.firstMissionRange(source.cueOffsetRange)),now);
+      state.duration=state.voice.duration+source.tailMilliseconds;this.firstMissionEncounterSound(state,now);
+      state.motionStart=now;state.phase=2;state.visible=true;
+    }
     firstMissionEncounterTick(state,now) {
-      //Face10 requests a2000ms main-loop interval. Its Time method stamps on
-      //EVERY invocation; calling it on every browser frame floods the canvas.
-      //The full Windows/device callback cadence is a separate qualification.
-      if(state.id===8&&now<state.nextUpdate)return state;
-      if(state.id===8)state.nextUpdate=now+this.data.missionSource.greenFaceController.updateMilliseconds;
+      //24:+148 controls49's signed starfield velocity divisor, not this
+      //encounter's callback cadence.10 stamps on every actual invocation.
       this.firstMissionEncounterSound(state,now);
       const {id,width,height,bounds}=state,[left,top,right,bottom]=bounds,elapsed=now-state.start;
       if(id===0||id===9){
@@ -2457,6 +2745,40 @@
             else if(state.phase===2&&!(state.x>left-width&&state.x<right&&state.y>top-height&&state.y<bottom))state.phase=3;
           }else if(state.x+Math.trunc(width/2)<left-width||state.x+Math.trunc(width/2)>right+width)state.phase=3;
         }else if(elapsed>state.duration)state.done=true;
+      }else if(id===2){
+        const source=this.data.missionSource.redHumanoidController,age=now-state.motionStart;
+        if(state.phase===1||state.phase===2){
+          const interval=source.starfieldDivisor;
+          if(elapsed<source.preparationMilliseconds)state.starfieldDivisor=
+            interval.minimum+Math.trunc(elapsed*interval.dividend/(interval.denominator-elapsed));
+          else if(state.phase===2)state.starfieldDivisor=interval.maximum;
+          if(state.phase===1){if(++state.preparation>source.preparationSteps)this.firstMissionRedVoice(state,now);}
+          else if(elapsed>=source.preparationMilliseconds)this.firstMissionRedInitialize(state,now);
+        }else if(state.phase===3){
+          if(age<source.growthMilliseconds){
+            const frame=Math.trunc(age*source.frameRects.length/source.growthMilliseconds);this.firstMissionRedFrame(state,frame);
+            state.x=state.growth[frame][0]-Math.trunc(state.width/2);state.y=state.growth[frame][1]-Math.trunc(state.height/2);
+          }else {this.firstMissionRedFrame(state,0,true);state.phase=4;state.motion.startTime=now;}
+        }else if(state.phase===4){
+          if(age<state.duration){
+            const point=this.firstMissionMotionTick(state.motion,now);state.x=point[0]-Math.trunc(state.width/2);state.y=point[1]-Math.trunc(state.height/2);
+          }else {state.removed=true;state.phase=5;}
+        }else if(state.phase===5)state.done=true;
+      }else if(id===5){
+        const source=this.data.missionSource.energyHandController,age=now-state.motionStart;
+        if(state.phase===1){if(++state.preparation>source.preparationSteps)state.phase=2;}
+        else if(state.phase===2)this.firstMissionHandInitialize(state,now);
+        else if(state.phase===3){
+          if(age<source.growthMilliseconds){
+            this.firstMissionHandFrame(state,Math.trunc(age*source.growthDivisions/source.growthMilliseconds));
+            const point=this.firstMissionMotionInterpolate(state.from,state.to,Math.trunc(age*65535/source.growthMilliseconds));
+            state.x=point[0]-Math.trunc(state.width/2);state.y=point[1]-Math.trunc(state.height/2);
+          }else {this.firstMissionHandFrame(state,source.frameRects.length);state.phase=4;state.motion.startTime=now;}
+        }else if(state.phase===4){
+          if(age<state.duration){
+            const point=this.firstMissionMotionTick(state.motion,now);state.x=point[0]-Math.trunc(state.width/2);state.y=point[1]-Math.trunc(state.height/2);
+          }else state.phase=5;
+        }else if(state.phase===5)state.done=true;
       }else if(id===6){
         const source=this.data.missionSource.amoebaController,age=now-state.motionStart;
         if(state.phase===1){
@@ -2469,6 +2791,21 @@
         }else if(state.phase===3){
           if(age<state.duration){
             this.firstMissionAmoebaFrame(state,11-(Math.trunc(age/source.pulseMilliseconds)&1));
+            const point=this.firstMissionMotionTick(state.motion,now);state.x=point[0]-Math.trunc(state.width/2);state.y=point[1]-Math.trunc(state.height/2);
+          }else {state.removed=true;state.phase=4;}
+        }else if(state.phase===4)state.done=true;
+      }else if(id===7){
+        const source=this.data.missionSource.tholianController,age=now-state.motionStart;
+        if(state.phase===1){
+          if(++state.preparation>source.preparationSteps)this.firstMissionTholianInitialize(state,now);
+        }else if(state.phase===2){
+          if(age<source.growthMilliseconds){
+            const frame=Math.trunc(age*source.frameRects.length/source.growthMilliseconds);this.firstMissionTholianFrame(state,frame);
+            state.x=state.growth[frame][0]-Math.trunc(state.width/2);state.y=state.growth[frame][1]-Math.trunc(state.height/2);
+          }else {state.phase=3;state.motion.startTime=now;}
+        }else if(state.phase===3){
+          if(age<state.duration){
+            this.firstMissionTholianFrame(state,Math.trunc(age/source.frameMilliseconds)%source.images.length,true);
             const point=this.firstMissionMotionTick(state.motion,now);state.x=point[0]-Math.trunc(state.width/2);state.y=point[1]-Math.trunc(state.height/2);
           }else {state.removed=true;state.phase=4;}
         }else if(state.phase===4)state.done=true;
@@ -2590,6 +2927,7 @@
       state.nomadBounds=this.firstMissionKirkNomadBounds();
       state.backgroundConsoles=this.firstMissionKirkConsoles(random);
       if(state.backgroundEffect)state.backgroundSlots=this.firstMissionKirkRareDisplay(random);
+      state.background=this.firstMissionKirkBackgroundCreate(state.backgroundConsoles,state.backgroundSlots);
       return state;
     }
     firstMissionKirkRareChoices(random=()=>this.firstMissionRandom()) {
@@ -2604,21 +2942,90 @@
       const scaled=count=>Math.floor(random()*count/32768),panels=[];
       for(let panel=0;panel<4;panel++){
         const colored=scaled(2)!==0,color=colored?scaled(3):-2,rows=colored?1:7;
-        const grid=Array(42).fill(-1);
-        //17:1a8e initializes three cells and discards one final random value
-        //per cell. A duplicate coordinate replaces its previous value.
-        for(let cell=0;cell<3;cell++){
-          const value=color===-2?scaled(3):color,column=scaled(6),row=scaled(rows);
-          grid[row*6+column]=value;scaled(3);
-        }
+        const grid=this.firstMissionKirkGrid(rows,color,random);
         panels.push({rows,color,grid});
       }
       return panels;
+    }
+    firstMissionKirkGrid(rows,color,random=()=>this.firstMissionRandom()) {
+      const scaled=count=>Math.floor(random()*count/32768),grid=Array(42).fill(-1);
+      //17:1a8e discards one additional draw per cell; duplicate coordinates
+      //replace old cells. Colored panels initially occupy just one row.
+      for(let cell=0;cell<3;cell++){
+        const value=color===-2?scaled(3):color,column=scaled(6),row=scaled(rows);
+        grid[row*6+column]=value;scaled(3);
+      }
+      return grid;
     }
     firstMissionKirkRareDisplay(random=()=>this.firstMissionRandom()) {
       const scaled=count=>Math.floor(random()*count/32768);
       const slots=Array.from({length:12},()=>scaled(3)!==0?-1:scaled(5));
       slots[scaled(12)]=-1;return slots;
+    }
+    firstMissionKirkBackgroundCreate(consoles,slots) {
+      return {consoles,slots:slots||Array(12).fill(-1),previous:-1,lamps:[false,false],
+        meterFlip:[0,0],star:true,enterprise:true,moving:null,deadlines:[0,0,0,0,0],toggle:false};
+    }
+    firstMissionKirkBackgroundInitialize(state,now,random=()=>this.firstMissionRandom()) {
+      const background=state.background;if(!background)return;
+      background.deadlines.fill(now);background.initialized=true;
+      if(state.backgroundEffect)this.firstMissionKirkTribbleSpawn(background,random);
+    }
+    firstMissionKirkTribbleSpawn(background,random=()=>this.firstMissionRandom()) {
+      const scaled=count=>Math.floor(random()*count/32768),source=this.data.actorData.kirk.background.tribbles;
+      let slot;do slot=scaled(source.positions.length);while(background.slots[slot]!==-1);
+      const rid=source.bitmaps[scaled(source.bitmaps.length)],meta=this.data.bitmaps[rid];
+      const width=Math.trunc(meta.w/2),height=Math.trunc(meta.h/2),[dx,dy]=source.positions[slot];
+      const x=Math.trunc(this.w/2)+dx,y=Math.trunc(this.h/2)+dy;
+      background.moving={rid,phase:false,target:[x,y],rect:[x,y-height,x+width,y]};
+    }
+    firstMissionKirkBackgroundUpdate(state,method,random=()=>this.firstMissionRandom()) {
+      const background=state.background,scaled=count=>Math.floor(random()*count/32768);
+      if(method==='console'){
+        let index;do index=scaled(4);while(index===background.previous);
+        const panel=background.consoles[index];
+        if(panel.color===-2)panel.grid=this.firstMissionKirkGrid(7,-2,random);
+        else {
+          const rows=1+scaled(2),columns=scaled(3)-1,old=panel.grid;
+          panel.grid=Array.from({length:42},(_,i)=>old[((Math.trunc(i/6)-rows+7)%7)*6+(i%6-columns+6)%6]);
+        }
+        background.previous=index;
+      }else if(method==='enterprise')background.enterprise=!background.enterprise;
+      else if(method==='meter'){
+        const variant=scaled(3);
+        background.meterFlip[0]^=variant!==1?1:0;background.meterFlip[1]^=variant!==0?1:0;
+      }else if(method==='star')background.star=!background.star;
+      else if(method==='tribble'){
+        const moving=background.moving;if(!moving)return;
+        const [x,y]=moving.target,meta=this.data.bitmaps[moving.rid];
+        if(moving.phase){
+          moving.rect=[x,y-Math.trunc(meta.h/2),x+Math.trunc(meta.w/2),y];
+        }else {
+          const [left,top,right,bottom]=moving.rect,dx=Math.trunc((right-left)/16),dy=Math.trunc((bottom-top)/8);
+          moving.rect=[left+dx,top+dy,right-dx,bottom];
+        }
+        //15:0124 loads DS130:012c+[0,1] into59:[0,4].17:2b51
+        //plays squish then restore;93:4 null soundDevice skips playback.
+        if(this.flag('sound',true))this.cue(this.data.actorData.kirk.background.tribbles.sounds[+moving.phase]);
+        moving.phase=!moving.phase;
+      }else if(method==='lamp1')background.lamps[0]=!background.lamps[0];
+      else if(method==='lamp2')background.lamps[1]=!background.lamps[1];
+    }
+    firstMissionKirkBackgroundTick(state,now,random=()=>this.firstMissionRandom()) {
+      const background=state.background;if(!background)return;
+      const scaled=count=>Math.floor(random()*count/32768),blocked=()=>this.firstMissionKirkBlocked(state);
+      //Source15 executes these timers in this order AFTER pose updates.
+      //A blocked pose leaves deadlines untouched; no elapsed-time catchup.
+      for(const [index,method,range] of [[0,'console',300],[1,'enterprise',3000],[2,'meter',3000],[3,'star',0]]){
+        if(now>background.deadlines[index]&&!blocked()){
+          this.firstMissionKirkBackgroundUpdate(state,method,random);
+          background.deadlines[index]=now+(range?scaled(range):300);
+        }
+      }
+      if(state.backgroundEffect&&now>background.deadlines[4]&&![3,4].includes(state.baseMode)&&!blocked()){
+        this.firstMissionKirkBackgroundUpdate(state,'tribble',random);
+        background.deadlines[4]=now+scaled(background.toggle?7000:700);background.toggle=!background.toggle;
+      }
     }
     firstMissionKirkNomadInitialize(state,now,random=()=>this.firstMissionRandom()) {
       const source=this.data.actorData.kirk.embeddedNomad,scaled=count=>Math.floor(random()*count/32768);
@@ -2658,10 +3065,14 @@
       //21:0000 consumes the hold random value even on a fixed100ms pose.
       const hold=now+Math.floor(random()*data.holdRandomMilliseconds/32768);
       this.firstMissionKirkSelectHead(state,parts[0]);state.torso=parts[1];state.arm=parts[2];
-      if([1,10,12,15].includes(state.pose))state.effect=0;
+      if([1,10,12,15].includes(state.pose)){
+        if(state.effect&&state.background)this.firstMissionKirkBackgroundUpdate(state,'lamp'+state.effect,random);
+        state.effect=0;
+      }
       if(state.pose===21){
         if(state.effect || ![2,7].includes(state.baseMode))throw Error('Invalid original Kirk effect entry');
         state.effect=state.baseMode===2?1:2;
+        if(state.background)this.firstMissionKirkBackgroundUpdate(state,'lamp'+state.effect,random);
       }
       const turning=state.baseMode===2||state.baseMode===7;
       const long=state.pose===1?!(state.previous===2&&turning):
@@ -2740,6 +3151,7 @@
       if(state.pose===0){
         state.pose=1;state.head=2;state.torso=0;state.arm=0;state.overlayPose=2;
         state.subphase=0;state.effect=0;state.blink=false;state.blinkDeadline=now;
+        this.firstMissionKirkBackgroundInitialize(state,now,random);
         if(state.nomadPresent)this.firstMissionKirkNomadInitialize(state,now,random);
       }
       // The master22 director ticks shared26 BEFORE15 at this timestamp.
@@ -2767,6 +3179,7 @@
       }
       // These close-mouth and blink-completion branches follow the source
       // pose/effect updates, not a second independent animation interval.
+      this.firstMissionKirkBackgroundTick(state,now,random);
       if(state.nomadPresent)this.firstMissionKirkNomadTick(state,now);
       if(state.baseMode===6){state.baseMode=0;state.mouthVisible=false;}
       if(state.baseMode===5)state.mouthVisible=false;
@@ -2793,6 +3206,41 @@
       }
       return this.firstMissionKirkTick(state,now,random);
     }
+    firstMissionKirkBackgroundPaint(g,state,paint) {
+      const data=this.data.actorData,kirk=data.kirk.background,background=state.background;
+      const cx=Math.trunc(this.w/2),cy=Math.trunc(this.h/2);
+      //17:169e draws excluded-endpoint integer lines, then punches black
+      //intersection pixels. Its cell copies are opaque, not masked sprites.
+      for(let panel=0;panel<4;panel++){
+        const [dx,dy]=data.consolePositions[panel],left=cx+dx,top=cy+dy;
+        g.fillStyle='#000';g.fillRect(left,top,42,28);
+        g.fillStyle='rgb('+kirk.console.gridRGB.join(',')+')';
+        for(let column=0;column<=6;column++)g.fillRect(left+column*7,top,1,28);
+        for(let row=0;row<=7;row++)g.fillRect(left,top+row*4,42,1);
+        g.fillStyle='#000';
+        for(let column=0;column<=6;column++)for(let row=0;row<=7;row++)g.fillRect(left+column*7,top+row*4,1,1);
+        const grid=background?.consoles[panel].grid||[];
+        for(let column=0;column<6;column++)for(let row=0;row<7;row++){
+          const frame=grid[row*6+column];if(frame>=0)paint(3500+frame,[dx+column*7,dy+row*4],true);
+        }
+      }
+      const meter=this.images[kirk.opaque[kirk.meter.bitmap]],flip=background?.meterFlip||[0,0];
+      if(meter){
+        g.save();g.translate(cx+kirk.meter.xy[0]+(flip[0]?meter.width:0),cy+kirk.meter.xy[1]+(flip[1]?meter.height:0));
+        g.scale(flip[0]?-1:1,flip[1]?-1:1);g.drawImage(meter,0,0);g.restore();
+      }
+      if(background?.star!==false)paint(kirk.star.bitmap,kirk.star.xy,true);
+      else {g.fillStyle='#000';g.fillRect(cx+kirk.star.xy[0],cy+kirk.star.xy[1],5,5);}
+      kirk.lamps.forEach((lamp,index)=>{
+        g.fillStyle='rgb('+(background?.lamps[index]?lamp.onRGB:lamp.offRGB).join(',')+')';
+        const [left,top,right,bottom]=lamp.rect;g.fillRect(cx+left,cy+top,right-left,bottom-top);
+      });
+      if(state.backgroundEffect)background?.slots.forEach((frame,index)=>{
+        if(frame<0)return;
+        const rid=kirk.tribbles.bitmaps[frame],image=this.images[kirk.tribbles.banks[rid][0]];
+        const [x,y]=kirk.tribbles.positions[index];if(image)g.drawImage(image,cx+x,cy+y-image.height);
+      });
+    }
     firstMissionKirk(g,cycle,state=null) {
       const data=this.data.actorData;if(!data)return;
       const cx=Math.trunc(this.w/2),cy=Math.trunc(this.h/2);
@@ -2802,23 +3250,16 @@
         g.fillStyle='rgb('+polygon.rgb.join(',')+')';g.beginPath();
         polygon.points.forEach(([x,y],i)=>i?g.lineTo(cx+x,cy+y):g.moveTo(cx+x,cy+y));g.closePath();g.fill();
       }
-      const paint=(id,xy)=>{const image=this.images[String(id)];if(image)g.drawImage(image,cx+xy[0],cy+xy[1]);};
-      for(const display of data.bridgeDisplays)paint(display.bitmap,display.xy);
-      const display=data.enterpriseDisplay,displayFrame=display.default;
-      paint(display.bitmap+display.frames[displayFrame],display.positions[displayFrame]);
-      // Console raster cells are eight by five; original 17:155c/169e
-      // repeats them on a seven-by-four pitch, six columns and seven rows.
-      for(let panel=0;panel<4;panel++){
-        const [left,top]=data.consolePositions[panel];
-        g.fillStyle='#000';g.fillRect(cx+left,cy+top,43,29);
-        g.strokeStyle='#1f1f1f';g.lineWidth=1;
-        for(let col=0;col<=6;col++){g.beginPath();g.moveTo(cx+left+col*7+.5,cy+top);g.lineTo(cx+left+col*7+.5,cy+top+29);g.stroke();}
-        for(let row=0;row<=7;row++){g.beginPath();g.moveTo(cx+left,cy+top+row*4+.5);g.lineTo(cx+left+43,cy+top+row*4+.5);g.stroke();}
-        const phase=Math.floor(this.t*.7)+panel;
-        for(let light=0;light<3;light++)paint(3500+(light+phase)%3,[left+1+((phase+light*3)%6)*7,top+1+((phase*2+light)%7)*4]);
-      }
-      const kirk=data.kirk;
       state=state||this.firstMissionKirkState('legacy-camera',Math.floor(this.t*1000));
+      const paint=(id,xy,opaque=false)=>{
+        const key=opaque?data.kirk.background.opaque[id]:String(id),image=this.images[key];
+        if(image)g.drawImage(image,cx+xy[0],cy+xy[1]);
+      };
+      for(const display of data.bridgeDisplays)paint(display.bitmap,display.xy,true);
+      const display=data.enterpriseDisplay,displayFrame=state.background?.enterprise===false?0:display.default;
+      paint(display.bitmap+display.frames[displayFrame],display.positions[displayFrame],true);
+      this.firstMissionKirkBackgroundPaint(g,state,paint);
+      const kirk=data.kirk;
       paint(kirk.legs.bitmap,kirk.legs.xy);
       paint(kirk.torso.bitmap+kirk.torso.frames[state.torso],kirk.torso.positions[state.torso]);
       paint(kirk.head.bitmap+kirk.head.frames[state.head],kirk.head.positions[state.head]);
@@ -2827,6 +3268,11 @@
       //15 initializes torso, head (which adds eyes then mouth), then arm.
       // The foreground arm can cover an overlay in the communicator pose.
       paint(kirk.arm.bitmap+kirk.arm.frames[state.arm],kirk.arm.positions[state.arm]);
+      if(state.background?.moving){
+        const moving=state.background.moving;
+        const image=this.images[kirk.background.tribbles.banks[moving.rid][+moving.phase]];
+        if(image)g.drawImage(image,moving.rect[0],moving.rect[1]);
+      }
       //15 constructs Nomad after torso/head/arm; Background's sprite list
       //therefore paints it in front. Its flight bounds are not a clip rect.
       if(state.embeddedNomad)this.firstMissionPaintEncounter(g,state.embeddedNomad);

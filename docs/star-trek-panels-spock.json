@@ -1,0 +1,163 @@
+{
+  "schema": 1,
+  "scope": "Original Windows1992 Spock's Screen (PANELS12), discrete controller and native procedural raster",
+  "sourceHashes": {
+    "PANELS.AD": "570d7284142c5d147223e5f3934955af11d061c2259e6d74686620c9df7261b5",
+    "AD_MOD.DLL": "dbed8f20d028f94420dba25b34fea97785901f5517911f2a70a8639a0b3f3306",
+    "ST_SND.DLL": "127044f4e7c86ed7b6a024061f80bbd7b153235ded34465ba6b46b095908cd17",
+    "ST_RESDB.DLL": "6d877ba1d72b901e1f97ad1d3c95bfb42a4edb7653f0b26539fa4b20a5907656"
+  },
+  "sourceExecution": {
+    "oracle": "tools/trace_panels_spock.py",
+    "reproducer": "tools/generate_panels_spock_fixtures.py /path/to/expanded/originals",
+    "fixture": "tests/fixtures/panels-spock-controller.json",
+    "fixtureSha256": "2268218297b5b83a48fb8895ab0a735e0cc67aa9b3013f1fbcce59862f44f7a1",
+    "ticks": 18012,
+    "constructors": 12,
+    "seeds": [
+      1,
+      42,
+      1992
+    ],
+    "paletteModes": [
+      false,
+      true
+    ],
+    "asyncCapableModes": [
+      false,
+      true
+    ],
+    "clock": "20ms sampled caller through30seconds; original50ms indexed/64ms repaint minimum; no elapsed-time catchup",
+    "qualified": [
+      "Source12 full initialization and21 randomized lamp states in original drawing order",
+      "Three-slot voice shuffle, all source RNG32-bit states, strict sound/voice deadlines and async extra-pause draws",
+      "Four palette phases on a fixed160-quadrilateral pattern,1/100 direction reversal, one uniformly selected lamp toggle per eligible tick",
+      "Original1107/1108 beeps plus shuffled1500/1501/1308 voices; exact original PCM durations"
+    ],
+    "directionChanges": 72,
+    "voiceEvents": 26,
+    "contracts": [
+      "Canvas depth8 and palette support flag",
+      "Original FSINI table lookup and special cardinal value",
+      "Canvas/GDI drawing, clipping and offscreen allocation recorded without Windows APIs",
+      "PCM duration calls from hash-qualified ST_SND.DLL",
+      "Exception runtime services; bounded private heap and fail-closed service list"
+    ]
+  },
+  "native": {
+    "proof": "tools/startrek-panels-spock.json",
+    "exporter": "tools/export_panels_spock.py",
+    "reproducer": "First trace_panels_spock.py --layout, then export_panels_spock.py /path/to/reference-vm layout.json",
+    "size": [
+      457,
+      292
+    ],
+    "canvasOrigin": [
+      -1,
+      -1
+    ],
+    "matched": 198,
+    "excluded": 45,
+    "phases": [
+      {
+        "phase": 3,
+        "observations": 58,
+        "classLabelScores": [
+          894,
+          207,
+          5201,
+          20020
+        ]
+      },
+      {
+        "phase": 1,
+        "observations": 54,
+        "classLabelScores": [
+          5201,
+          20020,
+          894,
+          207
+        ]
+      },
+      {
+        "phase": 2,
+        "observations": 45,
+        "classLabelScores": [
+          207,
+          5201,
+          20020,
+          894
+        ]
+      },
+      {
+        "phase": 0,
+        "observations": 43,
+        "classLabelScores": [
+          20020,
+          894,
+          207,
+          5201
+        ]
+      }
+    ],
+    "pixelsPerFrame": 133444,
+    "assets": {
+      "spocks-screen": {
+        "file": "spocks-screen.png",
+        "w": 457,
+        "h": 292,
+        "sha256": "2aa6d820219b098956aea67cd3af1c1feb5fc8b136eb2f1a2fd6caa9330b407e"
+      },
+      "spocks-screen-phase-0": {
+        "file": "spocks-screen-phase-0.png",
+        "w": 232,
+        "h": 232,
+        "sha256": "8b4bb76f774f098e8c8af7eba6b2e44393684a1c1172df44c694a2ff654ff379"
+      },
+      "spocks-screen-phase-1": {
+        "file": "spocks-screen-phase-1.png",
+        "w": 232,
+        "h": 232,
+        "sha256": "11f3f60356b3b423da7e0c576172383ef5f79d9da75ed9d68fcbd65dfbd2e0b4"
+      },
+      "spocks-screen-phase-2": {
+        "file": "spocks-screen-phase-2.png",
+        "w": 232,
+        "h": 232,
+        "sha256": "7f0a528aa5da259e42c76c02381229590aa7ca61b17bcef9d8ea70236d36659a"
+      },
+      "spocks-screen-phase-3": {
+        "file": "spocks-screen-phase-3.png",
+        "w": 232,
+        "h": 232,
+        "sha256": "d99bd24b7002cef4699ccfeb274ef090d990c10e21e5eacdaeb34d2b93b97649"
+      }
+    },
+    "browser": {
+      "referenceFrame": "captures/star-trek-1992/ship-panels/cirrus256-bitmap/spocks-screen/take-002/frames/000029.png",
+      "nativeSha256": "ffd237a2a78c77d5069b8f508cf0086e4544e5174dd679eca51fc72cc97ee7e6",
+      "nativeCrop": [
+        111,
+        160,
+        568,
+        452
+      ],
+      "productionSnapshotSha256": "450267d9cb42b5ad0cc59def3fbbfd825ff3db368e368ca7aaafab107fc11c64",
+      "matchedPixels": 133444,
+      "differentPixels": 0,
+      "pixelsSha256": "946f44a6d1be8742884788fb71a6906401df0056e1b8e1c264a40b35d8b0a934",
+      "reproducer": "trek_snapshot.py ship-panels output.png --width 640 --height 480 --spocks-pose JSON with drawPhase0 and the first matched native lamps"
+    }
+  },
+  "correction": "Removed invented rotating spiral and27 bars. Original is a fixed moire graphic with four color phases,21 lamps and occasional reverse palette traversal. Native raster banks preserve exact GDI polygon and ellipse edges.",
+  "limitations": [
+    "Native DAC realization retained in extracted procedural artwork.",
+    "Phase labels use original source palette classes; approximate Pillow boundary pixels are not exported.",
+    "Construction and partially painted frames remain reported exclusions.",
+    "Native wall clock, shared module seed and audio/video synchronization are unqualified.",
+    "The native comparison conditions on observed palette/lamp states. It does not establish whole-module seed identity or guest wall-clock synchronization.",
+    "The modern player emulates the original indexed palette path locally, using four cached images rather than changing unrelated desktop colors.",
+    "The source64ms nonpalette branch is controller-qualified; its separately rasterized historical truecolor output is not independently captured.",
+    "Native export preserves the Cirrus256 DAC realization; it does not claim device-independent logical RGB identity."
+  ]
+}

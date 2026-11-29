@@ -117,12 +117,14 @@
         1304,
         1305,
         1306,
+        1308,
         1400,
         1401,
         1402,
         1403,
         1404,
         1500,
+        1501,
         1905,
         1906,
         1910,
@@ -136,7 +138,8 @@
         "8:0ce7:1900/10;8:1018:1300/index;8:1182-11ce inventories1300/1..6;8:1064:1100/6 (Intercom).",
         "13:2d49-2db3:1100/0,1,10 (M-5).",
         "11:1491-1497:1100/4,8 (Shuttle).",
-        "12:25b8:1100/(7+rand()%2);12:28ef-2969 inventories1500/0 and1300/1 (Spock screen)."
+        "12:25b8:1100/(7+rand()%2);12:28ef-2969 inventories1500/0 and1300/1 (Spock screen).",
+        "12:1a79-1ac3 initializes three voice slots [1500+0,1500+1,1300+8];26d0 LoadSound follows the shuffled three-slot cycle.12:25b8 selects1100+(7+rand()%2). Original private source execution verifies full scheduler across18,012 ticks."
       ]
     },
     "tribbles": {

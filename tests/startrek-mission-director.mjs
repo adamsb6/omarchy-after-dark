@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 const root=new URL('../',import.meta.url),data=JSON.parse(readFileSync(new URL('all/art/startrek/mission/index.json',root)));
 const cameras=new Set(),encounters=new Set();let scenes=0,extended=0,cues=0;
-for(const seed of [.01,.25,.72]){
+for(const seed of [.01,.25,.72,.48]){
   const math=Object.create(Math);math.random=()=>seed;
   const window={addEventListener(){},AfterDark:{define(){},setting:(el,name)=>el.settings[name]??null}};
   vm.runInNewContext(readFileSync(new URL('all/modules/startrek.js',root),'utf8'),{window,console,document:{},Math:math});
@@ -22,6 +22,7 @@ for(const seed of [.01,.25,.72]){
       if(current.scene.encounter){
         assert.ok(current.supportedEncounters.includes(current.scene.encounter.id),'Unsupported source episodes are omitted explicitly, never replaced with guessed art');
         encounters.add(current.scene.encounter.id);
+        if(current.scene.encounter.id===5)assert.equal(current.scene.encounter.bounds[3],268,'Factory5 subtracts the original50-pixel bottom inset');
       }
     }
     if(current.scene?.plan){
@@ -35,6 +36,6 @@ for(const seed of [.01,.25,.72]){
   assert.equal(restarted.scene.actor.start,600020);
 }
 assert.deepEqual([...cameras].sort(),[0,2,3]);
-assert.deepEqual([...encounters].sort((a,b)=>a-b),[0,3,6,8,9,10,11,12,13]);
+assert.deepEqual([...encounters].sort((a,b)=>a-b),[0,2,3,5,6,7,8,9,10,11,12,13]);
 assert.ok(scenes>50&&cues>80&&extended>100,'Long runs exercise camera changes, genuine cues and pose-duration restoration');
-console.log(`ok — ${scenes} source-directed scenes over 30 simulated minutes, all three cameras, nine proven encounters, audio identities and resize restart`);
+console.log(`ok — ${scenes} source-directed scenes over 40 simulated minutes, all three cameras, twelve proven encounters, audio identities and resize restart`);

@@ -110,7 +110,7 @@ class MissionSourceTests(unittest.TestCase):
         face=self.data['greenFaceController']
         self.assertEqual(face['resourceFrames'],[10,11,12])
         self.assertEqual(face['optionalSlots'],[15])
-        self.assertEqual(face['updateMilliseconds'],2000)
+        self.assertEqual(face['starfieldDivisor'],2000)
         manifest=json.loads((ROOT/'all/art/startrek/mission/index.json').read_text())
         for image in face['images']:
             self.assertEqual(image['imageBank'][3],str(image['bitmap']))
@@ -134,6 +134,67 @@ class MissionSourceTests(unittest.TestCase):
                 bitmap=manifest['bitmaps'][name]
                 self.assertEqual([bitmap['w'],bitmap['h']],[rect[2]-rect[0],rect[3]-rect[1]])
                 self.assertTrue((ROOT/'all/art/startrek/mission'/bitmap['file']).is_file())
+
+    def test_tholian_resource_frames_bank_bounds_and_double_flip(self):
+        controller=self.data['tholianController']
+        self.assertEqual(controller['resourceFrames'],[8,9,10])
+        self.assertEqual(controller['optionalSlots'],[15,6])
+        self.assertEqual([row['size'] for row in controller['images']],[[60,54],[50,55],[47,54]])
+        fixtures=json.loads((ROOT/'tests/fixtures/mission-encounters-source.json').read_text())
+        traces=[row for row in fixtures if row['encounter']=='tholian']
+        self.assertEqual(len(traces),5)
+        for row in traces:
+            self.assertEqual(controller['frameRects'],row['frameRects'])
+            self.assertIn(row['flips'],[[],[[1,0]]*4])
+        manifest=json.loads((ROOT/'all/art/startrek/mission/index.json').read_text())
+        self.assertEqual(controller['imageBank'][-1],'3008')
+        for name,rect in zip(controller['imageBank'],controller['frameRects']):
+            bitmap=manifest['bitmaps'][name]
+            self.assertEqual([bitmap['w'],bitmap['h']],rect[2:])
+            self.assertTrue((ROOT/'all/art/startrek/mission'/bitmap['file']).is_file())
+
+    def test_red_humanoid_growth_banks_and_independent_normal_image(self):
+        controller=self.data['redHumanoidController']
+        self.assertEqual(controller['imageSize'],[80,109])
+        self.assertEqual(controller['normalImage'],dict(bitmap=4230,size=[73,109]))
+        self.assertEqual(controller['optionalSlots'],[17,15,6])
+        self.assertEqual(controller['preparationMilliseconds'],4000)
+        self.assertEqual(controller['growthMilliseconds'],1200)
+        fixtures=json.loads((ROOT/'tests/fixtures/mission-encounters-source.json').read_text())
+        traces=[row for row in fixtures if row['encounter']=='red-humanoid']
+        self.assertEqual(len(traces),4)
+        for row in traces:
+            self.assertEqual(controller['frameRects'],row['frameRects'])
+            self.assertIn(row['flips'],[[],[[1,0]]*2])
+            entrance=max(4000,50*row['clockStepMilliseconds'])
+            self.assertEqual(next(s['time'] for s in row['samples'] if s['phase']==3),entrance)
+            self.assertEqual(next(s['time'] for s in row['samples'] if s['phase']==4),entrance+1200)
+        manifest=json.loads((ROOT/'all/art/startrek/mission/index.json').read_text())
+        self.assertEqual(controller['imageBanks'][0][-1],'4231')
+        for bank in controller['imageBanks']:
+            for name,rect in zip(bank,controller['frameRects']):
+                bitmap=manifest['bitmaps'][name]
+                self.assertEqual([bitmap['w'],bitmap['h']],rect[2:])
+                self.assertTrue((ROOT/'all/art/startrek/mission'/bitmap['file']).is_file())
+
+    def test_energy_hand_banks_are_scaled_energy_not_the_final_hand(self):
+        controller=self.data['energyHandController']
+        self.assertEqual(controller['bitmap'],4238)
+        self.assertEqual(controller['normalImage'],dict(bitmap=4239,size=[128,132]))
+        self.assertEqual(controller['optionalSlots'],[19,15,6])
+        self.assertEqual(controller['bottomInset'],50)
+        fixtures=json.loads((ROOT/'tests/fixtures/mission-encounters-source.json').read_text())
+        traces=[row for row in fixtures if row['encounter']=='energy-hand']
+        self.assertEqual(len(traces),5)
+        for row in traces:
+            self.assertEqual(controller['frameRects'],row['frameRects'])
+            self.assertEqual(row['bounds'],[106,75,536,268])
+        manifest=json.loads((ROOT/'all/art/startrek/mission/index.json').read_text())
+        for name,rect in zip(controller['imageBank'],controller['frameRects']):
+            bitmap=manifest['bitmaps'][name]
+            self.assertEqual(bitmap['derivedFrom'],'4238')
+            self.assertEqual([bitmap['w'],bitmap['h']],rect[2:])
+            self.assertTrue((ROOT/'all/art/startrek/mission'/bitmap['file']).is_file())
 
     def test_hash_qualifies_offsets(self):
         with tempfile.TemporaryDirectory() as temp:

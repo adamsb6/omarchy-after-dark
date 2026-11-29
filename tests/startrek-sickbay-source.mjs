@@ -31,11 +31,17 @@ assert.equal(data.medicalProfiles['106'].diagnosticId,'15');
 assert.equal(Object.values(data.medicalProfiles).filter(profile=>profile.diagnosticId).length,22);
 const headings=[],text=[];sim.sickbayText=(_g,value,x,y,font)=>{text.push(value);headings.push({value,x,y,font});};
 [sim.w,sim.h]=[640,480];const layout=sim.sickbayLayout(0,4);
-sim.sickbayDiagnostics({},data.medicalProfiles['112'],layout,25);
-assert.equal(headings[0].value,'DIAGNOSIS:');assert.deepEqual([headings[0].x,headings[0].y,headings[0].font],[72,352,'101']);
+const diagnostic=(profile)=>{
+ const scene={textAt:0,textClock:{last:[0,0,0,0]}},draw=sim.sickbayText;
+ sim.sickbayText=()=>{};
+ for(let now=0;now<=25000;now+=20)sim.sickbayDiagnostics({fillRect(){}},profile,layout,now,scene);
+ sim.sickbayText=draw;sim.sickbayDiagnostics({},profile,layout,25020,scene);
+};
+diagnostic(data.medicalProfiles['112']);
+assert.equal(headings[0].value,'DIAGNOSIS: ');assert.deepEqual([headings[0].x,headings[0].y,headings[0].font],[72,352,'101']);
 assert.equal(headings[1].value,'Zienite Poisoning');assert.equal(headings[1].x,172);
 assert.ok(text.includes('NOTE:'));assert.ok(!text.some(value=>value.startsWith('Note: Zienite')));
-text.length=0;sim.sickbayDiagnostics({},data.medicalProfiles['106'],layout,25);assert.ok(text.includes('CAUTION:'));
+text.length=0;diagnostic(data.medicalProfiles['106']);assert.ok(text.includes('CAUTION:'));
 const history=Array.from({length:10},(_,i)=>i);
 for(let i=0;i<100;i++){const old=[...history],profile=sim.sickbayChooseProfile(history);assert.ok(profile>=106&&profile<=127);if(profile!==106)assert.ok(!old.includes(profile-106));}
 console.log(`ok — ${layouts.cases.length} original Sickbay layouts, ${gauges.cases.length*gauges.cases[0].steps.length} original integer pointer updates,22 named diagnostic associations and native text geometry`);

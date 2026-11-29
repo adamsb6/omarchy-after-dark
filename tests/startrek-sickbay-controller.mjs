@@ -36,9 +36,10 @@ assert.ok(audio.some(([,id])=>id==='1206'),'Pattern-selected quote plays during 
 assert.ok(!audio.some(([,id])=>id==='1200'),'Zero lookup is excluded by original positive-ID check');
 const before=sim.sickbayScene;sim.layer={};sim.sickbay(g,0);
 assert.notEqual(sim.sickbayScene,before,'New layer resets source controller and pointer clocks');
-const carets=[];
-sim.sickbayDiagnostics({fillRect:(...rect)=>carets.push(rect)},data.medicalProfiles['112'],sim.sickbayLayout(0,4),.25);
+const carets=[],textScene={textAt:0,textClock:{last:[0,0,0,0]}},textLayout=sim.sickbayLayout(0,4),textCanvas={fillRect:(...rect)=>carets.push(rect)};
+sim.sickbayDiagnostics(textCanvas,data.medicalProfiles['112'],textLayout,0,textScene);
 assert.equal(carets.length,1);assert.deepEqual(carets[0].slice(2),[7,8],'Original half-max-width caret matches native56 white pixels');
-carets.length=0;sim.sickbayDiagnostics({fillRect:(...rect)=>carets.push(rect)},data.medicalProfiles['112'],sim.sickbayLayout(0,4),1000);
+for(let now=20;now<=25000;now+=20)sim.sickbayDiagnostics(textCanvas,data.medicalProfiles['112'],textLayout,now,textScene);
+carets.length=0;sim.sickbayDiagnostics(textCanvas,data.medicalProfiles['112'],textLayout,25020,textScene);
 assert.equal(carets.length,0,'Completed text releases the original caret');
 console.log(`ok — ${fixture.cases.length} original Sickbay branches, ${fixture.quoteCases.length} original quote selections,60s renderer lifecycle`);

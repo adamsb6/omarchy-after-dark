@@ -1,0 +1,795 @@
+{
+  "frameSha256": "8a42d9d90f61f7b8c1d2a72f4bc470c5aaaf72d1bd98a91158896dd30034e000",
+  "browserSha256": "2ad423866f5de01943c4a7852a45250bdf746e87046cbae185bf85548ced5537",
+  "regions": [
+    {
+      "name": "console0",
+      "rect": [
+        179,
+        144,
+        222,
+        173
+      ],
+      "pixels": 1247,
+      "paletteMapped": 1247,
+      "exceptions": 0,
+      "blackMaskMismatch": 0,
+      "nativeMaskSha256": "5d33c005cdfc897b290d7bc6419560266b5fe9cd7ef78e4ad3247a99de946ffb",
+      "browserMaskSha256": "5d33c005cdfc897b290d7bc6419560266b5fe9cd7ef78e4ad3247a99de946ffb",
+      "mapping": [
+        {
+          "sourceRGB": [
+            0,
+            0,
+            0
+          ],
+          "nativeRGB": [
+            0,
+            0,
+            0
+          ],
+          "support": 768,
+          "compared": 768
+        },
+        {
+          "sourceRGB": [
+            31,
+            31,
+            31
+          ],
+          "nativeRGB": [
+            32,
+            32,
+            32
+          ],
+          "support": 399,
+          "compared": 399
+        },
+        {
+          "sourceRGB": [
+            34,
+            0,
+            0
+          ],
+          "nativeRGB": [
+            32,
+            0,
+            0
+          ],
+          "support": 8,
+          "compared": 8
+        },
+        {
+          "sourceRGB": [
+            68,
+            0,
+            0
+          ],
+          "nativeRGB": [
+            71,
+            0,
+            0
+          ],
+          "support": 16,
+          "compared": 16
+        },
+        {
+          "sourceRGB": [
+            85,
+            0,
+            0
+          ],
+          "nativeRGB": [
+            87,
+            0,
+            0
+          ],
+          "support": 20,
+          "compared": 20
+        },
+        {
+          "sourceRGB": [
+            136,
+            0,
+            0
+          ],
+          "nativeRGB": [
+            136,
+            0,
+            0
+          ],
+          "support": 28,
+          "compared": 28
+        },
+        {
+          "sourceRGB": [
+            238,
+            0,
+            0
+          ],
+          "nativeRGB": [
+            239,
+            0,
+            0
+          ],
+          "support": 8,
+          "compared": 8
+        }
+      ]
+    },
+    {
+      "name": "console2",
+      "rect": [
+        377,
+        144,
+        420,
+        173
+      ],
+      "pixels": 1247,
+      "paletteMapped": 1247,
+      "exceptions": 0,
+      "blackMaskMismatch": 0,
+      "nativeMaskSha256": "1f436fe311d8a112f57f5a8ad5cd7383ffaf6b579ffe2ab8ae02b873a9386bb2",
+      "browserMaskSha256": "1f436fe311d8a112f57f5a8ad5cd7383ffaf6b579ffe2ab8ae02b873a9386bb2",
+      "mapping": [
+        {
+          "sourceRGB": [
+            0,
+            0,
+            0
+          ],
+          "nativeRGB": [
+            0,
+            0,
+            0
+          ],
+          "support": 768,
+          "compared": 768
+        },
+        {
+          "sourceRGB": [
+            31,
+            31,
+            31
+          ],
+          "nativeRGB": [
+            32,
+            32,
+            32
+          ],
+          "support": 399,
+          "compared": 399
+        },
+        {
+          "sourceRGB": [
+            34,
+            0,
+            0
+          ],
+          "nativeRGB": [
+            32,
+            0,
+            0
+          ],
+          "support": 8,
+          "compared": 8
+        },
+        {
+          "sourceRGB": [
+            68,
+            0,
+            0
+          ],
+          "nativeRGB": [
+            71,
+            0,
+            0
+          ],
+          "support": 16,
+          "compared": 16
+        },
+        {
+          "sourceRGB": [
+            85,
+            0,
+            0
+          ],
+          "nativeRGB": [
+            87,
+            0,
+            0
+          ],
+          "support": 20,
+          "compared": 20
+        },
+        {
+          "sourceRGB": [
+            136,
+            0,
+            0
+          ],
+          "nativeRGB": [
+            136,
+            0,
+            0
+          ],
+          "support": 28,
+          "compared": 28
+        },
+        {
+          "sourceRGB": [
+            238,
+            0,
+            0
+          ],
+          "nativeRGB": [
+            239,
+            0,
+            0
+          ],
+          "support": 8,
+          "compared": 8
+        }
+      ]
+    },
+    {
+      "name": "console3",
+      "rect": [
+        431,
+        144,
+        474,
+        173
+      ],
+      "pixels": 1247,
+      "paletteMapped": 1247,
+      "exceptions": 0,
+      "blackMaskMismatch": 0,
+      "nativeMaskSha256": "6ea6f9770bd2dca54edcedcac4bfe372c8197b971c631d7b3bafd9c7fa8990c3",
+      "browserMaskSha256": "6ea6f9770bd2dca54edcedcac4bfe372c8197b971c631d7b3bafd9c7fa8990c3",
+      "mapping": [
+        {
+          "sourceRGB": [
+            0,
+            0,
+            0
+          ],
+          "nativeRGB": [
+            0,
+            0,
+            0
+          ],
+          "support": 748,
+          "compared": 748
+        },
+        {
+          "sourceRGB": [
+            31,
+            31,
+            31
+          ],
+          "nativeRGB": [
+            32,
+            32,
+            32
+          ],
+          "support": 384,
+          "compared": 384
+        },
+        {
+          "sourceRGB": [
+            34,
+            34,
+            34
+          ],
+          "nativeRGB": [
+            32,
+            32,
+            32
+          ],
+          "support": 10,
+          "compared": 10
+        },
+        {
+          "sourceRGB": [
+            68,
+            68,
+            68
+          ],
+          "nativeRGB": [
+            71,
+            71,
+            71
+          ],
+          "support": 22,
+          "compared": 22
+        },
+        {
+          "sourceRGB": [
+            85,
+            85,
+            85
+          ],
+          "nativeRGB": [
+            87,
+            87,
+            87
+          ],
+          "support": 29,
+          "compared": 29
+        },
+        {
+          "sourceRGB": [
+            153,
+            51,
+            0
+          ],
+          "nativeRGB": [
+            152,
+            48,
+            0
+          ],
+          "support": 24,
+          "compared": 24
+        },
+        {
+          "sourceRGB": [
+            255,
+            102,
+            0
+          ],
+          "nativeRGB": [
+            255,
+            103,
+            0
+          ],
+          "support": 21,
+          "compared": 21
+        },
+        {
+          "sourceRGB": [
+            255,
+            153,
+            0
+          ],
+          "nativeRGB": [
+            255,
+            152,
+            0
+          ],
+          "support": 9,
+          "compared": 9
+        }
+      ]
+    },
+    {
+      "name": "enterprise",
+      "rect": [
+        541,
+        21,
+        607,
+        85
+      ],
+      "pixels": 4224,
+      "paletteMapped": 4200,
+      "exceptions": 24,
+      "blackMaskMismatch": 0,
+      "nativeMaskSha256": "ec8e4b58ee934d122b343bb20ab609b65b218a308f68f4e1b4bf4db9bd949a57",
+      "browserMaskSha256": "ec8e4b58ee934d122b343bb20ab609b65b218a308f68f4e1b4bf4db9bd949a57",
+      "mapping": [
+        {
+          "sourceRGB": [
+            0,
+            0,
+            0
+          ],
+          "nativeRGB": [
+            0,
+            0,
+            0
+          ],
+          "support": 2236,
+          "compared": 2236
+        },
+        {
+          "sourceRGB": [
+            0,
+            17,
+            0
+          ],
+          "nativeRGB": [
+            0,
+            16,
+            0
+          ],
+          "support": 1,
+          "compared": 1
+        },
+        {
+          "sourceRGB": [
+            34,
+            34,
+            34
+          ],
+          "nativeRGB": [
+            32,
+            32,
+            32
+          ],
+          "support": 248,
+          "compared": 248
+        },
+        {
+          "sourceRGB": [
+            51,
+            0,
+            0
+          ],
+          "nativeRGB": [
+            32,
+            0,
+            0
+          ],
+          "support": 249,
+          "compared": 264
+        },
+        {
+          "sourceRGB": [
+            68,
+            0,
+            0
+          ],
+          "nativeRGB": [
+            48,
+            0,
+            0
+          ],
+          "support": 24,
+          "compared": 24
+        },
+        {
+          "sourceRGB": [
+            85,
+            0,
+            0
+          ],
+          "nativeRGB": [
+            71,
+            0,
+            0
+          ],
+          "support": 298,
+          "compared": 307
+        },
+        {
+          "sourceRGB": [
+            102,
+            51,
+            0
+          ],
+          "nativeRGB": [
+            48,
+            48,
+            0
+          ],
+          "support": 22,
+          "compared": 22
+        },
+        {
+          "sourceRGB": [
+            136,
+            0,
+            0
+          ],
+          "nativeRGB": [
+            119,
+            0,
+            0
+          ],
+          "support": 23,
+          "compared": 23
+        },
+        {
+          "sourceRGB": [
+            153,
+            51,
+            0
+          ],
+          "nativeRGB": [
+            103,
+            48,
+            0
+          ],
+          "support": 189,
+          "compared": 189
+        },
+        {
+          "sourceRGB": [
+            204,
+            51,
+            0
+          ],
+          "nativeRGB": [
+            152,
+            48,
+            0
+          ],
+          "support": 520,
+          "compared": 520
+        },
+        {
+          "sourceRGB": [
+            204,
+            102,
+            0
+          ],
+          "nativeRGB": [
+            152,
+            103,
+            0
+          ],
+          "support": 390,
+          "compared": 390
+        }
+      ]
+    },
+    {
+      "name": "bridge0",
+      "rect": [
+        135,
+        9,
+        228,
+        77
+      ],
+      "pixels": 6324,
+      "paletteMapped": 6324,
+      "exceptions": 0,
+      "blackMaskMismatch": 0,
+      "nativeMaskSha256": "d250f9c403e8a5a4be9919bff30d80b7809f1ccd86252bfca07889c1f9abd0e8",
+      "browserMaskSha256": "d250f9c403e8a5a4be9919bff30d80b7809f1ccd86252bfca07889c1f9abd0e8",
+      "mapping": [
+        {
+          "sourceRGB": [
+            0,
+            0,
+            0
+          ],
+          "nativeRGB": [
+            0,
+            0,
+            0
+          ],
+          "support": 4852,
+          "compared": 4852
+        },
+        {
+          "sourceRGB": [
+            0,
+            0,
+            17
+          ],
+          "nativeRGB": [
+            0,
+            0,
+            16
+          ],
+          "support": 119,
+          "compared": 119
+        },
+        {
+          "sourceRGB": [
+            0,
+            0,
+            34
+          ],
+          "nativeRGB": [
+            0,
+            0,
+            32
+          ],
+          "support": 166,
+          "compared": 166
+        },
+        {
+          "sourceRGB": [
+            0,
+            0,
+            51
+          ],
+          "nativeRGB": [
+            0,
+            0,
+            48
+          ],
+          "support": 214,
+          "compared": 214
+        },
+        {
+          "sourceRGB": [
+            0,
+            0,
+            68
+          ],
+          "nativeRGB": [
+            0,
+            0,
+            71
+          ],
+          "support": 212,
+          "compared": 212
+        },
+        {
+          "sourceRGB": [
+            0,
+            0,
+            85
+          ],
+          "nativeRGB": [
+            0,
+            0,
+            87
+          ],
+          "support": 408,
+          "compared": 408
+        },
+        {
+          "sourceRGB": [
+            0,
+            0,
+            102
+          ],
+          "nativeRGB": [
+            0,
+            0,
+            103
+          ],
+          "support": 219,
+          "compared": 219
+        },
+        {
+          "sourceRGB": [
+            0,
+            0,
+            119
+          ],
+          "nativeRGB": [
+            0,
+            0,
+            119
+          ],
+          "support": 88,
+          "compared": 88
+        },
+        {
+          "sourceRGB": [
+            68,
+            68,
+            68
+          ],
+          "nativeRGB": [
+            71,
+            71,
+            71
+          ],
+          "support": 32,
+          "compared": 32
+        },
+        {
+          "sourceRGB": [
+            102,
+            0,
+            0
+          ],
+          "nativeRGB": [
+            103,
+            0,
+            0
+          ],
+          "support": 8,
+          "compared": 8
+        },
+        {
+          "sourceRGB": [
+            153,
+            51,
+            0
+          ],
+          "nativeRGB": [
+            152,
+            48,
+            0
+          ],
+          "support": 4,
+          "compared": 4
+        },
+        {
+          "sourceRGB": [
+            153,
+            102,
+            0
+          ],
+          "nativeRGB": [
+            152,
+            103,
+            0
+          ],
+          "support": 2,
+          "compared": 2
+        }
+      ]
+    }
+  ],
+  "reference": "Original Windows3.11 Cirrus256 bitmap-mode Mission natural-cameras take-001 frame000100; source SICT, no postprocessing",
+  "conditionedState": "tests/fixtures/startrek-mission-kirk-background-native.json",
+  "procedure": [
+    "Inspect original capture; exact source actor global pose13 independently matches16,849 opaque pixels.",
+    "Read the three unobscured console cell interiors against original3500..3502 RGB; freeze that observed cell state. Console1 is occluded and excluded.",
+    "Render actual browser with trek_snapshot.py --width 640 --height 480 --kirk-pose 13 0 0 --kirk-background fixture.background JSON.",
+    "Fit and publish sourceRGB-to-nativeRGB mappings separately for each region; count every exception and black/nonblack mismatch. This validates discrete palette classes and geometry, not exact hardware DAC RGB."
+  ],
+  "sourceController": {
+    "sourceSha256": "12cdbcc9f6142095be64f4859a1c4d6eb969464e4540be49e2609c17b6622e04",
+    "helperSha256": "dbed8f20d028f94420dba25b34fea97785901f5517911f2a70a8639a0b3f3306",
+    "oracle": "tools/trace_mission_kirk_background.py",
+    "reproducer": "tools/generate_kirk_background_fixtures.py /path/to/originals",
+    "fixture": "tests/fixtures/startrek-mission-kirk-background.json",
+    "fixtureSha256": "a474386b45249cd3a587a677990271fec0e571b9c57b8f3fc2668e6187bfd74f",
+    "states": 2484,
+    "seeds": [
+      0,
+      1,
+      42,
+      1992
+    ],
+    "variants": [
+      "normal",
+      "rare Tribble"
+    ],
+    "clock": "20ms steps through6seconds plus explicit mutations; pose14, busy8, blink and speaking guard intervals",
+    "qualified": [
+      "Full4-console constructor grids and discarded RNG calls",
+      "RNG32-bit state and draw count after every step",
+      "Conditional source15 timer order; blocked clocks are not reset",
+      "Console selection/retry, toroidal shifts, star toggle, accumulated meter flips, Enterprise toggle",
+      "Rare12 static slots, free-slot rejection, half-size spawn, compressed/restored moving rectangle",
+      "Two exact lamp toggles and source squish1600/restore1601 cue selection"
+    ],
+    "contracts": [
+      "Canvas bounds/depth; original bitmap dimensions/loading; linked sprite registration; GDI primitive API; private heap; exception setup"
+    ],
+    "notQualified": [
+      "Full original GDI raster by emulator alone",
+      "Whole-module seed/frame-clock identity or audio/video synchronization"
+    ]
+  },
+  "opaqueCopy": {
+    "reason": "CopyPixels copies hidden RGB without applying MICT sprite silhouette; browser transparent PNG premultiplication loses those RGB values.",
+    "exporter": "tools/adkirk.py",
+    "originalsIntact": true,
+    "derivedOpaqueBitmaps": [
+      3480,
+      3481,
+      3490,
+      3491,
+      3500,
+      3501,
+      3502,
+      3503,
+      3571
+    ],
+    "derivedTribbleVariants": 10,
+    "resampling": "Same source-proven original Windows StretchCanvas pixel selection as Brain runtime bank exporter; half-size and compressed half-size."
+  },
+  "sound": {
+    "source": "15:0124-0170 reads DS130:012c base1600 and indices0,1 into globals59:[0,4];17:2bd4/2c63 plays them only with nonnull93:4 soundDevice.",
+    "squish": 1600,
+    "restore": 1601,
+    "limitation": "Cue selection and call order source-qualified; native wall-clock AV synchronization unqualified."
+  },
+  "remaining": [
+    "Enterprise region has24 sourceRGB-to-nativeRGB mapping exceptions among4,224pixels. Its entire black/nonblack silhouette matches. Do not replace source RGB with guessed DAC colors.",
+    "Meter vertical flip and star-off state observed in this frame; their animation clocks are qualified by source fixtures, not matched to capture elapsed time.",
+    "Console1 and hidden actor/background pixels are outside the native panel comparison.",
+    "Rare static/moving Tribble geometry and clocks are source-execution qualified; no natural rare Tribble native capture has been obtained.",
+    "Browser antialiasing of broad backdrop polygons, full palette-manager behavior and whole-module RNG/native frame synchronization remain unqualified."
+  ]
+}

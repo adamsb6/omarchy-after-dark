@@ -104,12 +104,46 @@ class MissionCloseupProbeTests(unittest.TestCase):
             for expected in [row for row in fixtures if row['encounter']=='green-face']:
                 subprocess.run([sys.executable,str(ROOT/'tools/trace_mission_closeup.py'),str(SOURCE),
                     '--encounter','green-face','--seed',str(expected['seed']),
-                    '--clock-step-ms','2000','--output',str(output)],check=True,capture_output=True,timeout=10)
+                    '--clock-step-ms',str(expected['clockStepMilliseconds']),'--output',str(output)],check=True,capture_output=True,timeout=30)
                 actual=json.loads(output.read_text())
                 self.assertEqual(actual['rasterRequests'],expected['rasterRequests'])
                 self.assertEqual(actual['samples'],expected['samples'])
                 self.assertEqual([e for e in actual['events'] if e['kind']=='play'],expected['events'])
-                self.assertEqual(actual['requestedUpdateMilliseconds'],2000)
+                self.assertEqual(actual['starfieldDivisor'],2000)
+
+    def test_energy_hand_full_initializer_banks_motion_voice_and_done(self):
+        fixtures=json.loads((ROOT/'tests/fixtures/mission-encounters-source.json').read_text())
+        with tempfile.TemporaryDirectory() as temp:
+            output=Path(temp)/'hand.json'
+            for expected in [row for row in fixtures if row['encounter']=='energy-hand']:
+                run=subprocess.run([sys.executable,str(ROOT/'tools/trace_mission_closeup.py'),str(SOURCE),
+                    '--encounter','energy-hand','--seed',str(expected['seed']),'--output',str(output)],
+                    capture_output=True,text=True,timeout=30)
+                self.assertEqual(run.returncode,0,run.stderr)
+                actual=json.loads(output.read_text())
+                self.assertEqual(actual['samples'],expected['samples'])
+                self.assertEqual(actual['bounds'],expected['bounds'])
+                self.assertEqual(actual['boundsSource'],'22:19fb-1a12')
+                self.assertEqual(actual['frameRects'],expected['frameRects'])
+                self.assertEqual(actual['finalRandom'],expected['finalRandom'])
+                self.assertEqual([e for e in actual['events'] if e['kind']=='play'],expected['events'])
+
+    def test_red_humanoid_full_initializer_banks_motion_voice_and_done(self):
+        fixtures=json.loads((ROOT/'tests/fixtures/mission-encounters-source.json').read_text())
+        with tempfile.TemporaryDirectory() as temp:
+            output=Path(temp)/'red.json'
+            for expected in [row for row in fixtures if row['encounter']=='red-humanoid']:
+                run=subprocess.run([sys.executable,str(ROOT/'tools/trace_mission_closeup.py'),str(SOURCE),
+                    '--encounter','red-humanoid','--seed',str(expected['seed']),
+                    '--clock-step-ms',str(expected['clockStepMilliseconds']),'--output',str(output)],
+                    capture_output=True,text=True,timeout=30)
+                self.assertEqual(run.returncode,0,run.stderr)
+                actual=json.loads(output.read_text())
+                self.assertEqual(actual['samples'],expected['samples'])
+                self.assertEqual(actual['frameRects'],expected['frameRects'])
+                self.assertEqual(actual['flips'],expected['flips'])
+                self.assertEqual(actual['finalRandom'],expected['finalRandom'])
+                self.assertEqual([e for e in actual['events'] if e['kind']=='play'],expected['events'])
 
     def test_amoeba_full_initializer_motion_banks_and_final_random_state(self):
         fixtures=json.loads((ROOT/'tests/fixtures/mission-encounters-source.json').read_text())
@@ -121,6 +155,20 @@ class MissionCloseupProbeTests(unittest.TestCase):
                     check=True,capture_output=True,timeout=15)
                 actual=json.loads(output.read_text())
                 for key in ['samples','frameRects','sourceFlip','finalRandom','durationMilliseconds']:
+                    self.assertEqual(actual[key],expected[key],key)
+                self.assertEqual([e for e in actual['events'] if e['kind']=='play'],expected['events'])
+
+    def test_tholian_original_bank_animation_voice_and_complete_random_state(self):
+        fixtures=json.loads((ROOT/'tests/fixtures/mission-encounters-source.json').read_text())
+        with tempfile.TemporaryDirectory() as temp:
+            output=Path(temp)/'tholian.json'
+            for expected in [row for row in fixtures if row['encounter']=='tholian']:
+                result=subprocess.run([sys.executable,str(ROOT/'tools/trace_mission_closeup.py'),str(SOURCE),
+                    '--encounter','tholian','--seed',str(expected['seed']),'--output',str(output)],
+                    capture_output=True,timeout=20)
+                self.assertEqual(result.returncode,0,result.stderr.decode(errors='replace'))
+                actual=json.loads(output.read_text())
+                for key in ['samples','frameRects','flips','finalRandom','durationMilliseconds']:
                     self.assertEqual(actual[key],expected[key],key)
                 self.assertEqual([e for e in actual['events'] if e['kind']=='play'],expected['events'])
 
@@ -157,9 +205,10 @@ class MissionCloseupProbeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             output=Path(temp)/'ship.json'
             for encounter,seed,duration,flip,controls,events in cases:
-                subprocess.run([sys.executable,str(ROOT/'tools/trace_mission_closeup.py'),str(SOURCE),
+                run=subprocess.run([sys.executable,str(ROOT/'tools/trace_mission_closeup.py'),str(SOURCE),
                     '--encounter',encounter,'--seed',str(seed),'--output',str(output)],
-                    check=True,capture_output=True,timeout=20)
+                    capture_output=True,text=True,timeout=20)
+                self.assertEqual(run.returncode,0,run.stderr)
                 actual=json.loads(output.read_text())
                 self.assertEqual(actual['durationMilliseconds'],duration)
                 self.assertEqual(actual['flipped'],[flip,False])
