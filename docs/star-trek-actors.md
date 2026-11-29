@@ -664,3 +664,66 @@ PYTHONPATH=tools:/path/to/unicorn python tools/spock_walk_oracle.py ORIGINAL \
   --output /tmp/spock-walk.json
 node tests/startrek-spock-walk.mjs
 ```
+
+Spock prop paths
+----------------
+
+`spockPathCreate` / `spockPathPoint` recover `SPOCK4:29d9/2ac2` with the
+original `AD_MOD43:00a6` integer sine and its129-word half table. The1,872
+executed-source points cover six endpoint profiles, all three easing modes,
+one/two waves, a vertical path and signed32-bit multiplication overflow.
+Coordinates wrap as signed16-bit words. A completed path preserves its output
+point instead of writing an extrapolated coordinate. The importer verifies both
+original binary hashes before reading the shared sine table.
+
+These helpers supply path arithmetic only. The original prop constructor reads
+a direction local before populating it; release endpoints therefore need the
+real caller's stack contract, rather than a fabricated zero-stack assumption.
+Prop ownership,45ms scheduling, dirty composition and whole-scene timing remain
+separate qualifications. This component is not yet connected to the production
+Spock presentation.
+
+```sh
+PYTHONPATH=tools:/path/to/unicorn python tools/spock_path_oracle.py ORIGINAL \
+  --output /tmp/spock-path.json
+node tests/startrek-spock-path.mjs
+```
+
+Spock scanning component
+------------------------
+
+`spockScanStep` translates original `7:0454` under explicit post-constructor
+inputs. Its1,590 original-code callbacks include452 boundary states and ten
+complete controlled action trajectories at50ms caller intervals. The four
+phases retain seven-part table requests,200ms pickup/setdown,100ms transition,
+600–1199ms scanning waits and the original three-pose pulse. The separate scan
+tone uses a strict deadline and540ms repeat, preceding the main pose deadline.
+Prop activity likewise precedes that deadline and resets the remaining scan
+count; its step/release callbacks and3000–5999ms release wait retain RNG order.
+
+Async sound availability changes quote timing. Original phase3 consumes its
+random draw and marks action13 before the transport-out section, so this helper
+does not invent an end-of-scan disappearance. Initial transport occurs only at
+the source drawing boundary; the phase0→1 transition returns before it. Sound
+length, independent prop completion and transport presence are supplied helper
+contracts. Constructor resources, native masked composition and full director
+integration remain pending; the production presentation is still unchanged.
+
+```sh
+PYTHONPATH=tools:/path/to/unicorn python tools/spock_scan_oracle.py ORIGINAL \
+  --output /tmp/spock-scan.json
+node tests/startrek-spock-scan.mjs
+```
+
+Spock communicator component
+----------------------------
+
+`spockCommunicatorStep` translates original `7:0d3d`. Its348 source callbacks
+cover all three phases, sound availability, presence, both async flags,
+blocked/deadline boundaries and two complete controlled trajectories. The
+200ms pickup/setdown and940ms quote hold are literal source values. A chirp
+occurs at pickup frame3 only when async audio is available; the quote itself
+plays on either audio path. Quote-only and final departure callbacks return0
+even after changing state, as the original does. This does not imply that a
+modern host should skip the resulting dirty draw. Raster, transport and
+constructor ownership remain explicit integration contracts.

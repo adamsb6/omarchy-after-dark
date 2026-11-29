@@ -15,6 +15,7 @@ import struct
 from PIL import Image, ImageOps
 from adextract import extract, dib_to_bmp
 from adstartrek_actors import actor_data
+from adspock import spock_source_data
 from adkirk import attach_kirk_art
 from admission import mission_view, attach_mission_banks
 from adscotty import scotty_data
@@ -452,6 +453,7 @@ def export_metadata(source):
             attach_m5(source, path.parent, manifest)
             attach_food(source, path.parent, manifest)
         if original in ('MISSION', 'SPOCK'): manifest['actorData'] = actor_data(source / (original+'.AD'))
+        if original == 'SPOCK': manifest['spockSource'] = spock_source_data(source)
         if original == 'MISSION':
             manifest['missionSource'] = mission_view(source / 'MISSION.AD')
             attach_mission_banks(path.parent, manifest, brain_stretch)
@@ -544,6 +546,7 @@ def export(source):
             attach_m5(source, out, manifest)
             attach_food(source, out, manifest)
         if original in ('MISSION', 'SPOCK'): manifest['actorData'] = actor_data(source / (original+'.AD'))
+        if original == 'SPOCK': manifest['spockSource'] = spock_source_data(source)
         if original == 'MISSION':
             manifest['missionSource'] = mission_view(source / 'MISSION.AD')
             attach_mission_banks(out, manifest, brain_stretch)

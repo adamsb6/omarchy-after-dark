@@ -1706,6 +1706,27 @@
       }
       ctx.putImageData(pixels,0,0);return canvas;
     }
+    spockPathCreate(start,end,waves=1) {
+      // Original4:29d9/2ac2: integer cubic-free easing and table sine.
+      // The caller supplies constructor endpoints; no guessed release direction.
+      const word=value=>value<<16>>16,{spacing,amplitude}=this.data.spockSource.path;
+      return {start:start.map(word),end:end.map(word),steps:Math.abs(Math.trunc(word(start[0]-end[0])/spacing))+1,amplitude,waves:word(waves)};
+    }
+    spockPathPoint(path,index,mode,out) {
+      if(index>path.steps)return 1; // Original leaves the output point untouched.
+      const word=value=>value<<16>>16,div=(a,b)=>Math.trunc((a|0)/(b|0))|0,mul=Math.imul,
+        base=(a,b)=>{
+          const delta=word(b-a),numerator=mode===0?mul(delta,index):mode===-1?mul(mul(delta,index),index):mul(mul(delta,index),path.steps*2-index),
+            denominator=mode===0?path.steps:mul(path.steps,path.steps);
+          return word(a+div(numerator,denominator));
+        };
+      let angle=word(div(mul(word(path.waves<<7),index),path.steps)),negative=angle<0;
+      if(negative)angle=-angle;angle&=255;
+      if(angle>128){angle-=128;negative=!negative;}
+      let sine=angle===64?65536:this.data.spockSource.path.sineHalf[angle];if(negative)sine=-sine;
+      out[0]=base(path.start[0],path.end[0]);
+      out[1]=word(base(path.start[1],path.end[1])+div(sine,div(65536,path.amplitude)));return 0;
+    }
     spockDirectorChoose(state,now,events=[]) {
       // SPOCK5:1203 normal selection branch. Actor construction/readiness
       // remain explicit contracts until their individual controllers land.
@@ -1731,6 +1752,72 @@
         state.history=[action,...state.history.slice(0,19)];return 1;
       }
       throw new Error('Spock encounter selection exceeded bounded retry budget');
+    }
+    spockCommunicatorStep(state,now,events=[]) {
+      // Original7:0d3d returns0 for its quote-only and departure callbacks.
+      now>>>=0;if(now<state.deadline||state.blocked||state.drawingBlocked)return 0;
+      const word=n=>n<<16>>16;state.deadline=(now+200)>>>0;if(!state.present)events.push(['clear']);
+      let pose,force=1;
+      if(state.phase===0){
+        pose=state.frame;state.frame=word(state.frame+1);
+        if(state.frame===6){state.phase++;state.frame=0;}
+        if(state.frame===4&&state.asyncCapable&&state.chirpSound)events.push(['play',state.chirpSound]);force=0;
+      }else if(state.phase===1){
+        state.deadline=(now+940)>>>0;if(state.quoteSound)events.push(['play',state.quoteSound]);state.phase++;return 0;
+      }else if(state.phase===2){
+        pose=word(3-state.frame);
+        if(pose<0){events.push(['transport-out']);state.present=0;state.current=13;return 0;}
+        state.frame=word(state.frame+1);
+      }else throw new Error('Invalid original Spock communicator phase');
+      if(pose===0)events.push(['pose',0,0]);else for(let part=0;part<7;part++)events.push(['table',pose-1,part,force]);return 1;
+    }
+    spockScanStep(state,now,events=[]) {
+      // Original7:0454. The moving prop and raster requests remain contracts.
+      now>>>=0;if(state.blocked||state.drawingBlocked)return 0;
+      const word=n=>n<<16>>16,random=()=>{state.seed=(Math.imul(state.seed,0x015a4e35)+1)>>>0;return(state.seed>>>16)&32767;};
+      if(now>state.scanDeadline&&state.phase===1){
+        state.scanDeadline=(now+540)>>>0;if(state.scanSound&&state.asyncCapable)events.push(['play',state.scanSound]);
+      }
+      if(state.propActive){
+        state.remaining=5;
+        if(now>state.propDeadline){
+          events.push(['prop-step']);
+          if(state.propDone){
+            if(state.propReturning){state.propReturning=0;state.propDeadline=(now+random()%3000+3000)>>>0;events.push(['prop-release']);}
+            else state.propActive=0;
+          }
+        }
+      }
+      if(now<state.deadline)return 0;state.deadline=(now+200)>>>0;
+      if(!state.present)events.push(['clear']);let pose,force=1;
+      if(state.phase===0){
+        pose=state.frame;
+        if(state.frame===5){
+          state.frame=4;state.phase++;state.deadline=(now+100)>>>0;state.scanDeadline=(now+640)>>>0;
+          if(state.scanSound)events.push(['play',state.scanSound]);state.pulse=0;return 1;
+        }
+        state.frame=word(state.frame+1);force=0;
+      }else if(state.phase===1){
+        if(state.pulse){
+          state.deadline=(now+200)>>>0;pose=state.pulse===2?4:5;
+          if(state.pulse===3)state.pulse=-1;state.pulse=word(state.pulse+1);
+        }else{
+          state.deadline=(now+random()%600+600)>>>0;pose=random()%2?6:7;
+          if(random()%3===0)state.pulse=1;
+        }
+        const old=state.remaining;state.remaining=word(old-1);if(old<0&&state.pulse===0){state.phase++;state.frame=0;}
+      }else if(state.phase===2){
+        pose=word(4-state.frame);if(pose===3)events.push(['stop']);state.frame=word(state.frame+1);
+        if(state.frame===5){
+          state.phase++;if(state.asyncCapable&&state.quote&&state.quoteSound){state.deadline=(now+state.soundLength+200)>>>0;events.push(['play',state.quoteSound]);}
+        }
+      }else if(state.phase===3){
+        if(!state.asyncCapable&&state.quoteSound&&state.quote)events.push(['play',state.quoteSound]);
+        random();state.current=13;return 1;
+      }else throw new Error('Invalid original Spock scan phase');
+      state.pose=pose;
+      if(pose===0)events.push(['pose',0,0]);else for(let part=0;part<7;part++)events.push(['table',pose-1,part,force]);
+      if(!state.present){events.push(['transport']);state.present=1;}return 1;
     }
     spockWalkStep(state,now,events=[]) {
       // Original8:0643 action6. Post-constructor inputs and rendering/sound
