@@ -1,0 +1,34 @@
+{
+  "scope": "Original Tholian star initialization/blinking and cached-background/departure raster requests. Helpers await full scene activation.",
+  "sourceHashes": {
+    "THOLIAN.AD": "68ec713409db4250092cce22e08d9afb2f4d71fc36044f5c1f33a8df116fa0f2",
+    "AD_MOD.DLL": "dbed8f20d028f94420dba25b34fea97785901f5517911f2a70a8639a0b3f3306"
+  },
+  "source": "tools/trace_tholian_background.py",
+  "fixture": "tests/fixtures/tholian-background-source.json",
+  "fixtureSha256": "bf8f6744ffd8ef77303f7816d71075cb1c629c351fbab1ea0cb3fbf63af5960a",
+  "routines": {
+    "initializeStars": "2:2bb3",
+    "blink": "2:1014",
+    "restoreCacheStars": "2:10ef",
+    "departure": "2:1277",
+    "prepareCaches": "2:1417"
+  },
+  "profiles": 12,
+  "initialDrawsPerProfile": 800,
+  "smallStars": 250,
+  "largeStars": 25,
+  "blinkCallbacks": 6012,
+  "cacheBranches": 4,
+  "coverage": [
+    "Original viewport-relative x/y and active-bit draws, exact full PRNG states and ordered point/sprite requests.",
+    "Blink consumes one draw, suppresses protected-rectangle stars, toggles exact visible state with white/black point drawing.",
+    "Departure restores active stars into background cache, composites large-web cache, copies the Enterprise-covered region and requests unmasked static dissolve. The helper always returns false after that blocking request.",
+    "Clear Screen First and first-capture flags preserve the original copy/clear choices; the large-web mask resets white."
+  ],
+  "limits": [
+    "Synthetic raster requests use original5x5 star DIB bounds. Source AINF9x9 is a distinct animation-layout rectangle.",
+    "Native whole-scene pixels, original Sprite dirty-region scheduling, complete initialization and static dissolve pixel order/cadence remain separate qualifications.",
+    "No Windows or host API executes; the installed renderer needs neither originals nor research emulator."
+  ]
+}

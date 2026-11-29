@@ -1372,6 +1372,47 @@
         {kind:'masked-copy',canvas:'screen',fromCanvas:'cache-large',maskCanvas:'cache-large-mask',
           source,mask:source.slice(),rect:state.rect.slice()}];
     }
+    tholianStarsCreate(random,viewport) {
+      const state={random,small:[],active:[],large:[],events:[]},
+        point=()=>[viewport[0]+this.tholianRandom(random)%(viewport[2]-viewport[0]),viewport[1]+this.tholianRandom(random)%(viewport[3]-viewport[1])];
+      for(let i=0;i<250;i++){
+        const position=point(),on=this.tholianRandom(random)%2;state.small.push(position);state.active.push(on);
+        if(on)state.events.push({kind:'point',canvas:'screen',point:position.slice(),rgb:[65535,65535,65535]});
+      }
+      for(let i=0;i<25;i++){
+        const position=point();state.large.push(position);
+        state.events.push(this.tholianStarImage('screen',position));
+      }
+      return state;
+    }
+    tholianStarImage(canvas,point) {
+      return {kind:'masked-copy',canvas,sourceCanvas:'star-image',maskCanvas:'star-mask',source:[0,0,5,5],mask:[0,0,5,5],rect:[point[0],point[1],point[0]+5,point[1]+5]};
+    }
+    tholianStarBlink(state,protectedRect) {
+      const index=this.tholianRandom(state.random)%250,point=state.small[index],inside=(p,r)=>p[0]>=r[0]&&p[1]>=r[1]&&p[0]<r[2]&&p[1]<r[3];
+      if(inside(point,protectedRect))return [];
+      const value=state.active[index]?0:65535;state.active[index]=state.active[index]?0:1;
+      return [{kind:'point',canvas:'screen',point:point.slice(),rgb:[value,value,value]}];
+    }
+    tholianCacheDeparture(stars,cache,spriteRect) {
+      const inside=p=>p[0]>=cache[0]&&p[1]>=cache[1]&&p[0]<cache[2]&&p[1]<cache[3],
+        relative=p=>[p[0]-cache[0],p[1]-cache[1]],events=[];
+      for(let i=0;i<250;i++)if(stars.active[i]&&inside(stars.small[i]))events.push({kind:'point',canvas:'cache-small',point:relative(stars.small[i]),rgb:[65535,65535,65535]});
+      for(const point of stars.large)if(inside(point))events.push(this.tholianStarImage('cache-small',relative(point)));
+      const all=[0,0,cache[2]-cache[0],cache[3]-cache[1]],zero=[0,0,spriteRect[2]-spriteRect[0],spriteRect[3]-spriteRect[1]],source=spriteRect.map((value,i)=>value-cache[i%2]);
+      events.push({kind:'masked-copy',canvas:'cache-small',sourceCanvas:'cache-large',maskCanvas:'cache-large-mask',source:all.slice(),mask:all.slice(),rect:all.slice()},
+        {kind:'copy',canvas:'cache-large',sourceCanvas:'cache-small',source,rect:zero.slice()},
+        {kind:'dissolve',canvas:'screen',sourceCanvas:'cache-large',maskCanvas:null,rect:spriteRect.slice(),source:zero.slice(),mask:zero.slice(),fill:0});
+      return {result:0,events,seed:stars.random.seed};
+    }
+    tholianCachePrepare(state,clear,cache) {
+      const rect=[0,0,cache[2]-cache[0],cache[3]-cache[1]],events=[];
+      if(clear||state.captured)events.push({kind:'fill',canvas:'cache-small',rect:rect.slice(),rgb:[0,0,0]});
+      else {events.push({kind:'copy',canvas:'cache-small',sourceCanvas:'screen',source:cache.slice(),rect:rect.slice()});state.captured=1;}
+      events.push({kind:'fill',canvas:'cache-large',rect:rect.slice(),rgb:[0,0,0]},
+        {kind:'raster',canvas:'cache-large-mask',rect:rect.slice(),rop:0xff0062});
+      return events;
+    }
     tholianMeshCreate(seedState) {
       return {random:seedState,x:10,xCount:0,diagonal:0,diagonalCount:0};
     }
