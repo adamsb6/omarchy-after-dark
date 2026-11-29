@@ -1,0 +1,33 @@
+{
+  "sourceHashes": {
+    "SPOCK.AD": "080ac3c72daeba2f9e85c38cdf2134e8b1e486688f2df3157ef8dc82cdce469f",
+    "AD_MOD.DLL": "dbed8f20d028f94420dba25b34fea97785901f5517911f2a70a8639a0b3f3306"
+  },
+  "guest": "Windows for Workgroups3.11, Cirrus640x4808bpp, fontcaching0/devicebitmapoff, QEMU TCG icount7",
+  "method": "Natural original selection; hardware-only breakpoint at loaded SPOCK4:10c2, before prologue. No original code or stack mutation. RSP detach clears breakpoint.",
+  "observation": {
+    "stackWords": [
+      9623,
+      4431
+    ],
+    "direction": -1,
+    "fromPoint": [
+      690,
+      13
+    ],
+    "target": [
+      116,
+      98
+    ],
+    "passes": 3
+  },
+  "artifacts": {
+    "ctorScreenshotSha256": "790c8ee1354c3f0f16cd2b82601f3b9a52d361794bc407c0f649f71157bcf28a"
+  },
+  "limits": [
+    "One native constructor; not a claim of stable selector order across installations.",
+    "Source undefined comparison is declared input; toward-target is an explicit portable inference agreeing with this case.",
+    "No complete native trajectory/pixel/RNG/audio comparison; delayed first capture had already advanced to subsequent actions.",
+    "Private addresses/memory/disk images and screenshots are not shipped."
+  ]
+}

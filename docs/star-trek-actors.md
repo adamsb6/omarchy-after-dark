@@ -881,3 +881,40 @@ master requests a figure move and background validation only after the actor
 returns and both transport guards are clear. Actor updates/selection and
 XDissolve Time return declared callback results in this wrapper proof. These
 components remain inactive until the complete actor/graphics binder is ready.
+
+
+Spock phaser controller and figure event binding
+-----------------------------------------------
+
+`spockPhaserCreate`, `spockPhaserFire` and `spockPhaserStep` translate original
+`8:16cd/1a13/2146/2311`. The128 constructors and3,188 updates cover32 complete
+trajectories, both directions, absent/present figures, sound-load failure,
+async playback,1/3/4/8-bit branches and offset viewports. They retain the
+original aiming rows, initial pose,200/100ms clocks, priming callback,
+2–3-burst counter,880ms burst hold, seven color bands, repeated-shot count and
+final departure coin. The absent-figure placement also retains the original
+right-minus-right comparison quirk and its otherwise discarded random draw.
+
+The source's130×130 burn/cloud mask consumes260 shared random draws at each
+initialization. Polygon points and line endpoints come directly from source
+constants, with original signed-word arithmetic and facing. Each callback
+records every pen/mode/origin change, capture, polygon/line request, masked
+copy and original8:0000 ternary-composition request in order. Low-color mode
+uses a separate1-bit gray canvas and an additional brightness draw; it does
+not reuse the high-color branch. Old pen color/mode are restored.
+
+Successful canvas allocation, supplied figure-bottom/pose services, min/max
+polygon bounds and supplied canonical
+palette-roundtrip colors are explicit oracle services. Windows GDI endpoints,
+clipping, brush realization and8:0000's ternary-ROP pixels are not qualified by
+this controller proof. In particular, its supplied `quantizedColor` is not a
+claim that native palette matching has been recovered. Whole-scene transport,
+shared scheduling and backing-store pixels remain integration work; these
+new helpers are inactive.
+
+`spockSpriteApply` consumes actor edits immediately, preserving dependencies
+between table requests, direct bank/image writes and later rectangle centers.
+The5,133 original sprite operations and1,924 phaser-walk graph callbacks now
+exercise that shared consumer. Flying-lyre arm offsets affect source slot4;
+phaser carrying modifies slots5 and9. The complete binder will use the same
+ordered consumer rather than reassembling independent posed pictures.

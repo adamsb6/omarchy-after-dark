@@ -184,3 +184,42 @@ controller tests. A null/failed sound load stays silent.
 ```sh
 node tests/startrek-spock-walk-ctor.mjs
 ```
+
+## Flying lyre
+
+`spockLyrePropCreate/Start/Step/Hide` recover `4:0d49/10c2/11c0/13af`.
+The26×55 bank7/frame1 lyre follows the original10-pixel path spacing,
+75-pixel amplitude, random one/two-wave path,45ms gate and pass counter.
+Intermediate passes are linear; the final approach eases. After a completed
+intermediate path the source skips point0 of the replacement path. Hiding
+preserves the timer, pass and path state. No replacement fixed-duration flight
+is used.
+
+The original `4:1100` compares two stack locals **before initializing them**.
+The portable implementation requires an explicit direction for the primitive.
+The graph's default `toward-target` policy chooses the sign of destinationX−
+sourceX. This is a compatibility choice, supported by one observed native
+right-to-left constructor, not an original-defined endpoint rule. The native
+case compared heap/stack selector values and chose−1; the private arithmetic
+emulator's different selectors would have chosen+1. Fixtures therefore test
+both explicit signs as inputs and never infer native direction from emulator
+addresses. See `star-trek-lyre-native.json` for the observation and its limits.
+
+`spockLyreGraphCreate/Step` call the actual prop initialization/update at the
+original outer actor call sites. Prop initialization consumes its random draws
+**before** the phrase-row/head-turn choices. The shared-stream constructor
+fixtures cover216 cases; the graph covers13,446 callbacks over18 completed
+trajectories, alongside5,436 primitive states and18 completed primitive paths.
+The original constructor placement/mirroring, phase/readiness, request order,
+phrase timers and direct figure writes are tested. Native dirty-region counts,
+bitmap composition and exact host callback cadence remain outside these proofs.
+
+```sh
+node tests/startrek-spock-lyre-prop.mjs
+node tests/startrek-spock-lyre-ctor.mjs
+node tests/startrek-spock-lyre-graph.mjs
+```
+
+The corresponding optional Python tests regenerate the comparisons from the
+hash-qualified original media. The graph fixture is compressed JSON; raw guest
+memory, images, executables and disk clones stay outside the repository.

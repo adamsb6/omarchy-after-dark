@@ -1993,6 +1993,21 @@
       else if(distance>20)selector=dx>0?3:1;else selector=0;
       this.spockSpritePose(figure,selector,1);return selector;
     }
+    spockSpriteApply(figure,event) {
+      // Consume ordered actor edits immediately: later centers/offsets can
+      // depend on a rectangle produced by an earlier table request.
+      const [kind,a,b,c,d]=event,word=n=>n<<16>>16;
+      if(kind==='clear')this.spockSpriteClear(figure);
+      else if(kind==='pose')this.spockSpritePose(figure,a,b);
+      else if(kind==='table')this.spockSpriteTable(figure,a,b,c,d);
+      else if(kind==='look')this.spockSpriteLook(figure,a,b);
+      else if(kind==='part-center')this.spockSpriteCenter(figure,a,b,c);
+      else if((kind==='bank'||kind==='image')&&Number.isInteger(a)&&Number.isInteger(b)){
+        if(a<0||a>=10)throw new RangeError('Invalid original Spock part slot');figure[kind==='bank'?'banks':'images'][a]=word(b);
+      }else if(kind==='rect'&&Number.isInteger(a)&&Array.isArray(b))figure.rects[a]=b.map(word);
+      else if(kind==='offset-arm')figure.rects[4]=figure.rects[4].map((value,i)=>word(value+(i%2===0?a:b)));
+      else return false;return true;
+    }
     spockSpritePaint(g,figure) {
       const data=this.data.actorData;g.save();g.imageSmoothingEnabled=false;
       for(let slot=0;slot<10;slot++){
@@ -2037,15 +2052,84 @@
       if(random()%4===0){state.horta.mode=4;state.horta.motionDeadline=0;state.horta.moving=1;state.phase=4;state.frame=4;}
       state.deadline=(now+1500)>>>0;
     }
-    spockLyreCreate(state,now,events=[]) {
+    spockLyreCreate(state,now,events=[],actors={}) {
       // Original7:19a5. Mirroring and the prop constructor remain raster services.
       const word=n=>n<<16>>16,random=()=>{state.seed=(Math.imul(state.seed,0x015a4e35)+1)>>>0;return(state.seed>>>16)&32767;};
-      if(state.direction===1){for(let bank=0;bank<7;bank++)events.push(['mirror-bank',bank]);state.direction=-1;}
-      state.propActive=1;if(!state.present){events.push(['clear']);this.spockPlace(state);}
-      state.phase=0;state.frame=0;state.sounds=[1506,1507,1508].map(cue=>{events.push(['load-sound',cue]);return state.soundAvailable?cue:0;});
-      state.lengths=[3010,1580,940];events.push(['construct-prop']);
+      if(state.direction===1){if(actors.mirror)actors.mirror(state,events);else{for(let bank=0;bank<7;bank++)events.push(['mirror-bank',bank]);state.direction=-1;}}
+      state.propActive=1;if(!state.present){events.push(['clear']);if(actors.place)actors.place(state,events);else this.spockPlace(state);}
+      state.phase=0;state.frame=0;state.sounds=[1506,1507,1508].map(cue=>{events.push(['load-sound',cue]);return actors.loadSound?actors.loadSound(cue,state):(state.soundAvailable?cue:0);});
+      state.lengths=[3010,1580,940];events.push(['construct-prop']);if(actors.createProp)state.prop=actors.createProp(state,events);
       const [left,,right]=state.viewport,from=[Math.trunc(word(right+left)/2)>state.x?word(right+50):word(left-50),state.y],to=[word(state.x-6),word(state.y+85)];
-      events.push(['prop-start',from,to,1+random()%3]);state.phraseIndex=0;state.phraseRow=random()%5;state.headTurn=random()%2;state.armSwung=state.headTurn;state.deadline=(now+1500)>>>0;
+      const passes=1+random()%3;events.push(['prop-start',from,to,passes]);if(actors.propStart)actors.propStart(state,from,to,passes,events);
+      state.phraseIndex=0;state.phraseRow=random()%5;state.headTurn=random()%2;state.armSwung=state.headTurn;state.deadline=(now+1500)>>>0;
+    }
+    spockPhaserCreate(state,now,events=[]) {
+      // Original8:16cd/1a13. All offscreen allocations succeed in the modern
+      // renderer; their palette conversion remains a caller-supplied service.
+      const word=n=>n<<16>>16,rand=()=>{state.seed=(Math.imul(state.seed,0x015a4e35)+1)>>>0;return(state.seed>>>16)&32767;},data=this.data.spockSource.phaser;
+      state.frame=state.phase=state.aim=state.bursts=state.shade=state.primed=0;state.shotDeadline=0;
+      if(!state.present){
+        const [left,top,right,bottom]=state.viewport,x=state.direction===1?word(left+150):Math.trunc(word(word(left+150)+word(right-150))/2),
+          minY=word(top+10),maxY=word(bottom-Math.trunc(state.marginY/2)),dy=maxY>minY?word(maxY-minY):1;
+        rand();state.x=x;state.y=word(minY+rand()%dy);events.push(['clear']);
+      }
+      state.remaining=1+rand()%3;state.beamColor=state.depth>=4?[59000,15000,15000]:[65535,65535,65535];
+      state.polygons=data.polygons.map((points,i)=>points.map(([x,y])=>[word(state.x+word(state.direction*word(x+data.centers[i][0]))),word(state.y+word(y+data.centers[i][1]))]));
+      const bounds=points=>[Math.min(...points.map(p=>p[0])),Math.min(...points.map(p=>p[1])),Math.max(...points.map(p=>p[0])),Math.max(...points.map(p=>p[1]))],rects=state.polygons.map(bounds);
+      state.maskRect=[0,0,Math.max(...rects.map(r=>r[2]-r[0])),Math.max(...rects.map(r=>r[3]-r[1]))];state.burnRect=[0,0,0,0];state.color=[0,0,0];
+      state.line=[[word(state.x+word(state.direction*word(data.centers[0][0]+75))),word(state.y+data.centers[0][1])],[word(state.x+word(state.direction*word(data.centers[0][0]+9))),word(state.y+data.centers[0][1])]];
+      state.canvasPens=Array.from({length:state.depth<4?5:4},()=>[0,0,0]);state.canvasModes=Array(state.canvasPens.length).fill(0);
+      if(state.depth<4)events.push(['begin',4],['gray',4,100],['end',4]);
+      events.push(['load-sound',1902]);state.phaserSound=state.soundAvailable?1902:0;state.deadline=(now+1500)>>>0;state.lastPhaserPoint=[state.x,state.y];
+    }
+    spockPhaserFire(state,now,events=[],graphics={}) {
+      const word=n=>n<<16>>16,rand=()=>{state.seed=(Math.imul(state.seed,0x015a4e35)+1)>>>0;return(state.seed>>>16)&32767;};
+      if(state.frame===0){state.aim=rand()%4;state.shade=state.primed=0;}
+      const pose=this.data.actorData.phaserAimRows[state.aim][state.frame];
+      if(pose<0){state.remaining=word(state.remaining-1);state.frame=0;if(state.remaining<=0)state.phase=word(state.phase+1);return -1;}
+      if(pose!==5&&pose!==6){state.frame=word(state.frame+1);return pose;}
+      state.deadline=(now+100)>>>0;if(!state.primed){state.deadline=0;state.primed=1;return pose;}
+      const color=(id,rgb)=>{state.canvasPens[id]=rgb.slice();events.push(['color',id,rgb.slice()]);},mode=(id,value)=>{state.canvasModes[id]=value;events.push(['mode',id,value]);},
+        begin=id=>events.push(['begin',id]),end=id=>events.push(['end',id]),origin=(id,xy)=>events.push(['origin',id,xy]),
+        copy=(id,from,a,b)=>events.push(['copy',id,from,a.slice(),b.slice()]),composite=id=>events.push(['composite',1,id,[0,0,130,130],state.burnRect.slice()]),
+        oldColor=state.canvasPens[0].slice(),oldMode=state.canvasModes[0],zero=[0,0,130,130];
+      if(state.shade===0){
+        const left=word(state.x+word(state.direction*200)-65),top=word(state.y-65+(state.aim<2?-30:16));state.burnRect=[left,top,word(left+130),word(top+130)];
+        state.bursts=rand()%2+2;const raw=[rand()%15000,rand()%8000,rand()%10000];state.color=(graphics.quantize?graphics.quantize(raw,state):state.quantizedColor).slice();
+        const cloud=[];this.spockCloudMaskCommands(zero,zero,state,cloud);
+        for(const event of cloud)events.push(event[0]==='fill'?['fill',1,event[1]]:[event[0],1,...event.slice(1)]);
+        state.canvasPens[1]=[0,0,0];
+        const polygon=state.polygons[state.aim<2?1:0],xs=polygon.map(p=>p[0]),ys=polygon.map(p=>p[1]);state.maskRect=[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)];
+        begin(3);origin(3,[-state.maskRect[0],-state.maskRect[1]].map(word));mode(3,0);color(3,[0,0,0]);copy(3,0,state.maskRect,state.maskRect);color(3,state.color);mode(3,1);composite(3);end(3);
+        begin(1);color(1,[65535,65535,65535]);origin(1,[-state.burnRect[0],-state.burnRect[1]].map(word));events.push(['polygon',1,polygon.map(p=>p.slice())]);origin(1,[0,0]);color(1,[0,0,0]);end(1);
+        state.shotDeadline=0;mode(0,0);color(0,state.beamColor);events.push(['polygon',0,polygon.map(p=>p.slice())]);if(state.aim>=2)events.push(['line',0,...state.line.map(p=>p.slice())]);
+      }
+      const shade=state.shade,red=Math.trunc(60000*shade/7)+100,green=Math.trunc(7000*shade/7)+100,
+        flicker=[red,green,green].map(value=>{const divisor=Math.trunc(value/5);if(!divisor)throw new RangeError('Original Spock phaser color divisor is zero');return value-rand()%divisor;});
+      if(state.depth<4){
+        begin(4);const gray=Math.trunc(65535*shade/7)+10,level=gray-rand()%(Math.trunc(gray/3)+1);mode(4,0);color(4,[level,level,level]);events.push(['fill',4,zero]);color(4,[0,0,0]);mode(4,5);copy(4,1,zero,zero);end(4);
+        color(0,state.depth>2?this.data.spockSource.phaser.lineColor:[0,0,0]);mode(0,0);events.push(['copy-mask',0,4,1,zero,zero,state.burnRect.slice()]);
+      }else{color(0,flicker);mode(0,1);composite(0);}
+      if(now<state.shotDeadline)state.shade=Math.min(word(state.shade+1),6);
+      else{
+        state.bursts=word(state.bursts-1);
+        if(state.bursts>0){state.shotDeadline=(now+880)>>>0;if(state.phaserSound&&(state.shade!==0||state.asyncCapable))events.push(['play',state.phaserSound]);state.shade=Math.min(word(state.shade+1),6);}
+        else{
+          color(0,state.color);mode(0,1);composite(0);color(0,[0,0,0]);mode(0,0);copy(0,3,state.maskRect,state.maskRect);state.shade=state.primed=0;state.frame=word(state.frame+1);
+        }
+      }
+      color(0,oldColor);mode(0,oldMode);return -1;
+    }
+    spockPhaserStep(state,now,events=[],graphics={}) {
+      now>>>=0;if(now<state.deadline||state.blocked||state.drawingBlocked)return 0;
+      const word=n=>n<<16>>16,rand=()=>{state.seed=(Math.imul(state.seed,0x015a4e35)+1)>>>0;return(state.seed>>>16)&32767;};
+      state.deadline=(now+200)>>>0;let pose,depart=false;
+      if(state.phase===0){pose=state.frame;if(state.frame===0)events.push(['clear']);if(state.frame===3){state.phase++;state.frame=0;return 1;}state.frame=word(state.frame+1);}
+      else if(state.phase===1){pose=this.spockPhaserFire(state,now,events,graphics);if(pose<0)return 1;}
+      else if(state.phase===2){pose=word(3-state.frame);if(state.frame===3){depart=rand()%6===0||state.figureBottom>=state.viewport[3];state.current=13;}state.frame=word(state.frame+1);}
+      else throw new Error('Invalid original Spock phaser phase');
+      if(pose===0)events.push(['pose',0,0]);else for(let part=0;part<7;part++)events.push(['table','phaser',pose-1,part,1]);
+      if(!state.present){events.push(['transport']);state.present=1;}if(depart){events.push(['transport-out']);state.present=0;}return 1;
     }
     spockTransport(state,operation,now,events=[]) {
       // Original5:18bd/1c69/1d79/1eac. Raster/backing-store services consume
@@ -2359,6 +2443,7 @@
       // Original7:2f44. Nested actor constructors are explicit requests; their
       // own initialization must be performed by the unified caller in order.
       const word=n=>n<<16>>16,random=()=>{state.seed=(Math.imul(state.seed,0x015a4e35)+1)>>>0;return(state.seed>>>16)&32767;};
+      if(state.viewport?.length===4)[state.left,,state.width,state.height]=state.viewport;
       state.arrive=+!state.present;if(state.arrive){if(actors.place)actors.place(state,events);else events.push(['point']);events.push(['clear']);state.present=1;}
       events.push(['construct-scan']);actors.createScan?.(state,now,events);
       events.push(['construct-nomad']);actors.createNomad?.(state,now,events);
@@ -2416,12 +2501,62 @@
       if(state.draw){prop.seed=state.seed;prop.depth=state.depth;this.spockNomadDrawStep(prop,now,events);state.seed=prop.seed;delete prop.seed;delete prop.depth;}
       delete prop.path;delete state.propPoint;return result;
     }
-    spockLyreStep(state,now,events=[]) {
+    spockLyrePropCreate(state,events=[]) {
+      // Original4:0d49 initializes bank7/frame1 (3301),26x55 offscreen.
+      const word=n=>n<<16>>16,[,,right,bottom]=state.viewport,rect=[right,bottom,word(right+26),word(bottom+55)];
+      events.push(['add-lyre',rect]);return {x:0,y:0,remaining:0,direction:0,deadline:0,index:0,start:[0,0],target:[0,0],rect,viewport:state.viewport.slice()};
+    }
+    spockLyreGraphCreate(state,now,events=[],actors={}) {
+      // Portable policy for undefined original stack inputs, supported by
+      // one native right-to-left constructor observation, not a source rule.
+      state.legacyDirection??='toward-target';
+      return this.spockLyreCreate(state,now,events,{...actors,
+        createProp:()=>this.spockLyrePropCreate(state,events),
+        propStart:(_,from,to,passes)=>{
+          const direction=state.legacyDirection==='toward-target'?(to[0]>from[0]?1:-1):state.legacyDirection;
+          this.spockLyrePropStart(state.prop,from,to,passes,direction,state);
+        }
+      });
+    }
+    spockLyrePropStart(prop,start,target,passes,legacyDirection,randomState) {
+      // Original4:10c2 compares uninitialized caller stack words. Its result
+      // must be supplied explicitly; emulator selector order is not evidence
+      // for the native direction. Subsequent controller/path operations are
+      // source-qualified separately from the native bitmap compositor.
+      if(legacyDirection!==-1&&legacyDirection!==1)throw new RangeError('Flying lyre requires an explicit legacy start direction');
+      const word=n=>n<<16>>16,random=()=>{randomState.seed=(Math.imul(randomState.seed,0x015a4e35)+1)>>>0;return(randomState.seed>>>16)&32767;},
+        [left,,right,bottom]=prop.viewport;
+      prop.start=start.slice();prop.target=target.slice();prop.direction=legacyDirection;prop.remaining=passes;prop.index=0;
+      const end=passes===1?target.slice():[legacyDirection===1?word(right+50):word(left-50),random()%bottom];
+      prop.path=this.spockPathCreate(start,end,1+random()%2,10);
+    }
+    spockLyrePropStep(prop,now,randomState,events=[]) {
+      // Original4:11c0: final approach eases, other passes are linear.
+      if(prop.remaining<=0)return 1;now>>>=0;if(now<prop.deadline)return 0;prop.deadline=(now+45)>>>0;
+      const word=n=>n<<16>>16,random=()=>{randomState.seed=(Math.imul(randomState.seed,0x015a4e35)+1)>>>0;return(randomState.seed>>>16)&32767;},
+        point=[prop.x,prop.y],[left,,right,bottom]=prop.viewport;
+      if(this.spockPathPoint(prop.path,prop.index,prop.remaining===1?1:0,point)){
+        prop.remaining=word(prop.remaining-1);
+        if(prop.remaining){
+          prop.direction=word(-prop.direction);prop.index=0;
+          const start=[prop.direction===-1?word(right+50):word(left-50),random()%bottom],
+            end=prop.remaining===1?prop.target.slice():[prop.direction===1?word(right+50):word(left-50),random()%bottom];
+          prop.path=this.spockPathCreate(start,end,1+random()%2,10);
+        }
+      }
+      prop.index=(prop.index+1)>>>0;[prop.x,prop.y]=point;this.spockNomadCenter(prop,events);return 0;
+    }
+    spockLyrePropHide(prop,events=[]) {
+      // Original4:13af leaves the timer and pass state alone.
+      const word=n=>n<<16>>16,[,,right,bottom]=prop.viewport,w=word(prop.rect[2]-prop.rect[0]),h=word(prop.rect[3]-prop.rect[1]);
+      prop.rect=[right,bottom,word(right+w),word(bottom+h)];events.push(['move',prop.rect.slice()]);
+    }
+    spockLyreStep(state,now,events=[],actors={}) {
       // Original7:1f11. Look/flight and sprite requests are declared contracts.
       now>>>=0;const word=n=>n<<16>>16,data=this.data.actorData,
         random=()=>{state.seed=(Math.imul(state.seed,0x015a4e35)+1)>>>0;return(state.seed>>>16)&32767;};
       if(state.propActive&&!state.blocked&&!state.drawingBlocked&&state.present&&(state.frame!==0||state.phase!==0)){
-        events.push(['prop-step']);if(state.propDone){
+        events.push(['prop-step']);if(actors.propStep?actors.propStep(state,now,events):state.propDone){
           if(state.phase===0){state.phase=1;state.frame=1;}
           if(state.phase===4){state.phase=5;state.frame=0;}
         }
@@ -2430,7 +2565,7 @@
       state.deadline=(now+175)>>>0;let selector=-1,depart=false;
       if(state.phase===0){if(state.frame===0)events.push(['clear']);events.push(['look',...state.propPoint]);state.frame=word(state.frame+1);}
       else if(state.phase===1){
-        if(state.frame===2&&state.propActive){state.propActive=0;events.push(['prop-update']);}
+        if(state.frame===2&&state.propActive){state.propActive=0;events.push(['prop-update']);if(actors.propHide)actors.propHide(state,events);}
         selector=state.frame;state.frame=word(state.frame+1);if(state.frame>8){state.frame=0;state.phase++;}
       }else if(state.phase===2){
         events.push(['clear']);for(let part=0;part<6;part++)events.push(['table','lyre',1,part,1]);
@@ -2448,7 +2583,8 @@
           if(random()%6===0){depart=true;state.current=13;}
           else{
             const margin=Math.trunc(word(state.width)/10),y=word(state.y+margin-random()%(margin*2)),x=random()%2?-40:word(state.width+40),from=[word(state.x-6),word(state.y+85)];
-            events.push(['prop-start',from,[x,y],1]);state.propActive=1;state.frame=0;state.phase++;events.push(['prop-step'],['look',...from]);
+            events.push(['prop-start',from,[x,y],1]);if(actors.propStart)actors.propStart(state,from,[x,y],1,events);
+            state.propActive=1;state.frame=0;state.phase++;events.push(['prop-step']);if(actors.propStep)actors.propStep(state,now,events);events.push(['look',...from]);
           }
         }
       }else if(state.phase===4)events.push(['look',...state.propPoint]);
@@ -2459,6 +2595,20 @@
       else if(selector>=0){events.push(['pose',data.lyreHandFrames[selector],1]);state.heldBank=7;events.push(['bank',9,7]);state.heldFrame=1;events.push(['image',9,1],['part-center',9,...data.lyreHandCenters[selector]]);}
       if(!state.present){events.push(['pose',0,0],['transport']);state.present=1;}
       if(depart){events.push(['transport-out']);state.present=0;}return 1;
+    }
+    spockLyreGraphStep(state,now,events=[]) {
+      // Original7:1f11 +4:10c2/11c0/13af share the module random stream.
+      // The legacy comparison policy is explicit: native Start reads two
+      // uninitialized stack words, unrelated to its endpoint coordinates.
+      const prop=state.prop;
+      return this.spockLyreStep(state,now,events,{
+        propStep:()=>{const result=this.spockLyrePropStep(prop,now,state,events);state.propPoint=[prop.x,prop.y];return result;},
+        propHide:()=>this.spockLyrePropHide(prop,events),
+        propStart:(_,from,to,passes)=>{
+          const direction=state.legacyDirection==='toward-target'?(to[0]>from[0]?1:-1):state.legacyDirection;
+          this.spockLyrePropStart(prop,from,to,passes,direction,state);
+        }
+      });
     }
     spockMeldStep(state,now,events=[]) {
       // Original7:1336, including its independently scheduled Horta and scan.
@@ -2597,6 +2747,7 @@
       // its discarded random coin and doubled-X target are source behavior.
       const word=n=>n<<16>>16,random=()=>{state.seed=(Math.imul(state.seed,0x015a4e35)+1)>>>0;return(state.seed>>>16)&32767;},
         [left,,right]=state.viewport,direction=state.direction;
+      state.left=left;state.width=right;
       state.boundaryMargin=Math.trunc(this.data.bitmaps['3276'].w/2)+10;state.pattern=random()%4;state.phase=0;state.frame=0;state.carryQuoted=0;
       const cue=state.current===6?1004:1200;events.push(['load-sound',cue]);state.walkSound=state.soundAvailable?cue:0;
       if(state.current===6){
@@ -2685,15 +2836,7 @@
       const figure=state.figure;let applied=0;
       const apply=()=>{
         figure.x=state.x;figure.y=state.y;figure.direction=state.direction;
-        for(;applied<events.length;applied++){
-          const [kind,...args]=events[applied];
-          if(kind==='pose')this.spockSpritePose(figure,...args);
-          else if(kind==='table')this.spockSpriteTable(figure,...args);
-          else if(kind==='clear')this.spockSpriteClear(figure);
-          else if(kind==='image')figure.images[args[0]]=args[1];
-          else if(kind==='bank')figure.banks[args[0]]=args[1];
-          else if(kind==='rect')figure.rects[args[0]]=args[1].slice();
-        }
+        for(;applied<events.length;applied++)this.spockSpriteApply(figure,events[applied]);
       };
       const result=this.spockWalkStep(state,now,events,{
         carryArm:(_,out)=>{apply();out.push(['rect',5,this.spockWalkPhaserArm(figure).slice()]);},

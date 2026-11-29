@@ -5,11 +5,8 @@ const sim=new window.AfterDarkStarTrek({}),proof=read('tests/fixtures/spock-spri
 for(const {input,ops,outputs}of proof.rows){
  const figure=structuredClone(input);
  for(let i=0;i<ops.length;i++){
-  const op=ops[i];if(op.kind==='pose')sim.spockSpritePose(figure,op.selector,op.mirror);
-  else if(op.kind==='look')sim.spockSpriteLook(figure,op.x,op.y);
-  else if(op.kind==='table')sim.spockSpriteTable(figure,op.table,op.column,op.slot,op.resolve);
-  else if(op.kind==='center')sim.spockSpriteCenter(figure,op.slot,op.x,op.y);else if(op.kind==='clear')sim.spockSpriteClear(figure);
-  else throw new Error('Unknown source fixture operation');
+  const op=ops[i],event=op.kind==='pose'?['pose',op.selector,op.mirror]:op.kind==='look'?['look',op.x,op.y]:op.kind==='table'?['table',op.table,op.column,op.slot,op.resolve]:op.kind==='center'?['part-center',op.slot,op.x,op.y]:op.kind==='clear'?['clear']:null;
+  assert.ok(event&&sim.spockSpriteApply(figure,event),'Unknown source figure operation');
   assert.deepEqual(JSON.parse(JSON.stringify({banks:figure.banks,images:figure.images,rects:figure.rects,bounds:sim.spockSpriteBounds(figure)})),outputs[i],JSON.stringify({input,op,index:i}));calls++;
  }
 }
