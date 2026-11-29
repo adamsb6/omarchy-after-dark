@@ -25,35 +25,73 @@ class GuiTests : public QObject {
         return nullptr;
     }
 private slots:
-    void touchpadUsesNativePixelAndMomentumScrolling() {
-        QQmlApplicationEngine engine;
-        engine.load(QUrl::fromLocalFile(qEnvironmentVariable("AFTER_DARK_TEST_ROOT")+"/tests/ScrollProbe.qml"));
-        QVERIFY(!engine.rootObjects().isEmpty()); auto win=qobject_cast<QQuickWindow *>(engine.rootObjects().first()); QVERIFY(win);
-        auto list=win->findChild<QQuickItem *>("scroll-probe"); QVERIFY(list); QTest::qWait(100);
-        list->setProperty("contentY",1000.0); QTest::qWait(50);
-        QPointingDevice touchpad("test touchpad",1234,QInputDevice::DeviceType::TouchPad,QPointingDevice::PointerType::Finger,
-            QInputDevice::Capability::Position|QInputDevice::Capability::Scroll,2,0);
-        ulong wheelTimestamp=1000;
-        auto wheel=[&](int pixels,Qt::ScrollPhase phase) {
-            const QPointF point(150,200);
-            QWheelEvent event(point,win->mapToGlobal(point.toPoint()),QPoint(0,pixels),QPoint(0,pixels/4),
-                Qt::NoButton,Qt::NoModifier,phase,false,Qt::MouseEventSynthesizedBySystem,&touchpad);
-            event.setTimestamp(wheelTimestamp); wheelTimestamp+=16;
-            QCoreApplication::sendEvent(win,&event); QCoreApplication::processEvents();
-        };
-        wheel(0,Qt::ScrollBegin);
-        // Flickable deliberately applies its drag threshold at gesture start.
-        // Measure the established gesture after that threshold, not the warm-up.
-        for(int i=0;i<3;i++){wheel(-32,Qt::ScrollUpdate);QTest::qWait(16);}
-        const qreal start=list->property("contentY").toReal();
-        for(int i=0;i<5;i++){wheel(-32,Qt::ScrollUpdate);QTest::qWait(16);}
-        const qreal direct=list->property("contentY").toReal();
-        QVERIFY2(qAbs(direct-start-160)<=2,qPrintable(QString("Five 32px touchpad updates moved %1 px").arg(direct-start)));
-        wheel(-24,Qt::ScrollMomentum); wheel(-12,Qt::ScrollMomentum); wheel(0,Qt::ScrollEnd);
-        QTest::qWait(100); QVERIFY(list->property("contentY").toReal()>=direct);
-        const qreal maximum=list->property("originY").toReal()+list->property("contentHeight").toReal()-list->height();
-        list->setProperty("contentY",maximum-10); wheel(0,Qt::ScrollBegin); wheel(-100,Qt::ScrollUpdate); wheel(0,Qt::ScrollEnd);
-        QTest::qWait(200); QVERIFY(list->property("contentY").toReal()<=maximum+1);
+    void trackpadScrollsImmediatelyInTheFullPanel() {
+        const auto root=qEnvironmentVariable("AFTER_DARK_TEST_ROOT"); QTemporaryDir dir;
+        Backend backend(root,dir.filePath("settings.json"),nullptr,{"python3",root+"/tests/fake_integration.py","--state",dir.filePath("idle.json")});
+        Theme theme(dir.path()); Translator translator(dir.filePath("language")); Content content(root);
+        auto profile=QQuickWebEngineProfile::defaultProfile(); profile->installUrlSchemeHandler("afterdark",&content);
+        {
+            QQmlApplicationEngine engine; engine.rootContext()->setContextProperty("backend",&backend);
+            engine.rootContext()->setContextProperty("theme",&theme); engine.rootContext()->setContextProperty("translator",&translator);
+            engine.load(QUrl("qrc:/Main.qml")); QVERIFY(!engine.rootObjects().isEmpty());
+            auto win=qobject_cast<QQuickWindow *>(engine.rootObjects().first()); QVERIFY(win);
+            auto list=win->findChild<QQuickItem *>("module-list"); QVERIFY(list);
+            auto preview=win->findChild<QQuickItem *>("module-preview"); QVERIFY(preview);
+            QTRY_COMPARE_WITH_TIMEOUT(preview->property("loadProgress").toInt(),100,10000);
+            QTest::qWait(300);
+            const auto selected=backend.selected(); const auto previewUrl=backend.previewUrl();
+            QPointingDevice touchpad("test touchpad",1234,QInputDevice::DeviceType::TouchPad,QPointingDevice::PointerType::Finger,
+                QInputDevice::Capability::Position|QInputDevice::Capability::Scroll,2,0);
+            ulong timestamp=1000;
+            auto wheel=[&](QPoint pixels,QPoint angles,Qt::ScrollPhase phase,const QPointingDevice *device) {
+                const QPointF point=list->mapToScene(QPointF(list->width()/2,list->height()/2));
+                QWheelEvent event(point,win->mapToGlobal(point.toPoint()),pixels,angles,
+                    Qt::NoButton,Qt::NoModifier,phase,false,Qt::MouseEventSynthesizedBySystem,device);
+                event.setTimestamp(timestamp); timestamp+=8;
+                QCoreApplication::sendEvent(win,&event); QCoreApplication::processEvents();
+            };
+            // Wayland can identify finger scrolls as the primary mouse device.
+            const QList<const QPointingDevice *> devices={&touchpad,QPointingDevice::primaryPointingDevice()};
+            for(const auto device : devices) {
+                list->setProperty("contentY",1000.0);
+                wheel({}, {},Qt::ScrollBegin,device);
+                wheel({0,-1},{0,-12},Qt::ScrollUpdate,device);
+                QCOMPARE(list->property("contentY").toReal(),1001.0);
+                // Wayland carries fractional pixels between events. Zero-pixel
+                // frames must not count the alternative angle representation.
+                double remainder=0; int total=1;
+                for(int i=0;i<120;i++) {
+                    const double raw=(i<60 ? -.4 : .2);
+                    const int pixel=qRound(raw+remainder); remainder+=raw-pixel; total-=pixel;
+                    wheel({i%2,pixel},{0,qRound(raw*12)},Qt::ScrollUpdate,device);
+                    QCOMPARE(list->property("contentY").toReal(),1000.0+total);
+                    QTest::qWait(8);
+                }
+                wheel({0,-12},{0,-144},Qt::ScrollMomentum,device); total+=12;
+                wheel({}, {},Qt::ScrollEnd,device);
+                QTest::qWait(100);
+                QCOMPARE(list->property("contentY").toReal(),1000.0+total);
+                for(int i=0;i<5;i++) {
+                    wheel({}, {},Qt::ScrollBegin,device);
+                    wheel({0,-2},{0,-24},Qt::ScrollUpdate,device);
+                    wheel({}, {},Qt::ScrollEnd,device); total+=2;
+                }
+                QCOMPARE(list->property("contentY").toReal(),1000.0+total);
+                const qreal maximum=list->property("originY").toReal()+qMax(0.0,list->property("contentHeight").toReal()-list->height());
+                list->setProperty("contentY",maximum-1);
+                wheel({0,-100},{0,-1200},Qt::ScrollUpdate,device);
+                QCOMPARE(list->property("contentY").toReal(),maximum);
+                list->setProperty("contentY",list->property("originY"));
+                wheel({0,100},{0,1200},Qt::ScrollUpdate,device);
+                QCOMPARE(list->property("contentY"),list->property("originY"));
+            }
+            list->setProperty("contentY",1000.0);
+            wheel({}, {0,-120},Qt::NoScrollPhase,QPointingDevice::primaryPointingDevice());
+            QVERIFY(list->property("contentY").toReal()>=1050);
+            QCOMPARE(backend.selected(),selected); QCOMPARE(backend.previewUrl(),previewUrl);
+            QVERIFY(win->grabWindow().save("/tmp/after-dark-trackpad-panel.png"));
+        }
+        profile->removeUrlSchemeHandler(&content);
     }
     void searchTypingLatency() {
         const auto root=qEnvironmentVariable("AFTER_DARK_TEST_ROOT"); QTemporaryDir dir;

@@ -35,4 +35,4 @@ jobs:
           cd build/gui-tests
           qmake6 ../../tests/gui_tests.pro
           make -j2
-          ./gui_tests searchTypingLatency touchpadUsesNativePixelAndMomentumScrolling
+          ./gui_tests searchTypingLatency trackpadScrollsImmediatelyInTheFullPanel
