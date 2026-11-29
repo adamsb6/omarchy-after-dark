@@ -45,3 +45,57 @@ def tholian_data(source):
             maskSha256=hashlib.sha256(mask_resource.data).hexdigest())
     return dict(sourceSha256=THOLIAN_SHA256,palette=palette,cyclingIndices=[23,24],textures=textures,
         source='THOLIAN2:0529 loads PALETTE/PAL2;2:05f8 chooses the two bright colors;6:0406 builds horizontal/diagonal banks with separate ST_MASKS masks. White mask bits preserve destination pixels.')
+
+
+def attach_tholian_ships(source,out,manifest):
+    """Apply recorded original5 canvas draws/flips before its final crop."""
+    import json
+    from PIL import Image,ImageOps
+    from adstartrek import bitmap_data
+    source,out=Path(source),Path(out)
+    for name,digest in SHARED_HASHES.items():
+        if hashlib.sha256((source/name).read_bytes()).hexdigest()!=digest:
+            raise ValueError('Unqualified Tholian ship artwork '+name)
+    _,colours=extract(source/'ST_SVGA.DLL');_,masks=extract(source/'ST_MASKS.DLL')
+    colours,masks=bitmap_data(colours),bitmap_data(masks)
+    plan=json.loads(Path(__file__).with_name('data').joinpath('tholian-ship-art.json').read_text())
+    banks=[{},{}]
+    for profile in plan['profiles']:
+        canvases={}
+        for event in profile['events']:
+            name,kind=event['canvas'],event['kind'];l,t,r,b=event['rect']
+            if kind=='offscreen':
+                if event['depth'] not in [1,8]:raise ValueError('Unexpected original ship canvas depth')
+                canvases[name]=Image.new('RGBA',(r-l,b-t),(0,0,0,255))
+            elif kind=='image':
+                bank=masks if event['monochrome'] else colours
+                raw=next(row[1]for row in bank[int(event['bitmap'])]if row[2]==(1 if event['monochrome']else 4)).convert('RGBA')
+                canvases[name].paste(tholian_ship_resample(raw,(r-l,b-t)),(l,t))
+            elif kind=='flip':
+                image=canvases[name].crop((l,t,r,b))
+                if event['flip'][0]:image=ImageOps.mirror(image)
+                if event['flip'][1]:image=ImageOps.flip(image)
+                canvases[name].paste(image,(l,t))
+            else:raise ValueError('Unqualified original ship raster command '+kind)
+        sprite=profile['sprite'];image=canvases[sprite['image']].crop(sprite['imageRect'])
+        mask=canvases[sprite['mask']].crop(sprite['maskRect']).convert('L')
+        image.putalpha(ImageOps.invert(mask))
+        file=f'tholian-ship-{profile["large"]}-{profile["mode"]}.png';image.save(out/file)
+        key=f'tholian-ship-{profile["large"]}-{profile["mode"]}'
+        banks[profile['large']][str(profile['mode'])]=dict(bitmap=key,w=image.width,h=image.height)
+        manifest['bitmaps'][key]=dict(file=file,w=image.width,h=image.height,monochrome=False)
+    manifest['webSource']['shipBanks']=banks
+
+
+def tholian_ship_resample(image,size):
+    """Qualified Cirrus bitmap ship-bank reductions: skip the later run center."""
+    from PIL import Image
+    image=image.convert('RGBA')
+    def axis(source,destination):
+        if source==destination:return list(range(source))
+        if destination>source:raise ValueError('Tholian ship banks only reduce original artwork')
+        period=source//(source-destination)
+        dropped={period//2+i*period for i in range(source-destination)}
+        return [i for i in range(source)if i not in dropped]
+    xx,yy=axis(image.width,size[0]),axis(image.height,size[1])
+    result=Image.new('RGBA',size);result.putdata([image.getpixel((x,y))for y in yy for x in xx]);return result

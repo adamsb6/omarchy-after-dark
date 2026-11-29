@@ -22,6 +22,115 @@
     for(let i=out.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[out[i],out[j]]=[out[j],out[i]];}
     return out;
   }
+  // Literal THOLIAN5 motion and THOLIAN2 phase transitions. No per-frame RNG.
+  // Source/raster qualifications live in docs/star-trek-tholian-controller.md.
+  const tholianShipMath=(()=>{
+    const wrap=n=>n<<16>>16,half=n=>Math.trunc(n/2),offset=(r,x,y)=>r.map((v,i)=>wrap(v+(i%2?y:x)));
+    function select(s,mode){s.mode=mode;if(mode<=1)s.horizontalFlip=mode;}
+    function move(s,x,y){s.rect=offset(s.rect,x,y);}
+    function horizontal(s,viewport,speed){
+     if(s.mode===0){move(s,speed,0);return +(s.rect[0]<viewport[2]);}
+     if(s.mode===1){move(s,-speed,0);return +(s.rect[2]>viewport[0]);}
+     return 0;
+    }
+    function vertical(s,viewport,positive){
+     if(s.mode>1)return 0;
+     const step=positive?s.width:-s.width,dy=s.large?step:half(step),r=offset(s.rect,0,dy);
+     if(r[3]<=viewport[1]||r[1]>=viewport[3])return 0;
+     select(s,1-s.mode);s.rect=r;return 1;
+    }
+    function toMiddle(s,viewport,speed){
+     const middle=viewport[0]+half(viewport[2]-viewport[0]);
+     if(s.mode===0){if(middle<wrap(s.rect[0]-speed)){move(s,-speed,0);return 1;}s.rect=[middle,s.rect[1],wrap(middle+s.flatWidth),s.rect[3]];return 0;}
+     if(s.mode===1){if(middle>wrap(s.rect[2]+speed)){move(s,speed,0);return 1;}const left=wrap(middle-s.flatWidth);s.rect=[left,s.rect[1],wrap(left+s.flatWidth),s.rect[3]];return 0;}
+     return 0;
+    }
+    function anchor(s,v,bottom=false){
+     let r=(s.squareRect||[0,0,46,46]).slice(),x=v[0]-half(3*s.width)-(bottom?3:0),y=bottom?v[3]:v[1]-s.height;
+     if(s.large){x+=bottom?37:-37;y-=17;}
+     const w=v[2]-v[0],h=v[3]-v[1];if(w>h)x+=half(w-h);else if(h>w)y+=half(h-w)*(bottom?-1:1);
+     return offset(r,x,y);
+    }
+    function startDiagonal(s,v,mode){
+     select(s,mode);let r=anchor(s,v,mode>=4),n;
+     if(mode===2){r=offset(r,s.width-s.height-(s.large?s.width:0),0);
+      if((n=r[2]-v[0])>0)r=offset(r,-n,-n);if((n=r[3]-v[1])>0)r=offset(r,-n,-n);}
+     else if(mode===4){r=offset(r,s.width-s.height,0);
+      if((n=v[3]-r[1])>0)r=offset(r,-n,n);if((n=r[2]-v[0])>0)r=offset(r,-n,n);}
+     else if(mode===5){r=offset(r,s.width*(s.large?-2:1),0);
+      if((n=r[3]-v[1])>0)r=offset(r,n,-n);if((n=v[2]-r[0])>0)r=offset(r,n,-n);}
+     else if(mode===3){r=offset(r,s.width,0);
+      if((n=v[3]-r[1])>0)r=offset(r,n,n);if((n=v[2]-r[0])>0)r=offset(r,n,n);}
+     s.rect=r;
+    }
+    function startHorizontal(s,v){select(s,0);const flat=s.flatRect||[0,0,62,22],w=flat[2]-flat[0],h=flat[3]-flat[1];let y=v[1]+half(v[3]-v[1])-half(h)-17;y-=Math.trunc((y-v[1])/(2*h))*(2*h);s.rect=offset(flat,-w,y);}
+    function diagonal(s,v,speed,reverse=false){
+     const step=half(speed);let result;
+     if(!reverse){if(s.mode===2){move(s,step,step);result=s.rect[0]<=v[2]&&s.rect[1]<=v[3];}else{move(s,-step,-step);result=s.rect[2]>=v[0]&&s.rect[3]>=v[1];}}
+     else if(s.mode===4){move(s,step,-step);result=s.rect[0]<=v[2]&&s.rect[3]>=v[1];}else{move(s,-step,step);result=s.rect[2]>=v[0]&&s.rect[1]<=v[3];}
+     return +result;
+    }
+    function turn(s,v,reverse=false){
+     const mode=s.mode,step=s.width*(s.large?2:1)*(s.direction?1:-1)*(reverse?-1:1);let n;
+     if(mode===(reverse?4:2)){
+      select(s,reverse?5:3);move(s,step,0);move(s,(s.height-s.width)*s.direction,0);
+      if(reverse?s.direction:!s.direction){
+       if((n=v[2]-s.rect[0])>0&&(reverse?s.rect[3]-v[1]:v[3]-s.rect[1])>0)move(s,n,reverse?-n:n);
+      }
+     }else if(mode===(reverse?5:3)){
+      select(s,reverse?4:2);move(s,step,0);
+      if(reverse?!s.direction:s.direction){
+       if((n=s.rect[2]-v[0])>0&&(reverse?v[3]-s.rect[1]:s.rect[3]-v[1])>0)move(s,-n,reverse?n:-n);
+      }
+     }
+     const r=s.rect;
+     return reverse?+(!((r[0]>v[2]&&r[1]>v[3])||(r[2]<v[0]&&r[3]<v[1]))):+(!((r[2]<v[0]&&r[1]>v[3])||(r[0]>v[2]&&r[3]<v[1])));
+    }
+    return {horizontal,vertical,toMiddle,select,startDiagonal,startHorizontal,diagonal,turn};
+  })();
+  function tholianShipPhaseModel(state,index,helper,validate,play,warp){
+   const s=state.ships[index],query=(id,args=[])=>helper(id,index,args),pause=()=>++s.counter>10;
+   const finish=(id,next)=>{if(!query(id)){s.counter=0;s.phase=next;}validate();};
+   switch(s.phase){
+   case 0:finish(0xd72,1);break;
+   case 1:s.counter++;if(index===0&&s.counter===1)play(1001);if(s.counter>43){s.phase=2;s.counter=0;}break;
+   case 2:finish(0xbd1,3);break;
+   case 3:if(pause()){
+    s.phase=2;
+    if(!query(0xc64,[index===0?1:0])){
+     if(s.rowFill){if(state.maximumRows<state.rowCount++)s.rowFill=0;s.counter=0;s.phase=3;}
+     else{s.counter=0;s.phase=s.diag?4:6;query(s.diag?(index?0x176d:0x1446):(index?0x16a6:0x15e9));}
+    }validate();}break;
+   case 4:finish(0x18ca,5);break;
+   case 5:if(pause()){
+    s.direction=index?1:0;
+    if(query(0x1a28))s.phase=4;
+    else {if(index===0||s.diag)s.counter=0;if(s.diag){s.phase=6;query(index?0x16a6:0x15e9);}else s.phase=14;}
+    validate();}break;
+   case 6:finish(0x1979,7);break;
+   case 7:if(pause()){
+    s.direction=index?0:1;
+    if(query(0x1c49))s.phase=6;
+    else{s.counter=0;if(s.diag)s.phase=15;else{s.phase=4;query(index?0x176d:0x1446);}}
+    validate();}break;
+   case 8:finish(0x1979,9);break;
+   case 9:if(pause()){
+    s.direction=index?0:1;
+    if(query(0x1c49))s.phase=8;
+    else{s.counter=0;s.phase=10;query(index?0x1446:0x176d);}validate();}break;
+   case 10:finish(0x18ca,11);break;
+   case 11:if(pause()){
+    s.direction=index?0:1;
+    if(query(0x1a28))s.phase=10;
+    else{s.counter=0;s.phase=index?12:100;if(index)query(0x1818);}validate();}break;
+   case 12:if(index)finish(0xbd1,13);break;
+   case 13:if(index&&pause()){s.phase=12;if(!query(0xc64,[1])){s.counter=0;s.phase=100;}validate();}break;
+   case 14:case 15:
+    if(state.ships.every(v=>v.inactive)){
+     query(0x1e57,[1]);s.phase=8;query(index?0x15e9:0x16a6);if(!index){warp();validate();}
+    }else{if(index)s.phase=s.phase===14?5:7;s.inactive=1;}break;
+   }
+  }
   class Trek {
     constructor(el) {
       this.el=el;this.mode=AD.setting(el,'module');this.t=0;this.stateTime=0;this.frame=0;
@@ -873,6 +982,67 @@
       }
       this.layer.getContext('2d').putImageData(state.image,0,0);g.drawImage(this.layer,0,0);
     }
+    enterprise33Create(kind='front',flip=false) {
+      if(!['front','side'].includes(kind))throw new Error('Unknown original XEnterprise view');
+      return {kind,phase:2,offPhase:2,deadline:0,position:[flip?-8000:0,0],flip};
+    }
+    enterprise33Flip(state) {
+      // AD_MOD33 Flip also invalidates the saved position, forcing a whole
+      // copy on the next mode0 Draw, even when the caller has not moved it.
+      state.flip=!state.flip;state.position[0]=-8000;
+    }
+    enterprise33Patches(state,phase,target='output',x=0,y=0) {
+      const d=this.data.enterprise33Source[state.kind],flip=(r,w)=>state.flip?[w-r[2],r[1],w-r[0],r[3]]:r.slice();
+      const copy=(s,r)=>({target,sourceCanvas:'atlas',source:flip(s,d.atlas[0]),rect:flip(r,d.size[0]).map((v,i)=>v+(i%2?y:x)),mask:false});
+      return [...d.nacelles.map(r=>copy(d.frames[phase],r)),...d.lamps.map((r,i)=>copy(d.lampFrames[i][phase===2?1:0],r))];
+    }
+    enterprise33Commands(state,now,x=0,y=0,mode=0) {
+      // Literal AD_MOD33 DrawFront/Side. Onscreen and offscreen phases are
+      // distinct: masked Draw copies the existing body without advancing it.
+      now=now>>>0;const commands=[],d=this.data.enterprise33Source[state.kind];
+      const check=field=>{if(now<=state.deadline)return false;state[field]=(state[field]+1)%3;state.deadline=(now+333)>>>0;return true;};
+      const body=mask=>commands.push({target:'output',sourceCanvas:'body',source:[0,0,...d.size],rect:[x,y,x+d.size[0],y+d.size[1]],mask});
+      if(mode){body(true);state.phase=state.offPhase;state.deadline=(now+333)>>>0;}
+      else if(state.position[0]!==x||state.position[1]!==y){
+        if(state.offPhase!==state.phase){state.offPhase=state.phase;commands.push(...this.enterprise33Patches(state,state.offPhase,'body'));}
+        if(check('offPhase'))commands.push(...this.enterprise33Patches(state,state.offPhase,'body'));
+        body(false);state.phase=state.offPhase;
+      }else if(check('phase'))commands.push(...this.enterprise33Patches(state,state.phase,'output',x,y));
+      state.position=[x,y];return commands;
+    }
+    enterprise33Assets(kind,flip=false) {
+      const key=kind+':'+flip,cache=this.enterprise33Art||(this.enterprise33Art={});if(cache[key])return cache[key];
+      const data=this.data.enterprise33Source;if(!data)return null;const d=data[kind];
+      const create=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};
+      const body=create(...d.size),bg=body.getContext('2d');bg.imageSmoothingEnabled=false;
+      bg.drawImage(this.images[data.images[d.body].bitmap],0,0);
+      const atlas=create(...d.atlas),g=atlas.getContext('2d');g.imageSmoothingEnabled=false;g.fillStyle='#000';g.fillRect(0,0,...d.atlas);
+      for(const part of d.assembly){const image=this.images[data.images[part.bitmap].bitmap],s=part.source||[0,0,image.width,image.height],r=part.rect;g.drawImage(image,s[0],s[1],s[2]-s[0],s[3]-s[1],r[0],r[1],r[2]-r[0],r[3]-r[1]);}
+      const mirror=c=>{const out=create(c.width,c.height),ctx=out.getContext('2d');ctx.translate(c.width,0);ctx.scale(-1,1);ctx.drawImage(c,0,0);return out;};
+      return cache[key]={body:flip?mirror(body):body,atlas:flip?mirror(atlas):atlas,frames:{}};
+    }
+    enterprise33Frame(kind='front',phase=2,flip=false,masked=false) {
+      const art=this.enterprise33Assets(kind,flip);if(!art)return null;const key=phase+':'+masked;if(art.frames[key])return art.frames[key];
+      const c=document.createElement('canvas');c.width=art.body.width;c.height=art.body.height;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(art.body,0,0);
+      for(const p of this.enterprise33Patches({kind,flip},phase)){
+        const s=p.source,r=p.rect;g.drawImage(art.atlas,s[0],s[1],s[2]-s[0],s[3]-s[1],r[0],r[1],r[2]-r[0],r[3]-r[1]);
+      }
+      if(masked){
+        // Front MICT1811 is179px wide, drawn by the original initializer into
+        // a180px canvas. The generic keyed1811 PNG cannot supply this mask.
+        const d=this.data.enterprise33Source;
+        g.globalCompositeOperation='destination-in';g.save();if(flip){g.translate(c.width,0);g.scale(-1,1);}g.drawImage(this.images[d.masks[d[kind].body].bitmap],0,0);g.restore();
+      }
+      art.frames[key]=c;return c;
+    }
+    enterprise33Draw(g,state,now,x=0,y=0,mode=0) {
+      const commands=this.enterprise33Commands(state,now,x,y,mode),art=this.enterprise33Assets(state.kind,state.flip);if(!art)return commands;
+      for(const p of commands){if(p.target==='body')continue;
+        const image=p.sourceCanvas==='body'?this.enterprise33Frame(state.kind,state.offPhase,state.flip,p.mask):art.atlas,s=p.source,r=p.rect;
+        g.drawImage(image,s[0],s[1],s[2]-s[0],s[3]-s[1],r[0],r[1],r[2]-r[0],r[3]-r[1]);
+      }
+      return commands;
+    }
     spaceRandom(state) {
       state.seed=(Math.imul(state.seed,0x015a4e35)+1)>>>0;
       return (state.seed>>>16)&32767;
@@ -1404,6 +1574,79 @@
         {kind:'copy',canvas:'cache-large',sourceCanvas:'cache-small',source,rect:zero.slice()},
         {kind:'dissolve',canvas:'screen',sourceCanvas:'cache-large',maskCanvas:null,rect:spriteRect.slice(),source:zero.slice(),mask:zero.slice(),fill:0});
       return {result:0,events,seed:stars.random.seed};
+    }
+    tholianShipGeometry(large) {
+      //5:02fb/1e57 use different original art bounds, not a2x scale.
+      return large?{width:55,height:55,squareRect:[0,0,55,55],flatRect:[0,0,74,26],flatWidth:74,flatHeight:26,
+        flatOffset:[6,6],diagonalOffset:[1,1],flatCache:[0,0,80,32],diagonalCache:[0,0,56,56]}:
+        {width:46,height:46,squareRect:[0,0,46,46],flatRect:[0,0,62,22],flatWidth:62,flatHeight:22,
+        flatOffset:[2,2],diagonalOffset:[2,2],flatCache:[0,0,64,24],diagonalCache:[0,0,48,48]};
+    }
+    tholianShipCreate(large=false,mode=0,rowFill=mode===0?1:0) {
+      return {phase:0,direction:0,counter:0,rowFill,diag:0,large:+large,inactive:0,mode,rect:[0,0,0,0],
+        ...this.tholianShipGeometry(large)};
+    }
+    tholianShipInitialRect(ship,viewport) {
+      const [left,top,right,bottom]=viewport,x=left+Math.trunc((right-left)/2)+(ship.mode===0?150:-150-ship.flatWidth+1),
+        y=top+Math.trunc((bottom-top)/2)-Math.trunc(ship.flatHeight/2);
+      return [x,y,x+ship.flatWidth,y+ship.flatHeight];
+    }
+    tholianShipOperation(ship,viewport,speed,offset,args=[]) {
+      //Offsets name the exact original5 entry points qualified by the oracle.
+      const m=tholianShipMath;
+      switch(offset){
+      case 0xbd1:return m.horizontal(ship,viewport,speed);
+      case 0xc64:return m.vertical(ship,viewport,args[0]);
+      case 0xd72:return m.toMiddle(ship,viewport,speed);
+      case 0x1446:return m.startDiagonal(ship,viewport,2);
+      case 0x15e9:return m.startDiagonal(ship,viewport,4);
+      case 0x16a6:return m.startDiagonal(ship,viewport,5);
+      case 0x176d:return m.startDiagonal(ship,viewport,3);
+      case 0x1818:return m.startHorizontal(ship,viewport);
+      case 0x18ca:return m.diagonal(ship,viewport,speed);
+      case 0x1979:return m.diagonal(ship,viewport,speed,true);
+      case 0x1a28:return m.turn(ship,viewport);
+      case 0x1c49:return m.turn(ship,viewport,true);
+      case 0x1e57:Object.assign(ship,this.tholianShipGeometry(args[0]),{large:+!!args[0]});return;
+      case 0x1f73:return m.select(ship,args[0]);
+      default:throw Error('Unqualified original Tholian ship operation '+offset);
+      }
+    }
+    tholianShipPhase(director,index,callbacks) {
+      return tholianShipPhaseModel(director,index,callbacks.operation,callbacks.validate,callbacks.play,callbacks.warp);
+    }
+    tholianDirectorResetTimers(state,now) {
+      state.nextShip=(now+50)>>>0;state.nextBlink=(now+400)>>>0;
+      state.nextEnterprise=(now+150)>>>0;state.nextPalette=(now+200)>>>0;state.refresh=true;
+      state.random.seed=now&65535;state.maximumRows=this.tholianRandom(state.random)%10+6;
+    }
+    tholianDirectorTick(state,now,callbacks) {
+      //2:17c9 uses a signed32-bit deadline difference, including wraparound.
+      now>>>=0;state.now=now;const due=deadline=>((deadline-now)|0)<=0;
+      const slider=callbacks.control();
+      if(slider!==state.slider){
+        state.slider=slider;state.speed=slider<33?2:slider<66?4:6;
+        callbacks.speed(0,slider);callbacks.speed(1,slider);
+        callbacks.invalidate(0);callbacks.validate();callbacks.invalidate(1);callbacks.validate();return;
+      }
+      if(state.refresh){callbacks.background();callbacks.stars();callbacks.validate();state.refresh=false;}
+      if(due(state.nextPalette)&&state.ships[0].phase>=2){callbacks.palette(now);state.nextPalette=(now+200)>>>0;}
+      if(due(state.nextBlink)&&state.enterprise.phase<3){callbacks.blink();state.nextBlink=(now+400)>>>0;}
+      if(due(state.nextShip)){
+        state.nextShip=(now+50)>>>0;
+        this.tholianShipPhase(state,0,callbacks);this.tholianShipPhase(state,1,callbacks);
+        if(state.ships[1].phase!==100&&state.enterprise.phase===0){
+          callbacks.enterpriseMove(state.ships[1].large,due(state.nextEnterprise));callbacks.validate();
+          if(due(state.nextEnterprise))state.nextEnterprise=callbacks.enterpriseDeadline(now)>>>0;
+        }
+      }
+      callbacks.enterpriseDraw();
+      if(due(state.nextEnterprise)){
+        if(state.enterprise.phase===0&&state.ships[1].phase===100){state.enterprise.phase=2;callbacks.removeEnterprise();callbacks.validate();}
+        else if(state.enterprise.phase===2&&state.ships[1].phase===100){
+          if(!callbacks.departure()){state.enterprise.phase=3;state.nextEnterprise=(now+5000)>>>0;}
+        }else if(state.enterprise.phase===3)callbacks.reset(now);
+      }
     }
     tholianCachePrepare(state,clear,cache) {
       const rect=[0,0,cache[2]-cache[0],cache[3]-cache[1]],events=[];

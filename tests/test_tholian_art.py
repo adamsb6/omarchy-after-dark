@@ -5,11 +5,12 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 import unittest
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'tools'))
-from adtholian import tholian_data
+from adtholian import tholian_data,attach_tholian_ships
 
 
 class TholianTextureTests(unittest.TestCase):
@@ -43,9 +44,24 @@ class TholianTextureTests(unittest.TestCase):
  @unittest.skipUnless(os.getenv('AD_STAR_TREK_SOURCE'),'Requires private original media')
  def test_imported_source_indices_masks_and_palette(self):
   data=json.loads((ROOT/'all/art/startrek/tholian-web/index.json').read_text())['webSource']
-  self.assertEqual(tholian_data(os.environ['AD_STAR_TREK_SOURCE']),data)
+  expected={'webSource':tholian_data(os.environ['AD_STAR_TREK_SOURCE']),'bitmaps':{}}
+  with tempfile.TemporaryDirectory()as temporary:
+   attach_tholian_ships(os.environ['AD_STAR_TREK_SOURCE'],temporary,expected)
+   self.assertEqual(expected['webSource'],data)
+   for bitmap in expected['bitmaps'].values():
+    self.assertEqual((Path(temporary)/bitmap['file']).read_bytes(),(ROOT/'all/art/startrek/tholian-web'/bitmap['file']).read_bytes())
   self.assertEqual(data['cyclingIndices'],[23,24])
   for texture in data['textures'].values():
    self.assertEqual(len(bytes.fromhex(texture['pixels'])),texture['w']*texture['h'])
    for index,mask in zip(bytes.fromhex(texture['pixels']),texture['mask'],strict=True):
     if mask=='1':self.assertEqual(data['palette'][index],[0,0,0])
+
+ def test_native_horizontal_ship_samples(self):
+  from PIL import Image
+  proof=json.loads((ROOT/'docs/star-trek-tholian-ships.json').read_text())
+  palette={tuple(int(v)for v in key.split(',')):tuple(value)for key,value in proof['finiteNativeColours'].items()}
+  for row in proof['nativeSamples']:
+   image=Image.open(ROOT/'all/art/startrek/tholian-web'/row['file']).convert('RGBA')
+   pixels=bytes(channel for pixel in image.get_flattened_data()if pixel[3]for channel in palette[pixel[:3]])
+   self.assertEqual(len(pixels)//3,row['opaquePixels'])
+   self.assertEqual(hashlib.sha256(pixels).hexdigest(),row['nativeOpaqueSha256'])

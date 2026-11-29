@@ -1,0 +1,1939 @@
+{
+  "sourceHashes": {
+    "THOLIAN.AD": "68ec713409db4250092cce22e08d9afb2f4d71fc36044f5c1f33a8df116fa0f2",
+    "AD_MOD.DLL": "dbed8f20d028f94420dba25b34fea97785901f5517911f2a70a8639a0b3f3306",
+    "ST_SND.DLL": "127044f4e7c86ed7b6a024061f80bbd7b153235ded34465ba6b46b095908cd17",
+    "ST_RESDB.DLL": "6d877ba1d72b901e1f97ad1d3c95bfb42a4edb7653f0b26539fa4b20a5907656"
+  },
+  "controller": "5:02fb/0770/0ede/1e57",
+  "profiles": [
+    {
+      "large": 0,
+      "mode": 0,
+      "events": [
+        {
+          "canvas": "canvas0",
+          "kind": "offscreen",
+          "depth": 8,
+          "rect": [
+            0,
+            0,
+            64,
+            24
+          ]
+        },
+        {
+          "canvas": "canvas0",
+          "kind": "image",
+          "bitmap": "2405",
+          "monochrome": false,
+          "rect": [
+            0,
+            0,
+            62,
+            22
+          ]
+        },
+        {
+          "canvas": "canvas1",
+          "kind": "offscreen",
+          "depth": 8,
+          "rect": [
+            0,
+            0,
+            48,
+            48
+          ]
+        },
+        {
+          "canvas": "canvas1",
+          "kind": "image",
+          "bitmap": "2404",
+          "monochrome": false,
+          "rect": [
+            0,
+            0,
+            46,
+            46
+          ]
+        },
+        {
+          "canvas": "canvas2",
+          "kind": "offscreen",
+          "depth": 1,
+          "rect": [
+            0,
+            0,
+            64,
+            24
+          ]
+        },
+        {
+          "canvas": "canvas2",
+          "kind": "image",
+          "bitmap": "2405",
+          "monochrome": true,
+          "rect": [
+            0,
+            0,
+            62,
+            22
+          ]
+        },
+        {
+          "canvas": "canvas3",
+          "kind": "offscreen",
+          "depth": 1,
+          "rect": [
+            0,
+            0,
+            48,
+            48
+          ]
+        },
+        {
+          "canvas": "canvas3",
+          "kind": "image",
+          "bitmap": "2404",
+          "monochrome": true,
+          "rect": [
+            0,
+            0,
+            46,
+            46
+          ]
+        },
+        {
+          "kind": "flip",
+          "canvas": "canvas0",
+          "rect": [
+            0,
+            0,
+            64,
+            24
+          ],
+          "flip": [
+            1,
+            0
+          ]
+        },
+        {
+          "kind": "flip",
+          "canvas": "canvas2",
+          "rect": [
+            0,
+            0,
+            64,
+            24
+          ],
+          "flip": [
+            1,
+            0
+          ]
+        }
+      ],
+      "sprite": {
+        "image": "canvas0",
+        "imageRect": [
+          2,
+          0,
+          64,
+          22
+        ],
+        "mask": "canvas2",
+        "maskRect": [
+          2,
+          0,
+          64,
+          22
+        ]
+      }
+    },
+    {
+      "large": 0,
+      "mode": 1,
+      "events": [
+        {
+          "canvas": "canvas0",
+          "kind": "offscreen",
+          "depth": 8,
+          "rect": [
+            0,
+            0,
+            64,
+            24
+          ]
+        },
+        {
+          "canvas": "canvas0",
+          "kind": "image",
+          "bitmap": "2405",
+          "monochrome": false,
+          "rect": [
+            0,
+            0,
+            62,
+            22
+          ]
+        },
+        {
+          "canvas": "canvas1",
+          "kind": "offscreen",
+          "depth": 8,
+          "rect": [
+            0,
+            0,
+            48,
+            48
+          ]
+        },
+        {
+          "canvas": "canvas1",
+          "kind": "image",
+          "bitmap": "2404",
+          "monochrome": false,
+          "rect": [
+            0,
+            0,
+            46,
+            46
+          ]
+        },
+        {
+          "canvas": "canvas2",
+          "kind": "offscreen",
+          "depth": 1,
+          "rect": [
+            0,
+            0,
+            64,
+            24
+          ]
+        },
+        {
+          "canvas": "canvas2",
+          "kind": "image",
+          "bitmap": "2405",
+          "monochrome": true,
+          "rect": [
+            0,
+            0,
+            62,
+            22
+          ]
+        },
+        {
+          "canvas": "canvas3",
+          "kind": "offscreen",
+          "depth": 1,
+          "rect": [
+            0,
+            0,
+            48,
+            48
+          ]
+        },
+        {
+          "canvas": "canvas3",
+          "kind": "image",
+          "bitmap": "2404",
+          "monochrome": true,
+          "rect": [
+            0,
+            0,
+            46,
+            46
+          ]
+        },
+        {
+          "kind": "flip",
+          "canvas": "canvas0",
+          "rect": [
+            0,
+            0,
+            64,
+            24
+          ],
+          "flip": [
+            1,
+            0
+          ]
+        },
+        {
+          "kind": "flip",
+          "canvas": "canvas2",
+          "rect": [
+            0,
+            0,
+            64,
+            24
+          ],
+          "flip": [
+            1,
+            0
+          ]
+        },
+        {
+          "kind": "flip",
+          "canvas": "canvas0",
+          "rect": [
+            0,
+            0,
+            64,
+            24
+          ],
+          "flip": [
+            1,
+            0
+          ]
+        },
+        {
+          "kind": "flip",
+          "canvas": "canvas2",
+          "rect": [
+            0,
+            0,
+            64,
+            24
+          ],
+          "flip": [
+            1,
+            0
+          ]
+        }
+      ],
+      "sprite": {
+        "image": "canvas0",
+        "imageRect": [
+          0,
+          0,
+          62,
+          22
+        ],
+        "mask": "canvas2",
+        "maskRect": [
+          0,
+          0,
+          62,
+          22
+        ]
+      }
+    },
+    {
+      "large": 0,
+      "mode": 2,
+      "events": [
+        {
+          "canvas": "canvas0",
+          "kind": "offscreen",
+          "depth": 8,
+          "rect": [
+            0,
+            0,
+            64,
+            24
+          ]
+        },
+        {
+          "canvas": "canvas0",
+          "kind": "image",
+          "bitmap": "2405",
+          "monochrome": false,
+          "rect": [
+            0,
+            0,
+            62,
+            22
+          ]
+        },
+        {
+          "canvas": "canvas1",
+          "kind": "offscreen",
+          "depth": 8,
+          "rect": [
+            0,
+            0,
+            48,
+            48
+          ]
+        },
+        {
+          "canvas": "canvas1",
+          "kind": "image",
+          "bitmap": "2404",
+          "monochrome": false,
+          "rect": [
+            0,
+            0,
+            46,
+            46
+          ]
+        },
+        {
+          "canvas": "canvas2",
+          "kind": "offscreen",
+          "depth": 1,
+          "rect": [
+            0,
+            0,
+            64,
+            24
+          ]
+        },
+        {
+          "canvas": "canvas2",
+          "kind": "image",
+          "bitmap": "2405",
+          "monochrome": true,
+          "rect": [
+            0,
+            0,
+            62,
+            22
+          ]
+        },
+        {
+          "canvas": "canvas3",
+          "kind": "offscreen",
+          "depth": 1,
+          "rect": [
+            0,
+            0,
+            48,
+            48
+          ]
+        },
+        {
+          "canvas": "canvas3",
+          "kind": "image",
+          "bitmap": "2404",
+          "monochrome": true,
+          "rect": [
+            0,
+            0,
+            46,
+            46
+          ]
+        },
+        {
+          "kind": "flip",
+          "canvas": "canvas0",
+          "rect": [
+            0,
+            0,
+            64,
+            24
+          ],
+          "flip": [
+            1,
+            0
+          ]
+        },
+        {
+          "kind": "flip",
+          "canvas": "canvas2",
+          "rect": [
+            0,
+            0,
+            64,
+            24
+          ],
+          "flip": [
+            1,
+            0
+          ]
+        },
+        {
+          "kind": "flip",
+          "canvas": "canvas1",
+          "rect": [
+            0,
+            0,
+            48,
+            48
+          ],
+          "flip": [
+            1,
+            1
+          ]
+        },
+        {
+          "kind": "flip",
+          "canvas": "canvas3",
+          "rect": [
+            0,
+            0,
+            48,
+            48
+          ],
+          "flip": [
+            1,
+            1
+          ]
+        }
+      ],
+      "sprite": {
+        "image": "canvas1",
+        "imageRect": [
+          2,
+          2,
+          48,
+          48
+        ],
+        "mask": "canvas3",
+        "maskRect": [
+          2,
+          2,
+          48,
+          48
+        ]
+      }
+    },
+    {
+      "large": 0,
+      "mode": 3,
+      "events": [
+        {
+          "canvas": "canvas0",
+          "kind": "offscreen",
+          "depth": 8,
+          "rect": [
+            0,
+            0,
+            64,
+            24
+          ]
+        },
+        {
+          "canvas": "canvas0",
+          "kind": "image",
+          "bitmap": "2405",
+          "monochrome": false,
+          "rect": [
+            0,
+            0,
+            62,
+            22
+          ]
+        },
+        {
+          "canvas": "canvas1",
+          "kind": "offscreen",
+          "depth": 8,
+          "rect": [
+            0,
+            0,
+            48,
+            48
+          ]
+        },
+        {
+          "canvas": "canvas1",
+          "kind": "image",
+          "bitmap": "2404",
+          "monochrome": false,
+          "rect": [
+            0,
+            0,
+            46,
+            46
+          ]
+        },
+        {
+          "canvas": "canvas2",
+          "kind": "offscreen",
+          "depth": 1,
+          "rect": [
+            0,
+            0,
+            64,
+            24
+          ]
+        },
+        {
+          "canvas": "canvas2",
+          "kind": "image",
+          "bitmap": "2405",
+          "monochrome": true,
+          "rect": [
+            0,
+            0,
+            62,
+            22
+          ]
+        },
+        {
+          "canvas": "canvas3",
+          "kind": "offscreen",
+          "depth": 1,
+          "rect": [
+            0,
+            0,
+            48,
+            48
+          ]
+        },
+        {
+          "canvas": "canvas3",
+          "kind": "image",
+          "bitmap": "2404",
+          "monochrome": true,
+          "rect": [
+            0,
+            0,
+            46,
+            46
+          ]
+        },
+        {
+          "kind": "flip",
+          "canvas": "canvas0",
+          "rect": [
+            0,
+            0,
+            64,
+            24
+          ],
+          "flip": [
+            1,
+            0
+          ]
+        },
+        {
+          "kind": "flip",
+          "canvas": "canvas2",
+          "rect": [
+            0,
+            0,
+            64,
+            24
+          ],
+          "flip": [
+            1,
+            0
+          ]
+        }
+      ],
+      "sprite": {
+        "image": "canvas1",
+        "imageRect": [
+          0,
+          0,
+          46,
+          46
+        ],
+        "mask": "canvas3",
+        "maskRect": [
+          0,
+          0,
+          46,
+          46
+        ]
+      }
+    },
+    {
+      "large": 0,
+      "mode": 4,
+      "events": [
+        {
+          "canvas": "canvas0",
+          "kind": "offscreen",
+          "depth": 8,
+          "rect": [
+            0,
+            0,
+            64,
+            24
+          ]
+        },
+        {
+          "canvas": "canvas0",
+          "kind": "image",
+          "bitmap": "2405",
+          "monochrome": false,
+          "rect": [
+            0,
+            0,
+            62,
+            22
+          ]
+        },
+        {
+          "canvas": "canvas1",
+          "kind": "offscreen",
+          "depth": 8,
+          "rect": [
+            0,
+            0,
+            48,
+            48
+          ]
+        },
+        {
+          "canvas": "canvas1",
+          "kind": "image",
+          "bitmap": "2404",
+          "monochrome": false,
+          "rect": [
+            0,
+            0,
+            46,
+            46
+          ]
+        },
+        {
+          "canvas": "canvas2",
+          "kind": "offscreen",
+          "depth": 1,
+          "rect": [
+            0,
+            0,
+            64,
+            24
+          ]
+        },
+        {
+          "canvas": "canvas2",
+          "kind": "image",
+          "bitmap": "2405",
+          "monochrome": true,
+          "rect": [
+            0,
+            0,
+            62,
+            22
+          ]
+        },
+        {
+          "canvas": "canvas3",
+          "kind": "offscreen",
+          "depth": 1,
+          "rect": [
+            0,
+            0,
+            48,
+            48
+          ]
+        },
+        {
+          "canvas": "canvas3",
+          "kind": "image",
+          "bitmap": "2404",
+          "monochrome": true,
+          "rect": [
+            0,
+            0,
+            46,
+            46
+          ]
+        },
+        {
+          "kind": "flip",
+          "canvas": "canvas0",
+          "rect": [
+            0,
+            0,
+            64,
+            24
+          ],
+          "flip": [
+            1,
+            0
+          ]
+        },
+        {
+          "kind": "flip",
+          "canvas": "canvas2",
+          "rect": [
+            0,
+            0,
+            64,
+            24
+          ],
+          "flip": [
+            1,
+            0
+          ]
+        },
+        {
+          "kind": "flip",
+          "canvas": "canvas1",
+          "rect": [
+            0,
+            0,
+            48,
+            48
+          ],
+          "flip": [
+            1,
+            0
+          ]
+        },
+        {
+          "kind": "flip",
+          "canvas": "canvas3",
+          "rect": [
+            0,
+            0,
+            48,
+            48
+          ],
+          "flip": [
+            1,
+            0
+          ]
+        }
+      ],
+      "sprite": {
+        "image": "canvas1",
+        "imageRect": [
+          2,
+          0,
+          48,
+          46
+        ],
+        "mask": "canvas3",
+        "maskRect": [
+          2,
+          0,
+          48,
+          46
+        ]
+      }
+    },
+    {
+      "large": 0,
+      "mode": 5,
+      "events": [
+        {
+          "canvas": "canvas0",
+          "kind": "offscreen",
+          "depth": 8,
+          "rect": [
+            0,
+            0,
+            64,
+            24
+          ]
+        },
+        {
+          "canvas": "canvas0",
+          "kind": "image",
+          "bitmap": "2405",
+          "monochrome": false,
+          "rect": [
+            0,
+            0,
+            62,
+            22
+          ]
+        },
+        {
+          "canvas": "canvas1",
+          "kind": "offscreen",
+          "depth": 8,
+          "rect": [
+            0,
+            0,
+            48,
+            48
+          ]
+        },
+        {
+          "canvas": "canvas1",
+          "kind": "image",
+          "bitmap": "2404",
+          "monochrome": false,
+          "rect": [
+            0,
+            0,
+            46,
+            46
+          ]
+        },
+        {
+          "canvas": "canvas2",
+          "kind": "offscreen",
+          "depth": 1,
+          "rect": [
+            0,
+            0,
+            64,
+            24
+          ]
+        },
+        {
+          "canvas": "canvas2",
+          "kind": "image",
+          "bitmap": "2405",
+          "monochrome": true,
+          "rect": [
+            0,
+            0,
+            62,
+            22
+          ]
+        },
+        {
+          "canvas": "canvas3",
+          "kind": "offscreen",
+          "depth": 1,
+          "rect": [
+            0,
+            0,
+            48,
+            48
+          ]
+        },
+        {
+          "canvas": "canvas3",
+          "kind": "image",
+          "bitmap": "2404",
+          "monochrome": true,
+          "rect": [
+            0,
+            0,
+            46,
+            46
+          ]
+        },
+        {
+          "kind": "flip",
+          "canvas": "canvas0",
+          "rect": [
+            0,
+            0,
+            64,
+            24
+          ],
+          "flip": [
+            1,
+            0
+          ]
+        },
+        {
+          "kind": "flip",
+          "canvas": "canvas2",
+          "rect": [
+            0,
+            0,
+            64,
+            24
+          ],
+          "flip": [
+            1,
+            0
+          ]
+        },
+        {
+          "kind": "flip",
+          "canvas": "canvas1",
+          "rect": [
+            0,
+            0,
+            48,
+            48
+          ],
+          "flip": [
+            0,
+            1
+          ]
+        },
+        {
+          "kind": "flip",
+          "canvas": "canvas3",
+          "rect": [
+            0,
+            0,
+            48,
+            48
+          ],
+          "flip": [
+            0,
+            1
+          ]
+        }
+      ],
+      "sprite": {
+        "image": "canvas1",
+        "imageRect": [
+          0,
+          2,
+          46,
+          48
+        ],
+        "mask": "canvas3",
+        "maskRect": [
+          0,
+          2,
+          46,
+          48
+        ]
+      }
+    },
+    {
+      "large": 1,
+      "mode": 0,
+      "events": [
+        {
+          "canvas": "canvas0",
+          "kind": "offscreen",
+          "depth": 8,
+          "rect": [
+            0,
+            0,
+            80,
+            32
+          ]
+        },
+        {
+          "canvas": "canvas0",
+          "kind": "image",
+          "bitmap": "2405",
+          "monochrome": false,
+          "rect": [
+            0,
+            0,
+            74,
+            26
+          ]
+        },
+        {
+          "canvas": "canvas1",
+          "kind": "offscreen",
+          "depth": 8,
+          "rect": [
+            0,
+            0,
+            56,
+            56
+          ]
+        },
+        {
+          "canvas": "canvas1",
+          "kind": "image",
+          "bitmap": "2404",
+          "monochrome": false,
+          "rect": [
+            0,
+            0,
+            55,
+            55
+          ]
+        },
+        {
+          "canvas": "canvas2",
+          "kind": "offscreen",
+          "depth": 1,
+          "rect": [
+            0,
+            0,
+            80,
+            32
+          ]
+        },
+        {
+          "canvas": "canvas2",
+          "kind": "image",
+          "bitmap": "2405",
+          "monochrome": true,
+          "rect": [
+            0,
+            0,
+            74,
+            26
+          ]
+        },
+        {
+          "canvas": "canvas3",
+          "kind": "offscreen",
+          "depth": 1,
+          "rect": [
+            0,
+            0,
+            56,
+            56
+          ]
+        },
+        {
+          "canvas": "canvas3",
+          "kind": "image",
+          "bitmap": "2404",
+          "monochrome": true,
+          "rect": [
+            0,
+            0,
+            55,
+            55
+          ]
+        },
+        {
+          "kind": "flip",
+          "canvas": "canvas0",
+          "rect": [
+            0,
+            0,
+            80,
+            32
+          ],
+          "flip": [
+            1,
+            0
+          ]
+        },
+        {
+          "kind": "flip",
+          "canvas": "canvas2",
+          "rect": [
+            0,
+            0,
+            80,
+            32
+          ],
+          "flip": [
+            1,
+            0
+          ]
+        }
+      ],
+      "sprite": {
+        "image": "canvas0",
+        "imageRect": [
+          6,
+          0,
+          80,
+          26
+        ],
+        "mask": "canvas2",
+        "maskRect": [
+          6,
+          0,
+          80,
+          26
+        ]
+      }
+    },
+    {
+      "large": 1,
+      "mode": 1,
+      "events": [
+        {
+          "canvas": "canvas0",
+          "kind": "offscreen",
+          "depth": 8,
+          "rect": [
+            0,
+            0,
+            80,
+            32
+          ]
+        },
+        {
+          "canvas": "canvas0",
+          "kind": "image",
+          "bitmap": "2405",
+          "monochrome": false,
+          "rect": [
+            0,
+            0,
+            74,
+            26
+          ]
+        },
+        {
+          "canvas": "canvas1",
+          "kind": "offscreen",
+          "depth": 8,
+          "rect": [
+            0,
+            0,
+            56,
+            56
+          ]
+        },
+        {
+          "canvas": "canvas1",
+          "kind": "image",
+          "bitmap": "2404",
+          "monochrome": false,
+          "rect": [
+            0,
+            0,
+            55,
+            55
+          ]
+        },
+        {
+          "canvas": "canvas2",
+          "kind": "offscreen",
+          "depth": 1,
+          "rect": [
+            0,
+            0,
+            80,
+            32
+          ]
+        },
+        {
+          "canvas": "canvas2",
+          "kind": "image",
+          "bitmap": "2405",
+          "monochrome": true,
+          "rect": [
+            0,
+            0,
+            74,
+            26
+          ]
+        },
+        {
+          "canvas": "canvas3",
+          "kind": "offscreen",
+          "depth": 1,
+          "rect": [
+            0,
+            0,
+            56,
+            56
+          ]
+        },
+        {
+          "canvas": "canvas3",
+          "kind": "image",
+          "bitmap": "2404",
+          "monochrome": true,
+          "rect": [
+            0,
+            0,
+            55,
+            55
+          ]
+        },
+        {
+          "kind": "flip",
+          "canvas": "canvas0",
+          "rect": [
+            0,
+            0,
+            80,
+            32
+          ],
+          "flip": [
+            1,
+            0
+          ]
+        },
+        {
+          "kind": "flip",
+          "canvas": "canvas2",
+          "rect": [
+            0,
+            0,
+            80,
+            32
+          ],
+          "flip": [
+            1,
+            0
+          ]
+        },
+        {
+          "kind": "flip",
+          "canvas": "canvas0",
+          "rect": [
+            0,
+            0,
+            80,
+            32
+          ],
+          "flip": [
+            1,
+            0
+          ]
+        },
+        {
+          "kind": "flip",
+          "canvas": "canvas2",
+          "rect": [
+            0,
+            0,
+            80,
+            32
+          ],
+          "flip": [
+            1,
+            0
+          ]
+        }
+      ],
+      "sprite": {
+        "image": "canvas0",
+        "imageRect": [
+          0,
+          0,
+          74,
+          26
+        ],
+        "mask": "canvas2",
+        "maskRect": [
+          0,
+          0,
+          74,
+          26
+        ]
+      }
+    },
+    {
+      "large": 1,
+      "mode": 2,
+      "events": [
+        {
+          "canvas": "canvas0",
+          "kind": "offscreen",
+          "depth": 8,
+          "rect": [
+            0,
+            0,
+            80,
+            32
+          ]
+        },
+        {
+          "canvas": "canvas0",
+          "kind": "image",
+          "bitmap": "2405",
+          "monochrome": false,
+          "rect": [
+            0,
+            0,
+            74,
+            26
+          ]
+        },
+        {
+          "canvas": "canvas1",
+          "kind": "offscreen",
+          "depth": 8,
+          "rect": [
+            0,
+            0,
+            56,
+            56
+          ]
+        },
+        {
+          "canvas": "canvas1",
+          "kind": "image",
+          "bitmap": "2404",
+          "monochrome": false,
+          "rect": [
+            0,
+            0,
+            55,
+            55
+          ]
+        },
+        {
+          "canvas": "canvas2",
+          "kind": "offscreen",
+          "depth": 1,
+          "rect": [
+            0,
+            0,
+            80,
+            32
+          ]
+        },
+        {
+          "canvas": "canvas2",
+          "kind": "image",
+          "bitmap": "2405",
+          "monochrome": true,
+          "rect": [
+            0,
+            0,
+            74,
+            26
+          ]
+        },
+        {
+          "canvas": "canvas3",
+          "kind": "offscreen",
+          "depth": 1,
+          "rect": [
+            0,
+            0,
+            56,
+            56
+          ]
+        },
+        {
+          "canvas": "canvas3",
+          "kind": "image",
+          "bitmap": "2404",
+          "monochrome": true,
+          "rect": [
+            0,
+            0,
+            55,
+            55
+          ]
+        },
+        {
+          "kind": "flip",
+          "canvas": "canvas0",
+          "rect": [
+            0,
+            0,
+            80,
+            32
+          ],
+          "flip": [
+            1,
+            0
+          ]
+        },
+        {
+          "kind": "flip",
+          "canvas": "canvas2",
+          "rect": [
+            0,
+            0,
+            80,
+            32
+          ],
+          "flip": [
+            1,
+            0
+          ]
+        },
+        {
+          "kind": "flip",
+          "canvas": "canvas1",
+          "rect": [
+            0,
+            0,
+            56,
+            56
+          ],
+          "flip": [
+            1,
+            1
+          ]
+        },
+        {
+          "kind": "flip",
+          "canvas": "canvas3",
+          "rect": [
+            0,
+            0,
+            56,
+            56
+          ],
+          "flip": [
+            1,
+            1
+          ]
+        }
+      ],
+      "sprite": {
+        "image": "canvas1",
+        "imageRect": [
+          1,
+          1,
+          56,
+          56
+        ],
+        "mask": "canvas3",
+        "maskRect": [
+          1,
+          1,
+          56,
+          56
+        ]
+      }
+    },
+    {
+      "large": 1,
+      "mode": 3,
+      "events": [
+        {
+          "canvas": "canvas0",
+          "kind": "offscreen",
+          "depth": 8,
+          "rect": [
+            0,
+            0,
+            80,
+            32
+          ]
+        },
+        {
+          "canvas": "canvas0",
+          "kind": "image",
+          "bitmap": "2405",
+          "monochrome": false,
+          "rect": [
+            0,
+            0,
+            74,
+            26
+          ]
+        },
+        {
+          "canvas": "canvas1",
+          "kind": "offscreen",
+          "depth": 8,
+          "rect": [
+            0,
+            0,
+            56,
+            56
+          ]
+        },
+        {
+          "canvas": "canvas1",
+          "kind": "image",
+          "bitmap": "2404",
+          "monochrome": false,
+          "rect": [
+            0,
+            0,
+            55,
+            55
+          ]
+        },
+        {
+          "canvas": "canvas2",
+          "kind": "offscreen",
+          "depth": 1,
+          "rect": [
+            0,
+            0,
+            80,
+            32
+          ]
+        },
+        {
+          "canvas": "canvas2",
+          "kind": "image",
+          "bitmap": "2405",
+          "monochrome": true,
+          "rect": [
+            0,
+            0,
+            74,
+            26
+          ]
+        },
+        {
+          "canvas": "canvas3",
+          "kind": "offscreen",
+          "depth": 1,
+          "rect": [
+            0,
+            0,
+            56,
+            56
+          ]
+        },
+        {
+          "canvas": "canvas3",
+          "kind": "image",
+          "bitmap": "2404",
+          "monochrome": true,
+          "rect": [
+            0,
+            0,
+            55,
+            55
+          ]
+        },
+        {
+          "kind": "flip",
+          "canvas": "canvas0",
+          "rect": [
+            0,
+            0,
+            80,
+            32
+          ],
+          "flip": [
+            1,
+            0
+          ]
+        },
+        {
+          "kind": "flip",
+          "canvas": "canvas2",
+          "rect": [
+            0,
+            0,
+            80,
+            32
+          ],
+          "flip": [
+            1,
+            0
+          ]
+        }
+      ],
+      "sprite": {
+        "image": "canvas1",
+        "imageRect": [
+          0,
+          0,
+          55,
+          55
+        ],
+        "mask": "canvas3",
+        "maskRect": [
+          0,
+          0,
+          55,
+          55
+        ]
+      }
+    },
+    {
+      "large": 1,
+      "mode": 4,
+      "events": [
+        {
+          "canvas": "canvas0",
+          "kind": "offscreen",
+          "depth": 8,
+          "rect": [
+            0,
+            0,
+            80,
+            32
+          ]
+        },
+        {
+          "canvas": "canvas0",
+          "kind": "image",
+          "bitmap": "2405",
+          "monochrome": false,
+          "rect": [
+            0,
+            0,
+            74,
+            26
+          ]
+        },
+        {
+          "canvas": "canvas1",
+          "kind": "offscreen",
+          "depth": 8,
+          "rect": [
+            0,
+            0,
+            56,
+            56
+          ]
+        },
+        {
+          "canvas": "canvas1",
+          "kind": "image",
+          "bitmap": "2404",
+          "monochrome": false,
+          "rect": [
+            0,
+            0,
+            55,
+            55
+          ]
+        },
+        {
+          "canvas": "canvas2",
+          "kind": "offscreen",
+          "depth": 1,
+          "rect": [
+            0,
+            0,
+            80,
+            32
+          ]
+        },
+        {
+          "canvas": "canvas2",
+          "kind": "image",
+          "bitmap": "2405",
+          "monochrome": true,
+          "rect": [
+            0,
+            0,
+            74,
+            26
+          ]
+        },
+        {
+          "canvas": "canvas3",
+          "kind": "offscreen",
+          "depth": 1,
+          "rect": [
+            0,
+            0,
+            56,
+            56
+          ]
+        },
+        {
+          "canvas": "canvas3",
+          "kind": "image",
+          "bitmap": "2404",
+          "monochrome": true,
+          "rect": [
+            0,
+            0,
+            55,
+            55
+          ]
+        },
+        {
+          "kind": "flip",
+          "canvas": "canvas0",
+          "rect": [
+            0,
+            0,
+            80,
+            32
+          ],
+          "flip": [
+            1,
+            0
+          ]
+        },
+        {
+          "kind": "flip",
+          "canvas": "canvas2",
+          "rect": [
+            0,
+            0,
+            80,
+            32
+          ],
+          "flip": [
+            1,
+            0
+          ]
+        },
+        {
+          "kind": "flip",
+          "canvas": "canvas1",
+          "rect": [
+            0,
+            0,
+            56,
+            56
+          ],
+          "flip": [
+            1,
+            0
+          ]
+        },
+        {
+          "kind": "flip",
+          "canvas": "canvas3",
+          "rect": [
+            0,
+            0,
+            56,
+            56
+          ],
+          "flip": [
+            1,
+            0
+          ]
+        }
+      ],
+      "sprite": {
+        "image": "canvas1",
+        "imageRect": [
+          1,
+          0,
+          56,
+          55
+        ],
+        "mask": "canvas3",
+        "maskRect": [
+          1,
+          0,
+          56,
+          55
+        ]
+      }
+    },
+    {
+      "large": 1,
+      "mode": 5,
+      "events": [
+        {
+          "canvas": "canvas0",
+          "kind": "offscreen",
+          "depth": 8,
+          "rect": [
+            0,
+            0,
+            80,
+            32
+          ]
+        },
+        {
+          "canvas": "canvas0",
+          "kind": "image",
+          "bitmap": "2405",
+          "monochrome": false,
+          "rect": [
+            0,
+            0,
+            74,
+            26
+          ]
+        },
+        {
+          "canvas": "canvas1",
+          "kind": "offscreen",
+          "depth": 8,
+          "rect": [
+            0,
+            0,
+            56,
+            56
+          ]
+        },
+        {
+          "canvas": "canvas1",
+          "kind": "image",
+          "bitmap": "2404",
+          "monochrome": false,
+          "rect": [
+            0,
+            0,
+            55,
+            55
+          ]
+        },
+        {
+          "canvas": "canvas2",
+          "kind": "offscreen",
+          "depth": 1,
+          "rect": [
+            0,
+            0,
+            80,
+            32
+          ]
+        },
+        {
+          "canvas": "canvas2",
+          "kind": "image",
+          "bitmap": "2405",
+          "monochrome": true,
+          "rect": [
+            0,
+            0,
+            74,
+            26
+          ]
+        },
+        {
+          "canvas": "canvas3",
+          "kind": "offscreen",
+          "depth": 1,
+          "rect": [
+            0,
+            0,
+            56,
+            56
+          ]
+        },
+        {
+          "canvas": "canvas3",
+          "kind": "image",
+          "bitmap": "2404",
+          "monochrome": true,
+          "rect": [
+            0,
+            0,
+            55,
+            55
+          ]
+        },
+        {
+          "kind": "flip",
+          "canvas": "canvas0",
+          "rect": [
+            0,
+            0,
+            80,
+            32
+          ],
+          "flip": [
+            1,
+            0
+          ]
+        },
+        {
+          "kind": "flip",
+          "canvas": "canvas2",
+          "rect": [
+            0,
+            0,
+            80,
+            32
+          ],
+          "flip": [
+            1,
+            0
+          ]
+        },
+        {
+          "kind": "flip",
+          "canvas": "canvas1",
+          "rect": [
+            0,
+            0,
+            56,
+            56
+          ],
+          "flip": [
+            0,
+            1
+          ]
+        },
+        {
+          "kind": "flip",
+          "canvas": "canvas3",
+          "rect": [
+            0,
+            0,
+            56,
+            56
+          ],
+          "flip": [
+            0,
+            1
+          ]
+        }
+      ],
+      "sprite": {
+        "image": "canvas1",
+        "imageRect": [
+          0,
+          1,
+          55,
+          56
+        ],
+        "mask": "canvas3",
+        "maskRect": [
+          0,
+          1,
+          55,
+          56
+        ]
+      }
+    }
+  ]
+}

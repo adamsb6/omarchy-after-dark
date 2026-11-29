@@ -1,0 +1,50 @@
+{
+  "status": "Shared original XEnterprise front/side image, animation-sheet and clock port; independent native display-palette qualification remains pending.",
+  "sourceHashes": {
+    "AD_MOD.DLL": "dbed8f20d028f94420dba25b34fea97785901f5517911f2a70a8639a0b3f3306",
+    "ST_SVGA.DLL": "7af2aa7584e585d2095b4ef7f197f200fbea109138fb0341506d5f975546b9b9",
+    "ST_MASKS.DLL": "eec4950cdcdd8b53d1ea9ee65963dedb333bcc4a35d8b2ceab204f2873341f82"
+  },
+  "sourceCoverage": {
+    "constructor": "AD_MOD33:0000: 264-byte object, independent front/side onscreen and offscreen phases initialized2, zero deadlines and saved positions.",
+    "defaultInitialization": "33:0298 calls padded side0b45 and front02de with zero padding. Loads shared1810/1811 body, separate MICT masks and opaque1812..1820 animation art.",
+    "drawing": "33:1680/1851 DrawSide/Front;1a22/1b0e offscreen synchronization;1cae/1e5a copy-sheet patch drawing;1ff4/2186 flips;2362 strict unsigned now>deadline clock.",
+    "clock": "One phase advance per qualifying callback, even after a long gap. New deadline is currentMilliseconds+333. Masked Draw copies the cached offscreen phase and resets the deadline without advancing. A moved position first synchronizes/updates the offscreen body, then copies its whole rectangle. An unmoved mode0 Draw only applies timed patches.",
+    "front": "180x82 body;48x17 animation atlas;11x17 nacelle at21,8 and three lamp rectangles40,26;153,14;151,39.",
+    "side": "242x75 body;32x13 animation atlas;7x13 nacelles128,7 and130,29; lamps171,27 and169,47.",
+    "flip": "Original canvas/body/mask/atlas horizontal flips and source/destination RECT reflections. Flips invalidate saved position with signed-8000 sentinel.",
+    "randomness": "No original RNG calls in the qualified constructor/drawing path. Original parent module remains responsible for positions, timing and any movement."
+  },
+  "artCorrections": [
+    "The generic border-keyed PNGs discarded27 nonblack pixels each from1814/1815 and4..7 pixels from1816..1820. Dedicated opaque original RGB banks now preserve all pixels; no replacement artwork is drawn.",
+    "ST_MASKS1811 is179x82, whereas the original front mask canvas is180x82. The generic importer rejected this mismatched mask. After aligning both to180x82, the dedicated original mask differs at76 alpha positions from the generic border-keyed PNG. It follows the original179-to180 target drawing request with the shared center-sampled expansion rule. Source request geometry is proven; independent native front-mask edge sampling remains pending."
+  ],
+  "automatedProof": {
+    "fixture": "tests/fixtures/enterprise33-source.json",
+    "fixtureSha256": "90e65228406007e351dc4093bce522a909143f989361fe9bcd73997fae35e847",
+    "serviceABI": "PUSHFARCATCH and AD_MOD1:2b8b tail-jump to KERNEL55 Catch consume4 argument bytes; catchptr/catchpop/POPFARCATCH consume0. Every original33 call asserts callee-saved SI/DI preservation. Correcting the inherited no-op catch cleanup regenerated this complete fixture byte-identically.",
+    "controller": "1,236 executed original front/side callbacks, including flips, moved/unchanged positions, masked copies and strict deadline equality. Compare ordered copy requests and all onscreen/offscreen phases, deadlines and positions with enterprise33Commands.",
+    "painter": "24 source instruction-driven front/side x3 animation phases xhorizontal flip xopaque/masked frames. Independently replay original33 canvas calls using original ST_SVGA RGB/ST_MASKS pixels, then compare RGBA hashes against the production Frame painter.",
+    "browser": {
+      "module": "space",
+      "viewport": [1024, 600],
+      "comparisonPixels": 614400,
+      "differentPixels": 0,
+      "rgbSha256": "d01d9d16d7dd4985502a4264910f5feec113fcaba3389adce24cdfe344014a63",
+      "pngSha256": "40e509b065d8319113aec2d96f5df246ab7e29e433a9e760e1d92df6d80f663f",
+      "method": "trek_snapshot.py --enterprise33-pose with fixture.painter, width1024 height600. Paint all24 production frames onto#172839 and compare every browser RGB pixel with the independently qualified painter frames."
+    }
+  },
+  "reproduction": [
+    "PYTHONPATH=tools:/usr/lib/python3.14/site-packages /tmp/after-dark-ytdlp-venv/bin/python tools/generate_enterprise33_fixtures.py /tmp/after-dark-new-media/startrek-expanded --output /tmp/enterprise33-regenerated.json",
+    "node tests/startrek-enterprise33.mjs",
+    "python -m unittest discover -s tests -p test_enterprise33.py",
+    "Extract fixture.painter to /tmp/enterprise33-poses.json; python tools/trek_snapshot.py space /tmp/enterprise33-browser.png --width 1024 --height 600 --enterprise33-pose /tmp/enterprise33-poses.json"
+  ],
+  "qualification": [
+    "This is sourceRGB/source-clock proof, not a new original Windows recording. Browser pixels are compared with original instructions under explicit image/canvas contracts, not described as native guest pixels.",
+    "The original mask expansion request is recovered; its sampler uses the shared previously qualified stretch rule. Independent native XEnterprise179-to180 mask-edge qualification remains open.",
+    "Zero padding and available full artwork paths are qualified. Memory-starved fallback point drawing and nonzero padding are not implemented by these helpers.",
+    "Tholian's parent controller and Space's thirteen ship controllers are separate work; this shared renderer alone does not qualify their movement or whole-module scheduling. Windows DAC/palette realization is not baked into logical original RGB."
+  ]
+}
