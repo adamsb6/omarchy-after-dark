@@ -40,6 +40,6 @@ for(const id of[4,5,6,7,9,10,11]){const s=sim.spaceShipCreate(id);let attempts=0
 const comet=sim.spaceShipCreate(10);Object.assign(comet,{active:1,flip:1,rect:[-96,0,120,53]});assert.equal(sim.spaceCometSound(comet,640),false);comet.rect[2]++;assert.equal(sim.spaceCometSound(comet,640),true);assert.equal(sim.spaceCometSound(comet,640),false);
 const sky=sim.spaceGenerateSky(1992,640,480,0),scene=sim.spaceShipsCreate(sky);
 for(let t=50;t<=120000;t+=50)sim.spaceShipsTick(scene,t,100);
-assert.deepEqual(plain(scene.actors.filter(s=>s.ready).map(s=>s.factory).sort((a,b)=>a-b)),[4,5,6,7,9,10,11]);
+assert.deepEqual(plain(scene.actors.filter(s=>s.ready).map(s=>s.factory).sort((a,b)=>a-b)),[4,5,6,7,8,9,10,11]);
 assert.ok(scene.actors.some(s=>s.active));assert.ok(scene.background.sprites.every(s=>scene.actors.find(a=>a.factory===s.id)?.active));
 console.log(`ok —13 constructors,30 original spawns,21 retry cases,${motion} generic motion,${nomad} Nomad Time/${draws} Draw,4136 FSINF,240 chooser and515 native trajectory cases`);

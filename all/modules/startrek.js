@@ -1151,7 +1151,7 @@
       const d=this.data.spaceSource.ships.definitions[factory],size=d.size||[0,0];
       return {factory,ready:+!d.pending,active:0,weight:d.weight,order:d.order??-1,
         rect:[0,0,...size],vx:0,vy:0,ax:0,ay:0,period:d.period||0,deadline:0,
-        flip:d.initialFlip||0,verticalFlip:0,cueSent:0,step:0,lamps:[0,0,0,0,0],lampDeadline:0,
+        flip:d.initialFlip||0,verticalFlip:0,cueSent:0,step:0,borgPhase:0,lamps:[0,0,0,0,0],lampDeadline:0,
         enterprise:d.enterprise?this.enterprise33Create('side'):null};
     }
     spaceShipFlip(random,ship) {
@@ -1161,6 +1161,7 @@
     }
     spaceShipSpawn(random,ship,now,width,height,canPlace=()=>true) {
       if(!ship.ready||ship.active)return false;
+      if(ship.factory===8)return this.spaceBorgSpawn(random,ship,now,width,height,canPlace);
       const id=ship.factory,w=ship.rect[2]-ship.rect[0],h=ship.rect[3]-ship.rect[1],rand=()=>this.spaceRandom(random);
       if(id!==11){if(rand()%2)this.spaceShipFlip(random,ship);ship.deadline=now>>>0;}
       for(let attempt=1;attempt<=5;attempt++){
@@ -1200,6 +1201,7 @@
     }
     spaceShipTick(ship,now,width,height) {
       now=now>>>0;if(!ship.ready||!ship.active)return false;
+      if(ship.factory===8)return this.spaceBorgTick(ship,now,width,height);
       if(ship.factory===11){
         if(ship.step>ship.path.steps){ship.active=0;return true;}
         const [x,y]=this.spaceNomadPoint(ship.path,ship.step++),w=ship.rect[2]-ship.rect[0],h=ship.rect[3]-ship.rect[1];
@@ -1216,6 +1218,27 @@
       if(ship.factory!==10||!ship.active||ship.cueSent)return false;
       if(ship.flip?ship.rect[2]>120:ship.rect[0]<width-120){ship.cueSent=1;return true;}
       return false;
+    }
+    spaceBorgSpawn(random,ship,now,width,height,canPlace) {
+      const w=ship.rect[2]-ship.rect[0],h=ship.rect[3]-ship.rect[1],rand=()=>this.spaceRandom(random);
+      // SPACE5:0371 retains the previous frame's dimensions and phase. The
+      // first Sprite rectangle is deliberately empty in the original ctor.
+      for(let attempt=1;attempt<=5;attempt++){
+        const y=rand()%Math.max(1,height-h),left=rand()%2,x=left?-w:width;
+        ship.vx=left?1:-1;ship.vy=rand()%2?(rand()%2?-1:1):0;
+        const rect=[x,y,x+w,y+h],accepted=canPlace(rect);if(attempt===5)return false;if(!accepted)continue;
+        ship.deadline=now>>>0;ship.rect=rect;ship.active=1;return true;
+      }
+      return false;
+    }
+    spaceBorgTick(ship,now,width,height) {
+      if(now<ship.deadline)return false;
+      ship.borgPhase=(ship.borgPhase+1)%3;
+      const d=this.data.spaceSource.ships.definitions[8].frames,
+        size=d[ship.borgPhase].size,jitter=this.data.spaceSource.ships.borgJitter[ship.borgPhase],
+        x=ship.rect[0]+ship.vx+jitter[0],y=ship.rect[1]+ship.vy+jitter[1],r=[x,y,x+size[0],y+size[1]];
+      if(r[2]<-20||r[0]>width+20||r[1]>height+20||r[3]<-20)ship.active=0;else ship.rect=r;
+      ship.deadline=(now+100)>>>0;return true;
     }
     spaceNomadLamps(random,ship,now) {
       if(now<=ship.lampDeadline)return;
@@ -1234,12 +1257,13 @@
     spaceShipPaint(g,ship,random,now,advance=false) {
       if(!ship.active)return;
       const d=this.data.spaceSource.ships.definitions[ship.factory],r=ship.rect;
+      if(ship.factory===8&&(r[0]>=r[2]||r[1]>=r[3]))return;
       if(ship.factory===11&&advance)this.spaceNomadLamps(random,ship,now);
       let image;
       if(ship.enterprise){
         if(advance)this.enterprise33Commands(ship.enterprise,now,0,0,0);
         image=this.enterprise33Frame('side',ship.enterprise.phase,!!ship.flip,true);
-      }else image=this.images[d.art];
+      }else image=this.images[ship.factory===8?d.frames[ship.borgPhase].art:d.art];
       if(!image)return;
       g.save();g.imageSmoothingEnabled=false;g.translate(r[0],r[1]);
       if(!ship.enterprise){if(ship.flip!==(d.initialFlip||0)){g.translate(d.size[0],0);g.scale(-1,1);}if(ship.verticalFlip){g.translate(0,d.size[1]);g.scale(1,-1);}}
@@ -1533,6 +1557,44 @@
         state.history=[action,...state.history.slice(0,19)];return 1;
       }
       throw new Error('Spock encounter selection exceeded bounded retry budget');
+    }
+    spockWalkStep(state,now,events=[]) {
+      // Original8:0643 action6. Post-constructor inputs and rendering/sound
+      // services are explicit until the complete Spock scene is integrated.
+      now>>>=0;if(now<state.deadline||state.blocked)return 0;
+      const word=value=>value<<16>>16,move=delta=>state.x=word(state.x+state.direction*delta),
+        random=()=>{state.seed=(Math.imul(state.seed,0x015a4e35)+1)>>>0;return(state.seed>>>16)&32767;};
+      state.deadline=(now+100)>>>0;let column=-1,depart=false;
+      if(state.phase===0){
+        const pose=this.data.actorData.walkIntro[state.pattern][state.frame];
+        if(pose<0){state.frame=0;state.phase++;}
+        else{state.deadline=(now+([0,1,3].includes(pose)?120:500))>>>0;events.push(['pose',pose,0]);state.frame++;}
+      }else if(state.phase===1){
+        if(state.frame===6){state.frame=3;state.phase++;move(16);state.deadline=0;return 0;}
+        column=state.frame++;
+      }else if(state.phase===2){
+        if(state.frame===0)move(44);column=state.frame+6;state.frame++;
+        if(state.frame===7){
+          state.frame=0;state.remaining=word(state.remaining-1);
+          if(now>state.soundDeadline&&state.quote&&state.repeatSound){
+            state.soundDeadline=(now+state.soundLength+random()%1000+1000)>>>0;events.push(['play']);
+          }
+          if(state.remaining<=0)state.phase++;
+        }
+      }else if(state.phase===3){
+        if(state.frame<=4){if(state.frame===0)move(42);column=state.frame+6;}
+        else if(state.frame===5)column=13;
+        else if(state.frame===6){column=14;state.frame=0;state.phase++;}
+        state.frame++;
+      }else if(state.phase===4){
+        move(28);if(state.soundDeadline>state.deadline)state.deadline=state.soundDeadline;
+        events.push(['pose',0,0]);depart=random()%6===0;state.current=13;
+      }
+      if(column>=0)for(let part=0;part<8;part++)events.push(['table',column,part,1]);
+      if(!state.present){events.push(['transport']);state.present=1;}
+      if(depart){events.push(['transport-out']);state.present=0;}
+      if(state.x< -39&&state.direction===-1||state.x>state.width+39&&state.direction===1){state.current=13;state.present=0;}
+      return 1;
     }
     spock(g,dt) {
       if(!this.firstSpockPresentation || this.firstSpockPresentation.layer!==this.layer){this.firstSpockPresentation={layer:this.layer,start:0,round:0};this.lastSpockSound=null;this.lastSpockShot=null;}

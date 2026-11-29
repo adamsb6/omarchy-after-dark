@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Bounded original SPACE actor constructor/spawn/Time/Draw oracle.
 
-The selected seven original actor classes execute unmodified SPACE instructions
-and shared AD_MOD33/43 arithmetic. Heap, timer, mask/image/canvas and sound
+The selected original actor classes execute unmodified SPACE instructions
+and shared AD_MOD33/42/43 arithmetic. Heap, timer, mask/image/canvas and sound
 requests are explicit in-memory contracts, not Windows/host API execution.
 ScreenBackground dispatch is deliberately outside this component probe. The
 source chooser and framework dirty-dispatch are qualified separately. Unknown
@@ -20,10 +20,13 @@ REPO=Path(__file__).resolve().parents[1]
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('source',type=Path)
 parser.add_argument('--output',type=Path,required=True)
-parser.add_argument('--ship',type=int,choices=[4,5,6,7,9,10,11],default=4);parser.add_argument('--seed',type=int,default=1992)
+parser.add_argument('--ship',type=int,choices=[0,1,4,5,6,7,8,9,10,11],default=4);parser.add_argument('--seed',type=int,default=1992)
 parser.add_argument('--ticks',type=int,default=1501);parser.add_argument('--width',type=int,default=640);parser.add_argument('--height',type=int,default=480)
 parser.add_argument('--constructors',action='store_true');parser.add_argument('--sine',action='store_true');parser.add_argument('--chooser',action='store_true')
 parser.add_argument('--draw',action='store_true');parser.add_argument('--maximum',action='store_true');parser.add_argument('--reject',type=int,default=0)
+parser.add_argument('--lifecycle',action='store_true',help='Explicit component Load/Spawn/Time sequence, not the module director')
+parser.add_argument('--memory',type=int,choices=[0,1],default=0)
+parser.add_argument('--tick-ms',type=int,choices=[20,50,100],default=20)
 options=parser.parse_args()
 from adspace_ships import HASHES
 SOURCE_HASHES={**HASHES,'ST_RESDB.DLL':'6d877ba1d72b901e1f97ad1d3c95bfb42a4edb7653f0b26539fa4b20a5907656'}
@@ -55,6 +58,7 @@ def alloc(n=1024):
  if newptr>=0xd0000:raise RuntimeError('Private heap exhausted')
  return p
 def trap(name):
+ if name in ['_CenterXRect','_OffsetXRect']:return {'_CenterXRect':286,'_OffsetXRect':102}[name],0x5500
  if name.startswith('@XEnterprise@')or name.startswith('@Melt@'):
   ordinal=next(k for k,v in a.names.items()if v==name);sg,off=a.entries[ordinal];return off,{33:0x4500,46:0x4800}[sg]
  if name in ['@FSINI$QS','@FSINF$QL','@FSQRT$QL','@FDIVIF$QLL','@FATANII$QSS','@FSQRTF$QL','@FASINF$QL']:return {'@FSINI$QS':166,'@FSINF$QL':298,'@FSQRT$QL':652,'@FDIVIF$QLL':1640,'@FATANII$QSS':1185,'@FSQRTF$QL':927,'@FASINF$QL':401}[name],0x4000
@@ -89,7 +93,7 @@ for i,s in enumerate(m.segs,1):
    at=struct.unpack_from('<H',s['data'],at)[0]
 for s,o,name in [(1,3094,'setjmp'),(27,0,'catchptr'),(27,57,'catchpop')]:traps[base(s)+o]=name
 
-ab={43:0x40000,33:0x45000,46:0x48000,63:0x50000,1:0x60000};exported={pos:a.names.get(ordinal,str(pos))for ordinal,pos in a.entries.items()}
+ab={42:0x55000,43:0x40000,33:0x45000,46:0x48000,63:0x50000,1:0x60000};exported={pos:a.names.get(ordinal,str(pos))for ordinal,pos in a.entries.items()}
 for sg,at in ab.items():u.mem_write(at,a.segs[sg-1]['data'])
 for sg,at in ab.items():
  data=a.segs[sg-1]
@@ -142,7 +146,7 @@ def hook(_u,address,size,_):
  # no text-init hooks
  name=traps.get(address)
  if name is None:
-  if not (any(base(s)<=address<base(s)+len(m.segs[s-1]['data']) for s in range(1,31))or 0x40000<=address<0x40000+len(a.segs[42]['data'])or 0x45000<=address<0x45000+len(a.segs[32]['data'])or 0x48000<=address<0x48000+len(a.segs[45]['data'])or 0x60000<=address<0x60000+len(a.segs[0]['data'])):raise RuntimeError(('Forbidden code',hex(address),list(history)))
+  if not (any(base(s)<=address<base(s)+len(m.segs[s-1]['data']) for s in range(1,31))or any(start<=address<start+len(a.segs[segment-1]['data'])for segment,start in ab.items()if segment!=63)):raise RuntimeError(('Forbidden code',hex(address),list(history)))
   history.append((u.reg_read(UC_X86_REG_CS),u.reg_read(UC_X86_REG_IP)))
   return
  ar=args()
@@ -413,7 +417,35 @@ rect=alloc(8);u.mem_write(rect,struct.pack('<4h',0,0,options.width,options.heigh
 def virtual(slot,args):
  vt=rw(obj)+16*rw(obj+2);address=rw(vt+slot)+16*rw(vt+slot+2)
  sg=next(k for k,v in bases.items()if v<=address<v+len(m.segs[k-1]['data']));return call(sg,address-base(sg),[*ptr(obj),*args])
-virtual(36,[0,*ptr(canvas),*ptr(rect)]);bg=alloc(64);backgrounds[bg]={'canvas':canvas,'rect':[0,0,options.width,options.height],'sprites':[]};virtual(56,ptr(bg))
+virtual(36,[options.memory,*ptr(canvas),*ptr(rect)]);bg=alloc(64);backgrounds[bg]={'canvas':canvas,'rect':[0,0,options.width,options.height],'sprites':[]};virtual(56,ptr(bg))
+if options.lifecycle:
+ if options.ship not in [0,1,8]:raise ValueError('Lifecycle sequence currently qualifies zoom and Borg components')
+ def lifecycle_state():
+  row=dict(seed=struct.unpack('<I',u.mem_read(base(30)+0x544,4))[0],state=bytes(u.mem_read(obj,130)).hex())
+  if options.ship in [0,1]:
+   loader=rw(obj+0x74)+16*rw(obj+0x76);handle=rw(loader+0x10)+16*rw(loader+0x12)
+   row.update(loader=bytes(u.mem_read(loader,34)).hex(),frames=bytes(u.mem_read(handles[handle],168)).hex())
+  return row
+ if options.ship==8:
+  for _ in range(1000):
+   virtual(40,[])
+   if rw(obj+0x6c):break
+  else:raise RuntimeError('Original Borg loading did not complete')
+ initial=lifecycle_state();initial['commands']=events[:];rows=[]
+ for index in range(options.ticks):
+  clock=index*options.tick_ms;events.clear()
+  if options.ship in [0,1]:virtual(40,[])
+  attempt=index%100==(0 if options.ship==8 else 20);returned=virtual(48,[])if attempt else None
+  admission=int(rw(obj+0x6e))if attempt else None
+  virtual(44,[])
+  # Borg inherits the declared base Sprite.Draw service; the original zoom
+  # class has its own Draw and executes that original request sequence here.
+  if options.draw and options.ship in [0,1]and rw(obj+0x6e):virtual(8,ptr(canvas))
+  rows.append(dict(at=clock,spawnActive=admission,spawnReturn=returned,**lifecycle_state(),commands=events[:]))
+ result=dict(sourceHashes=SOURCE_HASHES,factory=options.ship,memory=options.memory,componentSeed=options.seed,viewport=[options.width,options.height],reject=options.reject,initial=initial,rows=rows)
+ if options.ship==8:result['jitter']=list(struct.unpack_from('<6h',u.mem_read(base(30)+0x100,12)))
+ options.output.write_text(json.dumps(result,separators=(',',':'))+'\n');print('Original actor lifecycle',options.ship,len(rows),'explicit component callbacks');raise SystemExit
+if options.ship in [0,1,8]:raise ValueError('Use --lifecycle for zoom/Borg source components')
 for _ in range(1000):
  virtual(40,[])
  if rw(obj+0x6c):break

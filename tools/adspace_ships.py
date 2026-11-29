@@ -1,7 +1,7 @@
 """Original SPACE actor constants and masked, padded bitmap canvases.
 
-The seven qualified actors retain original image pixels and mask dimensions.
-The six remaining factories are recorded explicitly rather than replaced by
+The eight qualified actors retain original image pixels and mask dimensions.
+The five remaining factories are recorded explicitly rather than replaced by
 different artwork or guessed flight paths.
 """
 import hashlib
@@ -34,7 +34,8 @@ def attach_space_ships(source, out, manifest):
         dict(factory=5, segment=7, name='Enterprise side', weight=100, order=6, period=32, size=[242, 75], enterprise=True, initialFlip=0),
         dict(factory=6, segment=23, name='Romulan', weight=100, order=8, period=32, size=[80, 26], bitmap=2405, initialFlip=0),
         dict(factory=7, segment=22, name='Tholian', weight=100, order=8, period=32, size=[56, 55], bitmap=2404, initialFlip=0),
-        dict(factory=8, segment=5, name='Borg cube', weight=30, pending=True),
+        dict(factory=8, segment=5, name='Borg cube', weight=30, order=11, period=100, size=[0, 0],
+            frames=[dict(bitmap=3008, size=[60, 54]), dict(bitmap=3009, size=[50, 55]), dict(bitmap=3010, size=[47, 54])]),
         dict(factory=9, segment=21, name='Space Station', weight=30, order=3, period=100, size=[176, 118], bitmap=3004, initialFlip=0),
         dict(factory=10, segment=6, name='Comet', weight=8, order=2, period=50, size=[216, 53], bitmap=3005, initialFlip=1),
         dict(factory=11, segment=16, name='Nomad', weight=15, order=12, period=0, size=[54, 208], bitmap=3006, initialFlip=0),
@@ -43,6 +44,16 @@ def attach_space_ships(source, out, manifest):
     _, mask_resources = extract(source/'ST_MASKS.DLL'); masks = bitmap_data(mask_resources)
     for row in definitions:
         if row.get('pending') or row.get('enterprise'): continue
+        if row['factory'] == 8:
+            for index, frame in enumerate(row['frames']):
+                rid = frame['bitmap']; resource, image, _ = images[rid][0]; mask_resource, mask, _ = masks[rid][0]
+                if list(image.size) != frame['size'] or mask.size != image.size: raise ValueError('Unqualified Borg image/mask dimensions')
+                image = image.convert('RGBA'); image.putalpha(ImageOps.invert(mask.convert('L')))
+                key = 'space-ship-8-'+str(index); file = key+'.png'; image.save(out/file)
+                manifest['bitmaps'][key] = dict(file=file, w=image.width, h=image.height, monochrome=False)
+                frame.update(art=key, rgbaSha256=hashlib.sha256(image.tobytes()).hexdigest(),
+                    imageSha256=hashlib.sha256(resource.data).hexdigest(), maskSha256=hashlib.sha256(mask_resource.data).hexdigest())
+            continue
         rid = row['bitmap']; resource, original, _ = max(images[rid], key=lambda r: (r[2], r[0].type))
         mask_resource, mask, _ = masks[rid][0]
         if mask.size != original.size: raise ValueError('Unqualified Space actor mask expansion')
@@ -64,8 +75,10 @@ def attach_space_ships(source, out, manifest):
         nomadColours=[[0, 0, 0], [255, 0, 0], [0, 255, 0], [0, 0, 255], [176, 176, 0]],
         callbackMilliseconds=50,
         spriteMaximum=[249, 216],
+        borgJitter=[list(pair) for pair in struct.iter_unpack('<2h', NE(source/'SPACE.AD').segs[29]['data'][0x100:0x10c])],
         qualifications=[
-            'Seven original actors are enabled; six pending factories are excluded. The temporary distribution is renormalized over the enabled subset, not the complete original thirteen-factory distribution.',
+            'Eight original actors are enabled; five pending factories are excluded. The temporary distribution is renormalized over the enabled subset, not the complete original thirteen-factory distribution.',
+            'Original Borg initialization deliberately begins with a zero-size Sprite rectangle. Its three-frame phase and previous rectangle dimensions persist across respawns.',
             'Original Time/Draw ordering, per-actor timers and RNG are retained. Untimed Nomad movement is normalized to20Hz on modern displays; native guest cadence is workload/CPU dependent.',
             'Original padded canvas geometry is retained. Unpainted GDI padding is transparent as a modern compatibility policy; its uninitialized guest memory contents are unqualified.'],
         source='SPACE2:090d director,8:0111/0151/01f1 eligibility/collision/insertion,13:03dd/0530 movement/baseSpawn;4/7/23/22/21/6 specific spawns;16/17 Nomad;AD_MOD43:00a6/012a fixed sine.')

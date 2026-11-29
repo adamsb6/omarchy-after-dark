@@ -1,5 +1,5 @@
 {
-  "status": "Seven original Space actor controllers active; six special actors pending. Native Nomad body/path qualified, whole-module native timing remains CPU-dependent.",
+  "status": "Eight original Space actor controllers active; five special actors pending. Native Nomad body/path qualified; whole-module native timing remains CPU-dependent.",
   "controls": [
     31,
     100,
@@ -4779,6 +4779,7 @@
     5,
     6,
     7,
+    8,
     9,
     10,
     11
@@ -4788,7 +4789,6 @@
     1,
     2,
     3,
-    8,
     12
   ],
   "browser": {
@@ -4839,6 +4839,7 @@
       5,
       6,
       7,
+      8,
       9,
       10,
       11
@@ -4848,13 +4849,68 @@
       1,
       2,
       3,
-      8,
       12
     ],
-    "selection": "Original weights renormalized over the seven enabled factories; this is explicitly not the complete thirteen-factory original distribution.",
+    "selection": "Original weights renormalized over eight enabled factories; this is explicitly not the complete thirteen-factory original distribution.",
     "timing": "Original per-actor strict timers and Time/Draw callback order. Untimed movement normalized to a50ms module callback; CPU-dependent native cadence is not claimed.",
     "art": "Original source RGB and explicit original masks. Original canvas widths rounded to8 retained; unpainted GDI padding made transparent as compatibility policy, not claimed as native uninitialized-memory fidelity.",
     "audio": "Original Comet1007 once after its directional x threshold; no construction-time cue.",
-    "scope": "Generic moving actors, Nomad path/lamps, shared Enterprise33 and original chooser components. Zoom/reload, rolling, warp, Borg and melt actors remain source reconstruction work."
+    "scope": "Generic moving actors, Borg three-frame drift/jitter/respawns, Nomad path/lamps, shared Enterprise33 and original chooser components. Zoom/reload, rolling, warp and melt actors remain source reconstruction work."
+  },
+  "borg": {
+    "source": "SPACE5 ctor/0158Load/01e0Time/0371Spawn; SPACE3 original three-frame atlas loader; jitter literal six signed words SPACE30:0100",
+    "fixtures": "tests/fixtures/space-borg-source.json",
+    "reproducer": "PYTHONPATH=tools python tools/generate_space_borg_fixtures.py ORIGINAL_DIRECTORY --output /tmp/space-borg-source.json",
+    "profiles": 30,
+    "updates": 60000,
+    "scope": "Original instructions with declared image/canvas/Background services, three viewports, five seeds, collision retries and repeated respawns. Raw RGB/masks retained; no independent native Borg timing/pixel identity claim.",
+    "quirks": [
+      "First Sprite rectangle and image rectangle are zero-size, until first Time selects frame1.",
+      "Three-frame index and previous rectangle dimensions persist through respawns.",
+      "Spawn admission uses five-candidate retry rule; even accepted fifth candidate is rejected.",
+      "Inclusive100ms Time gate; next=now+100; literal frame offsets[-7,0],[5,-1],[2,1], plus per-flight directional velocity; removal uses20px viewport margin."
+    ],
+    "browser": {
+      "pixels": 230400,
+      "mismatches": 0,
+      "rgbSha256": "f22f8ab4c0a51731ad379ce2a761d44bb84465a6da83c3ed7bfcd52a8cc25638",
+      "pngSha256": "d3f9182dab6840c07cbeeeeb3a856db9a79d71b48843c2593ac57ad7619cd918",
+      "pose": {
+        "background": "#123456",
+        "ships": [
+          {
+            "factory": 8,
+            "borgPhase": 0,
+            "rect": [
+              50,
+              100,
+              110,
+              154
+            ]
+          },
+          {
+            "factory": 8,
+            "borgPhase": 1,
+            "rect": [
+              210,
+              100,
+              260,
+              155
+            ]
+          },
+          {
+            "factory": 8,
+            "borgPhase": 2,
+            "rect": [
+              370,
+              100,
+              417,
+              154
+            ]
+          }
+        ]
+      },
+      "scope": "Three original masked source frames composited on declared solid background, actual production Chromium painter; source-art identity, not a native Windows frame claim."
+    }
   }
 }

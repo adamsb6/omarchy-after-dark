@@ -181,6 +181,7 @@ def spock_data(path):
         pose=table(0x236,0x244,0x252,7,1,'SPOCK 5:2815; data15:0236/0244/0252'),
         heads=table(0x26e,0x280,0x292,1,9,'SPOCK 5:2815; data15:026e/0280/0292'),
         mirroredHeadOrder=words(ds,0x2b6,9),
+        walkIntro=[words(ds,0xdd2+i*40,20)for i in range(4)],
         bending=table(0x1d6,0x1ee,0x206,4,3,'SPOCK 5:26ad; data15:01d6/01ee/0206')|dict(independentColumns=True),
         sequences={
             'scan':table(0x2d8,0x33a,0x39c,7,7,'SPOCK 7:0051'),

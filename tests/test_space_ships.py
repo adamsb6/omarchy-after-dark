@@ -22,6 +22,11 @@ class SpaceShipsTests(unittest.TestCase):
                 self.assertEqual(image.crop((width, 0, image.width, image.height)).getchannel('A').getextrema(), (0, 0))
             count += 1
         self.assertEqual(count, 6)
+        frames = data['spaceSource']['ships']['definitions'][8]['frames']
+        for frame in frames:
+            image = Image.open(ROOT/'all/art/startrek/space'/data['bitmaps'][frame['art']]['file']).convert('RGBA')
+            self.assertEqual(list(image.size), frame['size'])
+            self.assertEqual(hashlib.sha256(image.tobytes()).hexdigest(), frame['rgbaSha256'])
 
     def test_native_body_and_trajectory_evidence_stays_independent(self):
         proof = json.loads((ROOT/'docs/star-trek-space-ships.json').read_text())
@@ -34,8 +39,8 @@ class SpaceShipsTests(unittest.TestCase):
         self.assertEqual(proof['browser']['pixels'], 7774)
         self.assertEqual(proof['browser']['sourceMismatches'], 0)
         self.assertEqual(proof['browser']['nativeMismatches'], 0)
-        self.assertEqual(len(proof['qualifiedSourceActors']), 7)
-        self.assertEqual(len(proof['pendingSourceActors']), 6)
+        self.assertEqual(len(proof['qualifiedSourceActors']), 8)
+        self.assertEqual(len(proof['pendingSourceActors']), 5)
 
 
 if __name__ == '__main__': unittest.main()

@@ -18,15 +18,15 @@ HASHES={'SPOCK.AD':'080ac3c72daeba2f9e85c38cdf2134e8b1e486688f2df3157ef8dc82cdce
 
 
 class SpockDirectorOracle:
-    def __init__(self,source):
+    def __init__(self,source,segments=(1,5,13,15)):
         from unicorn import Uc,UC_ARCH_X86,UC_MODE_16,UC_HOOK_CODE,UC_HOOK_INTR,x86_const
         self.reg=x86_const;source=Path(source)
         for name,digest in HASHES.items():
             if hashlib.sha256((source/name).read_bytes()).hexdigest()!=digest:raise ValueError('Unqualified '+name)
         self.ne=NE(source/'SPOCK.AD');shared=NE(source/'AD_MOD.DLL')
         self.u=Uc(UC_ARCH_X86,UC_MODE_16);self.u.mem_map(0,0x100000)
-        self.bases={s:0x10000+(s-1)*0x4000 for s in [1,5,13,15]}
-        self.traps={};self.services={}
+        self.bases={s:0x10000+(s-1)*0x4000 for s in segments}
+        self.traps={};self.services={};self.execute_segments=[1,5]
         for s,address in self.bases.items():self.u.mem_write(address,self.ne.segs[s-1]['data'])
         for s,address in self.bases.items():
             segment=self.ne.segs[s-1]
@@ -74,7 +74,7 @@ class SpockDirectorOracle:
         if address==0xf0000:self.u.emu_stop();return
         name=self.traps.get(address)
         if name is None:
-            if not any(self.bases[s]<=address<self.bases[s]+len(self.initial[s])for s in [1,5]):raise RuntimeError(('Forbidden code',hex(address)))
+            if not any(self.bases[s]<=address<self.bases[s]+len(self.initial[s])for s in self.execute_segments):raise RuntimeError(('Forbidden code',hex(address)))
             return
         if 'GetMilliseconds' in name:self.ret(self.input['now'])
         elif name in ['internal:2:0650','internal:2:06bc']:self.ret(0) # declared normal selection branch

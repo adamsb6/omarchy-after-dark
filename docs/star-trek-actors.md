@@ -122,17 +122,13 @@ and original media are available.
 Remaining fidelity gaps
 -----------------------
 
-The native Windows captures are startup samples, not complete behavior proofs.
-The renderer still uses reconstructed170/180-second encounter/camera schedules;
-it does not execute the original high-level state machine. Spock's transport,
-prop trajectories, walking speed, encounter selection and complete Nomad/Horta
-reactions remain approximations. Mission's episode selection, actor timing,
-blinking and console-light state transitions remain reconstructed. Its main
-viewscreen now uses the original polygon geometry and color banks; browser
-polygon edge rasterization differs from Windows GDI's bitmap/mask operations. The new source tables establish geometry, component membership
-and specified sound bindings; they do not justify claiming complete port fidelity
-or an exact audiovisual match. Native HMP audio omits idle periods and must not
-be aligned with video by treating its sample offset as wall time.
+The Spock renderer still uses a reconstructed170-second encounter schedule.
+Its transport, prop trajectories, walking integration, encounter selection and
+complete Nomad/Horta reactions remain unfinished. The source-qualified selector
+and walking component described below are not yet connected to that scene.
+Mission's active source controllers and their separate native raster/clock limits
+are described in the following sections. Native HMP audio omits idle periods and
+must not be aligned with video by treating sample offsets as wall time.
 
 Mission source controllers
 --------------------------
@@ -639,4 +635,31 @@ stack/SI/DI preservation. The source oracle never calls a Windows or host API.
 PYTHONPATH=tools:/path/to/unicorn python tools/spock_director_oracle.py ORIGINAL \
   --output /tmp/spock-director.json
 node tests/startrek-spock-director.mjs
+```
+
+Spock walking component
+-----------------------
+
+`spockWalkStep` translates automatic action6's original `8:0643` walking
+controller. Four original20-word introduction programs are exported from
+`15:0dd2` through the hash-qualified actor importer. The five controller phases
+retain original120/500ms introductory holds,100ms walking calls, exact pose
+columns, sixteen/forty-four/forty-two/twenty-eight pixel direction-dependent
+anchor steps, signed16-bit coordinate arithmetic and unsigned clock boundaries.
+The intermediate phase1→2 transition returns0 with a zero deadline before the
+next draw, as in the original; it is not a generic walking speed approximation.
+
+The664 original-code cases cover phase boundaries, three remaining-cycle
+counts, two directions, five seeds, due/blocked calls, viewport exits and sound
+request guards. Sound duration is an injected1500ms contract; drawing emits all
+eight original part-table requests in order. Transport callbacks declare their
+presence flag changes while leaving native raster and blocking duration outside
+this proof. Constructor resource selection, masked walking caches and action11's
+phaser effect still need their separate contracts. This helper is deliberately
+not wired to the production presentation until those dependencies are recovered.
+
+```sh
+PYTHONPATH=tools:/path/to/unicorn python tools/spock_walk_oracle.py ORIGINAL \
+  --output /tmp/spock-walk.json
+node tests/startrek-spock-walk.mjs
 ```
