@@ -172,7 +172,7 @@ node tests/startrek-tholian-raster.mjs
 
 Full-resolution color conversion uses a packed32-bit palette and reuses the
 existing ImageData buffer. This preserves all logical RGB/alpha bytes, including
-transparent desktop pixels, without per-pixel TypedArray.set calls or a second full-frame copy. An unaligned caller retains a byte-wise fallback. The production640×480
+transparent desktop pixels, without per-pixel TypedArray.set calls or a second full-frame copy. An unaligned caller retains a byte-wise fallback. The0.4.14 production640×480
 Chromium12-second frame is byte-identical before/after this optimization
 (PNG SHA256 `d8f0c5607a4b70941784f0d75930f920301ffe4d1ee2a5d8bca80b411e46f785`).
 A local warmed Node benchmark reduced1920×1080 conversion from176.12ms to1.37ms,
@@ -180,3 +180,30 @@ and2560×1440 from314.07ms to2.40ms. These measure color conversion on this mach
 not overall display FPS or native Windows timing. Reproduce with
 `node tools/benchmark_tholian_palette.mjs`; CI asserts pixel/buffer correctness
 without a machine-dependent timing threshold.
+
+The [native ship-bank record](star-trek-tholian-ships.json) now separately
+qualifies the two small color/mask reductions. Independent coordinate bit-plane
+assays show that Windows uses different sampling for8bit color and1bit mask
+targets. Reusing one map caused incorrect corners and diagonal details. The
+importer uses only these measured sizes; unexpected reductions fail explicitly.
+All3,480 RGBA pixels of both complete banks match a native Win16 probe using the
+original bitmaps, original45-color palette and actual StretchDIBits. Original
+RLE4 and a decoded BI_RGB twin agree. Separate original guest-frame samples
+match all2,559 opaque pixels: both833-pixel horizontal views and893 diagonal
+pixels at the recovered rectangle34,23..80,69. This replaces the older823-pixel
+horizontal subset and its unqualified diagonal reduction. Other full-scene
+clipping and native host timing claims remain separate.
+
+`tools/reference_gdi_tholian_banks.c` is the exact probe source; its SHA256 and
+input hashes are recorded. Compile it with the local Win16 research toolchain
+and run it only in the isolated original guest, with the named read-only BMP/
+PAL inputs on driveA. Restore each selected palette before destroying any DC.
+The checked comparison reads its original binary output directly (unused mask
+row-pad bits are excluded):
+
+```sh
+python tools/compare_tholian_native.py --prepare-media /private/original-media \
+  --output-dir /tmp/readonly-bank-inputs
+python tools/compare_tholian_native.py --bank /private/BANKREP.BIN \
+  --captures /private/tholian-original-take
+```

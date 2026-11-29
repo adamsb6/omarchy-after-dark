@@ -1,5 +1,5 @@
 {
-  "scope": "Twelve original Tholian5 image/mask banks from source canvas commands; two native small horizontal ship samples.",
+  "scope": "Twelve original padded/flipped Tholian banks; complete native color/mask banks for both small sizes and three independent original guest body samples.",
   "sourcePlan": "tools/data/tholian-ship-art.json",
   "sourcePlanSha256": "a16b2dc290618ff2e2e86f201939cc4c1ad00a99ad3eb9078cf227d6fde73490",
   "routines": "THOLIAN5:02fb/0770/0ede/1e57",
@@ -87,8 +87,9 @@
         252,
         251
       ],
-      "opaquePixels": 823,
-      "nativeOpaqueSha256": "03b4ffb16becea3361ac818c666a74d3184a9b7eeaf89a72c5570937c7af6221"
+      "opaquePixels": 833,
+      "nativeOpaqueSha256": "528d5b9a552deac9f98c4df861c0dcf7e686c0e0f62f438338065c6c8b43749e",
+      "frameSha256": "25cf79d3e40f92324f62800d4d942fa50c6e386029746b9eb8abd2f226999cd3"
     },
     {
       "file": "tholian-ship-0-0.png",
@@ -100,20 +101,69 @@
         450,
         251
       ],
-      "opaquePixels": 823,
-      "nativeOpaqueSha256": "d1038665ecce4609570c9842bcd5d8e63ceacd5bf196e84fe89de4175de8a1a9"
+      "opaquePixels": 833,
+      "nativeOpaqueSha256": "45857b44f5dc2cfec54766025dc4ee30422ffc54ace83c128023eab981b837b6",
+      "frameSha256": "25cf79d3e40f92324f62800d4d942fa50c6e386029746b9eb8abd2f226999cd3"
+    },
+    {
+      "file": "tholian-ship-0-3.png",
+      "frame": 899,
+      "mode": 3,
+      "rectangle": [
+        34,
+        23,
+        80,
+        69
+      ],
+      "opaquePixels": 893,
+      "nativeOpaqueSha256": "9ec9be93e0fdd0ca646d6b2811e3f084ce64707080a1ca41a60aab89b7f63cac",
+      "frameSha256": "b87a7a94a8b1f9c9194abfe1d0d3092257c5b8dfa275a49557d66cc77c662f7b"
     }
   ],
-  "totalOpaquePixels": 1646,
+  "totalOpaquePixels": 2559,
   "differingPixels": 0,
   "behavior": [
-    "Color and monochrome mask planes are drawn separately into original padded canvases, flipped, then cropped using the original image/mask rectangles.",
-    "The small horizontal74x26\u219262x22 bank uses integer source-scanline deletion with later run-center ties on the qualified Cirrus256 bitmap guest.",
-    "Both horizontal directions match every823 opaque pixel. Transparency/background and other ship views are separate qualifications."
+    "Original color and monochrome planes use independently assayed finite sampling maps. Reusing the color map for the mask is incorrect.",
+    "All3480 complete RGBA bank pixels match the original Win16 GDI probe, including transparent corners. Original RLE4 and independently decoded BI_RGB twins produce identical color banks.",
+    "833 opaque pixels in each horizontal direction and893 diagonal pixels match original guest frames under the declared finite DAC colors; corrected masks replace20 horizontal alpha errors.",
+    "Original source5 padded-canvas flips and final image/mask crops remain applied to every bank."
   ],
   "limits": [
-    "Diagonal55x55\u219246x46 banks currently use the same reduction policy; arbitrary diagonal native raster is not yet qualified.",
     "Finite native color realization applies to these observed ship samples, not a universal palette conversion.",
-    "Full-scene list/dirty-region ordering and temporal replay remain separate from these isolated artwork samples."
-  ]
+    "The assayed reduction sizes are55x55to46x46 and74x26to62x22. Other reductions fail instead of guessing.",
+    "Full-scene native host timing and raster history remain separate from these isolated native banks/body samples."
+  ],
+  "sampling": "tools/data/tholian-ship-sampling.json",
+  "samplingSha256": "3d3926058370cea03f688a0972eca11c60e5fa243f1083b02540662d440345e3",
+  "nativeBank": {
+    "probeSource": "tools/reference_gdi_tholian_banks.c",
+    "sourceSha256": "cf8174775b006401fb5c41f8165635ca58c62133fd4eeaa67fda63af770ed5c4",
+    "exeSha256": "4b8d3a57c0d0d3fc84d912f693edc35a9025a08f3027b4982dcaef3ed8fd9efb",
+    "resultSha256": "e7a33c6393541953a5467616aa033695a936a36ec77fc51cf55fa0b736ed5688",
+    "inputSha256": {
+      "ship.bmp": "9cda7a8251fe01e2db079d738d602ab6250f07b965b81ee436dc9f5df72c713f",
+      "shipraw.bmp": "ca9b8f781c91368675996c8d747e270fb2b52d7457944b5e7e1569fe7207e8ec",
+      "mask.bmp": "b6e11fb208d4df325bd7e79598a6c364e4c1e5bebe5f550c724f9a8b3670ef2e",
+      "horiz.bmp": "2a02a0de993c8859c8efc19edeec2339a6c78b91303dc28a38018c5c4a7bfd87",
+      "hormsk.bmp": "c5cd7321834a8054c9122ee43f05bbfeba1696d92127543bd03e1d273895b705",
+      "pal2.pal": "20cf3eeb0fb091003cf5342955f0d9304e50495f898a2bd600c0fcf35343da93"
+    },
+    "pixels": 3480,
+    "rgbaDifferences": 0,
+    "rleAndRgbTwinIdentical": true,
+    "unusedMaskPaddingExcluded": true,
+    "profile": "Windows3.11 Cirrus256; actual8bit color and1bit mask DDBs, original45-entry THOLIAN PAL2; clean probe return/ExitWindows/DOS/shutdown",
+    "samples": [
+      {
+        "file": "tholian-ship-0-3.png",
+        "pixels": 2116,
+        "rgbaSha256": "3366df11f2aae3fd4d71fb68cf4d3b4898e7373f91ccdb688c560a297be715ee"
+      },
+      {
+        "file": "tholian-ship-0-1.png",
+        "pixels": 1364,
+        "rgbaSha256": "3b3b528b7949697a45b98c1a55eb8514a264d7a86df55988fdb9527de5eb4252"
+      }
+    ]
+  }
 }

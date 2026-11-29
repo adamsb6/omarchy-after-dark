@@ -65,7 +65,20 @@ class TholianTextureTests(unittest.TestCase):
    for index,mask in zip(bytes.fromhex(texture['pixels']),texture['mask'],strict=True):
     if mask=='1':self.assertEqual(data['palette'][index],[0,0,0])
 
- def test_native_horizontal_ship_samples(self):
+ def test_complete_native_bank_rgba_and_sampling_provenance(self):
+  from PIL import Image
+  proof=json.loads((ROOT/'docs/star-trek-tholian-ships.json').read_text())
+  self.assertEqual(hashlib.sha256((ROOT/proof['sampling']).read_bytes()).hexdigest(),proof['samplingSha256'])
+  native=proof['nativeBank']
+  self.assertEqual(hashlib.sha256((ROOT/native['probeSource']).read_bytes()).hexdigest(),native['sourceSha256'])
+  count=0
+  for row in native['samples']:
+   image=Image.open(ROOT/'all/art/startrek/tholian-web'/row['file']).convert('RGBA')
+   self.assertEqual(hashlib.sha256(image.tobytes()).hexdigest(),row['rgbaSha256'])
+   self.assertEqual(image.width*image.height,row['pixels']);count+=row['pixels']
+  self.assertEqual(count,3480);self.assertEqual(proof['totalOpaquePixels'],2559)
+
+ def test_native_ship_samples(self):
   from PIL import Image
   proof=json.loads((ROOT/'docs/star-trek-tholian-ships.json').read_text())
   palette={tuple(int(v)for v in key.split(',')):tuple(value)for key,value in proof['finiteNativeColours'].items()}

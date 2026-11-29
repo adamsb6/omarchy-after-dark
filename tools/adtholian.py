@@ -70,7 +70,7 @@ def attach_tholian_ships(source,out,manifest):
             elif kind=='image':
                 bank=masks if event['monochrome'] else colours
                 raw=next(row[1]for row in bank[int(event['bitmap'])]if row[2]==(1 if event['monochrome']else 4)).convert('RGBA')
-                canvases[name].paste(tholian_ship_resample(raw,(r-l,b-t)),(l,t))
+                canvases[name].paste(tholian_ship_resample(raw,(r-l,b-t),event['monochrome']),(l,t))
             elif kind=='flip':
                 image=canvases[name].crop((l,t,r,b))
                 if event['flip'][0]:image=ImageOps.mirror(image)
@@ -87,15 +87,15 @@ def attach_tholian_ships(source,out,manifest):
     manifest['webSource']['shipBanks']=banks
 
 
-def tholian_ship_resample(image,size):
-    """Qualified Cirrus bitmap ship-bank reductions: skip the later run center."""
+def tholian_ship_resample(image,size,monochrome=False):
+    """Use independently measured native color/mask sampling for both small banks."""
     from PIL import Image
     image=image.convert('RGBA')
-    def axis(source,destination):
-        if source==destination:return list(range(source))
-        if destination>source:raise ValueError('Tholian ship banks only reduce original artwork')
-        period=source//(source-destination)
-        dropped={period//2+i*period for i in range(source-destination)}
-        return [i for i in range(source)if i not in dropped]
-    xx,yy=axis(image.width,size[0]),axis(image.height,size[1])
+    import json
+    banks=json.loads(Path(__file__).with_name('data').joinpath('tholian-ship-sampling.json').read_text())['banks']
+    key=f'{image.width}x{image.height}:{size[0]}x{size[1]}'
+    if key in banks:
+        mapping=banks[key]['mask' if monochrome else 'color'];xx,yy=mapping['x'],mapping['y']
+    elif image.size==tuple(size):return image.copy()
+    else:raise ValueError('Unqualified native Tholian raster size '+key)
     result=Image.new('RGBA',size);result.putdata([image.getpixel((x,y))for y in yy for x in xx]);return result
