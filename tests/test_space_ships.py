@@ -39,8 +39,8 @@ class SpaceShipsTests(unittest.TestCase):
         self.assertEqual(proof['browser']['pixels'], 7774)
         self.assertEqual(proof['browser']['sourceMismatches'], 0)
         self.assertEqual(proof['browser']['nativeMismatches'], 0)
-        self.assertEqual(len(proof['qualifiedSourceActors']), 8)
-        self.assertEqual(len(proof['pendingSourceActors']), 5)
+        self.assertEqual(len(proof['qualifiedSourceActors']), 10)
+        self.assertEqual(len(proof['pendingSourceActors']), 3)
 
 
 if __name__ == '__main__': unittest.main()

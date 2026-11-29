@@ -1,5 +1,5 @@
 {
-  "status": "Eight original Space actor controllers active; five special actors pending. Native Nomad body/path qualified; whole-module native timing remains CPU-dependent.",
+  "status": "Ten original Space actor controllers active; rolling, warp and melt remain pending. Native Nomad body/path and cached Klingon zoom rectangle qualified; whole-module native timing remains CPU-dependent.",
   "controls": [
     31,
     100,
@@ -4775,6 +4775,8 @@
     "599": "427c0b13a25a0cffbbd0cad803c87c26eb2eb48ef7ce322ab45a188ea6071c34"
   },
   "qualifiedSourceActors": [
+    0,
+    1,
     4,
     5,
     6,
@@ -4785,8 +4787,6 @@
     11
   ],
   "pendingSourceActors": [
-    0,
-    1,
     2,
     3,
     12
@@ -4835,6 +4835,8 @@
   },
   "compatibility": {
     "enabledFactories": [
+      0,
+      1,
       4,
       5,
       6,
@@ -4845,17 +4847,15 @@
       11
     ],
     "pendingFactories": [
-      0,
-      1,
       2,
       3,
       12
     ],
-    "selection": "Original weights renormalized over eight enabled factories; this is explicitly not the complete thirteen-factory original distribution.",
+    "selection": "Original weights renormalized over ten enabled factories; this is not the complete thirteen-factory original distribution.",
     "timing": "Original per-actor strict timers and Time/Draw callback order. Untimed movement normalized to a50ms module callback; CPU-dependent native cadence is not claimed.",
     "art": "Original source RGB and explicit original masks. Original canvas widths rounded to8 retained; unpainted GDI padding made transparent as compatibility policy, not claimed as native uninitialized-memory fidelity.",
     "audio": "Original Comet1007 once after its directional x threshold; no construction-time cue.",
-    "scope": "Generic moving actors, Borg three-frame drift/jitter/respawns, Nomad path/lamps, shared Enterprise33 and original chooser components. Zoom/reload, rolling, warp and melt actors remain source reconstruction work."
+    "scope": "Generic moving actors, Borg drift/jitter/respawns, Nomad path/lamps, shared Enterprise33, cached zoom/reload and original chooser components. Rolling, warp and melt remain pending."
   },
   "borg": {
     "source": "SPACE5 ctor/0158Load/01e0Time/0371Spawn; SPACE3 original three-frame atlas loader; jitter literal six signed words SPACE30:0100",
@@ -4921,7 +4921,7 @@
     "admissions": 600,
     "fixture": "tests/fixtures/space-zoom-source.json",
     "reproduce": "PYTHONPATH=tools python tools/generate_space_zoom_fixtures.py ORIGINAL_DIRECTORY --output /tmp/space-zoom-source.json",
-    "scope": "Both memory modes, five seeds, three viewports; complete14-frame geometry, initial incremental loading, immediate geometric reflection, delayed cached-bank flips, one-shot post-reload RNG suppression, inclusive100ms timer and completion. Original GDI raster remains independently unqualified; factories0/1 stay pending.",
+    "scope": "Both memory-mode controllers, five seeds, three viewports; complete14-frame geometry, incremental loading, mirroring/reload, RNG and100ms timer. Production cached/high-memory raster now qualified separately in docs/star-trek-space-zoom.json; low-memory raster is not enabled.",
     "graphicsPipeline": "Cached: original RLE4 DIB\u2192largest-frame DDB via DrawImage/StretchDIBits, then DDB\u2192smaller frame DDB. Low-memory: original DIB\u2192raw-size DDB, then runtime DDB stretch. These are distinct original pipelines; do not replace them with a single generic scale."
   },
   "relocationAudit": {
@@ -4932,5 +4932,6 @@
     "enterprise33Callbacks": 1236,
     "enterprise33PainterPoses": 24,
     "qualification": "After loader correction, complete regenerated original Space/Borg/sharedEnterprise fixtures are logically identical. This validates the correction without inferring a production renderer bug."
-  }
+  },
+  "zoomRaster": "docs/star-trek-space-zoom.json"
 }

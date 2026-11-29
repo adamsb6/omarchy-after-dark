@@ -1274,8 +1274,57 @@
       while(state.starCount<count)this.spaceSkyStar(state);
       return state;
     }
-    spaceShipCreate(factory) {
+    indexedTwoRop(target,source,x=0,y=0,flipX=false,flipY=false) {
+      // Indices must belong to the SAME explicitly declared device palette.
+      // A white monochrome mask expands to255, black to0. RGB channels are
+      // never ORed: that loses Windows' indexed-DDB semantics.
+      if(!source.paletteId||target.paletteId!==source.paletteId)throw new Error('Indexed ROP requires one declared device palette');
+      if(!Number.isInteger(x)||!Number.isInteger(y)||source.indices.length!==source.width*source.height||source.mask.length!==source.indices.length||target.indices.length!==target.width*target.height)throw new Error('Indexed ROP requires integer geometry and complete planes');
+      const left=Math.max(0,x),top=Math.max(0,y),right=Math.min(target.width,x+source.width),bottom=Math.min(target.height,y+source.height);
+      for(let dy=top;dy<bottom;dy++)for(let dx=left;dx<right;dx++){
+        const sx=flipX?source.width-1-(dx-x):dx-x,sy=flipY?source.height-1-(dy-y):dy-y,
+          s=sy*source.width+sx,d=dy*target.width+dx;
+        target.indices[d]=(target.indices[d]&source.mask[s])|source.indices[s];
+      }
+      return target;
+    }
+    indexedCanvasRop(g,source,x,y,flipX=false,flipY=false) {
+      // Caller supplies an unscaled logical-pixel canvas. Only affected RGB
+      // pixels are replaced; white-mask/zero-color pixels preserve arbitrary
+      // modern backgrounds. Off-palette target colors are a declared nearest
+      // palette compatibility policy, needed only at nonzero white-mask edges.
+      const left=Math.max(0,x),top=Math.max(0,y),right=Math.min(g.canvas.width,x+source.width),bottom=Math.min(g.canvas.height,y+source.height);
+      if(left>=right||top>=bottom)return;
+      const width=right-left,height=bottom-top,pixels=g.getImageData(left,top,width,height),
+        target={width,height,paletteId:source.paletteId,indices:new Uint8Array(width*height)},changed=[];
+      if(!source.rgbLookup)source.rgbLookup=new Map(source.palette.map((c,i)=>[(c[0]<<16)|(c[1]<<8)|c[2],i]));
+      for(let dy=0;dy<height;dy++)for(let dx=0;dx<width;dx++){
+        const sx=flipX?source.width-1-(left+dx-x):left+dx-x,sy=flipY?source.height-1-(top+dy-y):top+dy-y,
+          s=sy*source.width+sx,d=dy*width+dx,p=d*4;
+        if(source.mask[s]===255&&!source.indices[s])continue;
+        changed.push(d);
+        if(source.mask[s]===0)continue;
+        const rgb=[pixels.data[p],pixels.data[p+1],pixels.data[p+2]],key=(rgb[0]<<16)|(rgb[1]<<8)|rgb[2];
+        let index=source.rgbLookup.get(key);
+        if(index===undefined){let best=Infinity;source.palette.forEach((c,i)=>{const distance=(c[0]-rgb[0])**2+(c[1]-rgb[1])**2+(c[2]-rgb[2])**2;if(distance<best){best=distance;index=i;}});source.rgbLookup.set(key,index);}
+        target.indices[d]=index;
+      }
+      this.indexedTwoRop(target,source,x-left,y-top,flipX,flipY);
+      for(const d of changed){const rgb=source.palette[target.indices[d]],p=d*4;pixels.data[p]=rgb[0];pixels.data[p+1]=rgb[1];pixels.data[p+2]=rgb[2];pixels.data[p+3]=255;}
+      g.putImageData(pixels,left,top);
+    }
+    spaceZoomRaster(ship) {
+      const data=this.data.spaceSource.ships.zoomRaster,key=`space-zoom:${ship.factory}:${ship.frame}`;
+      if(!this.tints[key]){
+        const bank=data.banks[ship.factory][ship.frame],decode=hex=>Uint8Array.from(hex.match(/../g)||[],v=>Number.parseInt(v,16)),
+          packed=decode(bank.mask),mask=Uint8Array.from({length:bank.w*bank.h},(_,i)=>packed[i>>3]&(0x80>>(i&7))?255:0);
+        this.tints[key]={width:bank.w,height:bank.h,indices:decode(bank.indices),mask,palette:data.palette,paletteId:data.profile};
+      }
+      return this.tints[key];
+    }
+    spaceShipCreate(factory,width=this.w||640,height=this.h||480) {
       const d=this.data.spaceSource.ships.definitions[factory],size=d.size||[0,0];
+      if(d.zoom)return {...this.spaceZoomCreate(factory,1,width,height),weight:d.weight,order:d.order};
       return {factory,ready:+!d.pending,active:0,weight:d.weight,order:d.order??-1,
         rect:[0,0,...size],vx:0,vy:0,ax:0,ay:0,period:d.period||0,deadline:0,
         flip:d.initialFlip||0,verticalFlip:0,cueSent:0,step:0,borgPhase:0,lamps:[0,0,0,0,0],lampDeadline:0,
@@ -1288,6 +1337,7 @@
     }
     spaceShipSpawn(random,ship,now,width,height,canPlace=()=>true) {
       if(!ship.ready||ship.active)return false;
+      if(ship.factory<2)return this.spaceZoomSpawn(random,ship,now);
       if(ship.factory===8)return this.spaceBorgSpawn(random,ship,now,width,height,canPlace);
       const id=ship.factory,w=ship.rect[2]-ship.rect[0],h=ship.rect[3]-ship.rect[1],rand=()=>this.spaceRandom(random);
       if(id!==11){if(rand()%2)this.spaceShipFlip(random,ship);ship.deadline=now>>>0;}
@@ -1328,6 +1378,7 @@
     }
     spaceShipTick(ship,now,width,height) {
       now=now>>>0;if(!ship.ready||!ship.active)return false;
+      if(ship.factory<2)return this.spaceZoomTick(ship,now);
       if(ship.factory===8)return this.spaceBorgTick(ship,now,width,height);
       if(ship.factory===11){
         if(ship.step>ship.path.steps){ship.active=0;return true;}
@@ -1431,6 +1482,7 @@
     spaceShipPaint(g,ship,random,now,advance=false) {
       if(!ship.active)return;
       const d=this.data.spaceSource.ships.definitions[ship.factory],r=ship.rect;
+      if(d.zoom){this.indexedCanvasRop(g,this.spaceZoomRaster(ship),r[0],r[1],!!ship.direction);return;}
       if(ship.factory===8&&(r[0]>=r[2]||r[1]>=r[3]))return;
       if(ship.factory===11&&advance)this.spaceNomadLamps(random,ship,now);
       let image;
@@ -1449,7 +1501,7 @@
     }
     spaceShipsCreate(sky) {
       return {seed:sky.seed,customSeed:sky.customSeed,width:sky.width,height:sky.height,clock:0,accum:0,deadline:0,serial:0,
-        actors:sky.order.map(id=>this.spaceShipCreate(id)),background:{maximum:this.data.spaceSource.ships.spriteMaximum.slice(),pending:0,restore:1,sprites:[]}};
+        actors:sky.order.map(id=>this.spaceShipCreate(id,sky.width,sky.height)),background:{maximum:this.data.spaceSource.ships.spriteMaximum.slice(),pending:0,restore:1,sprites:[]}};
     }
     spaceShipDrawTick(state,ship,now) {
       if(ship.factory===11)this.spaceNomadLamps(state,ship,now);
@@ -1468,6 +1520,7 @@
       // background immediately. Draw-side RNG therefore follows dirty merges,
       // clipped callbacks and source list order, not a separate render loop.
       for(const ship of state.actors){
+        if(ship.factory<2)this.spaceZoomLoad(ship);
         if(!ship.ready)continue;
         const moved=this.spaceShipTick(ship,now,state.width,state.height),index=background.sprites.findIndex(s=>s.id===ship.factory);
         if(index>=0){
@@ -1499,14 +1552,16 @@
         const state=this.spaceGenerateSky(Math.floor(Math.random()*65536),width,height,nebulae);
         const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
         const sky=canvas.getContext('2d');sky.imageSmoothingEnabled=false;this.spacePaintSky(sky,state);
-        this.lastSpaceSky={key,canvas,state,ships:this.spaceShipsCreate(state)};
+        const output=document.createElement('canvas');output.width=width;output.height=height;
+        this.lastSpaceSky={key,canvas,output,state,ships:this.spaceShipsCreate(state)};
       }
       const state=this.lastSpaceSky.ships,raw=clamp(Number(this.setting('ships','3'))||0,0,10)*10;
       state.accum+=clamp(dt,0,.25)*1000;
       const period=this.data.spaceSource.ships.callbackMilliseconds;
       while(state.accum>=period-1e-8){state.accum-=period;state.clock+=period;this.spaceShipsTick(state,state.clock,raw);}
-      g.drawImage(this.lastSpaceSky.canvas,0,0);
-      for(let i=state.background.sprites.length-1;i>=0;i--){const id=state.background.sprites[i].id,ship=state.actors.find(s=>s.factory===id);this.spaceShipPaint(g,ship,state,state.clock);}
+      const output=this.lastSpaceSky.output.getContext('2d');output.imageSmoothingEnabled=false;output.drawImage(this.lastSpaceSky.canvas,0,0);
+      for(let i=state.background.sprites.length-1;i>=0;i--){const id=state.background.sprites[i].id,ship=state.actors.find(s=>s.factory===id);this.spaceShipPaint(output,ship,state,state.clock);}
+      g.drawImage(this.lastSpaceSky.output,0,0);
     }
     final_frontier(g,dt) {
       if(this.firstFrontierState?.layer!==this.layer){

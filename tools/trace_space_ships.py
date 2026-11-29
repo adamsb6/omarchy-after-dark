@@ -339,6 +339,7 @@ def hook(_u,address,size,_):
   p=lin(ar) or alloc();vt=alloc(40);u.mem_write(p,struct.pack('<HH',*ptr(vt)))
   for slot in range(0,40,4):u.mem_write(vt+slot,struct.pack('<HH',*trap('thread-'+str(slot))))
   threads[p]={'justify':0};ret(farvalue(p))
+ elif name in ['@XObject@0$bdtr$qv','@XObject@0$bdele$qnv']:ret()
  elif name=='@XObject@0$bctr$qv':p=lin(ar) or alloc();ret(farvalue(p))
  elif 'GetGState' in name:ret(ar[0]|ar[1]<<16)
  elif 'SetGraphicsState' in name:ret()
@@ -402,7 +403,7 @@ if options.chooser:
   rows.append(dict(seed=seed,control=shipControl,before=before,rng=struct.unpack('<I',u.mem_read(base(30)+0x544,4))[0],next=struct.unpack('<I',u.mem_read(main+12,4))[0],events=[e for e in events if e['kind']=='spawn']))
  options.output.write_text(json.dumps(rows,separators=(',',':'))+'\n');print(len(rows),'original weighted chooser decisions under explicit actor contracts');raise SystemExit
 if options.maximum:
- u.mem_write(soundvt+16,struct.pack('<2H',*trap('zero')));main=alloc(120);u.mem_write(main,bytes(120));ww(main+0x36,7);u.mem_write(main+0x28,bytes([4,5,6,7,9,10,11]));call(2,0x120c,[*ptr(main),8,1])
+ u.mem_write(soundvt+16,struct.pack('<2H',*trap('zero')));main=alloc(120);u.mem_write(main,bytes(120));ww(main+0x36,10);u.mem_write(main+0x28,bytes([0,1,4,5,6,7,8,9,10,11]));call(2,0x120c,[*ptr(main),8,1])
  options.output.write_text(json.dumps(dict(sourceHashes=SOURCE_HASHES,maximum=[rw(main+0x24),rw(main+0x22)]),separators=(',',':'))+'\n');print('Original ScreenBackground maximum',rw(main+0x24),rw(main+0x22));raise SystemExit
 shipclasses=[12,19,20,11,4,7,23,22,5,21,6,16,18]
 call(1,0x408,[options.seed]);call(1,0x41b,[]);call(14,0x2c,[u.reg_read(UC_X86_REG_AX),0]);ctorSeed=struct.unpack('<I',u.mem_read(base(30)+0x544,4))[0]

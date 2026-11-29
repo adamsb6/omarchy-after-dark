@@ -1,0 +1,662 @@
+{
+  "status": "Ten original source-backed Space actors enabled; cached indexed zoom banks qualified against native Windows; three special actors remain pending",
+  "profile": "Windows3.11 Cirrus640x480/8bpp, bitmap-off, initialized Windows session; source logicalRGB retained, DAC mapping independently declared",
+  "source": {
+    "SPACE.AD": "2b46e905f5876b410209ec03d2e51487deaeb2eaa6bfec9b462e45189daa2ea0",
+    "AD_MOD.DLL": "dbed8f20d028f94420dba25b34fea97785901f5517911f2a70a8639a0b3f3306",
+    "ST_SVGA.DLL": "7af2aa7584e585d2095b4ef7f197f200fbea109138fb0341506d5f975546b9b9",
+    "ST_RESDB.DLL": "6d877ba1d72b901e1f97ad1d3c95bfb42a4edb7653f0b26539fa4b20a5907656",
+    "ST_MASKS.DLL": "eec4950cdcdd8b53d1ea9ee65963dedb333bcc4a35d8b2ceab204f2873341f82"
+  },
+  "sampling": {
+    "records": 518,
+    "getPixelCalibrations": 8288,
+    "maps": 56,
+    "comparedNativePixels": 341414,
+    "mismatches": 0,
+    "source": "tools/reference_space_sampling.c",
+    "sourceSha256": "2bad1715dab56028a0c5f216cb55a9a9a96354ace33423bc1ae695ffc6078de8",
+    "rawBinarySha256": "4412870dc4d4f0d37d4a4abc88e062359c15264d2be447fb4ec1569cb741cc3a",
+    "mapsFile": "tools/data/space-zoom-sampling.json",
+    "method": "Original202x106/162x43 source dimensions. Four4bppgray-nibble coordinate planes and15/14mono bitplanes traverse source DIB\u2192largestDDB\u219214cachedDDBs. Derive separable axes from every output pixel, independently for color and mask. No fitted sprite scanline maps or captured artwork."
+  },
+  "nativeBank": {
+    "records": 96,
+    "getPixelCalibrations": 6144,
+    "source": "tools/reference_space_zoom.c",
+    "sourceSha256": "286846f620e13834a25bc7d0d5dae95a8e64aacc46e9f7c67839750ff24c876d",
+    "rawBinarySha256": "dc6b746f6545df50e9e6599014bd3bf8531f2625d34dc8d60902ebd89c18c505",
+    "cleanExit": true,
+    "contract": [
+      "CreateBitmap(w,h,1,8,NULL) color /1bitmono; originalAD_MOD26:02fb",
+      "PatBlt WHITENESS before DIB/CopyPixels;26:03de",
+      "COLORONCOLOR(3); AD_MOD14 andAD_RSRC5:002e",
+      "RLE4 and same-pixel4bppBI_RGBtwins match all 28 RGB frames; eight raw byte differences are unused row padding",
+      "Raw GetBitmapBits+GetSystemPaletteEntries independently calibrated againstGetPixel, then all 12 full coordinate planes match direct GetPixel axes assay",
+      "All 341,414 image/mask pixels match hashes of independently exported original cached banks"
+    ]
+  },
+  "nativeComposite": {
+    "files": {
+      "clean": {
+        "path": "space/cirrus256-bitmap/ships-ten/take-001/frames/000020.png",
+        "sha256": "55bbef118880255db3e4d9999659fa2cad6694fa21ebe3b262408495cbadf9b7"
+      },
+      "ship": {
+        "path": "space/cirrus256-bitmap/ships-ten/take-001/frames/000080.png",
+        "sha256": "f16e1073739643ddd32be7f26c3c2646ec70ba8a32dc74fcfa7560dcd12bd475"
+      }
+    },
+    "rect": [
+      339,
+      16,
+      527,
+      114
+    ],
+    "factory": 0,
+    "frame": 11,
+    "pixels": 18424,
+    "mismatches": 0,
+    "ambiguousTargetColors": 0,
+    "nonblackColorUnderWhiteMask": 163,
+    "method": "Read actual clean backgroundRGB fromsame native take, invert declared DAC+devicepalette uniquely, apply(targetIndex AND maskExpanded) OR colorIndex, map throughsame measured256-entrydevicepalette; compareEVERY nativecropRGB pixel."
+  },
+  "nativeBody": {
+    "frames": [
+      {
+        "nativeFrame": 68,
+        "actor": 0,
+        "frame": 1,
+        "xy": [
+          307,
+          232
+        ],
+        "pixels": 76
+      },
+      {
+        "nativeFrame": 69,
+        "actor": 0,
+        "frame": 2,
+        "xy": [
+          309,
+          225
+        ],
+        "pixels": 120
+      },
+      {
+        "nativeFrame": 70,
+        "actor": 0,
+        "frame": 3,
+        "xy": [
+          310,
+          215
+        ],
+        "pixels": 192
+      },
+      {
+        "nativeFrame": 71,
+        "actor": 0,
+        "frame": 4,
+        "xy": [
+          312,
+          202
+        ],
+        "pixels": 317
+      },
+      {
+        "nativeFrame": 72,
+        "actor": 0,
+        "frame": 4,
+        "xy": [
+          312,
+          202
+        ],
+        "pixels": 317
+      },
+      {
+        "nativeFrame": 73,
+        "actor": 0,
+        "frame": 5,
+        "xy": [
+          314,
+          185
+        ],
+        "pixels": 545
+      },
+      {
+        "nativeFrame": 74,
+        "actor": 0,
+        "frame": 6,
+        "xy": [
+          317,
+          165
+        ],
+        "pixels": 883
+      },
+      {
+        "nativeFrame": 75,
+        "actor": 0,
+        "frame": 7,
+        "xy": [
+          321,
+          143
+        ],
+        "pixels": 1343
+      },
+      {
+        "nativeFrame": 76,
+        "actor": 0,
+        "frame": 8,
+        "xy": [
+          325,
+          116
+        ],
+        "pixels": 2041
+      },
+      {
+        "nativeFrame": 77,
+        "actor": 0,
+        "frame": 9,
+        "xy": [
+          329,
+          86
+        ],
+        "pixels": 2940
+      },
+      {
+        "nativeFrame": 78,
+        "actor": 0,
+        "frame": 10,
+        "xy": [
+          333,
+          53
+        ],
+        "pixels": 4162
+      },
+      {
+        "nativeFrame": 79,
+        "actor": 0,
+        "frame": 10,
+        "xy": [
+          333,
+          53
+        ],
+        "pixels": 4162
+      },
+      {
+        "nativeFrame": 80,
+        "actor": 0,
+        "frame": 11,
+        "xy": [
+          339,
+          16
+        ],
+        "pixels": 5767
+      },
+      {
+        "nativeFrame": 130,
+        "actor": 0,
+        "frame": 1,
+        "xy": [
+          217,
+          232
+        ],
+        "pixels": 76
+      },
+      {
+        "nativeFrame": 131,
+        "actor": 0,
+        "frame": 1,
+        "xy": [
+          217,
+          232
+        ],
+        "pixels": 76
+      },
+      {
+        "nativeFrame": 132,
+        "actor": 0,
+        "frame": 2,
+        "xy": [
+          219,
+          225
+        ],
+        "pixels": 120
+      },
+      {
+        "nativeFrame": 133,
+        "actor": 0,
+        "frame": 2,
+        "xy": [
+          219,
+          225
+        ],
+        "pixels": 120
+      },
+      {
+        "nativeFrame": 134,
+        "actor": 0,
+        "frame": 3,
+        "xy": [
+          220,
+          215
+        ],
+        "pixels": 192
+      },
+      {
+        "nativeFrame": 135,
+        "actor": 0,
+        "frame": 4,
+        "xy": [
+          222,
+          202
+        ],
+        "pixels": 317
+      },
+      {
+        "nativeFrame": 136,
+        "actor": 0,
+        "frame": 5,
+        "xy": [
+          224,
+          185
+        ],
+        "pixels": 545
+      },
+      {
+        "nativeFrame": 137,
+        "actor": 0,
+        "frame": 6,
+        "xy": [
+          227,
+          165
+        ],
+        "pixels": 883
+      },
+      {
+        "nativeFrame": 138,
+        "actor": 0,
+        "frame": 7,
+        "xy": [
+          231,
+          143
+        ],
+        "pixels": 1343
+      },
+      {
+        "nativeFrame": 139,
+        "actor": 0,
+        "frame": 7,
+        "xy": [
+          231,
+          143
+        ],
+        "pixels": 1343
+      },
+      {
+        "nativeFrame": 140,
+        "actor": 0,
+        "frame": 8,
+        "xy": [
+          235,
+          116
+        ],
+        "pixels": 2041
+      },
+      {
+        "nativeFrame": 141,
+        "actor": 0,
+        "frame": 9,
+        "xy": [
+          239,
+          86
+        ],
+        "pixels": 2940
+      },
+      {
+        "nativeFrame": 142,
+        "actor": 0,
+        "frame": 9,
+        "xy": [
+          239,
+          86
+        ],
+        "pixels": 2940
+      },
+      {
+        "nativeFrame": 143,
+        "actor": 0,
+        "frame": 10,
+        "xy": [
+          243,
+          53
+        ],
+        "pixels": 4162
+      },
+      {
+        "nativeFrame": 144,
+        "actor": 0,
+        "frame": 10,
+        "xy": [
+          243,
+          53
+        ],
+        "pixels": 4162
+      },
+      {
+        "nativeFrame": 145,
+        "actor": 0,
+        "frame": 11,
+        "xy": [
+          249,
+          16
+        ],
+        "pixels": 5767
+      },
+      {
+        "nativeFrame": 146,
+        "actor": 0,
+        "frame": 11,
+        "xy": [
+          249,
+          16
+        ],
+        "pixels": 5767
+      }
+    ],
+    "pixels": 55659,
+    "mismatches": 0,
+    "phases": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "scope": "Thirty complete opaque Klingon templates across eleven phases and two natural visits. No timing identity claim."
+  },
+  "compatibility": [
+    "Production uses the original cached/high-memory pipeline. Low-memory source controller is tested separately; its unqualified drawing path is not used.",
+    "Full13-factory original distribution is still pending rolling/warp/melt implementations; ten-factory distribution temporarily renormalizes originalweights.",
+    "Device palette is explicitly the measured original8bpp referenceprofile; logicalPAL order must never be used asdeviceindices. Truecolor desktop targets outside this palette use a documented nearest-color policy only at nonzero white-mask edgepixels.",
+    "Sampled source art and masks remain separate, retaining2896nonblackcolorpixels underwhitemasks across all28frames. Alpha-onlyPNG is not equivalent.",
+    "AD_RSRC master/premap can differ byresourcecontext. Full originalnative zoomproof applies to the declared capture; no generalized all-module resource remapping claim.",
+    "Controller callbacks retain exact internal deadlines; host20Hz callback normalization remains a compatibility policy. StartupGDIwork and audiovisual walltime are not cycle-identical."
+  ],
+  "reproduce": [
+    "PYTHONPATH=tools python tools/prepare_space_zoom_probe.py ORIGINAL_DIRECTORY /tmp/zoom-inputs",
+    "Compile tools/reference_space_zoom.c and tools/reference_space_sampling.c with Win16OpenWatcom -bt=windows -ml -zW -l=windows; mount inputs+EXE in readonlyfloppy on fresh qualified8bppclone; launchnormally, verify COMPLETE+cleanDOSexit.",
+    "python tools/read_space_zoom.py PRIVATE_SPACEZ03_BANK_BIN",
+    "python tools/read_space_sampling.py PRIVATE_SPACEZ03_COORDINATES_BIN",
+    "PYTHONPATH=tools python tools/compare_space_zoom_native.py PRIVATE_FRAME20.png PRIVATE_FRAME80.png --image /tmp/zoom-browser.png",
+    "node tests/startrek-indexed-rop.mjs; node tests/startrek-space-zoom.mjs"
+  ],
+  "browserNativeComposite": {
+    "pixels": 18424,
+    "mismatches": 0,
+    "pose": {
+      "ships": [
+        {
+          "factory": 0,
+          "frame": 11,
+          "rect": [
+            339,
+            16,
+            527,
+            114
+          ],
+          "direction": 0
+        }
+      ]
+    },
+    "browserPngSha256": "739e5d4bfd8954c76558ed7160932eaf518fce4e6e36f6c6064e4713670e17f0",
+    "scope": "Complete original rectangle including white-mask/nonblack-color edges; declared indexed device palette and DAC mapping, no timing claim"
+  },
+  "browserBanks": [
+    {
+      "actor": 0,
+      "direction": 0,
+      "pixels": 655360,
+      "mismatches": 0,
+      "pngSha256": "817303cd6f8eaa3cd888b63de71eef2c06d18e4f7e481239d49253c5a417503c"
+    },
+    {
+      "actor": 0,
+      "direction": 1,
+      "pixels": 655360,
+      "mismatches": 0,
+      "pngSha256": "e0aefd5786d077b9d96249262c154657a020a780c183a150dda9001490bc27fb"
+    },
+    {
+      "actor": 1,
+      "direction": 0,
+      "pixels": 655360,
+      "mismatches": 0,
+      "pngSha256": "0e5cbfc0a5b272f737037e74a8b4c6e67aaf0588b5e3abcec45afe03e8a98965"
+    },
+    {
+      "actor": 1,
+      "direction": 1,
+      "pixels": 655360,
+      "mismatches": 0,
+      "pngSha256": "16e1a586ed85620aa9b227d7d31c5ab50c4c9f2141a15899f286afe1fbe153ef"
+    }
+  ],
+  "probeInputs": {
+    "SPACE.PAL": "78dde94c323061faa3470b87f2f42911a08771ad6a1986f6f0a7d0dcf354ff4d",
+    "Z12.BMP": "c5f80bb5b9b15e7f221479a871c1c7a22af1f1ca5eb0a5565041c0e49430ce6d",
+    "Z11.BMP": "ca1557688d61c724dafe8e2fbc70b02e413e449050eed5fe7171c662c2e0d01e",
+    "Z10.BMP": "04595bfc3e3c20c94c31da051476b650b7696c1e63ed012f5e0e90d966216802",
+    "Z02.BMP": "e8662f51edb96b96093b7a775a74d5e75345c65289d11dd43ae3d1d3e994043f",
+    "Z01.BMP": "89a2bbd444457c10a6f71edd08fd4f1c7d47feea9cc97d79db9b463ccf26d2fb",
+    "Z00.BMP": "529901ab0d0ca55ecd87ddafa704d2848d888ddd55e04b7bf67c7d9dd4fba47c"
+  },
+  "nativePrimitiveRopFixture": {
+    "file": "tests/fixtures/indexed-rop-native.json",
+    "cases": 21,
+    "pixels": 67699,
+    "mismatches": 0,
+    "scope": "Independent native eight-bit GDI primitive, three backgrounds;63 individually completed records from an incomplete105-record batch. Does not qualify original master-palette resource context."
+  },
+  "nativeEnterpriseBody": {
+    "frames": [
+      {
+        "nativeFrame": 235,
+        "actor": 1,
+        "frame": 0,
+        "xy": [
+          336,
+          237
+        ],
+        "pixels": 44
+      },
+      {
+        "nativeFrame": 236,
+        "actor": 1,
+        "frame": 1,
+        "xy": [
+          334,
+          239
+        ],
+        "pixels": 46
+      },
+      {
+        "nativeFrame": 237,
+        "actor": 1,
+        "frame": 1,
+        "xy": [
+          334,
+          239
+        ],
+        "pixels": 46
+      },
+      {
+        "nativeFrame": 238,
+        "actor": 1,
+        "frame": 2,
+        "xy": [
+          332,
+          243
+        ],
+        "pixels": 70
+      },
+      {
+        "nativeFrame": 239,
+        "actor": 1,
+        "frame": 2,
+        "xy": [
+          332,
+          243
+        ],
+        "pixels": 70
+      },
+      {
+        "nativeFrame": 240,
+        "actor": 1,
+        "frame": 2,
+        "xy": [
+          332,
+          243
+        ],
+        "pixels": 70
+      },
+      {
+        "nativeFrame": 241,
+        "actor": 1,
+        "frame": 2,
+        "xy": [
+          332,
+          243
+        ],
+        "pixels": 70
+      },
+      {
+        "nativeFrame": 242,
+        "actor": 1,
+        "frame": 2,
+        "xy": [
+          332,
+          243
+        ],
+        "pixels": 70
+      },
+      {
+        "nativeFrame": 243,
+        "actor": 1,
+        "frame": 3,
+        "xy": [
+          328,
+          250
+        ],
+        "pixels": 127
+      },
+      {
+        "nativeFrame": 244,
+        "actor": 1,
+        "frame": 3,
+        "xy": [
+          328,
+          250
+        ],
+        "pixels": 127
+      },
+      {
+        "nativeFrame": 245,
+        "actor": 1,
+        "frame": 3,
+        "xy": [
+          328,
+          250
+        ],
+        "pixels": 127
+      },
+      {
+        "nativeFrame": 246,
+        "actor": 1,
+        "frame": 4,
+        "xy": [
+          323,
+          260
+        ],
+        "pixels": 221
+      },
+      {
+        "nativeFrame": 247,
+        "actor": 1,
+        "frame": 4,
+        "xy": [
+          323,
+          260
+        ],
+        "pixels": 221
+      },
+      {
+        "nativeFrame": 248,
+        "actor": 1,
+        "frame": 4,
+        "xy": [
+          323,
+          260
+        ],
+        "pixels": 221
+      },
+      {
+        "nativeFrame": 249,
+        "actor": 1,
+        "frame": 5,
+        "xy": [
+          317,
+          271
+        ],
+        "pixels": 365
+      },
+      {
+        "nativeFrame": 250,
+        "actor": 1,
+        "frame": 5,
+        "xy": [
+          317,
+          271
+        ],
+        "pixels": 365
+      },
+      {
+        "nativeFrame": 251,
+        "actor": 1,
+        "frame": 5,
+        "xy": [
+          317,
+          271
+        ],
+        "pixels": 365
+      },
+      {
+        "nativeFrame": 252,
+        "actor": 1,
+        "frame": 5,
+        "xy": [
+          317,
+          271
+        ],
+        "pixels": 365
+      }
+    ],
+    "pixels": 2990,
+    "mismatches": 0,
+    "phases": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "scope": "Eighteen independently located full opaque Enterprise templates across six phases in actual original full-module capture. Later clipped phases are not claimed."
+  }
+}

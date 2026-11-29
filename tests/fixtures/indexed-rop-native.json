@@ -1,0 +1,304 @@
+{
+  "sourceBinarySha256": "4b8888e4d6589644c1ab15825fcfe5589f0b8cf7de3e67575a6d212cfb04fd13",
+  "sourceJsonSha256": "b6974752f5432de0428fcb35b768ab9a7504977a473469c259dd684e1fb986a1",
+  "scope": "Twenty-one individually closed Windows GDI primitive cases from incomplete63-recordprefix; not complete105-recordbatch and not originalresource/master-palette context.",
+  "cases": 21,
+  "pixels": 67699,
+  "targetIndex": 37,
+  "triples": [
+    {
+      "andIndex": 0,
+      "orIndex": 11,
+      "output": 11,
+      "count": 4304
+    },
+    {
+      "andIndex": 0,
+      "orIndex": 14,
+      "output": 14,
+      "count": 6596
+    },
+    {
+      "andIndex": 0,
+      "orIndex": 16,
+      "output": 16,
+      "count": 107
+    },
+    {
+      "andIndex": 0,
+      "orIndex": 19,
+      "output": 19,
+      "count": 1880
+    },
+    {
+      "andIndex": 0,
+      "orIndex": 24,
+      "output": 24,
+      "count": 139
+    },
+    {
+      "andIndex": 0,
+      "orIndex": 25,
+      "output": 25,
+      "count": 548
+    },
+    {
+      "andIndex": 0,
+      "orIndex": 26,
+      "output": 26,
+      "count": 1621
+    },
+    {
+      "andIndex": 0,
+      "orIndex": 27,
+      "output": 27,
+      "count": 698
+    },
+    {
+      "andIndex": 0,
+      "orIndex": 28,
+      "output": 28,
+      "count": 3637
+    },
+    {
+      "andIndex": 0,
+      "orIndex": 29,
+      "output": 29,
+      "count": 3083
+    },
+    {
+      "andIndex": 0,
+      "orIndex": 30,
+      "output": 30,
+      "count": 1594
+    },
+    {
+      "andIndex": 0,
+      "orIndex": 31,
+      "output": 31,
+      "count": 5700
+    },
+    {
+      "andIndex": 0,
+      "orIndex": 32,
+      "output": 32,
+      "count": 1793
+    },
+    {
+      "andIndex": 0,
+      "orIndex": 33,
+      "output": 33,
+      "count": 2903
+    },
+    {
+      "andIndex": 0,
+      "orIndex": 34,
+      "output": 34,
+      "count": 1235
+    },
+    {
+      "andIndex": 0,
+      "orIndex": 35,
+      "output": 35,
+      "count": 375
+    },
+    {
+      "andIndex": 0,
+      "orIndex": 36,
+      "output": 36,
+      "count": 6
+    },
+    {
+      "andIndex": 0,
+      "orIndex": 37,
+      "output": 37,
+      "count": 1603
+    },
+    {
+      "andIndex": 0,
+      "orIndex": 38,
+      "output": 38,
+      "count": 2714
+    },
+    {
+      "andIndex": 0,
+      "orIndex": 39,
+      "output": 39,
+      "count": 61
+    },
+    {
+      "andIndex": 0,
+      "orIndex": 40,
+      "output": 40,
+      "count": 485
+    },
+    {
+      "andIndex": 0,
+      "orIndex": 41,
+      "output": 41,
+      "count": 460
+    },
+    {
+      "andIndex": 0,
+      "orIndex": 42,
+      "output": 42,
+      "count": 354
+    },
+    {
+      "andIndex": 0,
+      "orIndex": 43,
+      "output": 43,
+      "count": 2133
+    },
+    {
+      "andIndex": 0,
+      "orIndex": 44,
+      "output": 44,
+      "count": 3101
+    },
+    {
+      "andIndex": 0,
+      "orIndex": 45,
+      "output": 45,
+      "count": 1581
+    },
+    {
+      "andIndex": 0,
+      "orIndex": 46,
+      "output": 46,
+      "count": 384
+    },
+    {
+      "andIndex": 0,
+      "orIndex": 47,
+      "output": 47,
+      "count": 958
+    },
+    {
+      "andIndex": 0,
+      "orIndex": 48,
+      "output": 48,
+      "count": 782
+    },
+    {
+      "andIndex": 0,
+      "orIndex": 49,
+      "output": 49,
+      "count": 994
+    },
+    {
+      "andIndex": 0,
+      "orIndex": 50,
+      "output": 50,
+      "count": 91
+    },
+    {
+      "andIndex": 206,
+      "orIndex": 49,
+      "output": 53,
+      "count": 45
+    },
+    {
+      "andIndex": 207,
+      "orIndex": 48,
+      "output": 53,
+      "count": 5
+    },
+    {
+      "andIndex": 208,
+      "orIndex": 47,
+      "output": 47,
+      "count": 6
+    },
+    {
+      "andIndex": 209,
+      "orIndex": 46,
+      "output": 47,
+      "count": 29
+    },
+    {
+      "andIndex": 210,
+      "orIndex": 45,
+      "output": 45,
+      "count": 4
+    },
+    {
+      "andIndex": 211,
+      "orIndex": 44,
+      "output": 45,
+      "count": 24
+    },
+    {
+      "andIndex": 212,
+      "orIndex": 43,
+      "output": 47,
+      "count": 3
+    },
+    {
+      "andIndex": 213,
+      "orIndex": 42,
+      "output": 47,
+      "count": 1
+    },
+    {
+      "andIndex": 216,
+      "orIndex": 39,
+      "output": 39,
+      "count": 2
+    },
+    {
+      "andIndex": 217,
+      "orIndex": 38,
+      "output": 39,
+      "count": 132
+    },
+    {
+      "andIndex": 219,
+      "orIndex": 36,
+      "output": 37,
+      "count": 4
+    },
+    {
+      "andIndex": 222,
+      "orIndex": 33,
+      "output": 37,
+      "count": 70
+    },
+    {
+      "andIndex": 223,
+      "orIndex": 32,
+      "output": 37,
+      "count": 7
+    },
+    {
+      "andIndex": 224,
+      "orIndex": 31,
+      "output": 63,
+      "count": 11
+    },
+    {
+      "andIndex": 226,
+      "orIndex": 29,
+      "output": 61,
+      "count": 8
+    },
+    {
+      "andIndex": 230,
+      "orIndex": 25,
+      "output": 61,
+      "count": 15300
+    },
+    {
+      "andIndex": 236,
+      "orIndex": 19,
+      "output": 55,
+      "count": 105
+    },
+    {
+      "andIndex": 241,
+      "orIndex": 14,
+      "output": 47,
+      "count": 23
+    }
+  ]
+}

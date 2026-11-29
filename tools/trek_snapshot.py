@@ -5,6 +5,7 @@ Uses installed Chromium headlessly. No live desktop, settings, audio or lock
 integration is used. Downloaded reference recordings stay outside the repository.
 """
 import argparse
+import base64
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
@@ -18,7 +19,7 @@ from threading import Thread
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def snapshot(module, output, seconds=15, width=640, height=360, seed=1992, options=None, actions=None, brain_pose=None, kirk_pose=None, tube_pose=None,tube_effects=None,clock_pose=None,kirk_background=None,m5_pose=None,spocks_pose=None,engineering_pose=None,food_pose=None,space_sky=None,enterprise33_pose=None,comms_pose=None,space_ships_pose=None):
+def snapshot(module, output, seconds=15, width=640, height=360, seed=1992, options=None, actions=None, brain_pose=None, kirk_pose=None, tube_pose=None,tube_effects=None,clock_pose=None,kirk_background=None,m5_pose=None,spocks_pose=None,engineering_pose=None,food_pose=None,space_sky=None,enterprise33_pose=None,comms_pose=None,space_ships_pose=None,space_background=None):
     from PIL import Image
     chromium = shutil.which('chromium') or shutil.which('chromium-browser')
     if not chromium:
@@ -116,14 +117,21 @@ def snapshot(module, output, seconds=15, width=640, height=360, seed=1992, optio
     if space_ships_pose is not None and (module!='space' or not isinstance(space_ships_pose,dict)
             or not re.fullmatch(r'#[0-9a-fA-F]{6}',space_ships_pose.get('background','#000000'))
             or not isinstance(space_ships_pose.get('ships'),list) or len(space_ships_pose['ships'])>16
-            or any(not isinstance(s,dict) or s.get('factory') not in [4,5,6,7,8,9,10,11]
+            or any(not isinstance(s,dict) or s.get('factory') not in [0,1,4,5,6,7,8,9,10,11]
                 or not isinstance(s.get('rect'),list) or len(s['rect'])!=4
                 or any(not isinstance(v,int)or not -4096<=v<=4096 for v in s['rect'])
                 or s.get('flip',0) not in [0,1]or s.get('verticalFlip',0)not in [0,1]
                 or len(s.get('lamps',[0]*5))!=5 or any(v not in range(5)for v in s.get('lamps',[0]*5))
+                or s.get('frame',0)not in range(14)or s.get('direction',0)not in [0,1]
                 or s.get('phase',0)not in range(3)or s.get('borgPhase',0)not in range(3)for s in space_ships_pose.get('ships',[]))
             or any(v is not None for v in [brain_pose,kirk_pose,tube_pose,tube_effects,clock_pose,kirk_background,m5_pose,spocks_pose,engineering_pose,food_pose,space_sky,enterprise33_pose,comms_pose])):
         raise ValueError('Space ships pose requires bounded original actor states and no other frozen pose')
+    background_url = None
+    if space_background is not None:
+        if space_ships_pose is None: raise ValueError('Space background requires a frozen Space ship pose')
+        with Image.open(space_background) as image:
+            if image.format != 'PNG' or image.size != (width,height): raise ValueError('Space background must be a PNG matching the viewport')
+        background_url = 'data:image/png;base64,'+base64.b64encode(Path(space_background).read_bytes()).decode('ascii')
     script = '''<!doctype html><meta charset="utf-8"><style>
 html,body{margin:0;background:black;overflow:hidden}canvas{display:block}
 </style><canvas id="frame" width="WIDTH" height="HEIGHT"></canvas>
@@ -155,6 +163,7 @@ AfterDark.setting=(_,name)=>setting[name]??null;
   const actions=ACTIONS,brainPose=BRAIN_POSE,kirkPose=KIRK_POSE,tubePose=TUBE_POSE,tubeEffects=TUBE_EFFECTS,clockPose=CLOCK_POSE,kirkBackground=KIRK_BACKGROUND,m5Pose=M5_POSE,spocksPose=SPOCKS_POSE,engineeringPose=ENGINEERING_POSE,foodPose=FOOD_POSE,spaceSky=SPACE_SKY,enterprise33Pose=ENTERPRISE33_POSE,commsPose=COMMS_POSE,spaceShipsPose=SPACE_SHIPS_POSE;let action=0;
   if(spaceShipsPose){
    ctx.fillStyle=spaceShipsPose.background||'#000000';ctx.fillRect(0,0,WIDTH,HEIGHT);ctx.imageSmoothingEnabled=false;
+   if(SPACE_BACKGROUND){const original=new Image();original.src=SPACE_BACKGROUND;await original.decode();ctx.drawImage(original,0,0);}
    for(const pose of spaceShipsPose.ships){const ship=sim.spaceShipCreate(pose.factory);Object.assign(ship,pose,{active:1});
     if(ship.enterprise)ship.enterprise.phase=pose.phase||0;sim.spaceShipPaint(ctx,ship,{seed:0},0,false);}
   }else if(commsPose){
@@ -200,7 +209,7 @@ AfterDark.setting=(_,name)=>setting[name]??null;
  } catch(error) {document.title='trek-snapshot-error';document.body.append(String(error));}
 })();</script>'''
     for key, value in {'WIDTH': width, 'HEIGHT': height, 'SEED': seed,
-                       'SECONDS': seconds, 'SETTINGS': settings, 'ACTIONS': actions, 'BRAIN_POSE': brain_pose, 'KIRK_POSE': kirk_pose,'TUBE_POSE':tube_pose,'TUBE_EFFECTS':tube_effects,'CLOCK_POSE':clock_pose,'KIRK_BACKGROUND':kirk_background,'M5_POSE':m5_pose,'SPOCKS_POSE':spocks_pose,'ENGINEERING_POSE':engineering_pose,'FOOD_POSE':food_pose,'SPACE_SKY':space_sky,'ENTERPRISE33_POSE':enterprise33_pose,'COMMS_POSE':comms_pose,'SPACE_SHIPS_POSE':space_ships_pose}.items():
+                       'SECONDS': seconds, 'SETTINGS': settings, 'ACTIONS': actions, 'BRAIN_POSE': brain_pose, 'KIRK_POSE': kirk_pose,'TUBE_POSE':tube_pose,'TUBE_EFFECTS':tube_effects,'CLOCK_POSE':clock_pose,'KIRK_BACKGROUND':kirk_background,'M5_POSE':m5_pose,'SPOCKS_POSE':spocks_pose,'ENGINEERING_POSE':engineering_pose,'FOOD_POSE':food_pose,'SPACE_SKY':space_sky,'ENTERPRISE33_POSE':enterprise33_pose,'COMMS_POSE':comms_pose,'SPACE_SHIPS_POSE':space_ships_pose,'SPACE_BACKGROUND':background_url}.items():
         script = script.replace(key, json.dumps(value).replace('<', '\\u003c').replace('&', '\\u0026'))
 
     class QuietHandler(SimpleHTTPRequestHandler):
@@ -284,6 +293,7 @@ if __name__ == '__main__':
     parser.add_argument('--enterprise33-pose',type=Path,help='Draw original shared XEnterprise front/side phases and masks from JSON')
     parser.add_argument('--comms-pose',type=Path,help='Draw bounded original Communications glyph/actor state from JSON')
     parser.add_argument('--space-ships-pose',type=Path,help='Draw bounded original Space actor poses from JSON without advancing their controllers')
+    parser.add_argument('--space-background',type=Path,help='Private PNG background for frozen Space raster comparisons')
     args = parser.parse_args()
     if not 0 <= args.seconds <= 600 or not 160 <= args.width <= 4096 or not 120 <= args.height <= 4096:
         parser.error('Time must be 0–600 seconds and dimensions 160–4096 by 120–4096')
@@ -300,4 +310,4 @@ if __name__ == '__main__':
                    json.loads(args.space_sky.read_text()) if args.space_sky else None,
                    json.loads(args.enterprise33_pose.read_text()) if args.enterprise33_pose else None,
                    json.loads(args.comms_pose.read_text()) if args.comms_pose else None,
-                   json.loads(args.space_ships_pose.read_text()) if args.space_ships_pose else None))
+                   json.loads(args.space_ships_pose.read_text()) if args.space_ships_pose else None,args.space_background))

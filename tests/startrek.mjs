@@ -8,8 +8,9 @@ const catalog = readJson('desktop/extra-modules.json').modules;
 const manifests = readJson('desktop/audio-manifests.json').modules;
 const inventory = readJson('docs/star-trek-inventory.json').modules;
 const numeric = new Set(['fillRect', 'clearRect', 'moveTo', 'lineTo', 'translate', 'scale', 'rotate', 'arc', 'ellipse', 'rect', 'strokeRect']);
-function context() {
+function context(canvas = {width: 1024, height: 768}) {
   return new Proxy({
+    canvas,
     measureText: text => ({width: String(text).length * 8}),
     createRadialGradient: () => ({addColorStop() {}}),
     createImageData: (w, h) => ({width: w, height: h, data: new Uint8ClampedArray(w * h * 4)}),
@@ -27,7 +28,7 @@ function context() {
     if (numeric.has(key)) for (const arg of args) if (typeof arg === 'number') assert.ok(Number.isFinite(arg), String(key));
   }});
 }
-const document = {createElement: () => ({width: 0, height: 0, getContext: () => context()})};
+const document = {createElement: () => ({width: 0, height: 0, getContext() { return context(this); }})};
 let active;
 const requested = new Map();
 const audio = {

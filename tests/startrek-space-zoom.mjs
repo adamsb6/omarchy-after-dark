@@ -12,7 +12,6 @@ for(const profile of fixture.profiles){const s=sim.spaceZoomCreate(profile.facto
   sim.spaceZoomTick(s,at);compare(expected);callbacks++;
  }
 }
-// Pending original GDI sampling is explicit: controllers qualify independently
-// without enabling these factories or substituting a generic scale animation.
-assert.ok(data.spaceSource.ships.definitions[0].pending);assert.ok(data.spaceSource.ships.definitions[1].pending);
-console.log(`ok —${fixture.profiles.length} original zoom profiles,${callbacks} Load/Time and${admissions} admissions; exact14-step geometry, flip/reload, RNG and completion; raster remains separate`);
+assert.ok(data.spaceSource.ships.definitions[0].zoom);assert.ok(data.spaceSource.ships.definitions[1].zoom);
+assert.equal(data.spaceSource.ships.zoomRaster.memory,1);
+console.log(`ok —${fixture.profiles.length} original zoom profiles,${callbacks} Load/Time and${admissions} admissions; exact14-step geometry, flip/reload, RNG and completion; cached native raster enabled`);

@@ -1,5 +1,5 @@
 {
-  "status": "Source-backed sky; thirteen ship renderers remain under reconstruction",
+  "status": "Source-backed sky and ten original ship actors; rolling Enterprise, warp and melt remain pending. Cached zoom raster proof is in star-trek-space-zoom.json.",
   "sourceHashes": {
     "SPACE.AD": "2b46e905f5876b410209ec03d2e51487deaeb2eaa6bfec9b462e45189daa2ea0",
     "AD_MOD.DLL": "dbed8f20d028f94420dba25b34fea97785901f5517911f2a70a8639a0b3f3306"
@@ -16,7 +16,7 @@
       "SPACE15:0f14 cloud placement, tile joins/flips and optional fragment",
       "SPACE15:16b8 star weighting, intersections, palette brightness and target",
       "SPACE1:0408/041b Borland srand/rand",
-      "SPACE14:0000/002c independent ship RNG (ship integration pending)",
+      "SPACE14:0000/002c independent ship RNG (ten ship actors integrated)",
       "AD_MOD23:019b original palette rotation direction independently executed"
     ]
   },
