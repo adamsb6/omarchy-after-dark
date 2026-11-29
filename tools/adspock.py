@@ -18,7 +18,7 @@ def spock_source_data(source):
     shared = NE(source/'AD_MOD.DLL')
     data = NE(source/'SPOCK.AD').segs[14]['data']
     sounds=sound_lengths(source/'ST_SND.DLL')
-    return dict(sourceHashes=HASHES, soundMilliseconds=sounds['milliseconds'],
+    return dict(sourceHashes=HASHES, graphics=json.loads((Path(__file__).parent/'data/spock-graphics-layout.json').read_text()),soundMilliseconds=sounds['milliseconds'],
         soundSourceSha256=sounds['sourceSha256'], path=dict(
         source='SPOCK4:29d9 Initialize / 2ac2 GetPoint; AD_MOD43:00a6 FSINI, data63:030a',
         sineHalf=list(struct.unpack_from('<129H', shared.segs[62]['data'], 0x30a)),
@@ -28,7 +28,7 @@ def spock_source_data(source):
         salute=dict(source='SPOCK8:12a1/13e6',action=1,constructor='8:12a1',update='8:13e6',cue=1503),
         nomad=dict(source='SPOCK7:2f44/32f5; SPOCK4:323e/3276/3343/344c',action=12,constructor='7:2f44',update='7:32f5',cue=1912,
             pathSpacing=5,pathAmplitude=75,pathWaves=1,composition=dict(source='SPOCK4:2e74–2f14;3:0482–0492/062f–0660',bitmap=3006,insetDivisor=4,dimensions=[28,104],lowColorBitmap=3310,
-                sampling=json.loads((Path(__file__).parent/'data/spock-nomad-sampling.json').read_text())),
+                lowColorDimensions=[27,115],sampling=json.loads((Path(__file__).parent/'data/spock-nomad-sampling.json').read_text())),
             lampSizes=[list(struct.unpack_from('<2H',data,0x176+i*4))for i in range(5)],lampPositions=[list(struct.unpack_from('<2h',data,0x18a+i*4))for i in range(5)],
             lampColors=[list(struct.unpack_from('<3H',data,0x19e+i*6))for i in range(4)],white=list(struct.unpack_from('<3H',data,0x1074)),black=list(struct.unpack_from('<3H',data,0x107a))),
         phaser=dict(source='SPOCK8:16cd/1a13/2146/2311;data15:1052/106a',

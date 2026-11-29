@@ -1,0 +1,97 @@
+{
+  "status": "Original normal-fullscreen Spock palette read directly from the live Windows module; cleared repeat agrees with retained-desktop run.",
+  "profile": "Cirrus256,640x480,FontCaching0,DeviceBitmapOff; isolated original Windows3.11",
+  "module": {
+    "source": "SPOCK.AD data15:170a actual canvas pointer; exported DoDrawFrame prolog supplies its live data selector; AD_MOD original379/378/323 methods.",
+    "palette": "SPOCK.PAL2/256ColorPalette has82 entries; actual XPalette is exactly its80 middle entries. hPal/hMap246 contain endpoints/mapping slots.",
+    "nativeDepth": 8,
+    "reservedSystemEntries": 20,
+    "physicalEntries": 256,
+    "uniquePhysicalRGB": 91
+  },
+  "evidence": {
+    "samples": 2194,
+    "originalArtEntries": 82,
+    "boundaries": 10,
+    "flickerVectors": 2048,
+    "activeArtRGB": 54,
+    "uniqueExplicitSourceRGB": 101,
+    "gridInputs": 75520,
+    "gridDimensions": [
+      59,
+      32,
+      40
+    ],
+    "repeatedGridByteIdentical": true,
+    "actualCanvasNearestMismatches": 0,
+    "metric": "Squared RGB8 Euclidean distance over all246 hMap entries; first entry wins ties. Map0 stays0,245 becomes255,other nonzero map indices add9.",
+    "rejectedMetrics": {
+      "manhattanMismatches": 4583,
+      "weightedRGBMismatches": 18194
+    }
+  },
+  "tables": {
+    "device": "GetSystemPaletteEntries256 RGB8 entries, read before other probe queries.",
+    "canonical": "ALL256 inputs to original Canvas.IndexToColor; RGB16 WORD triples. These do not replace the physical palette.",
+    "reservedCanonicalDifferentIndices": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      246,
+      247,
+      248,
+      249,
+      250,
+      251,
+      252,
+      253,
+      254
+    ],
+    "display": "ALL768 native DAC port bytes read via3c7/3c9 are0..63 and equal physicalRGB8>>2. QEMU c6_to_8(v)=(v<<2)|((v&1)*3).",
+    "visibleCorroboration": "Every one of26 unique RGB values in the independent cleared native Spock+Nomad image occurs in the derived display table. This is not an independent observation of all256 display indices."
+  },
+  "tools": {
+    "sample": {
+      "source": "tools/reference_spock_palette.c",
+      "sha256": "c9636ba94af026186450ff25e7dd7b20842c9b1d5d3265207d9dff7c4fba4977",
+      "exeSha256": "beb8eb655292d5bf5aaa9ec11c8ce09dba33228ac54f7b2b00177806b2eecab9",
+      "inputSha256": "47f8760de760cef6226ea42fdba17d103c89e651b0a910428372dd92299f957d"
+    },
+    "grid": {
+      "source": "tools/reference_spock_palette_grid.c",
+      "sha256": "898d9a00620ebe778a97edd154cbac24b63c6e57b9dd1bf637c8fb864996d103",
+      "exeSha256": "6c105a80481c8d73e73eb5f1bf1e4b36a3b78b6aa7dac740dfdc4629a7508b22",
+      "inputSha256": "9705081ad1d9c6c690a34c2c88ddf9f07808d6805276f96ca56edc3124c69d91"
+    }
+  },
+  "nativeFiles": {
+    "first-palette.bin": "93345ff827e294c8a4a80436d24dfece0c493f48b565c1af5bcd7a567db37f78",
+    "cleared-palette.bin": "43017831cde4f46fc2303552c4d3d69c482b068871194f29cd1d65873f1ae1ec",
+    "active-art-palette.bin": "0f8783acfaa2399f6d46ae43efe10f3caa7148dcfa021f3f598470d3c7221b21",
+    "first-grid.bin": "c75abc717c7156d4e770f17cfc4c53735eeacea168a8cd7fcc06bd3f305bb7a1",
+    "cleared-grid.bin": "c75abc717c7156d4e770f17cfc4c53735eeacea168a8cd7fcc06bd3f305bb7a1",
+    "active-art-dac.bin": "0d02bfc7501190bcd0a4557b1a6e79e9f2706a1d18647609f744eaf53185629e",
+    "cleared-native-running.png": "2722b08ef68a556a8bb06fa4d91e3a4eb5fe143d355f53b1aefb8e0207a13f10"
+  },
+  "qemuSources": [
+    "https://raw.githubusercontent.com/qemu/qemu/master/hw/display/vga_int.h",
+    "https://raw.githubusercontent.com/qemu/qemu/master/hw/display/vga.c"
+  ],
+  "limits": [
+    "Native API color canonicalization is measured separately from original image-loading/MasterPalette/Premap behavior. The active Premap handle is0 when sampled; this does not prove it was0 during every earlier image upload.",
+    "All physical indices and canonical queries are captured; displayed RGB follows measured DAC values plus QEMU implementation. Only26 displayed RGB values are corroborated in the saved native scene.",
+    "Fresh GetDC(NULL).GetNearestColor samples use that fresh DC context, not the original screen canvas; actual379 results remain authoritative.",
+    "Full-screen native cadence/audio synchronization is outside this palette assay. No original art or VM screenshot is copied into the repository."
+  ],
+  "reproduce": [
+    "Build tools/reference_spock_palette.c with the qualified Win16 OpenWatcom SDK; use prepare_spock_palette_probe.py to put COLORS.BIN on a read-only floppy.",
+    "Launch the resident timer probe in the isolated original Windows VM; minimize controls and start normal Spock. Its30timer warmup lets the module enter native fullscreen.",
+    "Read SP3PAL.BIN/SP3DAC.BIN only after SP3LOG contains400; decode with read_spock_palette.py. Build the grid source with --grid input and collect SP2GRID.BIN after its59closed records."
+  ]
+}

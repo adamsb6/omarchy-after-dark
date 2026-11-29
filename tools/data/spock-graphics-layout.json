@@ -1,0 +1,453 @@
+{
+  "source": "Original SPOCK constructor ISprite/AddSprite arguments,5:08b1\u20130a4b,AD_MOD51 storage and47/49 list/paint probes",
+  "backgroundMaximum": [
+    300,
+    300
+  ],
+  "sprites": {
+    "figure": {
+      "kind": "sprite-init",
+      "sprite": "figure",
+      "image": true,
+      "mask": true,
+      "imageRect": [
+        0,
+        0,
+        10,
+        10
+      ],
+      "maskRect": [
+        0,
+        0,
+        10,
+        10
+      ],
+      "capacity": [
+        0,
+        0,
+        88,
+        123
+      ],
+      "background": true
+    },
+    "flower": {
+      "kind": "sprite-init",
+      "sprite": "flower",
+      "image": true,
+      "mask": true,
+      "imageRect": [
+        0,
+        0,
+        44,
+        60
+      ],
+      "maskRect": [
+        0,
+        0,
+        44,
+        60
+      ],
+      "capacity": [
+        0,
+        0,
+        44,
+        60
+      ],
+      "background": true
+    },
+    "poof": {
+      "kind": "sprite-init",
+      "sprite": "poof",
+      "image": false,
+      "mask": false,
+      "imageRect": [
+        0,
+        0,
+        80,
+        70
+      ],
+      "maskRect": [
+        0,
+        0,
+        80,
+        70
+      ],
+      "capacity": [
+        0,
+        0,
+        80,
+        70
+      ],
+      "background": true
+    },
+    "nomad": {
+      "kind": "sprite-init",
+      "sprite": "nomad",
+      "image": true,
+      "mask": true,
+      "imageRect": [
+        0,
+        0,
+        28,
+        104
+      ],
+      "maskRect": [
+        0,
+        0,
+        28,
+        104
+      ],
+      "capacity": [
+        0,
+        0,
+        54,
+        208
+      ],
+      "background": true
+    },
+    "nomad-low": {
+      "kind": "sprite-init",
+      "sprite": "nomad-low",
+      "image": true,
+      "mask": true,
+      "imageRect": [
+        0,
+        0,
+        27,
+        115
+      ],
+      "maskRect": [
+        0,
+        0,
+        27,
+        115
+      ],
+      "capacity": [
+        0,
+        0,
+        27,
+        115
+      ],
+      "background": true
+    },
+    "lyre": {
+      "kind": "sprite-init",
+      "sprite": "lyre",
+      "image": true,
+      "mask": true,
+      "imageRect": [
+        0,
+        0,
+        26,
+        55
+      ],
+      "maskRect": [
+        0,
+        0,
+        26,
+        55
+      ],
+      "capacity": [
+        0,
+        0,
+        26,
+        55
+      ],
+      "background": true
+    },
+    "horta": {
+      "kind": "sprite-init",
+      "sprite": "horta",
+      "image": true,
+      "mask": true,
+      "imageRect": [
+        0,
+        0,
+        100,
+        48
+      ],
+      "maskRect": [
+        0,
+        0,
+        100,
+        48
+      ],
+      "capacity": [
+        0,
+        0,
+        100,
+        48
+      ],
+      "background": true
+    }
+  },
+  "canvases": {
+    "scratch": [
+      0,
+      0,
+      88,
+      123
+    ],
+    "white": [
+      0,
+      0,
+      88,
+      123
+    ],
+    "snapshot": [
+      0,
+      0,
+      88,
+      123
+    ]
+  },
+  "dispatch": {
+    "figure": {
+      "8": {
+        "module": "SPOCK",
+        "segment": 4,
+        "offset": 302
+      },
+      "12": {
+        "module": "AD_MOD",
+        "segment": 51,
+        "offset": 3343
+      },
+      "16": {
+        "module": "AD_MOD",
+        "segment": 51,
+        "offset": 3585
+      },
+      "24": {
+        "module": "AD_MOD",
+        "segment": 51,
+        "offset": 3034
+      },
+      "32": {
+        "module": "AD_MOD",
+        "segment": 51,
+        "offset": 2684
+      }
+    },
+    "horta": {
+      "8": {
+        "module": "SPOCK",
+        "segment": 4,
+        "offset": 3243
+      },
+      "12": {
+        "module": "AD_MOD",
+        "segment": 51,
+        "offset": 3343
+      },
+      "16": {
+        "module": "AD_MOD",
+        "segment": 51,
+        "offset": 3585
+      },
+      "24": {
+        "module": "AD_MOD",
+        "segment": 51,
+        "offset": 3034
+      },
+      "32": {
+        "module": "AD_MOD",
+        "segment": 51,
+        "offset": 2684
+      }
+    },
+    "lyre": {
+      "8": {
+        "module": "AD_MOD",
+        "segment": 51,
+        "offset": 3203
+      },
+      "12": {
+        "module": "AD_MOD",
+        "segment": 51,
+        "offset": 3343
+      },
+      "16": {
+        "module": "AD_MOD",
+        "segment": 51,
+        "offset": 3585
+      },
+      "24": {
+        "module": "AD_MOD",
+        "segment": 51,
+        "offset": 3034
+      },
+      "32": {
+        "module": "AD_MOD",
+        "segment": 51,
+        "offset": 2684
+      }
+    },
+    "flower": {
+      "8": {
+        "module": "SPOCK",
+        "segment": 4,
+        "offset": 6487
+      },
+      "12": {
+        "module": "AD_MOD",
+        "segment": 51,
+        "offset": 3343
+      },
+      "16": {
+        "module": "AD_MOD",
+        "segment": 51,
+        "offset": 3585
+      },
+      "24": {
+        "module": "AD_MOD",
+        "segment": 51,
+        "offset": 3034
+      },
+      "32": {
+        "module": "AD_MOD",
+        "segment": 51,
+        "offset": 2684
+      }
+    },
+    "poof": {
+      "8": {
+        "module": "SPOCK",
+        "segment": 4,
+        "offset": 8923
+      },
+      "12": {
+        "module": "AD_MOD",
+        "segment": 51,
+        "offset": 3343
+      },
+      "16": {
+        "module": "AD_MOD",
+        "segment": 51,
+        "offset": 3585
+      },
+      "24": {
+        "module": "AD_MOD",
+        "segment": 51,
+        "offset": 3034
+      },
+      "32": {
+        "module": "AD_MOD",
+        "segment": 51,
+        "offset": 2684
+      }
+    },
+    "nomad": {
+      "8": {
+        "module": "SPOCK",
+        "segment": 4,
+        "offset": 13388
+      },
+      "12": {
+        "module": "AD_MOD",
+        "segment": 51,
+        "offset": 3343
+      },
+      "16": {
+        "module": "AD_MOD",
+        "segment": 51,
+        "offset": 3585
+      },
+      "24": {
+        "module": "AD_MOD",
+        "segment": 51,
+        "offset": 3034
+      },
+      "32": {
+        "module": "AD_MOD",
+        "segment": 51,
+        "offset": 2684
+      }
+    }
+  },
+  "orders": [
+    {
+      "added": [
+        "figure",
+        "horta"
+      ],
+      "output": {
+        "forward": [
+          "horta",
+          "figure"
+        ],
+        "paint": [
+          "figure",
+          "horta"
+        ]
+      }
+    },
+    {
+      "added": [
+        "figure",
+        "lyre"
+      ],
+      "output": {
+        "forward": [
+          "lyre",
+          "figure"
+        ],
+        "paint": [
+          "figure",
+          "lyre"
+        ]
+      }
+    },
+    {
+      "added": [
+        "figure",
+        "flower"
+      ],
+      "output": {
+        "forward": [
+          "flower",
+          "figure"
+        ],
+        "paint": [
+          "figure",
+          "flower"
+        ]
+      }
+    },
+    {
+      "added": [
+        "figure",
+        "nomad"
+      ],
+      "output": {
+        "forward": [
+          "nomad",
+          "figure"
+        ],
+        "paint": [
+          "figure",
+          "nomad"
+        ]
+      }
+    },
+    {
+      "added": [
+        "figure",
+        "flower",
+        "poof"
+      ],
+      "output": {
+        "forward": [
+          "poof",
+          "flower",
+          "figure"
+        ],
+        "paint": [
+          "figure",
+          "flower",
+          "poof"
+        ]
+      }
+    }
+  ]
+}

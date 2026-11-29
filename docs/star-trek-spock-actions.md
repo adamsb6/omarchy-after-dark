@@ -244,8 +244,8 @@ Background, XDissolve and GDI requests remain explicit construction services.
 `spockSceneCreate/Tick` bind all11 original selector actions to the recovered
 constructors and controllers. The old public Spock renderer is not switched by
 this change. Initial current/previous13, direction−1, position100/100,
-zero clocks/flags and20 history entries−2 come from direct inspection of
-`5:0a73–0b46`; an executed whole-initializer proof is still separate work.
+zero clocks/flags and20 history entries−2 are executed in the bounded `5:0a73–0b48` initializer-region proof.
+Surrounding canvas/palette/allocation setup remains separate work.
 The caller supplies the seed and sound/display capabilities.
 
 The binder retains one global random stream and the original shared sound
@@ -287,4 +287,39 @@ source fixtures.
 
 ```sh
 node tests/startrek-spock-scene.mjs
+```
+
+The remaining subordinate edges now have direct source execution:
+`spock_nomad_ctor_oracle.py` executes the complete7 Nomad constructor, nested
+scanner,4 prop constructor and path initialization in360 cases. It confirms
+that the prop constructor consumes no Spock randomness and zero-initializes
+its jitter/lamp state. The highcolor body remains28×104; the original lowcolor
+3310 resource is27×115 with no insets. Its lowcolor geometry is now retained
+separately in metadata. Bitmap preparation and pending Sprite initialization
+are still declared geometry services, rather than a native raster proof.
+
+`spock_scan_flower_oracle.py` constructs the real scanner and flower, then runs
+their original7/4 instructions inline for six complete, source-selected flower
+encounters. Its5,104 constructor/update comparisons include the growth pause,
+readiness, release, shrink, shared RNG and original PCM quote deadline. The
+supplied25ms callback and transport/Sprite services remain explicit. Dynamic
+flower stretching still requires independent native color/mask sampling proof.
+
+```sh
+node tests/startrek-spock-nomad-ctor.mjs
+node tests/startrek-spock-scan-flower.mjs
+```
+
+The bounded initialization proof now executes `5:0622–0658` and
+`5:0a73–0b48`, including actual4 figure clearing. Across64 incoming-memory,
+capability, sound-loading and seed cases it establishes the initialized fields
+and the **1900** transporter cue. The earlier transport/master fixtures used
+1002 as an explicitly supplied logical handle; they remain valid callback
+proofs and do not determine the real initialized cue. The binder now defaults
+to1900. A cue ID stands in for a successfully loaded handle in these services;
+it is not asserted to equal a native Windows pointer. Surrounding palette,
+canvas allocation and host seed setup remain outside this bounded proof.
+
+```sh
+node tests/startrek-spock-initialize.mjs
 ```

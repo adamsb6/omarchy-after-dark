@@ -2037,8 +2037,16 @@
     spockDirectorChoose(state,now,events=[]) {
       // SPOCK5:1203 normal selection branch. Actor construction/readiness
       // remain explicit contracts until their individual controllers land.
-      now>>>=0;if(state.blocked||now<state.deadline)return 0;
+      now>>>=0;if(state.blocked||state.drawingBlocked||now<state.deadline)return 0;
       events.push('cleanup');
+      const environment=state.environmentRect??state.viewport;
+      if(state.interactive&&environment&&environment[0]!==environment[2]&&environment[1]!==environment[3]){
+        // Source5:127e–1323: CapsLock poses an absent Spock, otherwise
+        // tracks the cursor every150ms without changing selector history.
+        if(!state.present){this.spockPlace(state);events.push('clear',['pose',0,0],['transport']);state.present=1;}
+        else{state.deadline=(now+150)>>>0;events.push(['begin','screen'],['look',...state.cursor],['end','screen']);}
+        return 1;
+      }
       const random=()=>{state.seed=(Math.imul(state.seed,0x015a4e35)+1)>>>0;return(state.seed>>>16)&32767;};
       if(random()%2&&!state.present)events.push('scan');
       state.deadline=(now+500)>>>0;if(!state.present)events.push('clear');
@@ -2059,6 +2067,126 @@
         state.history=[action,...state.history.slice(0,19)];return 1;
       }
       throw new Error('Spock encounter selection exceeded bounded retry budget');
+    }
+    spockPaletteCreate(data) {
+      if(!data.profileId||data.mapPalette.length!==246||data.canonical.length!==256||data.displayPalette.length!==256)throw new Error('Incomplete original Spock device palette');
+      return {paletteId:data.profileId,palette:data.displayPalette,map:data.mapPalette,canonical:data.canonical,colors:new Map()};
+    }
+    spockPaletteIndex(profile,rgb) {
+      if(rgb.length!==3||rgb.some(value=>!Number.isInteger(value)||value<0||value>65535))throw new RangeError('Original Spock color requires RGB16 WORDs');
+      const r=rgb[0]>>>8,g=rgb[1]>>>8,b=rgb[2]>>>8,key=(r<<16)|(g<<8)|b;let result=profile.colors.get(key);
+      if(result!==undefined)return result;
+      // Actual Canvas.ColorToIndex uses the246-entry hMap, not raw PAL2 or
+      // the physical256-entry display table. The first equally near color wins.
+      let best=Infinity,index=0;
+      for(let i=0;i<246;i++){
+        const c=profile.map[i],dr=r-c[0],dg=g-c[1],db=b-c[2],distance=dr*dr+dg*dg+db*db;
+        if(distance<best){best=distance;index=i;}
+      }
+      result=index===0?0:index===245?255:index+9;profile.colors.set(key,result);return result;
+    }
+    spockPaletteQuantize(profile,rgb) {
+      // IndexToColor is a canonical RGB16 query. Reserved physical slots have
+      // different RGB values, so never substitute the display palette here.
+      return profile.canonical[this.spockPaletteIndex(profile,rgb)].slice();
+    }
+    spockPenMode(mode) {
+      // Actual AD_MOD14:05f7 /17:0ad1 selects these Windows ROP2 codes.
+      const code=[13,9,7,12,4,3,10,15][mode];if(code===undefined)throw new RangeError('Invalid original Spock pen mode');return code;
+    }
+    spockCopyMode(mode) {
+      // Actual AD_MOD21:038a has its own transfer-mode table; modes2/6
+      // exchange XOR/XNOR compared with DeviceContext's pen table.
+      const code=[0x00cc0020,0x008800c6,0x00990066,0x00bb0226,0x00330008,0x00220326,0x00660046,0x00ee0086][mode];
+      if(code===undefined)throw new RangeError('Invalid original Spock copy mode');return code;
+    }
+    spockRop2(mode,source,destination) {
+      // Windows ROP2 code-1 is its two-input truth table. Operate on device
+      // indices, preserving indexed-DDB behavior for masks and inversion.
+      const truth=this.spockPenMode(mode)-1,p=source&255,d=destination&255;
+      return ((truth&1?~p&~d:0)|(truth&2?~p&d:0)|(truth&4?p&~d:0)|(truth&8?p&d:0))&255;
+    }
+    spockRasterSurface(width,height,paletteId,fill=0) {
+      if(!Number.isInteger(width)||!Number.isInteger(height)||width<0||height<0||width>8192||height>8192||!paletteId)throw new RangeError('Invalid original Spock raster surface');
+      return {width,height,paletteId,indices:new Uint8Array(width*height).fill(fill&255),origin:[0,0],pen:0,mode:0};
+    }
+    spockRasterFromRgba(width,height,rgba,profile) {
+      if(rgba.length!==width*height*4||profile.palette.length!==256)throw new Error('Spock background requires a complete device palette and RGBA image');
+      const surface=this.spockRasterSurface(width,height,profile.paletteId);surface.rgba=new Uint8ClampedArray(rgba);surface.modified=new Uint8Array(width*height);
+      const cache=new Map();profile.palette.forEach((rgb,i)=>{const key=(rgb[0]<<16)|(rgb[1]<<8)|rgb[2];if(!cache.has(key))cache.set(key,i);});
+      for(let p=0;p<surface.indices.length;p++){
+        const i=p*4,rgb=[rgba[i],rgba[i+1],rgba[i+2]],key=(rgb[0]<<16)|(rgb[1]<<8)|rgb[2];let value=cache.get(key);
+        if(value===undefined){let best=Infinity;for(let index=0;index<256;index++){const color=profile.palette[index],dr=color[0]-rgb[0],dg=color[1]-rgb[1],db=color[2]-rgb[2],distance=dr*dr+dg*dg+db*db;if(distance<best){best=distance;value=index;}}cache.set(key,value);}
+        surface.indices[p]=value;
+      }
+      // Modern screenshots have no Windows device indices. Nearest matching
+      // is an explicit compatibility policy, used only if an effect needs
+      // their indices; untouched pixels retain the exact original RGBA.
+      return surface;
+    }
+    spockRasterRgba(surface,profile,output=new Uint8ClampedArray(surface.width*surface.height*4)) {
+      if(surface.paletteId!==profile.paletteId||output.length!==surface.indices.length*4)throw new Error('Spock output requires the matching device palette');
+      for(let p=0;p<surface.indices.length;p++){
+        const i=p*4;if(surface.rgba&&surface.modified[p]===0){output.set(surface.rgba.subarray(i,i+4),i);continue;}
+        const rgb=profile.palette[surface.indices[p]];output[i]=rgb[0];output[i+1]=rgb[1];output[i+2]=rgb[2];output[i+3]=255;
+      }
+      return output;
+    }
+    spockRasterClip(surface,rect) {
+      const clip=surface.clip??[0,0,surface.width,surface.height];
+      return [Math.max(0,clip[0],rect[0]),Math.max(0,clip[1],rect[1]),Math.min(surface.width,clip[2],rect[2]),Math.min(surface.height,clip[3],rect[3])];
+    }
+    spockRasterSprite(target,source,x,y,flipX=false,flipY=false) {
+      if(!source.paletteId||target.paletteId!==source.paletteId)throw new Error('Spock sprite requires one declared device palette');
+      if(!Number.isInteger(x)||!Number.isInteger(y)||source.indices.length!==source.width*source.height||source.mask.length!==source.indices.length)throw new Error('Spock sprite requires integer geometry and complete planes');
+      x+=target.origin[0];y+=target.origin[1];const [left,top,right,bottom]=this.spockRasterClip(target,[x,y,x+source.width,y+source.height]);
+      for(let dy=top;dy<bottom;dy++)for(let dx=left;dx<right;dx++){
+        const sx=flipX?source.width-1-(dx-x):dx-x,sy=flipY?source.height-1-(dy-y):dy-y,s=sy*source.width+sx,p=dy*target.width+dx;
+        target.indices[p]=(target.indices[p]&source.mask[s])|source.indices[s];
+        if(target.modified&&(source.mask[s]!==255||source.indices[s]!==0))target.modified[p]=1;
+      }
+      return target;
+    }
+    spockRasterFill(surface,rect) {
+      const [ox,oy]=surface.origin,[left,top,right,bottom]=this.spockRasterClip(surface,rect.map((value,i)=>value+(i%2?oy:ox))),
+        changes=this.spockRop2(surface.mode,surface.pen,0)!==0||this.spockRop2(surface.mode,surface.pen,255)!==255;
+      for(let y=top;y<bottom;y++)for(let x=left;x<right;x++){
+        const p=y*surface.width+x;surface.indices[p]=this.spockRop2(surface.mode,surface.pen,surface.indices[p]);if(surface.modified&&changes)surface.modified[p]=1;
+      }
+    }
+    spockRasterCopy(target,source,sourceRect,destinationRect,mode=target.mode,sampling=null) {
+      if(target.paletteId!==source.paletteId)throw new Error('Spock raster copy requires one declared device palette');
+      const sw=sourceRect[2]-sourceRect[0],sh=sourceRect[3]-sourceRect[1],w=destinationRect[2]-destinationRect[0],h=destinationRect[3]-destinationRect[1];
+      if(sw!==w||sh!==h){
+        if(!sampling||sampling.x.length!==w||sampling.y.length!==h||sampling.x.some(x=>!Number.isInteger(x)||x<0||x>=sw)||sampling.y.some(y=>!Number.isInteger(y)||y<0||y>=sh))throw new Error('Spock stretch copy requires qualified device sampling');
+      }
+      const pixels=target===source?source.indices.slice():source.indices,modified=target===source?source.modified?.slice():source.modified,rgba=target===source?source.rgba?.slice():source.rgba;
+      if(rgba&&!target.rgba){target.rgba=new Uint8ClampedArray(target.indices.length*4);target.modified=new Uint8Array(target.indices.length).fill(1);}
+      const dx0=destinationRect[0]+target.origin[0],dy0=destinationRect[1]+target.origin[1],
+        [left,top,right,bottom]=this.spockRasterClip(target,[dx0,dy0,dx0+w,dy0+h]),penMode=mode===2?6:mode===6?2:mode;
+      for(let dy=top;dy<bottom;dy++)for(let dx=left;dx<right;dx++){
+        // Apply sampling before clipping the source. A clipped destination
+        // never changes the phase of an original cached stretch operation.
+        const sx=sourceRect[0]+source.origin[0]+(sampling?sampling.x[dx-dx0]:dx-dx0),sy=sourceRect[1]+source.origin[1]+(sampling?sampling.y[dy-dy0]:dy-dy0);
+        if(sx<0||sy<0||sx>=source.width||sy>=source.height)continue;
+        const p=dy*target.width+dx,s=sy*source.width+sx;target.indices[p]=this.spockRop2(penMode,pixels[s],target.indices[p]);
+        if(target.modified){
+          if(mode===0){target.modified[p]=modified?.[s]??1;if(!target.modified[p])target.rgba.set(rgba.subarray(s*4,s*4+4),p*4);}
+          else if(this.spockRop2(penMode,pixels[s],0)!==0||this.spockRop2(penMode,pixels[s],255)!==255)target.modified[p]=1;
+        }
+      }
+    }
+    spockRasterStencil(target,mask,sourceRect,destinationRect) {
+      // SPOCK8:0000/4:22db uses ROP3 B8: P&~S | D&S, with the target
+      // canvas brush as P. Its explicit SRCCOPY staging does not rescale.
+      if(target.paletteId!==mask.paletteId)throw new Error('Spock stencil requires one declared device palette');
+      const w=Math.min(sourceRect[2]-sourceRect[0],destinationRect[2]-destinationRect[0]),h=Math.min(sourceRect[3]-sourceRect[1],destinationRect[3]-destinationRect[1]);
+      for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+        const sx=sourceRect[0]+mask.origin[0]+x,sy=sourceRect[1]+mask.origin[1]+y,dx=destinationRect[0]+target.origin[0]+x,dy=destinationRect[1]+target.origin[1]+y;
+        if(sx<0||sy<0||dx<0||dy<0||sx>=mask.width||sy>=mask.height||dx>=target.width||dy>=target.height)continue;
+        const clip=target.clip;if(clip&&(dx<clip[0]||dy<clip[1]||dx>=clip[2]||dy>=clip[3]))continue;
+        const p=dy*target.width+dx,m=mask.indices[sy*mask.width+sx];target.indices[p]=((target.pen&~m)|(target.indices[p]&m))&255;if(target.modified&&m!==255)target.modified[p]=1;
+      }
     }
     spockSpriteCreate(x,y,direction=0) {
       return {x,y,direction,banks:Array(10).fill(-1),images:Array(10).fill(0),rects:Array.from({length:10},()=>[0,0,0,0])};
@@ -2112,6 +2240,34 @@
       }else if(kind==='rect'&&Number.isInteger(a)&&Array.isArray(b))figure.rects[a]=b.map(word);
       else if(kind==='offset-arm')figure.rects[4]=figure.rects[4].map((value,i)=>word(value+(i%2===0?a:b)));
       else return false;return true;
+    }
+    spockSpriteDrawCommands(figure,suppress=0) {
+      // Original4:012e. Mirrored tricorder0 is corrected only while drawing;
+      // do not move the stored part rectangle or its union/background bounds.
+      if(suppress)return[];const commands=[],word=n=>n<<16>>16,data=this.data.actorData;
+      for(let slot=0;slot<10;slot++){
+        const bank=figure.banks[slot];if(bank<0)continue;
+        const frame=figure.images[slot],rect=figure.rects[slot].slice();let skip=false;
+        if(figure.direction===1&&bank===7&&frame===0){
+          for(let part=0;part<10;part++){
+            const body=figure.banks[part],image=figure.images[part];let dx=0,dy=0;
+            if(body===3){if(image===0||image===6)dx=15;else if(image===3)dx=16;else skip=true;}
+            if(body===2){if(image===0)dx=12;else if(image===1){dx=11;dy=2;}else if(image===2||image===3)dx=15;else skip=true;}
+            if(dx||dy)for(let i=0;i<4;i++)rect[i]=word(rect[i]+(i%2===0?dx:dy));
+          }
+        }
+        if(skip)continue;const image=this.data.bitmaps[data.banks[bank]+frame];if(!image)throw new Error('Unknown original Spock draw image');
+        const source=[0,0,image.w,image.h];commands.push({slot,bank,frame,source,mask:source.slice(),rect});
+      }
+      return commands;
+    }
+    spockPropDrawCommands(kind,sprite,viewport=sprite.viewport) {
+      // Source4:0cab/1957 and base51:0c83. Visibility selection/clipping is
+      // still performed by retained Background; these are slot8 call guards.
+      if(!['horta','flower','lyre'].includes(kind))throw new Error('Unsupported original Spock prop draw '+kind);
+      if(kind==='flower'&&sprite.frame===0)return[];
+      if(kind==='horta'&&(sprite.rect[2]<=viewport[0]||sprite.rect[0]>=viewport[2]))return[];
+      return[{source:sprite.imageRect.slice(),mask:sprite.maskRect.slice(),rect:sprite.rect.slice()}];
     }
     spockSpritePaint(g,figure) {
       const data=this.data.actorData;g.save();g.imageSmoothingEnabled=false;
@@ -2980,8 +3136,9 @@
         current:13,previous:13,history:Array(20).fill(-2),deadline:0,present:0,blocked:0,drawingBlocked:0,
         drawingDeadline:0,suppress:0,soundEnabled:0,soundPending:0,lastPhaserPoint:[0,0],
         asyncCapable:services.asyncCapable===false?0:1,soundAvailable:services.soundAvailable!==false,depth:services.depth??8,
-        marginX:88,marginY:123,clock:0,origin:[0,0],bounds:[0,0,0,0],spriteRect:[0,0,0,0],savedRect:[0,0,0,0],
-        transportSound:services.soundAvailable===false?0:1002,scanSound:0,quoteSound:0,thirdSound:0,dropSound:0,replySound:0,nomadSound:0,actor:null};
+        marginX:88,marginY:123,clock:0,origin:[0,0],bounds:[0,0,0,0],spriteRect:[0,0,10,10],savedRect:[0,0,10,10],
+        figureCapacity:[88,123],backgroundMaximum:[300,300],
+        transportSound:services.soundAvailable===false?0:1900,scanSound:0,quoteSound:0,thirdSound:0,dropSound:0,replySound:0,nomadSound:0,actor:null};
       Object.defineProperty(scene,'facing',{enumerable:true,get:()=>scene.direction,set:value=>{scene.direction=value;}});
       Object.defineProperty(scene,'services',{value:services,writable:true});scene.figure=this.spockSpriteCreate(100,100,-1);return scene;
     }
@@ -3052,8 +3209,8 @@
       else if(action===12)this.spockNomadCreate(actor,now,events,{...callbacks,
         createScan:state=>{const scan={...state};this.spockScanCreate(scan,now,events);for(const key of ['seed','x','y','scanSound','quoteSound'])state[key]=scan[key];state.scan=scan;},
         createNomad:state=>{
-          const [,,right,bottom]=scene.viewport,[w,h]=this.data.spockSource.nomad.composition.dimensions;
-          state.prop={x:0,y:0,index:0,dx:0,dy:0,offsetX:0,offsetY:0,anchorX:0,anchorY:0,colorDeadline:0,colors:Array.from({length:5},()=>[0,0,0]),rect:[right,bottom,right+w,bottom+h]};events.push(['add-nomad',state.prop.rect.slice()]);
+          const [,,right,bottom]=scene.viewport,composition=this.data.spockSource.nomad.composition,[w,h]=scene.depth<4?composition.lowColorDimensions:composition.dimensions;
+          state.prop={x:0,y:0,index:0,dx:0,dy:0,offsetX:0,offsetY:0,anchorX:0,anchorY:0,colorDeadline:0,colors:Array.from({length:5},()=>[0,0,0]),rect:[right,bottom,right+w,bottom+h]};events.push(['sprite-init'],['add-nomad',state.prop.rect.slice()]);
         },
         path:(state,start,end)=>{state.prop.start=start.slice();state.prop.end=end.slice();this.spockNomadPathStart(state.prop,start,end);state.propPoint=[state.prop.x,state.prop.y];}
       });
@@ -3093,6 +3250,9 @@
     }
     spockSceneTick(scene,now,services=scene.services) {
       now>>>=0;scene.services=services;const events=this.spockSceneEvents(scene,now,services);
+      scene.interactive=typeof services.interactive==='function'?!!services.interactive(scene):!!services.interactive;
+      scene.environmentRect=services.environmentRect?services.environmentRect(scene):scene.viewport;
+      if(scene.interactive)scene.cursor=services.cursor?services.cursor(scene):scene.cursor??[scene.x,scene.y];
       this.spockMasterTick(scene,now,events,{
         choose:()=>{scene.phaserPositionReady=this.spockPhaserPositionReady(scene);return this.spockDirectorChoose(scene,now,events);},
         update:()=>this.spockSceneActorStep(scene,now,services,events),
